@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060a1b"><meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Drafts, campeones y análisis de un equipo de Flex de League of Legends en LAN.">
+<meta property="og:type" content="website"><meta property="og:title" content="Centro de Flex LAN"><meta property="og:description" content="Drafts del equipo, los mejores campeones de cada uno y qué mejorar."><meta property="og:image" content="https://drvolibear.github.io/centro-flex-lan/img/portada.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<title>Centro de Flex LAN</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header id="bar"><div class="in">
+<a class="logo" href="#inicio"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="2"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#7a5cf0"/></svg>Centro de Flex LAN</a>
+<nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#jugadores">Jugadores</a><a href="#partidas">Partidas</a></nav><button id="team" type="button">Entrar</button>
+</div></header>
+
+<main id="v-inicio">
+<section class="band top" id="hero"><div class="in"><div>
+<p class="eye" style="margin:0 0 18px;font-size:13px;color:var(--gold)">Equipo de seis, League of Legends</p>
+<h1><span>Centro de</span><span>Flex LAN</span></h1>
+<p>Armen el draft con lo que cada uno rinde de verdad en SoloQ y Flex, y vean qué corregir antes de la próxima partida.</p>
+<div class="row"><a class="btn main" href="#draft">Armar el draft</a><a class="btn" href="#jugadores">Ver a los jugadores</a></div></div>
+<svg id="gem" viewBox="0 0 400 460" role="img" aria-label="Cristal azul y morado en un marco dorado">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbeab9"/><stop offset=".5" stop-color="#c8963e"/><stop offset="1" stop-color="#7b5520"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9fd0ff"/><stop offset="1" stop-color="#2466e8"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7d5cf5"/><stop offset="1" stop-color="#35208f"/></linearGradient></defs>
+<path d="M200 6L392 230 200 454 8 230Z" fill="url(#g1)"/><path d="M200 34L368 230 200 426 32 230Z" fill="#0a1030"/>
+<path d="M200 50L354 230 200 410 46 230Z" fill="none" stroke="#c8963e" stroke-width="2"/>
+<path d="M200 82L282 190 200 226Z" fill="url(#g2)"/><path d="M200 82L118 190 200 226Z" fill="#c5e3ff"/>
+<path d="M118 190L200 226V378Z" fill="url(#g3)"/><path d="M282 190L200 226V378Z" fill="#2b1a78"/>
+<path d="M118 190L98 236 200 378Z" fill="#a58bff"/><path d="M282 190L302 236 200 378Z" fill="#4c35b8"/><path d="M200 82L118 190 98 236Z" fill="#6fb1ff"/><path d="M200 82L282 190 302 236Z" fill="#1c49b4"/>
+<g fill="url(#g1)"><path d="M200 0L222 30 200 58 178 30Z"/><path d="M200 402L222 430 200 460 178 430Z"/><path d="M0 230L30 206 60 230 30 254Z"/><path d="M340 230L370 206 400 230 370 254Z"/></g>
+<g fill="#6fb1ff"><path d="M200 18L210 30 200 42 190 30Z"/><path d="M200 418L210 430 200 442 190 430Z"/></g><g fill="#a98bff"><path d="M18 230L30 220 42 230 30 240Z"/><path d="M358 230L370 220 382 230 370 240Z"/></g>
+</svg></div></section>
+<div class="strip"><div class="in"><span id="sync">Cargando datos de OP.GG…</span><span id="tot"></span><span id="season">Parche 26.24. La temporada termina el 6 de enero.</span></div></div>
+<section class="band top"><div class="in"><p class="eye">Jugadores</p><h2>Cómo llega cada uno</h2><p class="lead">SoloQ de esta temporada. Abran un panel para ver campeones, rivales, evolución y errores.</p><div class="cards" id="home"></div></div></section>
+<section class="band"><div class="in"><div class="head"><div><p class="eye">Composiciones</p><h2>Los drafts del equipo</h2><p class="lead">Ordenados por nota. Toquen uno para abrirlo.</p></div><span class="note" id="basest" style="margin:0"></span></div><div class="comps" id="hcomps"></div></div></section>
+<section class="band deep"><div class="in"><p class="eye">Equipo</p><h2 id="hteam">Cargando partidas…</h2><p id="hbest" hidden></p><div class="row" style="margin-top:22px"><a class="btn" href="#partidas">Ver partidas y errores</a></div></div></section>
+</main>
+
+<main id="v-draft" hidden>
+<section class="band top"><div class="in">
+<p class="q" id="q1">¿Quién descansa?</p>
+<div class="row" id="who" role="group" aria-labelledby="q1"></div>
+<div id="board">
+<div id="map">
+<svg viewBox="0 0 600 600" role="img" aria-label="Mapa de la Grieta con la alineación elegida">
+<rect width="600" height="600" fill="#101a45"/>
+<g fill="#0b1233"><path d="M95 130Q160 90 230 190T300 280L180 400Q110 330 95 130Z"/><path d="M505 470Q440 510 370 410T300 320L420 200Q490 270 505 470Z"/><path d="M150 95Q290 70 400 175L320 265Q230 200 150 95Z"/><path d="M450 505Q310 530 200 425L280 335Q370 400 450 505Z"/></g>
+<g fill="#222f70"><circle cx="150" cy="235" r="30"/><circle cx="165" cy="330" r="24"/><circle cx="265" cy="450" r="28"/><circle cx="345" cy="470" r="22"/><circle cx="450" cy="365" r="30"/><circle cx="435" cy="270" r="24"/><circle cx="335" cy="150" r="28"/><circle cx="255" cy="130" r="22"/></g>
+<path d="M75 75Q150 175 235 225T365 375T525 525" fill="none" stroke="#2a4fb0" stroke-width="54"/><path d="M75 75Q150 175 235 225T365 375T525 525" fill="none" stroke="#5b9bf5" stroke-width="36"/>
+<g fill="none" stroke="#b08a45" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M50 550V85Q50 50 85 50H550"/><path d="M50 550H515Q550 550 550 515V50"/><path d="M50 550L550 50"/></g>
+<path d="M0 600V455A145 145 0 0 1 145 600Z" fill="#2455c4"/><path d="M0 600V505A95 95 0 0 1 95 600Z" fill="#6fb1ff"/>
+<path d="M600 0V145A145 145 0 0 1 455 0Z" fill="#5236b5"/><path d="M600 0V95A95 95 0 0 1 505 0Z" fill="#a98bff"/>
+<g stroke="#060a1b" stroke-width="5"><circle cx="205" cy="182" r="27" fill="#a98bff"/><circle cx="376" cy="428" r="27" fill="#f0c96f"/></g>
+<g fill="#f6f3ea" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle"><text x="265" y="172">Barón</text><text x="376" y="480">Dragón</text></g>
+</svg><div id="toks"></div></div>
+<div>
+<p class="q">Composiciones guardadas y su nota</p>
+<div class="comps mini" id="opts" role="group" aria-label="Composiciones guardadas"></div>
+<h2 id="cname" style="margin-top:24px;font-size:36px"></h2><p id="cwhy" class="lead" style="margin-top:6px"></p>
+<div id="score" aria-live="polite"><b id="num"></b><span>Nota del draft, de 0 a 10.<br><span id="verd"></span></span></div>
+<ul class="list" id="check"></ul>
+<ol class="steps" id="steps"></ol>
+<div class="row"><button id="sug" class="main">Sugerir otra</button><button id="best">Mejorar esta</button><button id="copy">Copiar texto</button><button id="link">Copiar enlace</button><button id="reset">Nueva partida</button></div>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="usesolo"><span>Sugerir también campeones que les van bien y no están en su lista</span></label>
+<p id="msg" role="status"></p><button id="undo" hidden>Deshacer</button>
+</div>
+</div>
+</div></section>
+
+<section class="band deep"><div class="in">
+<div class="head"><div><h2>Armar la composición</h2><p class="lead">Toquen un rol y después cualquier campeón, de los mejores de cada jugador o de la lista completa.</p></div>
+<div class="row" id="mode" role="group" aria-label="Al tocar un campeón"><button data-m="pick">Nuestro equipo</button><button data-m="foe">Rival</button><button data-m="out">Baneado o tomado</button><button data-m="del">Quitar de la lista</button></div></div>
+<div id="slots"></div>
+<div id="tools"><b id="num2"></b><button id="fill">Completar los vacíos</button><button id="clear">Vaciar todo</button><button id="gosave" class="main">Guardar</button></div><p id="msg2"></p>
+<div class="foe"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Toquen un rol y elijan en la lista de campeones. La nota se ajusta sola.</p></div><div id="foes"></div><button id="foeclr">Limpiar rival</button></div>
+<h3 class="sub">Los mejores de cada jugador</h3><p id="t3note"></p><div id="top3"></div>
+<h3 class="sub" id="gtitle"></h3><p id="gnote">El número es el récord total de quien juega ese rol. Azul: le va bien. Rojo: le va mal.</p>
+<div id="pools" style="margin-top:14px"></div>
+<div id="gridbar"><input id="find" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar campeón"><div id="gf" role="group" aria-label="Filtrar campeones"><button data-g="all">Todos</button><button data-g="rol">De este rol</button><button data-g="play">Los que ha jugado</button></div></div>
+<div id="grid" tabindex="0" role="group" aria-label="Todos los campeones"></div>
+<div class="two" style="margin:28px 0 34px"><div class="card"><h3>Parejas de campeones que ganan juntas</h3><p class="note" style="margin-top:4px">Desde 2 partidas juntos. «Usar» pone a los dos en el draft.</p><ul class="duo" id="duoc"></ul></div><div class="card"><h3>Quién gana con quién</h3><p class="note" style="margin-top:4px">Con cualquier campeón, desde 4 partidas.</p><ul class="duo" id="duop"></ul></div></div>
+<details id="savebox"><summary>Guardar esta composición</summary><div>
+<label>Nombre<input id="f-n" maxlength="50"></label><label>Idea en una línea<input id="f-w" maxlength="160"></label>
+<label>Al inicio<textarea id="f-0" rows="2" maxlength="260"></textarea></label><label>A mitad<textarea id="f-1" rows="2" maxlength="260"></textarea></label><label>En pelea<textarea id="f-2" rows="2" maxlength="260"></textarea></label>
+<div class="row"><button id="savenew" class="main">Guardar como nueva</button><button id="save">Guardar cambios</button><button id="del">Eliminar</button></div>
+</div></details>
+<details><summary>Cómo se calcula la nota</summary><div><p>Con el draft rival, la nota resta por ganchos, asesinos y daño de un solo tipo, y revisa cómo le va a cada uno contra su rival directo en SoloQ.</p><p>Parte del récord de cada jugador con su campeón. Una partida de Flex vale 1 y una de SoloQ vale 0,7, porque en Flex juegan juntos. Las partidas con alguien más del equipo suman 0,3 extra. El récord se suaviza para que una sola partida no pese demasiado. Suma o resta un poco por la racha reciente en SoloQ y por el rival directo. Resta por jugar fuera de rol, por un campeón que no se usa en ese rol, por falta de inicio, frente o variedad de daño, y por riesgos del draft rival. Es una guía, no una probabilidad de ganar.</p></div></details>
+<p class="note">Flex incluye Ranked 5s. THE C A N C E R suma sus dos cuentas.</p>
+</div></section>
+
+<section class="band" id="ban"><div class="in">
+<h2>Baneos</h2><ul id="bans"></ul>
+<div id="sbox"><h3>Rivales que más les cuestan en SoloQ</h3><p class="note" style="margin-top:4px">Según quién juega ahora y en qué rol.</p><ul id="sbans"></ul></div>
+<form id="banf" class="form" style="margin-bottom:44px"><label>Campeón<input id="b-c" list="champs" autocomplete="off"></label><label>Motivo<input id="b-w" maxlength="90"></label><button>Agregar baneo</button></form>
+<h2>Orden de selección</h2>
+<ol id="order"><li class="card"><b>Primero</b>Graves o el ADC, si están libres.</li><li class="card"><b>Después</b>El soporte, para completar la línea de bot.</li><li class="card"><b>Al final</b>Mid y top, para evitar malos enfrentamientos.</li></ol>
+</div></section>
+</main>
+
+<main id="v-jugadores" hidden>
+<section class="band top"><div class="in">
+<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:34px"></div>
+<div id="panel"></div>
+<p class="note">«Línea» es el puntaje de fase de líneas de OP.GG: 50 es parejo. Los récords de campeones y rivales cubren toda la temporada de SoloQ; los errores y roles, solo las partidas recientes que OP.GG muestra una por una.</p>
+</div></section>
+</main>
+
+<main id="v-partidas" hidden>
+<section class="band top"><div class="in">
+<p class="eye">Partidas en equipo</p><h2 id="ptitle">Cargando partidas…</h2><p class="lead" id="psub"></p><div id="pats" style="margin-top:26px"></div>
+</div></section>
+<section class="band deep" id="rep" hidden><div class="in"><h2>Informe del equipo</h2><p class="note" id="repat"></p><div class="ans" id="rept"></div></div></section>
+<section class="band"><div class="in"><h2>En qué debe trabajar cada uno en equipo</h2><table class="stack"><thead><tr><th>Jugador</th><th>Récord</th><th>KDA</th><th>Muertes</th><th>Líneas ganadas</th><th>Lo que más se repite</th></tr></thead><tbody id="ptab"></tbody></table>
+<h2 style="margin-top:60px">Quién rinde en cada rol</h2><p class="lead">Victorias y derrotas del equipo según quién jugó cada rol.</p><div id="roles" style="margin-top:18px"></div></div></section>
+<section class="band deep" id="plan"><div class="in"><h2>Plan de práctica</h2><ul>
+<li>Primeras 5 partidas: Weedman, THE C A N C E R, Kervö, Îtry y Ruî, sin cambiar roles.</li><li>Otras 5: Maximus en jungla. THE C A N C E R descansa o va mid con Galio, y Kervö pasa a soporte.</li><li>Quédense con la alineación que gane más.</li><li>Si pierden dos seguidas, paren y revisen aquí los errores.</li><li>Los campeones nuevos se practican primero en normales.</li><li>Flex no admite grupos de cuatro.</li></ul></div></section>
+<section class="band"><div class="in">
+<div class="head"><h2>Partida por partida</h2><div class="row" id="filt" role="group" aria-label="Filtrar"><button data-f="all">Todas</button><button data-f="l">Derrotas</button><button data-f="w">Victorias</button></div></div>
+<div id="matches" style="margin-top:18px"></div>
+<p class="note">Clasificatorias de Flex y Ranked 5s con al menos tres del equipo. Los errores salen de reglas fijas sobre los números de OP.GG, sin ver la repetición.</p>
+</div></section>
+</main>
+<dialog id="login" aria-labelledby="lt"><form method="dialog" id="lform"><h3 id="lt">Entrar al equipo</h3><p class="note" style="margin:6px 0 14px">Ver la página no pide nada. El código es solo para guardar drafts, listas y baneos para todos.</p>
+<label>¿Quién eres?<select id="l-j"></select></label><label style="margin-top:12px">Código del equipo<input id="l-c" type="password" autocomplete="off" maxlength="40"></label><p id="lerr" role="alert"></p>
+<div class="row"><button class="main" id="lok" value="ok">Entrar</button><button type="button" id="lno">Ahora no</button></div></form></dialog>
+<datalist id="champs"></datalist>
+<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p></div></footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+ "name": "Centro de Flex LAN",
+ "short_name": "Flex LAN",
+ "lang": "es",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#060a1b",
+ "theme_color": "#060a1b",
+ "icons": [
+  {
+   "src": "img/icono.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
