@@ -106,3 +106,4 @@ ch-pic.no{background:#141c44;border:1px dashed #56639c}
 dialog{border:1px solid var(--gold);border-radius:14px;background:var(--deep);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#03061299}#lerr{color:var(--red);min-height:24px;margin:8px 0;font-size:15px}
 @media(min-width:980px){.foe{grid-template-columns:minmax(0,230px) minmax(0,1fr) auto}}
 @media(max-width:700px){#team{margin-inline-start:auto}#bar nav{order:3}}
+@media(max-width:700px){#bar .in{column-gap:10px}#bar .in>a:first-child{font-size:15px;gap:8px}#team{padding:7px 10px;font-size:13px;min-height:40px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}}
