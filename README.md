@@ -5,10 +5,13 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 - `index.html`, `css/`, `js/`: la página, sin compilación.
 - `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
 - `datos/datos.json`: números de OP.GG y tier list de U.GG. Se renueva a diario. Los roles de cada campeón salen de ese tier list (más la lista de OP.GG en `js/app.js`).
+- `datos/partidas.json` y `datos/builds.json`: copia de respaldo. Lo más nuevo está en la rama `datos`, que renueva sola `.github/workflows/datos.yml` (partidas cada 30 minutos, builds cada día).
 - `herramientas/`: lectores que se ejecutan en el navegador (`leer-*.js`), receptor local (`recibir.mjs`) y unión de datos (`aplicar.mjs`).
 - `js/config.js`: datos públicos del proyecto de Firebase donde se guardan drafts, listas y baneos.
 
 Página de fans, sin relación con Riot Games. Fotos: Data Dragon.
+
+Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
 

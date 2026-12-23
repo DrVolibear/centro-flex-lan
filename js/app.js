@@ -1,12 +1,12 @@
-import {conectar} from './base.js?v=20261222g';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222g';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222g';
+import {conectar} from './base.js?v=20261222h';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222h';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222h';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222g';
-import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222g';
-import {CUENTAS,TOPE,texto,indice,partida,abrir,esEquipo,aDetalle} from './partidas.js?v=20261222g';
+import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222h';
+import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222h';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,esEquipo,aDetalle} from './partidas.js?v=20261222h';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -387,7 +387,7 @@ let hi={p:'',q:'',n:20,ab:0},hiCarga=false,hiViaje=null,hiProg=false,hiPub=0;
 const vale=x=>!x.r&&x.d>=300,hace=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':m<1440*7?'hace '+Math.round(m/1440)+(Math.round(m/1440)===1?' día':' días'):fdia.format(t)},dur=d=>Math.floor(d/60)+':'+String(d%60).padStart(2,'0');
 function ponPG(g){for(const[at,x]of Object.entries(g||{}))try{abrir(at,x);PG[at]=x}catch(e){console.error('partida',at,e)}PX=Object.entries(PG).map(([at,x])=>abrir(at,x)).filter(x=>x.nos.p.length===5&&x.riv.p.length===5).sort((a,b)=>b.id-a.id)}
 /* lo publicado se comparte con todos; lo leído con «Conectar LoL» se guarda en este navegador hasta que se publique */
-async function cargaPG(){const r=await fetch('datos/partidas.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(r.status);const j=await r.json();hiPub=j.at;const mias=load('flex-pg',{}),solo=Object.fromEntries(Object.entries(mias&&typeof mias==='object'?mias:{}).filter(([k])=>!j.g[k]&&Date.now()-k<14*864e5));keep('flex-pg',solo);ponPG({...solo,...j.g})}
+async function cargaPG(){const j=await leerVivo('partidas.json',j=>j?.g&&Object.keys(j.g).length>50);hiPub=j.at;const mias=load('flex-pg',{}),solo=Object.fromEntries(Object.entries(mias&&typeof mias==='object'?mias:{}).filter(([k])=>!j.g[k]&&Date.now()-k<14*864e5));keep('flex-pg',solo);ponPG({...solo,...j.g})}
 /* un enlace a una partida baja hasta su review, también si el historial carga después */
 let rvTap=false,rvVa=false;
 const irRev=()=>{if(!location.hash.startsWith('#review/'))return;rvVa=!hiCarga;$('revd').scrollIntoView()};
@@ -431,7 +431,7 @@ async function traePG(solo){if(hiVa)return;hiVa=true;const b=$('hiGo'),di=(t,h='
   pintaPG()
  }catch(e){console.error(e);if(!solo)di('No se pudo cargar. Revisen su internet y prueben otra vez.')}
  b.disabled=false;b.textContent='Cargar partidas recientes';hiVa=false}
-setInterval(()=>{if(!document.hidden&&!$('v-review').hidden&&hiProg)traePG(true)},3e5);
+setInterval(()=>{if(document.hidden||$('v-review').hidden)return;if(hiProg)traePG(true);else if(hiCarga&&!hiVa){const n=PX[0]?.id;cargaPG().then(()=>{if(PX[0]?.id!==n){pintaPG();$('hiM').textContent='Llegaron partidas nuevas.'}},()=>{})}},3e5);
 
 /* ---------- composiciones que ya ganaron y drafts posibles ---------- */
 let cjD=[];

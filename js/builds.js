@@ -1,8 +1,9 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
+import {leerVivo} from './partidas.js?v=20261222h';
 let datos = null, viaje = null;
 export const listo = () => datos;
 export function cargar() {
-  return viaje ||= fetch('datos/builds.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => datos = j).catch(e => { viaje = null; throw e; });
+  return viaje ||= leerVivo('builds.json', j => j?.v && j.b?.length === 5 && Object.keys(j.obj || {}).length > 50).then(j => datos = j).catch(e => { viaje = null; throw e; });
 }
 export const RANGO = {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', all: 'todos los rangos'};
 // objetos que no se pueden tener juntos o que cumplen lo mismo

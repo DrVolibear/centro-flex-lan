@@ -1,0 +1,54 @@
+# Lee OP.GG y guarda los resultados en la rama «datos» (un solo commit que se reemplaza, para que el repositorio no crezca).
+# No toca main ni gh-pages. La página lee esa rama y, si no responde, usa la copia de datos/.
+name: Datos de OP.GG
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # partidas, cada 30 minutos
+    - cron: '20 9 * * *'     # builds, una vez al día
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-builds.mjs', 'js/partidas.js', 'datos/partidas.json']
+permissions:
+  contents: write
+concurrency:
+  group: datos
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - name: Recuperar lo guardado
+        run: |
+          mkdir -p ../antes ../nuevo
+          if git fetch -q --depth 1 origin datos; then
+            for f in partidas builds; do git show FETCH_HEAD:$f.json > ../antes/$f.json || rm -f ../antes/$f.json; done
+          fi
+      - name: Leer partidas
+        run: PREVIAS=../antes/partidas.json node herramientas/leer-partidas.mjs
+      - name: Leer builds
+        if: github.event.schedule == '20 9 * * *' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: node herramientas/leer-builds.mjs && cp datos/builds.json ../nuevo/builds.json
+      - name: Guardar si hay algo nuevo
+        run: |
+          cp datos/partidas.json ../nuevo/partidas.json
+          [ -f ../nuevo/builds.json ] || cp ../antes/builds.json ../nuevo/ 2>/dev/null || cp datos/builds.json ../nuevo/
+          node -e "
+            const fs=require('fs'),lee=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}};
+            const a=lee('../antes/partidas.json'),n=lee('../nuevo/partidas.json'),x=lee('../antes/builds.json'),y=lee('../nuevo/builds.json');
+            if(!n||!Object.keys(n.g).length||!y||y.b.length!==5){console.error('datos incompletos: no se guarda nada');process.exit(1)}
+            const igual=a&&x&&JSON.stringify(Object.keys(a.g).sort())===JSON.stringify(Object.keys(n.g).sort())&&x.at===y.at;
+            fs.appendFileSync(process.env.GITHUB_ENV,'CAMBIO='+(igual?'no':'si')+'\n');console.log(igual?'Sin partidas nuevas':'Hay datos nuevos')"
+          . "$GITHUB_ENV"
+          [ "$CAMBIO" = si ] || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q --orphan datos-nuevo
+          git rm -rfq --cached .
+          B=$(git hash-object -w ../nuevo/builds.json); P=$(git hash-object -w ../nuevo/partidas.json)
+          git update-index --add --cacheinfo 100644,$B,builds.json --cacheinfo 100644,$P,partidas.json
+          git commit -qm "Datos de OP.GG"
+          git push -qf origin HEAD:refs/heads/datos

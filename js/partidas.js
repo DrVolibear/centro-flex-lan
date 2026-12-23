@@ -1,4 +1,10 @@
 // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
+// rama «datos» del repositorio: la renueva sola la tarea .github/workflows/datos.yml
+export const VIVO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
+export async function leerVivo(archivo, sirve) {
+  try { const r = await fetch(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
+  catch { const r = await fetch('datos/' + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }
+}
 export const CUENTAS = [['W', 'WeedmanCR', '4545'], ['T', 'THE C A N C E R', 'seak'], ['T', 'Duck Chuzz', 'PATOS'], ['K', 'FL Kervö', 'FEAR'], ['I', 'FL Îtry', 'FEAR'], ['R', 'Ruî', 'sago'], ['M', 'Maximus', '2304']];
 export const TOPE = 40; // partidas que se guardan por jugador
 const QUIEN = Object.fromEntries(CUENTAS.map(([p, n, t]) => [n + '#' + t, p]));

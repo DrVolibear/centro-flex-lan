@@ -4,6 +4,8 @@ import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {CUENTAS, pideLista, pideDetalle, texto, indice, partida, recortar} from '../js/partidas.js';
 const destino = fileURLToPath(new URL('../datos/partidas.json', import.meta.url)), G = existsSync(destino) ? JSON.parse(readFileSync(destino, 'utf8')).g : {}, fallas = [];
+// PREVIAS: otro archivo igual con partidas ya leídas (lo usa la tarea de GitHub), para no pedirlas de nuevo
+if (process.env.PREVIAS && existsSync(process.env.PREVIAS)) try { Object.assign(G, {...JSON.parse(readFileSync(process.env.PREVIAS, 'utf8')).g, ...G}); } catch (e) { fallas.push('previas: ' + e.message); }
 async function pedir([name, args]) {
   for (let n = 0; ; n++) try {
     const r = await fetch('https://mcp-api.op.gg/mcp', {method: 'POST', signal: AbortSignal.timeout(25e3), headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}})});
