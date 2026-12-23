@@ -7,8 +7,9 @@
 <meta name="description" content="Drafts, campeones y análisis de un equipo de Flex de League of Legends en LAN.">
 <meta property="og:type" content="website"><meta property="og:title" content="Centro de Flex LAN"><meta property="og:description" content="Drafts del equipo, los mejores campeones de cada uno y qué mejorar."><meta property="og:image" content="https://drvolibear.github.io/centro-flex-lan/img/portada.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://drvolibear.github.io/centro-flex-lan/">
 <title>Centro de Flex LAN</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261222c">
+<link rel="stylesheet" href="css/estilo.css?v=20261222d">
 </head>
 <body>
 <header id="bar"><div class="in">
@@ -41,7 +42,7 @@
 
 <main id="v-draft" hidden>
 <section class="band top"><div class="in">
-<div class="row jump" role="group" aria-label="Ir a"><button type="button" data-to="arm">Armar y rival</button><button type="button" data-to="ban">Baneos</button></div><p class="q" id="q1">¿Quién descansa?</p>
+<div class="row jump" role="group" aria-label="Ir a"><button type="button" data-to="arm">Armar</button><button type="button" data-to="foeb">Rival y qué elegir</button><button type="button" data-to="ban">Baneos</button></div><p class="q" id="q1">¿Quién descansa?</p>
 <div class="row" id="who" role="group" aria-labelledby="q1"></div>
 <div id="board">
 <div id="map">
@@ -81,7 +82,8 @@
 <label>Al inicio<textarea id="f-0" rows="2" maxlength="260"></textarea></label><label>A mitad<textarea id="f-1" rows="2" maxlength="260"></textarea></label><label>En pelea<textarea id="f-2" rows="2" maxlength="260"></textarea></label>
 <div class="row"><button id="savenew" class="main">Guardar como nueva</button><button id="save">Guardar cambios</button><button id="del">Eliminar</button></div>
 </div></details>
-<div class="foe"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Toquen un rol y elijan en la lista de campeones. La nota se ajusta sola.</p></div><div id="foes"></div><button id="foeclr">Limpiar rival</button></div>
+<div class="foe" id="foeb"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Escriban cada campeón conforme salga: se acomoda solo en su línea.</p></div><div id="foes"></div><button id="foeclr">Limpiar rival</button><div id="eab"><input id="ea" type="search" autocomplete="off" placeholder="Agregar campeón" aria-label="Agregar campeón al rival o a los baneados"><div id="eak" role="group" aria-label="Agregar como"><button type="button" data-ek="foe">Rival</button><button type="button" data-ek="out">Baneado</button></div><button type="button" id="live">Empezar draft en vivo</button></div><div id="eam"></div><div id="outs"></div></div>
+<div id="pkb" class="card"><h3>Qué elegir ahora</h3><p id="pkh" role="status"></p><p class="note" id="pkn" style="margin:2px 0 0"></p><ul id="pkc"></ul><div id="pkt" role="group" aria-label="Rol"></div><h4 id="pkw"></h4><div id="pkl"></div><p class="note" style="margin:14px 0 0">Los puntos van de 1 a 99 y suman sus récords en SoloQ, Flex y juntos, el parche de U.GG, el rival directo, la composición rival y lo que falta en su equipo. Son una guía, no la probabilidad de ganar.</p></div>
 <h3 class="sub">Los mejores de cada jugador</h3><p id="t3note"></p><div id="top3"></div>
 <h3 class="sub" id="gtitle"></h3><p id="gnote">El número es el récord total de quien juega ese rol. Azul: le va bien. Rojo: le va mal.</p>
 <div id="pools" style="margin-top:14px"></div>
@@ -150,8 +152,8 @@
 <label>¿Quién eres?<select id="l-j"></select></label><label style="margin-top:12px">Código del equipo<input id="l-c" type="password" autocomplete="off" maxlength="40"></label><p id="lerr" role="alert"></p>
 <div class="row"><button class="main" id="lok" value="ok">Entrar</button><button type="button" id="lno">Ahora no</button></div></form></dialog>
 <datalist id="champs"></datalist>
-<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p></div></footer>
+<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/app.js?v=20261222c"></script>
+<script type="module" src="js/app.js?v=20261222d"></script>
 </body>
 </html>

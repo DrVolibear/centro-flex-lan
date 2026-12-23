@@ -1,5 +1,9 @@
-import {conectar} from './base.js?v=20261222c';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222c';
+import {conectar} from './base.js?v=20261222d';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222d';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222d';
+/* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
+const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
+if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -90,7 +94,7 @@ const bestJ=p=>rank(Object.entries(juntos().c).filter(([k,x])=>k[0]===p&&x[0]+x[
 /* roles: un campeón va en una línea si U.GG o OP.GG lo tienen ahí este parche; U.GG se renueva cada día */
 let RL=null;
 const roles=()=>{if(RL)return RL;const u=lineas(D.tier.actual),n={},t={};for(let r=0;r<5;r++)(u[r]||[]).forEach(x=>{(n[x.c]??=[0,0,0,0,0])[r]=x.n;t[x.c]=(t[x.c]||0)+x.n});
- return RL=Object.fromEntries(ALL.map(c=>{const in_=[0,1,2,3,4].filter(r=>ROL[r].includes(c)||n[c]?.[r]),sh=r=>n[c]?n[c][r]/t[c]:ROL[r].includes(c)?1/in_.length:0,o=[...in_].sort((x,y)=>sh(y)-sh(x));return[c,{all:in_,main:o.filter((r,i)=>!i||sh(r)>=.2)}]}))};
+ return RL=Object.fromEntries(ALL.map(c=>{const in_=[0,1,2,3,4].filter(r=>ROL[r].includes(c)||n[c]?.[r]),sh=r=>n[c]?n[c][r]/t[c]:ROL[r].includes(c)?1/in_.length:0,o=[...in_].sort((x,y)=>sh(y)-sh(x));return[c,{all:in_,main:o.filter((r,i)=>!i||sh(r)>=.2),sh:[0,1,2,3,4].map(r=>in_.includes(r)?sh(r):0)}]}))};
 const usual=(r,c)=>!!roles()[c]?.all.includes(r),prime=(r,c)=>!!roles()[c]?.main.includes(r),goes=c=>(roles()[c]?.main||[]).map(low).join(' o ');
 const share=(p,r)=>solo(p).ac[0]?.rs[r]||0;
 function roleOf(p,c){const o=solo(p),n=[0,0,0,0,0],m=roles()[c]?.main||[];let t=0;o.g.forEach(g=>{if(g.c===c&&usual(g.r,c)){n[g.r]++;t++}});if(t>1)return n.indexOf(Math.max(...n));
@@ -206,12 +210,12 @@ function draw(){
  $('check').innerHTML=j.bad.map(x=>`<li class="bad">${esc(x)}</li>`).join('')+j.good.map(x=>`<li>${esc(x)}</li>`).join('');
  const st=t?t.slice(2):c?.st||[];$('steps').innerHTML=['Al inicio','A mitad','En pelea'].map((h,i)=>st[i]?`<li><b>${h}</b><span>${esc(st[i])}</span></li>`:'').join('');
  $('toks').innerHTML=s.pick.map((x,r)=>`<div class="tok${x?'':' no'}" style="left:${XY[r][0]}%;top:${XY[r][1]}%">${pic(x,40)}<b>${esc(x)||'Sin elegir'}</b><span>${P[s.pl[r]]}</span></div>`).join('');
- $('slots').innerHTML=R.map((n,r)=>{const p=s.pl[r],c=s.pick[r];return '<div class="slot'+(r===act?' on':'')+'"><button type="button" id="sl-'+r+'" data-slot="'+r+'" aria-pressed="'+(r===act)+'">'+pic(c,56)+'<span><small>'+n+'</small><b>'+(esc(c)||'Elegir')+(c&&TI2(r,c)?' '+tb(TI2(r,c).t):'')+'</b><small>'+(c?recTxt(p,c).replace(/-/g,'‑').replace(/(SoloQ|Flex) /g,'$1 '):'Toca para elegir')+'</small></span></button><select id="pl-'+r+'" data-pl="'+r+'" aria-label="Jugador de '+n+'">'+IDS.map(q=>'<option value="'+q+'"'+(q===p?' selected':'')+'>'+P[q]+'</option>').join('')+'</select></div>'}).join('');
+ $('slots').innerHTML=R.map((n,r)=>{const p=s.pl[r],c=s.pick[r];return '<div class="slot'+(r===act?' on':'')+'"><button type="button" id="sl-'+r+'" data-slot="'+r+'" aria-pressed="'+(r===act)+'">'+pic(c,56)+'<span><small>'+n+'</small><b>'+(esc(c)||'Elegir')+(c&&TI2(r,c)?' '+tb(TI2(r,c).t):'')+'</b><small>'+(c?recTxt(p,c).replace(/-/g,'‑').replace(/(SoloQ|Flex) /g,'$1 '):'Toca para elegir')+'</small></span></button><select id="pl-'+r+'" data-pl="'+r+'" aria-label="Jugador de '+n+'">'+IDS.map(q=>'<option value="'+q+'"'+(q===p?' selected':'')+'>'+P[q]+'</option>').join('')+'</select>'+(c?'<button type="button" class="sx" id="sx-'+r+'" data-sx="'+r+'" aria-label="Quitar '+esc(c)+' de '+low(r)+'">Quitar</button>':'')+'</div>'}).join('');
  {const v=s.pick.filter(c=>!c).length;$('num2').textContent=v?'Falta'+(v>1?'n ':' ')+v:'Nota '+de(j.n);if(v){$('num').textContent='–';$('score').className='';$('verd').textContent='Falta elegir: '+R.filter((_,i)=>!s.pick[i]).map(x=>x==='ADC'?x:x.toLowerCase()).join(', ')+'.';$('check').innerHTML=''}}
  {const r=act,p=s.pl[r],l=poolOf(p,r),c0=s.pick[r],li=[...new Set([...l,...extra(p,r)])];
-  $('pools').innerHTML='<div class="pool"><div><b>Lista de '+P[p]+'</b><br><span class="note">Borde morado: le va bien, pero no está en la lista.</span></div><div class="row">'+li.map((x,i)=>{const o=s.out.includes(x);return btn('id="p-'+r+'-'+i+'" data-r="'+r+'" data-c="'+esc(x)+'"',c0===x,pic(x,40)+'<span>'+esc(x)+'<small>'+(o?'No disponible':recTxt(p,x))+'</small></span>',o?'out':l.includes(x)?'':'sq')}).join('')+(c0&&!usual(r,c0)?'<span class="note">'+esc(c0)+' va de '+goes(c0)+'.</span>':c0&&!l.includes(c0)?'<button type="button" id="addl" class="main" style="padding-left:12px">Agregar '+esc(c0)+' a su lista</button>':'')+'</div></div>'+answers(p,r)}
- $('foes').innerHTML=R.map((n,r)=>{const c=s.en[r],u=c&&duel(s.pl[r],r,c);return '<button type="button" id="fo-'+r+'" data-foe="'+r+'" aria-pressed="'+(mode==='foe'&&r===eact)+'">'+pic(c,48)+'<small>'+n+'</small><span>'+(esc(c)||'Elegir')+'</span>'+(u?'<small>'+P[s.pl[r]]+' '+u.w+'\u2011'+u.l+'</small>':'')+'</button>'}).join('');$('foeclr').disabled=!s.en.some(Boolean);
- drawEd();drawGrid();drawTop();
+  $('pools').innerHTML='<div class="pool"><div><b>Lista de '+P[p]+'</b><br><span class="note">La × lo quita de la lista. Borde morado: le va bien, pero no está en la lista.</span></div><div class="row">'+li.map((x,i)=>{const o=s.out.includes(x);const h=btn('id="p-'+r+'-'+i+'" data-r="'+r+'" data-c="'+esc(x)+'"',c0===x,pic(x,40)+'<span>'+esc(x)+'<small>'+(o?'No disponible':recTxt(p,x))+'</small></span>',o?'out':l.includes(x)?'':'sq');return l.includes(x)?'<span class="lc">'+h+'<button type="button" class="lx" id="lx-'+i+'" data-lx="'+p+r+'" data-c="'+esc(x)+'" aria-label="Quitar '+esc(x)+' de la lista de '+P[p]+'" title="Quitar de la lista">×</button></span>':h}).join('')+(lastLx?.k===p+r?'<button type="button" id="lxu" style="padding-left:12px">Deshacer: volver a poner a '+esc(lastLx.c)+'</button>':'')+(c0&&!usual(r,c0)?'<span class="note">'+esc(c0)+' va de '+goes(c0)+'.</span>':c0&&!l.includes(c0)?'<button type="button" id="addl" class="main" style="padding-left:12px">Agregar '+esc(c0)+' a su lista</button>':'')+'</div></div>'+answers(p,r)}
+ $('foes').innerHTML=R.map((n,r)=>{const c=s.en[r],u=c&&duel(s.pl[r],r,c);return '<button type="button" id="fo-'+r+'" data-foe="'+r+'" aria-pressed="'+(mode==='foe'&&r===eact)+'">'+pic(c,48)+'<small>'+n+'</small><span>'+(esc(c)||'Elegir')+'</span>'+(u?'<small>'+P[s.pl[r]]+' '+u.w+'\u2011'+u.l+'</small>':'')+'</button>'}).join('');$('foes').innerHTML=[...$('foes').children].map((b,r)=>'<div>'+b.outerHTML+(s.en[r]?'<button type="button" class="fx" id="fx-'+r+'" data-fx="'+r+'" aria-label="Quitar '+esc(s.en[r])+' del rival">Quitar</button>':'')+'</div>').join('');$('foeclr').disabled=!s.en.some(Boolean);
+ drawEd();drawPk();drawGrid();drawTop();
  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
  $('save').disabled=!c;$('del').disabled=!c;
  const bans=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));
@@ -383,6 +387,34 @@ function answers(p,r){const e=s.en[r],x=e&&TI2(r,e);if(!x)return'';const l=x.g.f
  return '<div class="pool"><div><b>Contra '+esc(e)+'</b><br><span class="note">Los que más le ganan según U.GG.</span></div><div class="row">'+l.map((c,i)=>btn('id="an-'+r+'-'+i+'" data-r="'+r+'" data-c="'+esc(c)+'"',s.pick[r]===c,pic(c,40)+'<span>'+esc(c)+'<small>'+recTxt(p,c)+'</small></span>',poolOf(p,r).includes(c)?'':'sq')).join('')+'</div></div>'}
 const lineup=pl=>{const g=M.filter(m=>m.t.every((x,r)=>x.p===pl[r]));return g.length?'. Con estos roles van '+wl(g):''};
 
+/* ---------- qué elegir ahora: se recalcula con cada campeón rival, baneo o pick ---------- */
+let lastLx=null;const TG={FRONT,INIT,HOOK,DIVE,STILL,phys,mag};let ek='foe';
+function picksFor(p,r){rec(p,'');const no=c=>s.out.includes(c)||s.en.includes(c)||s.pick.some((x,i)=>x===c&&i!==r),lista=poolOf(p,r);
+ const own=Object.keys(RC[p]).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3&&(prime(r,c)||roleOf(p,c)===r)),l=[...new Set([...lista,...own,...avail(p,r),...(s.pick[r]?[s.pick[r]]:[])])].filter(c=>!no(c));
+ const pf=perfil(s.en,TG),e=s.en[r],J=juntos(),busy=c=>s.out.includes(c)||s.en.includes(c)||s.pick.includes(c);
+ return l.map(c=>{const x=split(p,c),t=TI2(r,c);return{...puntuar({c,r,solo:x.s,flex:x.f,jun:J.c[p+c],tier:t,pts:t?PTS[t.t]:0,rival:e,rivalTier:e&&TI2(r,e),duelo:e&&duel(p,r,e),libres:e||!t?[]:t.g.filter(k=>!busy(k)&&(TI2(r,k)?.p||0)>=2),
+  otros:s.pick.map((k,i)=>i===r?'':k),parejas:s.pick.filter((k,i)=>{if(!k||i===r)return false;const q=s.pl[i],[a,b]=IDS.indexOf(p)<IDS.indexOf(q)?[[p,c],[q,k]]:[[q,k],[p,c]],y=J.d[[...a,...b].join('|')];return y&&y[0]>=2&&y[0]>y[1]}),p:pf,T:TG,nombre:P[p],linea:low(r)}),t}}).sort((a,b)=>b.bruto-a.bruto)}
+function drawPk(){
+ const all=[...s.pl].map((p,r)=>picksFor(p,r)),r=act,p=s.pl[r],hay=s.en.filter(Boolean).length,falta=[0,1,2,3,4].filter(i=>!s.pick[i]),top=(i,k=0)=>all[i][k];
+ let h='';if(falta.length){const o=falta.filter(i=>top(i)).map(i=>({i,x:top(i),u:top(i).bruto+Math.min(12,top(i).bruto-(top(i,1)?.bruto??top(i).bruto-12))})).sort((a,b)=>b.u-a.u)[0];if(o)h='Siguiente pick recomendado: '+o.x.c+' para '+P[s.pl[o.i]]+' en '+low(o.i)+'.'}
+ else{const o=all.map((l,i)=>{const a=l.find(x=>x.c===s.pick[i]);return a&&l[0]&&{i,d:l[0].bruto-a.bruto,x:l[0]}}).filter(Boolean).sort((a,b)=>b.d-a.d)[0];h=o&&o.d>=8?'El cambio que más ayuda: '+o.x.c+' por '+s.pick[o.i]+' en '+low(o.i)+'.':'Con lo que juegan, este draft ya está bien elegido'+(hay?' contra ese rival.':'.')}
+ $('pkh').textContent=h;$('pkn').textContent=hay?'Calculado contra '+hay+' de 5 rivales. Cambia con cada campeón que agreguen.':'Agreguen al rival arriba y las opciones se ajustan solas. Por ahora cuentan sus récords y el parche.';
+ $('pkt').innerHTML=R.map((n,i)=>{const c=s.pick[i],a=c?all[i].find(x=>x.c===c):top(i);return btn('id="pt-'+i+'" data-slot="'+i+'"',i===r,pic(a?.c||'',36)+'<span>'+n+'<small>'+(c?'Elegido':'Mejor')+(a?': '+a.v:'')+'</small></span>',c?'':'ab')}).join('');
+ const cs=consejos(perfil(s.en,TG));$('pkc').innerHTML=cs.map(t=>'<li>'+esc(t)+'</li>').join('');$('pkc').hidden=!cs.length;
+ $('pkw').textContent=R[r]+' para '+P[p]+(s.en[r]?', contra '+s.en[r]:'');
+ const l=all[r].slice(0,6);if(s.pick[r]&&!l.some(x=>x.c===s.pick[r])){const a=all[r].find(x=>x.c===s.pick[r]);if(a)l[5]=a}
+ $('pkl').innerHTML=l.map((x,i)=>{const on=s.pick[r]===x.c;return '<button type="button" class="pk" id="pk-'+r+'-'+i+'" data-pk="'+r+'" data-c="'+esc(x.c)+'" aria-pressed="'+on+'"><span class="ph">'+pic(x.c,52)+'<span><b>'+esc(x.c)+' '+(x.t?tb(x.t.t):'')+'</b><small>'+esc(recTxt(p,x.c))+'</small></span><b class="pv">'+x.v+'</b></span><span class="pr">'+x.pro.slice(0,3).map(t=>'<span class="ok">'+esc(t)+'</span>').join('')+x.con.slice(0,2).map(t=>'<span class="no">'+esc(t)+'</span>').join('')+'</span><small class="pe">'+(on?'Elegido. Tocar para quitar':'Tocar para elegir')+'</small></button>'}).join('')||'<p class="note">No quedan campeones disponibles para este rol.</p>';
+ $('outs').innerHTML=s.out.length?'<span>Baneados o tomados:</span>'+s.out.map((c,i)=>'<button type="button" id="ox-'+i+'" data-ox="'+esc(c)+'" aria-label="Quitar '+esc(c)+' de los baneados">'+pic(c,28)+esc(c)+' ×</button>').join(''):'';
+ document.querySelectorAll('#eak button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ek===ek));drawEa()}
+const eaList=()=>{const q=norm($('ea').value);if(!q)return[];const n=c=>norm(c),ok=ALL.filter(c=>n(c).includes(q)||(ALIAS[c]||'').includes(q));return ok.sort((a,b)=>n(b).startsWith(q)-n(a).startsWith(q)).slice(0,6)};
+const eaOff=c=>s.en.includes(c)||s.out.includes(c);
+function drawEa(){$('eam').innerHTML=eaList().map((c,i)=>'<button type="button" id="em-'+i+'" data-ea="'+esc(c)+'"'+(eaOff(c)?' disabled':'')+'>'+pic(c,40)+esc(c)+(eaOff(c)?'<small>Ya está</small>':'')+'</button>').join('')||($('ea').value?'<span class="note">Ningún campeón coincide.</span>':'')}
+function addEa(c){if(eaOff(c))return;const o=s.pick.indexOf(c);let t='';if(o>=0){s.pick[o]='';act=o;t=' Era nuestro '+low(o)+': hay que elegir otro.'}
+ if(ek==='out'){s.out.push(c);t=c+' baneado.'+t}
+ else if(s.en.every(Boolean))t='El rival ya tiene cinco. Quiten uno primero.';
+ else{const was=[...s.en];s.en=repartir(s.en,c,(k,r)=>roles()[k]?.sh[r]||0);const r=s.en.indexOf(c),mv=was.map((k,i)=>k&&s.en[i]!==k?k+' pasa a '+low(s.en.indexOf(k)):'').filter(Boolean);if(o<0&&!s.pick[r])act=r;eact=Math.max(0,s.en.indexOf(''));t=c+' va de '+low(r)+' en el rival'+(mv.length?'; '+mv.join(', '):'')+'.'+t}
+ $('ea').value='';say(t)}
+
 /* ---------- inicio: antes de jugar ---------- */
 let hoy=load('flex-hoy',null);
 const goal=(j,r)=>!j?'Todavía sin partidas en equipo para ponerle una meta.':j.k==='mu'?'Morir 5 veces o menos. Viene en '+de(j.d)+' por partida.':j.k==='cs'&&r!==4?'Llegar a '+de(j.meta)+' CS por minuto. Viene en '+de(j.cs)+'.':r===4||j.cs===null?'Mantener la visión y no pasar de 4 muertes. Viene en '+de(j.d)+'.':'Mantener sus '+de(j.cs)+' CS por minuto y convertir la ventaja en torres.';
@@ -454,6 +486,15 @@ document.addEventListener('click',async e=>{
  else if(d.g){gf=d.g;$('grid').scrollTop=0}
  else if(d.slot){act=+d.slot;if(mode==='foe')mode='pick'}
  else if(d.foe){eact=+d.foe;mode='foe';$('gtitle').scrollIntoView()}
+ else if(d.sx||(d.pk&&s.pick[+d.pk]===d.c)){const r=+(d.sx??d.pk),c=s.pick[r];s.pick[r]='';act=r;mode='pick';say(c+' salió de '+low(r)+'.')}
+ else if(d.lx){const p=d.lx[0],r=+d.lx[1],l=poolOf(p,r);b.disabled=true;await put('pools',d.lx,{c:l.filter(x=>x!==d.c)});lastLx={k:d.lx,c:d.c,l};drawP();say(d.c+' salió de la lista de '+P[p]+' en '+low(r)+'. '+$('msg').textContent)}
+ else if(id==='lxu'&&lastLx){const x=lastLx;b.disabled=true;await put('pools',x.k,{c:x.l});lastLx=null;drawP();say(x.c+' volvió a la lista. '+$('msg').textContent)}
+ else if(d.pk){mode='pick';place(+d.pk,d.c)}
+ else if(d.ea){addEa(d.ea);draw();$('ea').focus({preventScroll:true});return}
+ else if(d.ek){ek=d.ek}
+ else if(d.fx){const c=s.en[+d.fx];s.en[+d.fx]='';say(c+' salió del draft rival.')}
+ else if(d.ox)s.out=s.out.filter(x=>x!==d.ox);
+ else if(id==='live'){const c=editing();if(c){say('Están editando «'+c.n+'». Guárdenlo o toquen «Cancelar» antes de empezar.');return}s.pick=['','','','',''];s.en=['','','','',''];s.out=[];s.id='';s.txt=['Draft en vivo','Elegido según el rival.','','',''];act=0;eact=0;ek='foe';mode='pick';fields();draw();say('Draft vacío. Agreguen baneos y rivales conforme salgan.');$('ea').focus({preventScroll:true});return}
  else if(id==='foeclr'){s.en=['','','','',''];eact=0}
  else if(d.put){if(s.en.includes(d.ch)){say(d.ch+' lo tiene el rival.');return}const k=s.pl.indexOf(d.put);if(!usual(k,d.ch)){say(d.ch+' va de '+goes(d.ch)+', no de '+low(k)+'. Cambien a '+P[d.put]+' de rol para usarlo.');return}if(mode==='foe')mode='pick';place(k,d.ch)}
  else if(d.duo){const[p,c,q,x]=L(d.duo);place(s.pl.indexOf(p),c);place(s.pl.indexOf(q),x)}
@@ -465,6 +506,7 @@ document.addEventListener('click',async e=>{
  else if(d.r){const r=+d.r,c=d.c,p=s.pl[r];if(mode==='pick'&&s.en.includes(c)){say(c+' lo tiene el rival. Quítenlo del draft rival si se equivocaron.');return}
   if(mode==='out'){if(s.out.includes(c)){s.out=s.out.filter(x=>x!==c);if(!s.pick[r])s.pick[r]=c}else{s.out.push(c);s.pick=s.pick.map((x,i)=>x===c?free(s.pl[i],i):x)}}
   else if(mode==='del'){if(!poolOf(p,r).includes(c)){say(c+' no está en la lista de '+P[p]+'.');return}await put('pools',p+r,{c:poolOf(p,r).filter(x=>x!==c)});if(s.pick[r]===c)s.pick[r]=free(p,r)}
+  else if(s.pick[r]===c){s.pick[r]='';act=r;say(c+' salió de '+low(r)+'.')}
   else place(r,c)}
  else if(d.bx){const l=(get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}))).filter((_,i)=>i!==+d.bx);await put('config','bans',{l})}
  else if(d.sb){const l=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));await put('config','bans',{l:[...l.filter(x=>x.c!==d.sb),{c:d.sb,w:d.why}]})}
@@ -484,6 +526,8 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;s.pick[r]='';if(i>=0&&i!=r)s.pick[i]='';s.pick[r]=free(q,+r);if(i>=0&&i!=r)s.pick[i]=free(old,i);draw();$('pl-'+r).focus()});
 $('find').addEventListener('input',()=>{drawGrid();$('grid').scrollTop=0});
 $('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=shown()[0];if(c&&$('find').value){$('find').value='';if(mode==='foe')foePick(eact,c);else if(!s.en.includes(c)){mode='pick';place(act,c)}draw()}});
+$('ea').addEventListener('input',drawEa);
+$('ea').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=eaList().find(x=>!eaOff(x));if(c){addEa(c);draw()}});
 $('login').addEventListener('close',shut);$('login').addEventListener('cancel',e=>{e.preventDefault();shut()});
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const j=$('l-j').value,c=$('l-c').value.trim();if(!c){$('lerr').textContent='Escribe el código.';return}
  $('lok').disabled=true;$('lerr').textContent='';try{await base.entrar(c,j);keep('flex-yo',j);const n=await uploadLocal();teamBtn();shut();all();say('Entraste como '+P[j]+'.'+(n?' Se subieron '+n+' cambios que tenías en este navegador.':''))}
