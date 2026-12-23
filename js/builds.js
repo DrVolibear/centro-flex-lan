@@ -1,5 +1,5 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261222p';
+import {leerVivo} from './partidas.js?v=20261222q';
 let datos = null, viaje = null;
 export const listo = () => datos;
 export function cargar() {
