@@ -1,5 +1,5 @@
 // De dónde salen los puntos de cada nota. Puro, sin tocar la página.
-import {PESOS} from './pesos.js?v=20261222n';
+import {PESOS} from './pesos.js?v=20261222o';
 export const CLAVES = ['w', 'k', 'a', 'kp', 'd', 'dm', 'g'];
 const ROL = ['un top', 'un jungla', 'un mid', 'un ADC', 'un soporte'], de = (n, d = 1) => Number(n).toFixed(d).replace('.', ','), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
 /* y = jugador con k, d, a, kp (en %), dm; t = {w, mn: minutos, dm: daño del equipo, dg: oro sobre su rival} */
@@ -22,6 +22,12 @@ export function desglose(y, t) {
     {n: 'Daño', t: `Hizo el ${pc(f.dm)} del daño del equipo. Lo normal: ${pc(L.m.dm)}`, v: p('dm')},
     {n: 'Oro', t: Math.abs(t.dg) < 100 ? 'Igual que su rival de línea' : `${mil(Math.abs(t.dg))} ${t.dg > 0 ? 'más' : 'menos'} que su rival de línea`, v: p('g')}];
   const resto = y.s - filas.reduce((s, a) => s + a.v, 0);
-  return cuadrar([...filas, {n: 'Lo demás', t: 'Lo que OP.GG cuenta y estos datos no explican', v: resto}], y.s);
+  if (!t.nc) return cuadrar([...filas, {n: 'Lo demás', t: 'Lo que OP.GG cuenta y estos datos no explican', v: resto}], y.s);
+  return cuadrar(Math.abs(resto) > .15 ? [...filas, {n: 'Tope', t: 'La nota va de 0 a 10', v: resto}] : filas, y.s);
+}
+/* la misma suma, para partidas que no traen nota de OP.GG */
+export function calcular(y, t) {
+  const L = PESOS.l[y.r]; if (!L || !t.mn) return 0;
+  const f = medir(y, t); return Math.round(Math.max(.1, Math.min(10, CLAVES.reduce((s, k) => s + L.b[k] * (f[k] - L.m[k]), L.s))) * 100) / 100;
 }
 export const PRUEBA = {n: PESOS.n, cerca: PESOS.cerca};
