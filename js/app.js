@@ -1,22 +1,22 @@
-import {conectar} from './base.js?v=20261223k';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223k';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223k';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223k';
+import {conectar} from './base.js?v=20261223l';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223l';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223l';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223l';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261223k';
-import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223k';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea} from './lol.js?v=20261223k';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261223k';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223k';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223k';
-import {L,ALL,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223k';
-import {plDe} from './pl.js?v=20261223k';
-import {C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca} from './perfiles.js?v=20261223k';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223k';
-import {SERVIDOR} from './config.js?v=20261223k';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223k';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261223l';
+import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223l';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea} from './lol.js?v=20261223l';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261223l';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223l';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223l';
+import {L,ALL,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223l';
+import {plDe} from './pl.js?v=20261223l';
+import {C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca} from './perfiles.js?v=20261223l';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223l';
+import {SERVIDOR} from './config.js?v=20261223l';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223l';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -717,7 +717,7 @@ function paraLol(c,r,x,M,md,otro){const O=listo().obj,fin=finB(md.z),u=l=>[...ne
  const cons=[2003,2031,2055,3340,r===1||r===4?3364:3363,tg('h')>=2?2139:tg('f')>=2?2140:2138],sit=(M.length>1?M:modosB(x,otro)).filter(m=>m.k&&m.k!==md.k&&m.k!=='riv').map(m=>[m.n,m.d.filter(i=>m.z.por[i]||m.z.bota?.[0]===i||m.z.pronto.some(q=>q[0]===i&&q[1]))]),ini=[...(x.st?.[0]||[])];if(r===4&&!ini.some(i=>(O[i]?.[1]||0)>=300||i===3865))ini.unshift(3865);
  return{campeon:NUM[ALL.indexOf(c)],nombre:c+' '+(r===3?'ADC':R[r]),runas:x.ru?{a:x.ru[0],b:x.ru[2],p:[...x.ru[1],...x.ru[3],...x.ru[4]]}:null,hechizos:x.sp?.[0]||null,bloques:[['Para empezar',ini],['Primeras compras',md.z.pronto.map(q=>q[0])],['Build completa, en orden',fin],['Objetos alternativos',alt],...sit,['Pociones y visión',cons]].filter(b=>b[1].length).map(([t,i])=>({t,i}))}}
 async function ponerLol(n,que,pag){const m=()=>$('lolm'+n),pon=t=>{if(m())m().innerHTML=t};
- if(!PC){pon('<p>Esto funciona desde la app «Centro de Flex LAN» en la PC, con LoL abierto.</p>');return}
+ if(!PC){pon('<p>Esto funciona desde la app «Quinteto» en la PC, con LoL abierto.</p>');return}
  if(lolOc||!lolQ[n])return;lolOc=true;pon('<p>Poniéndola en LoL…</p>');
  const q=que==='todo'?['runas','hechizos','objetos']:[que],d=lolQ[n]();let j=null;try{j=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:pag?+pag:0})}catch{}lolOc=false;
  if(!j||j.estado==='sin-cliente'){pon('<p>'+(j?'Abran el cliente de League of Legends y vuelvan a tocar el botón.':'LoL no respondió. Vuelvan a intentarlo.')+'</p>');return}
@@ -848,7 +848,7 @@ const slug=()=>'c'+Date.now().toString(36);
 const V=['inicio','draft','vivo','builds','tier','historial','review','jugadores','partidas','pf'],DEPF=['yo','buscar','perfil','equipos','equipo','unirse','cuenta','llave'];
 /* seis apartados: Perfil, Equipos (el centro de equipos), Buscar, Builds, Tier list y Cuenta. Lo del equipo tiene su propio menú (#sub) */
 const MENU=v=>v==='pf'?{yo:0,perfil:2,buscar:2,cuenta:5}[location.hash.slice(1).split('/')[0]]??1:{builds:3,tier:4}[v]??1;
-PF.app=true;PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+c[2])===norm(j.n+j.t))?.[0];if(p&&j.reg==='la1'&&!yo)ponYo(p)};PF.mio=()=>{const c=CUENTAS.find(c=>c[0]===yo);return c?c[1]+'#'+c[2]:''};PF.grupo=()=>'<a class="card eqg" href="#jugadores">'+marca(5)+'<b>Centro de Flex LAN</b><small>'+IDS.length+' jugadores, con todo su historial</small></a>';
+PF.app=true;PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+c[2])===norm(j.n+j.t))?.[0];if(p&&j.reg==='la1'&&!yo)ponYo(p)};PF.mio=()=>{const c=CUENTAS.find(c=>c[0]===yo);return c?c[1]+'#'+c[2]:''};PF.grupo=()=>'<a class="card eqg" href="#jugadores">'+marca(5)+'<b>Flex LAN</b><small>'+IDS.length+' jugadores, con todo su historial</small></a>';
 const SHARE='#draft/';
 function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.length<4)return;cambiar(false);const by=t=>{const q=t.split('-').map(x=>ALL.find(c=>norm(c)===x)||'');return q.length===5?q:null},pk=by(a[2]),en=by(a[3]);
  if(pk&&en&&okPl(a[1])){const vis=new Set(),uno=c=>c&&!vis.has(c)?(vis.add(c),c):'';s={pl:a[1],pick:pk.map(uno),out:[],en:en.map(uno),id:'',txt:['Draft compartido','Abierto desde un enlace. Si les gusta, guárdenlo.','','','']};mode='pick';act=0;fields();draw()}history.replaceState(null,'','#draft')}

@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "Centro de Flex LAN",
- "short_name": "Flex LAN",
- "description": "Drafts, builds y partidas del equipo de Flex.",
+ "name": "Quinteto",
+ "short_name": "Quinteto",
+ "description": "Tu perfil, tus partidas y tu equipo de League of Legends.",
  "lang": "es",
  "start_url": "./",
  "scope": "./",

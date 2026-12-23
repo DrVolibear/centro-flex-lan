@@ -1,12 +1,12 @@
-# Centro de Flex LAN
+# Quinteto
 
-Página de un equipo de Flex de League of Legends: drafts, mejores campeones de cada jugador y análisis de partidas.
+Perfiles, partidas y equipos de League of Legends: drafts, builds, errores que se repiten y qué mejorar. Antes se llamaba «Centro de Flex LAN»; la dirección es la misma.
 
 - `index.html`, `css/`, `js/`: la página, sin compilación.
 - `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
 - `js/celular.js`, `sw.js`, `manifest.webmanifest`: la app para celular (se instala desde el navegador y abre sin internet).
-- `quinteto/`: Quinteto, la versión de prueba para cualquier equipo (perfiles, búsqueda, equipos, draft, baneos y review). Sus cuentas y equipos viven en `servidor/quinteto.js`, no en Firebase.
-- `js/campeones.js`: nombres, fotos y aportes de cada campeón; lo usan las dos páginas.
+- `js/perfiles.js`: perfiles, búsqueda, cuentas y equipos por invitación. Sus datos viven en `servidor/quinteto.js`, no en Firebase. `quinteto/` solo lleva a esta misma página.
+- `js/campeones.js`: nombres, fotos y aportes de cada campeón.
 - `js/pl.js`: PL de cada partida. El servidor compara el rango de antes y de después; Riot no publica ese dato.
 - `js/encaje.js`: cómo encaja un campeón con cada compañero y contra cada rival, con su motivo. Las parejas se leen de OP.GG al momento.
 - `js/metas.js`: metas por jugador y cómo van cada semana. Las que fija el equipo se guardan con las listas (`pools/meta-<jugador>`).
@@ -18,7 +18,7 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 
 Página de fans, sin relación con Riot Games. Fotos: Data Dragon.
 
-Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
 - `app/`: la app para Windows (ventana propia y conexión con LoL). Se arma con `app/armar.ps1`; con `-Zip <archivo>` deja también el comprimido para compartir. La descarga pública está quitada mientras Riot revisa el cambio.

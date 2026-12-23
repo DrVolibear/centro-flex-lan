@@ -1,4 +1,4 @@
-// Centro de Flex LAN, app para Windows. (c) 2026 DrVolibear. Todos los derechos reservados.
+// Quinteto, app para Windows. (c) 2026 DrVolibear. Todos los derechos reservados.
 // Muestra la página en su propia ventana y la conecta con el cliente de League of Legends de esta misma PC.
 //  - Lee la selección de campeones (picks, baneos y turnos).
 //  - Cuando tocan «Poner en LoL», o al fijar campeón si encendieron el modo automático, escribe una página de runas, los hechizos y una lista de objetos.
@@ -25,8 +25,8 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("Centro de Flex LAN")]
-[assembly: AssemblyProduct("Centro de Flex LAN")]
+[assembly: AssemblyTitle("Quinteto")]
+[assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
 [assembly: AssemblyVersion("2.0.0.0")]
@@ -75,7 +75,7 @@ namespace CentroDeFlex {
     public Ventana() {
       perfil = Programa.Prueba("FLEX_PERFIL") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Centro de Flex LAN", "app");
       pagina = Programa.Prueba("FLEX_PAGINA") ?? Programa.Pagina; origen = new Uri(pagina);
-      Text = "Centro de Flex LAN"; BackColor = Fondo; MinimumSize = new Size(420, 560); ClientSize = new Size(1320, 880); StartPosition = FormStartPosition.CenterScreen;
+      Text = "Quinteto"; BackColor = Fondo; MinimumSize = new Size(420, 560); ClientSize = new Size(1320, 880); StartPosition = FormStartPosition.CenterScreen;
       AutoScaleMode = AutoScaleMode.Dpi;
       try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("icono.ico")) if (s != null) Icon = new Icon(s, 256, 256); } catch { }
       Recordar();
@@ -118,7 +118,7 @@ namespace CentroDeFlex {
       // la app solo muestra su página: cualquier otro enlace se abre en el navegador de siempre
       c.NavigationStarting += (s, e) => { if (!Propia(e.Uri)) { e.Cancel = true; Fuera(e.Uri); } };
       c.NewWindowRequested += (s, e) => { e.Handled = true; if (Propia(e.Uri)) c.Navigate(e.Uri); else Fuera(e.Uri); };
-      c.NavigationCompleted += (s, e) => { if (!e.IsSuccess && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) Mal("No se pudo cargar Centro de Flex LAN.\nRevisen su internet y toquen «Reintentar»."); };
+      c.NavigationCompleted += (s, e) => { if (!e.IsSuccess && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) Mal("No se pudo cargar Quinteto.\nRevisen su internet y toquen «Reintentar»."); };
       c.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Mal("La ventana se cerró por dentro. Cierren la app y ábranla otra vez."); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
       c.Navigate(pagina + "?app=2#" + (lol.Abierto ? "vivo" : "inicio")); reloj.Start();
     }

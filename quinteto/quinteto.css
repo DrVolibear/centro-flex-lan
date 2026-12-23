@@ -1,6 +1,0 @@
-/* Quinteto en su propia página: solo la barra, el aviso y el pie. La sección usa ../css/perfiles.css. */
-#bar #nav[hidden]{display:none!important}.logo small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--soft);line-height:1.2}.logo span{line-height:1.15}
-.logo .cinco{width:38px;height:38px;flex:none}.logo .cinco path{fill:var(--vio)}.logo .cinco path:nth-child(1){fill:var(--gold)}.logo .cinco path:nth-child(2),.logo .cinco path:nth-child(3){fill:var(--blue)}
-#prueba{max-width:none;padding:8px max(4vw,16px);background:#1b1a45;color:#d9d3ff;font-size:14px;text-align:center}
-#q{padding-top:34px;min-height:70vh}#q:focus{outline:0}footer.band{padding-block:34px}footer .note{max-width:none;margin:0}footer .note+.note{margin-top:12px}
-@media(max-width:700px){#bar #nav{grid-template-columns:repeat(4,minmax(0,1fr))}#q{padding-top:22px}body:not(.dentro){padding-bottom:0}}

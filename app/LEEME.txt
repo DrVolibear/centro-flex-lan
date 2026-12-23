@@ -1,8 +1,8 @@
-﻿Centro de Flex LAN, app para Windows. Versión 2.0
+﻿Quinteto, app para Windows. Versión 2.0
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
-2. Abran «Centro de Flex LAN».
+2. Abran «Quinteto».
 3. Abran League of Legends. Arriba a la derecha tiene que decir «LoL conectado».
 
 El modo automático viene apagado. Se enciende en «Draft en vivo».
@@ -12,7 +12,7 @@ Para quitarla, borren la carpeta.
 La app muestra https://drvolibear.github.io/centro-flex-lan/
 © 2026 DrVolibear. Todos los derechos reservados. Se puede descargar y usar; no copiar, modificar ni volver a publicar.
 
-Página de fans, sin relación con Riot Games. Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Página de fans, sin relación con Riot Games. Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 ---------------------------------------------------------------
 Microsoft Edge WebView2 (Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll, WebView2Loader.dll)
