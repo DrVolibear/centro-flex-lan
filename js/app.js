@@ -1,11 +1,12 @@
-import {conectar} from './base.js?v=20261222f';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222f';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222f';
+import {conectar} from './base.js?v=20261222g';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222g';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222g';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222f';
-import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222f';
+import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222g';
+import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222g';
+import {CUENTAS,TOPE,texto,indice,partida,abrir,esEquipo,aDetalle} from './partidas.js?v=20261222g';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -351,8 +352,8 @@ function sugPanel(p){if(!D.tier.actual)return'';
   +(q.suyos.length?'<h5>Su lista en este parche</h5><div class="mini5">'+q.suyos.map(y=>'<span class="'+(y.x&&'CD'.includes(y.x.t)?'weak':'')+'">'+pic(y.c,44)+'<small>'+esc(y.c)+'</small>'+(y.x?tb(y.x.t)+'<small>'+pc(y.x.w)+'</small>':'<small>poco usado</small>')+'</span>').join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 
 /* ---------- review de cada partida ---------- */
-let XS=[],rid=null;
-const loadX=()=>{XS=Object.entries(D.detalle).map(([i,d])=>{try{return leer(i,d)}catch(e){console.error('detalle',i,e);return null}}).filter(Boolean).sort((a,b)=>b.id-a.id);if(!XS.some(x=>x.id===rid))rid=XS[0]?.id??null};
+let XS=[],rid=null,PG={},PX=[];
+const loadX=()=>{const rap={};for(const x of PX)if(esEquipo(x)&&!D.detalle?.[x.id])rap[x.id]=aDetalle(x);XS=Object.entries({...D.detalle,...rap}).map(([i,d])=>{try{return leer(i,d)}catch(e){console.error('detalle',i,e);return null}}).filter(Boolean).sort((a,b)=>b.id-a.id);if(!XS.some(x=>x.id===rid))rid=XS[0]?.id??null};
 const fdia=new Intl.DateTimeFormat('es',{day:'numeric',month:'short'}),fhora=new Intl.DateTimeFormat('es',{hour:'numeric',minute:'2-digit'});
 function chart(x){const c=x.c,n=c.length-1;if(n<5)return'';const hi=Math.max(...c.map(Math.abs)),st=hi>8000?5000:hi>3000?2500:1000,mx=Math.ceil(hi/st)*st,y=v=>+(100-v/mx*96).toFixed(2),X=i=>+(i/n*1000).toFixed(1),ln=c.map((v,i)=>(i?'L':'M')+X(i)+' '+y(v)).join('');
  const mk=us=>{const g={};x.ev.filter(e=>e.us===us&&'dbeh'.includes(e.t)).forEach(e=>(g[e.m]??=[]).push(e.t));return Object.entries(g).map(([m,t])=>'<b style="left:'+Math.min(98,m/n*100)+'%">'+t.map(k=>({d:'D',b:'B',e:'A',h:'H'})[k]).join('')+'</b>').join('')};
@@ -368,7 +369,7 @@ function drawR(){
  +(r.clave?'<div class="card key '+(x.w?'':'l')+'"><small>'+(x.w?'Donde la ganaron':'Donde la perdieron')+': minutos '+r.clave.i+' a '+r.clave.j+'</small><p>'+esc(r.clave.t)+'</p></div>':'')+chart(x)
  +'<div class="two"><div class="card"><h3>Lo que se hizo mal</h3>'+li(r.mal,'bad','Nada grave en los números.')+'</div><div class="card"><h3>Lo que estuvo bien</h3>'+li(r.bien,'','Nada destacó en los números.')+'</div>'
  +'<div class="card"><h3>Cómo subir el oro</h3>'+li(r.oro,'go','')+'</div><div class="card"><h3>Ustedes contra el rival</h3><div class="vs">'+r.vs.map(([t,a,b])=>'<div><b class="'+(a>b?'win':'')+'">'+mil(a)+'</b><span>'+t+'</span><b class="'+(b>a?'win':'')+'">'+mil(b)+'</b><i><i style="width:'+(a+b?a/(a+b)*100:50)+'%"></i></i></div>').join('')+'</div></div></div>'
- +'<h3 class="sub">Jugador por jugador</h3><div class="pj">'+r.jug.map(y=>'<div class="card'+(y.nm?'':' inv')+'"><div class="th">'+pic(y.c,56)+'<div><h4>'+(y.nm||'Invitado')+'</h4><small>'+esc(y.c)+', '+R[y.r]+'<br>contra '+esc(y.e.c)+'</small></div></div><div class="kv">'+[['KDA',y.k+'/'+y.d+'/'+y.a],['Oro contra su rival','<span class="'+(y.dg>300?'up':y.dg<-300?'dn':'')+'">'+sg(y.dg)+'</span>'],['CS por minuto',de(y.cm)],['Daño',mil(y.dm)],['Bajas en que estuvo',y.kp+'%'],['Visión puesta y quitada',y.wa+' y '+y.wk],['Nota de OP.GG',de(y.s)+(y.pos==='1'?', MVP':y.pos==='A'?', el mejor de su equipo':', puesto '+y.pos)]].map(([a,b])=>'<div><span>'+a+'</span><span>'+b+'</span></div>').join('')+'</div>'
+ +'<h3 class="sub">Jugador por jugador</h3><div class="pj">'+r.jug.map(y=>'<div class="card'+(y.nm?'':' inv')+'"><div class="th">'+pic(y.c,56)+'<div><h4>'+(y.nm||'Invitado')+'</h4><small>'+esc(y.c)+', '+R[y.r]+'<br>contra '+esc(y.e.c)+'</small></div></div><div class="kv">'+[['KDA',y.k+'/'+y.d+'/'+y.a],['Oro contra su rival','<span class="'+(y.dg>300?'up':y.dg<-300?'dn':'')+'">'+sg(y.dg)+'</span>'],['CS por minuto',de(y.cm)],['Daño',mil(y.dm)],['Bajas en que estuvo',y.kp+'%'],isNaN(y.wk)?['Centinelas puestos',y.wa]:['Visión puesta y quitada',y.wa+' y '+y.wk],['Nota de OP.GG',de(y.s)+(y.pos==='1'?', MVP':y.pos==='A'?', el mejor de su equipo':', puesto '+y.pos)]].map(([a,b])=>'<div><span>'+a+'</span><span>'+b+'</span></div>').join('')+'</div>'
   +(y.nm?'<ul class="list">'+y.mal.map(t=>'<li class="bad">'+esc(t)+'</li>').join('')+y.bien.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="do"><b>Para la próxima</b>'+esc(y.hacer)+'</p>':'')+'</div>').join('')+'</div>'
  +(x.ev.length?'<details style="margin-top:26px"><summary>Todo lo que pasó, minuto a minuto</summary><div><table class="stack"><thead><tr><th>Minuto</th><th>Oro</th><th>Qué pasó</th></tr></thead><tbody>'+x.c.map((v,i)=>[i,v,mTxt(x,i)]).filter(z=>z[2]).map(([i,v,t])=>'<tr><td data-l="Minuto">'+i+'</td><td data-l="Oro"><span class="'+(v>0?'up':v<0?'dn':'')+'">'+sg(v)+'</span></td><td data-l="Qué pasó"><span>'+t+'</span></td></tr>').join('')+'</tbody></table></div></details>':'');
  if($('gr')){setMin(r.clave?r.clave.i:0);const mv=e=>{const q=$('gp').getBoundingClientRect();setMin(Math.round((e.clientX-q.left)/q.width*(x.c.length-1)))};$('gp').onpointermove=mv;$('gp').onpointerdown=mv;$('gr').oninput=e=>setMin(+e.target.value)}}
@@ -380,6 +381,77 @@ function drawTd(){
  $('tdS').textContent=(k?'En '+k+' de sus '+t.lo+' derrotas llegaron a ir 3.000 de oro arriba o más. ':'')+(Math.abs(t.v15-t.d15)<800?'La fase de líneas no es lo que las separa: al minuto 15 van '+sg(t.v15)+' cuando ganan y '+sg(t.d15)+' cuando pierden. Se decide después.':'La fase de líneas pesa: al minuto 15 van '+sg(t.v15)+' cuando ganan y '+sg(t.d15)+' cuando pierden.');
  $('tdN').innerHTML=[['Derrotas con 3.000 a favor',k+' de '+t.lo,'iban ganando y la soltaron'],['Arriba en el minuto 15',t.arriba15.join(' de '),'terminaron en victoria'],['Oro al 15 cuando ganan',sg(t.v15),'promedio'],['Oro al 15 cuando pierden',sg(t.d15),'promedio']].map(z=>'<div class="tile">'+z[0]+'<b>'+z[1]+'</b>'+z[2]+'</div>').join('');
  $('tdJ').innerHTML=t.jug.map(j=>'<tr>'+[P[j.p],j.n,'<span class="'+(j.gm>10?'up':j.gm<-10?'dn':'')+'">'+sg(j.gm)+'</span>',j.cs===null?'Soporte':de(j.cs)+' (meta '+de(j.meta)+')',de(j.d),de(j.t14),j.sub].map((v,i)=>'<td data-l="'+['','Partidas','Oro/min','CS/min','Muertes','Antes del 14','Lo primero'][i]+'">'+(i?'<span>'+v+'</span>':v)+'</td>').join('')+'</tr>').join('')}
+/* ---------- historial de partidas ---------- */
+const COLA={FLEXRANKED:'Flex',RANKED:'Ranked 5s',SOLORANKED:'SoloQ',NORMAL:'Normal',ARAM:'ARAM'},cola=q=>COLA[q]||'Otra cola',OPGG={};CUENTAS.forEach(([p,n,t])=>(OPGG[p]??=[]).push('https://op.gg/lol/summoners/lan/'+encodeURIComponent(n)+'-'+t));
+let hi={p:'',q:'',n:20,ab:0},hiCarga=false,hiViaje=null,hiProg=false,hiPub=0;
+const vale=x=>!x.r&&x.d>=300,hace=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':m<1440*7?'hace '+Math.round(m/1440)+(Math.round(m/1440)===1?' día':' días'):fdia.format(t)},dur=d=>Math.floor(d/60)+':'+String(d%60).padStart(2,'0');
+function ponPG(g){for(const[at,x]of Object.entries(g||{}))try{abrir(at,x);PG[at]=x}catch(e){console.error('partida',at,e)}PX=Object.entries(PG).map(([at,x])=>abrir(at,x)).filter(x=>x.nos.p.length===5&&x.riv.p.length===5).sort((a,b)=>b.id-a.id)}
+/* lo publicado se comparte con todos; lo leído con «Conectar LoL» se guarda en este navegador hasta que se publique */
+async function cargaPG(){const r=await fetch('datos/partidas.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(r.status);const j=await r.json();hiPub=j.at;const mias=load('flex-pg',{}),solo=Object.fromEntries(Object.entries(mias&&typeof mias==='object'?mias:{}).filter(([k])=>!j.g[k]&&Date.now()-k<14*864e5));keep('flex-pg',solo);ponPG({...solo,...j.g})}
+/* un enlace a una partida baja hasta su review, también si el historial carga después */
+let rvTap=false,rvVa=false;
+const irRev=()=>{if(!location.hash.startsWith('#review/'))return;rvVa=!hiCarga;$('revd').scrollIntoView()};
+const pintaPG=()=>{loadX();const[h,j]=location.hash.slice(1).split('/');if(h==='review')rid=XS.find(x=>x.id===+j)?.id??(j?rid:XS[0]?.id??null);drawHi();drawCj();drawR();drawTd()};
+function verPG(){if(!hiViaje)hiViaje=cargaPG().then(()=>{hiCarga=true;pintaPG();if(rvVa)irRev();if(!$('v-inicio').hidden)drawHome()},e=>{hiViaje=null;console.error(e);$('hiL').innerHTML='<p class="note">No se pudo cargar el historial. Revisen su internet y recarguen la página.</p>'});if(!listo())cargar().then(()=>{if(hiCarga)drawHi()},()=>{});return hiViaje}
+const hiX=()=>PX.filter(x=>hi.p?x.quien.includes(hi.p)&&(!hi.q||(hi.q==='FLEXRANKED'?['FLEXRANKED','RANKED'].includes(x.q):x.q===hi.q)):x.n>=3&&(x.q==='FLEXRANKED'||x.q==='RANKED')).slice(0,hi.n);
+const itI=(l,z=30)=>'<span class="its">'+l.map(i=>listo()?im(dd('item',i+'.png'),z,listo().obj[i]?.[0]||''):'').join('')+'</span>',kdaT=y=>y.d?((y.k+y.a)/y.d).toFixed(1).replace('.',','):'Perfecto';
+function filaHi(x){const p=hi.p,mio=p?x.de(p):x.nos,otro=mio===x.nos?x.riv:x.nos,y=p&&mio.p.find(z=>z.p===p),v=vale(x),ab=hi.ab===x.id,mini=e=>'<span class="mt">'+e.p.map(z=>pic(z.c,26)).join('')+'</span>';
+ return '<article class="hg '+(v?mio.w?'w':'l':'')+'"><button type="button" id="gm-'+x.id+'" data-gm="'+x.id+'" aria-expanded="'+ab+'"><span class="gr"><b>'+(v?mio.w?'Victoria':'Derrota':'Remake')+'</b><small>'+cola(x.q)+', '+hace(x.id)+'<br>'+dur(x.d)+' min</small></span>'
+ +(y?'<span class="gc">'+pic(y.c,52)+'<span><b>'+esc(y.c)+'</b><small>'+(y.r>=0?R[y.r]:cola(x.q))+', nivel '+y.nv+'</small></span></span><span class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kdaT(y)+', '+y.kp+'% de bajas</small></span><span class="gs"><small>'+de(y.cm)+' CS por minuto<br>'+mil(y.dm)+' de daño</small></span>'+itI(y.it):'<span class="g5">'+mio.p.map(z=>'<span>'+pic(z.c,40)+'<small>'+(P[z.p]||'Invitado')+'</small><small class="k">'+z.k+'/'+z.d+'/'+z.a+'</small></span>').join('')+'</span><span class="gk"><b>'+mio.k+' a '+otro.k+'</b><small>'+sg(mio.oro-otro.oro)+' de oro</small></span>')
+ +'<span class="gv">'+(y?mini(mio):'')+mini(otro)+'</span><i aria-hidden="true"></i></button>'+(ab?tablaHi(x,mio,otro):'')+'</article>'}
+const cu=(n,a,b)=>n+' '+(n===1?a:b);
+function tablaHi(x,a,b){const mx=Math.max(1,...[...a.p,...b.p].map(z=>z.dm)),t=(e,n)=>'<table class="gt5"><caption><b class="'+(e.w?'up':'dn')+'">'+n+': '+(e.w?'victoria':'derrota')+'</b> '+e.k+' bajas, '+mil(e.oro)+' de oro, '+cu(e.t,'torre','torres')+', '+cu(e.d,'dragón','dragones')+', '+cu(e.b,'barón','barones')+'</caption><thead><tr><th>Campeón</th><th>KDA</th><th>Daño</th><th>CS</th><th>Oro</th><th>Visión</th><th>Nota</th><th>Objetos</th></tr></thead><tbody>'+e.p.map(z=>'<tr'+(z.p?' class="mio"':'')+'><td>'+pic(z.c,34)+'<span><b>'+esc(z.c)+'</b><small>'+(P[z.p]||(z.r>=0?R[z.r]:''))+'</small></span></td><td data-l="KDA">'+z.k+'/'+z.d+'/'+z.a+'</td><td data-l="Daño"><span>'+mil(z.dm)+'<i><i style="width:'+z.dm/mx*100+'%"></i></i></span></td><td data-l="CS">'+z.cs+'</td><td data-l="Oro">'+mil(z.g)+'</td><td data-l="Visión">'+z.wa+'</td><td data-l="Nota">'+(z.s?de(z.s):'Sin nota')+(z.pos===1?' MVP':'')+'</td><td data-l="Objetos">'+itI(z.it,26)+'</td></tr>').join('')+'</tbody></table>';
+ return '<div class="gd">'+t(a,hi.p?'Su equipo':'Ustedes')+t(b,'Rival')+(XS.some(z=>z.id===x.id)?'<a class="btn" href="#review/'+x.id+'">Ver el review completo</a> ':'')+(esEquipo(x)&&x.nos.p.every(z=>z.p)?'<button type="button" data-uc="'+x.id+'">Usar esta composición en Draft</button>':'')+'</div>'}
+function drawHi(){
+ $('hiP').innerHTML=btn('id="hp-all" data-hp=""',!hi.p,'Equipo')+IDS.map(p=>btn('id="hp-'+p+'" data-hp="'+p+'"',p===hi.p,P[p])).join('');
+ $('hiQ').innerHTML=(hi.p?[['','Todas'],['FLEXRANKED','Flex'],['SOLORANKED','SoloQ'],['NORMAL','Normal'],['ARAM','ARAM']].map(([q,t])=>btn('id="hq-'+(q||'x')+'" data-hq="'+q+'"',q===hi.q,t)).join('')+'<span class="sep"></span>':'')+[20,40].map(n=>btn('id="hn-'+n+'" data-hn="'+n+'"',n===hi.n,'Últimas '+n)).join('');
+ if(!hiCarga){$('hiL').innerHTML='<p class="note">Cargando partidas…</p>';return}
+ const l=hiX(),v=l.filter(vale),mio=x=>hi.p?x.de(hi.p):x.nos,w=v.filter(x=>mio(x).w).length;
+ $('hiT').textContent=v.length?(hi.p?P[hi.p]+': ':'')+cu(w,'victoria','victorias')+' y '+cu(v.length-w,'derrota','derrotas')+' en las últimas '+v.length:'Partidas recientes';
+ const g={};v.forEach(x=>mio(x).p.filter(y=>hi.p?y.p===hi.p:y.p).forEach(y=>{const k=y.p+y.c,z=g[k]??={p:y.p,c:y.c,w:0,l:0,k:0,d:0,a:0};z[mio(x).w?'w':'l']++;z.k+=y.k;z.d+=y.d;z.a+=y.a}));
+ const top=Object.values(g).filter(z=>z.w+z.l>=2).sort((a,b)=>adj(b.w,b.l)-adj(a.w,a.l)||b.w-a.w),bien=top.filter(z=>z.w>z.l).slice(0,6),mal=top.filter(z=>z.l>z.w).reverse().slice(0,3),ch=(t,l)=>l.length?'<div><h3>'+t+'</h3><div class="hc">'+l.map(z=>'<span>'+pic(z.c,42)+'<span><b>'+esc(z.c)+'</b><small>'+(hi.p?'':P[z.p]+', ')+z.w+'-'+z.l+', KDA '+kdaT(z)+'</small></span></span>').join('')+'</div></div>':'';
+ $('hiN').innerHTML=ch(hi.p?'Con lo que mejor le va':'Con lo que mejor les va',bien)+ch(hi.p?'Con lo que más pierde':'Con lo que más pierden',mal);
+ $('hiL').innerHTML=l.map(filaHi).join('')||'<p class="note">'+(hi.p?P[hi.p]+' no tiene partidas de esa cola en su historial.':'Todavía no hay partidas del equipo.')+'</p>';
+ if(l.length&&l.length<hi.n)$('hiL').insertAdjacentHTML('beforeend','<p class="note">'+(hi.p?'Son todas las que hay guardadas.':'Son todas las que tienen juntos en OP.GG. Las nuevas se van sumando.')+'</p>')}
+/* pide a «Conectar LoL» que lea OP.GG: una página no puede hacerlo directamente */
+const PRG='http://localhost:21337/',prg=async(u,t)=>{const r=await fetch(PRG+u,{cache:'no-store',signal:AbortSignal.timeout(t)});if(!r.ok)throw Error(r.status===404?'viejo':'error');const j=await r.json();if(!Array.isArray(j?.r))throw Error('error');return j.r};
+let hiVa=false;
+async function traePG(solo){if(hiVa)return;hiVa=true;const b=$('hiGo'),di=(t,h='')=>{$('hiM').innerHTML=esc(t)+h};b.disabled=true;b.textContent='Cargando…';if(!solo)di('Buscando partidas nuevas…');const antes=new Set(Object.keys(PG)),nuevas=()=>Object.keys(PG).filter(k=>!antes.has(k)).length,ult=()=>PX[0]?' La última es de '+hace(PX[0].id)+'.':'';
+ try{
+  await Promise.all([cargaPG(),leeDatos().catch(()=>{})]);hiCarga=true;hiViaje??=Promise.resolve();
+  let falta=0;
+  try{
+   const l=await prg('partidas?c='+CUENTAS.map(c=>encodeURIComponent(c[1]+'~'+c[2])).join(','),45000);hiProg=true;const ya={};l.forEach(t=>{if(t)try{indice(texto(t)).forEach(x=>ya[x.at]=x.id)}catch(e){console.error('lista',e)}});if(!l.some(Boolean)||!Object.keys(ya).length)throw Error('opgg');
+   const f=Object.entries(ya).filter(([at])=>!PG[at]&&Date.now()-at<14*864e5).sort((a,b)=>b[0]-a[0]),g={};
+   for(let i=0;i<f.length;i+=8){if(!solo)di('Leyendo '+Math.min(i+8,f.length)+' de '+f.length+' partidas…');for(const t of await prg('partida?g='+f.slice(i,i+8).map(([at,id])=>encodeURIComponent(id)+'~'+at/1000).join(','),45000))try{const[at,x]=partida(texto(t));g[at]=x}catch(e){falta++}}
+   if(Object.keys(g).length){const m=load('flex-pg',{});keep('flex-pg',{...m,...g});ponPG(g)}
+   const n=nuevas();if(!solo||n)di(n?(n===1?'Se cargó 1 partida nueva.':'Se cargaron '+n+' partidas nuevas.')+(falta?' OP.GG no entregó '+falta+'.':''):'No hay partidas nuevas en OP.GG.'+ult(),n?'':' Si acaban de terminar una, toquen «Update» en <a href="'+OPGG[hi.p||'M'][0]+'" target="_blank" rel="noopener">OP.GG</a> y prueben otra vez.')
+  }catch(e){const n=nuevas(),t=n?(n===1?'Se cargó 1 partida nueva.':'Se cargaron '+n+' partidas nuevas.'):'Ya tienen lo último publicado.'+ult();
+   if(!solo)di(t+(e.message==='viejo'?' Cierren «Conectar LoL» y abran la versión nueva para traer las de hace minutos.':e.message==='opgg'||hiProg?' OP.GG no respondió; prueben en un minuto.':' Para traer las de hace minutos, abran «Conectar LoL» en la PC y toquen otra vez.'))}
+  pintaPG()
+ }catch(e){console.error(e);if(!solo)di('No se pudo cargar. Revisen su internet y prueben otra vez.')}
+ b.disabled=false;b.textContent='Cargar partidas recientes';hiVa=false}
+setInterval(()=>{if(!document.hidden&&!$('v-review').hidden&&hiProg)traePG(true)},3e5);
+
+/* ---------- composiciones que ya ganaron y drafts posibles ---------- */
+let cjD=[];
+function drawCj(){
+ const eq=PX.filter(x=>esEquipo(x)&&vale(x)&&x.nos.p.every(y=>y.p)&&new Set(x.nos.p.map(y=>y.p)).size===5),pl=x=>x.nos.p.map(y=>y.p).join(''),ch=x=>x.nos.p.map(y=>y.c),no=['','','','',''];
+ const G={};for(const x of eq){const k=pl(x)+ch(x).join('|'),z=G[k]??={pl:pl(x),ch:ch(x),w:0,l:0,x};x.nos.w?z.w++:z.l++;if(x.nos.w&&!z.x.nos.w)z.x=x}
+ const J={};for(const x of eq)x.nos.p.forEach(y=>{const z=J[y.p+y.r+y.c]??=[0,0];z[x.nos.w?0:1]++});
+ const gana=Object.values(G).filter(z=>z.w>z.l).map(z=>{const x=z.x,j=judge(z.pl,z.ch,no),dif=(x.nos.oro-x.riv.oro)/(x.d/60);return{...z,j,dif,v:j.n+Math.min(2.5,dif/130)+(z.w-1)*1.2+Math.min(.8,(x.id-Date.now()+21*864e5)/864e5*.04)}}).sort((a,b)=>b.v-a.v);
+ $('cjb').hidden=!gana.length;if(!gana.length)return;
+ $('cjS').textContent='Salen de las '+eq.length+' partidas que jugaron los cinco juntos. Arriba van las victorias más claras: más oro de ventaja por minuto y mejor nota de draft.';
+ const pone=new Set(comps().map(c=>c.pl+c.ch)),ya=new Set(Object.values(G).map(z=>z.pl+z.ch)),pos=[];
+ for(const z of gana.slice(0,8)){let c=[...z.ch],n=z.j.n,cam=[];
+  for(let v=0;v<2;v++){let b=null;[...z.pl].forEach((p,r)=>{if(cam.some(q=>q.r===r))return;for(const k of[...new Set([...poolOf(p,r),...Object.keys(J).filter(q=>q.startsWith(p+r)).map(q=>q.slice(2))])]){if(c.includes(k)||!usual(r,k))continue;const d=[...c];d[r]=k;const m=judge(z.pl,d,no).n+(J[p+r+k]?Math.min(.4,(J[p+r+k][0]-J[p+r+k][1])*.15):0);if(m>n+.15&&(!b||m>b.m))b={m,d,r,k,a:c[r],p}}});if(!b)break;c=b.d;n=b.m;cam.push(b)}
+  const k=z.pl+c;if(cam.length&&!ya.has(k)&&!pone.has(k)&&!pos.some(q=>q.pl+q.ch===k||q.ch.filter((h,i)=>h===c[i]).length>3))pos.push({pl:z.pl,ch:c,cam,de:z,j:judge(z.pl,c,no)})}
+ const top=gana.slice(0,6),nue=pos.filter(z=>z.j.n>=6).sort((a,b)=>b.j.n-a.j.n).slice(0,4);cjD=[...top.map(z=>({pl:z.pl,ch:z.ch,n:'Victoria del '+fdia.format(z.x.id)})),...nue.map(z=>({pl:z.pl,ch:z.ch,n:'Posible draft'}))];
+ const cinco=z=>'<div class="g5">'+z.ch.map((c,r)=>'<span>'+pic(c,48)+'<small>'+esc(c)+'</small><small class="k">'+P[z.pl[r]]+'</small></span>').join('')+'</div>',us=i=>'<button type="button" id="cu-'+i+'" data-cu="'+i+'">Usar en Draft</button>',nota=j=>'<b class="cn">'+de(j.n)+'<small> de 10</small></b>';
+ $('cjL').innerHTML=top.map((z,i)=>'<article class="card"><div class="ct2"><h3>'+(z.w+z.l>1?cu(z.w,'victoria','victorias')+' y '+cu(z.l,'derrota','derrotas'):'Victoria del '+fdia.format(z.x.id))+'</h3>'+nota(z.j)+'</div>'+cinco(z)+'<p>Ganaron '+z.x.nos.k+' a '+z.x.riv.k+' en bajas, con '+mil(z.x.nos.oro-z.x.riv.oro)+' de oro de ventaja en '+Math.round(z.x.d/60)+' minutos.</p><ul class="list">'+z.j.good.slice(0,3).map(t=>'<li>'+esc(t)+'</li>').join('')+z.j.bad.slice(0,1).map(t=>'<li class="bad">'+esc(t)+'</li>').join('')+'</ul><div class="row">'+us(i)+'<a class="btn" href="#review/'+z.x.id+'">Ver el review</a></div></article>').join('');
+ $('cjN').textContent=nue.length?'Parten de una victoria y cambian uno o dos campeones por otros de sus listas que suben la nota. Todavía no los han jugado así.':'Por ahora ningún cambio mejora las composiciones con las que ya ganaron.';
+ $('cjP').innerHTML=nue.map((z,i)=>'<article class="card"><div class="ct2"><h3>'+z.cam.map(b=>esc(b.k)+' por '+esc(b.a)).join(' y ')+'</h3>'+nota(z.j)+'</div>'+cinco(z)+'<p>Sale de la victoria del '+fdia.format(z.de.x.id)+', que tenía '+de(z.de.j.n)+'.</p><ul class="list">'+z.cam.map(b=>{const q=J[b.p+b.r+b.k],t=TI2(b.r,b.k);return '<li class="go">'+esc(b.k)+' para '+P[b.p]+': '+esc(recTxt(b.p,b.k))+(q?', '+q.join('-')+' con el equipo':'')+(t?', tier '+t.t:'')+'</li>'}).join('')+'</ul><div class="row">'+us(top.length+i)+'</div></article>').join('')}
+function usaComp(c){if(!c)return;s.pl=c.pl;s.pick=[...c.ch];s.out=s.out.filter(x=>!c.ch.includes(x));s.en=s.en.map(x=>c.ch.includes(x)?'':x);s.id='';s.ed='';s.txt=[c.n,'Sale de su historial de partidas.','','',''];act=0;mode='pick';location.hash='draft';fields();draw();say('Composición lista en Draft. Si les gusta, guárdenla.')}
 /* ---------- tier list dentro del draft ---------- */
 let TM=null;
 function TI2(r,c){if(!TM){TM=[{},{},{},{},{}];if(D.tier.actual)TM.forEach((m,i)=>TL(i).forEach(x=>m[x.c]={...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}))}return TM[r][c]}
@@ -526,8 +598,8 @@ const V=['inicio','draft','vivo','builds','tier','review','jugadores','partidas'
 const SHARE='#draft/';
 function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.length<4)return;cambiar(false);const by=t=>{const q=t.split('-').map(x=>ALL.find(c=>norm(c)===x)||'');return q.length===5?q:null},pk=by(a[2]),en=by(a[3]);
  if(pk&&en&&okPl(a[1])){const vis=new Set(),uno=c=>c&&!vis.has(c)?(vis.add(c),c):'';s={pl:a[1],pick:pk.map(uno),out:[],en:en.map(uno),id:'',txt:['Draft compartido','Abierto desde un enlace. Si les gusta, guárdenlo.','','','']};mode='pick';act=0;fields();draw()}history.replaceState(null,'','#draft')}
-function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=V.includes(h)?h:'inicio';if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=XS.some(x=>x.id===+j)?+j:XS[0]?.id;if(id!==rid||j)rid=id;drawR()}if(v==='tier'){const r=LK.indexOf(j);if(r>=0&&r!==tl){tl=r;tc=null}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0)});
+function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=V.includes(h)?h:'inicio';if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=XS.some(x=>x.id===+j)?+j:XS[0]?.id;if(id!==rid||j)rid=id;drawR()}if(v==='tier'){const r=LK.indexOf(j);if(r>=0&&r!==tl){tl=r;tc=null}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'){drawHi();verPG()}if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;
  if(d.f){filt=d.f;drawM();return}
@@ -543,7 +615,7 @@ document.addEventListener('click',async e=>{
  if(id==='undo2'&&lastDel){const{id:i,...x}=lastDel;lastDel=null;await put('comps',i,x);draw();drawHome();$('hmsg').textContent='Recuperada: '+x.n+'. '+$('msg').textContent;$('undo').hidden=b.hidden=true;return}
  if(d.l){history.replaceState(null,'','#tier/'+LK[+d.l]);tl=+d.l;tc=null;drawT();$('tl-'+tl).focus();return}
  if(d.tc){tc=d.tc;drawT();$(id)?.focus({preventScroll:true});const q=$('tdet').getBoundingClientRect();if(q.top<70||q.top>innerHeight-160)$('tdet').scrollIntoView({block:'start'});return}
- if(d.rv){location.hash='review/'+d.rv;setTimeout(()=>$('rv-'+d.rv)?.focus({preventScroll:true}),60);return}
+ if(d.rv){rvTap=location.hash!=='#review/'+d.rv;location.hash='review/'+d.rv;setTimeout(()=>$('rv-'+d.rv)?.focus({preventScroll:true}),60);return}
  if(d.tb){const l=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));b.disabled=true;await put('config','bans',{l:[...l.filter(x=>x.c!==d.tb),{c:d.tb,w:d.why}]});draw();drawT();note(d.tb+' está en los baneos. '+$('msg').textContent);return}
  if(d.j){location.hash='jugadores/'+d.j;setTimeout(()=>$('j-'+d.j)?.focus({preventScroll:true}),60);return}
  if(d.ad){const p=d.ad[0],r=+d.ad[1];b.disabled=true;await put('pools',p+r,{c:[...poolOf(p,r),d.ch]});drawP();draw();if(!$('v-tier').hidden){drawT();note(d.ch+' ya está en la lista de '+P[p]+' como '+low(r)+'. '+$('msg').textContent);return}$('jmsg').textContent=d.ch+' ya está en la lista de '+P[p]+' como '+low(r)+'. '+$('msg').textContent;return}
@@ -567,6 +639,10 @@ document.addEventListener('click',async e=>{
  else if(id==='lxu'&&lastLx){const x=lastLx;b.disabled=true;await put('pools',x.k,{c:x.l});lastLx=null;drawP();say(x.c+' volvió a la lista. '+$('msg').textContent)}
  else if(d.pk){mode='pick';place(+d.pk,d.c)}
  else if(d.ea){addEa(d.ea);draw();$('ea').focus({preventScroll:true});return}
+ else if(id==='hiGo'){traePG();return}
+ else if(d.hp!==undefined||d.hq!==undefined||d.hn||d.gm){if(d.hp!==undefined){hi.p=d.hp;hi.q='';hi.ab=0}else if(d.hq!==undefined)hi.q=d.hq;else if(d.hn)hi.n=+d.hn;else hi.ab=hi.ab===+d.gm?0:+d.gm;drawHi();$(id)?.focus({preventScroll:true});return}
+ else if(d.cu){usaComp(cjD[+d.cu]);return}
+ else if(d.uc){const x=PX.find(x=>x.id===+d.uc);if(x)usaComp({pl:x.nos.p.map(y=>y.p).join(''),ch:x.nos.p.map(y=>y.c),n:'Partida del '+fdia.format(x.id)});return}
  else if(id==='paT'){paO=!paO;keep('flex-todos',paO);draw();if(paO)$('paq').focus({preventScroll:true});return}
  else if(d.af){paF=d.af;$('paq').value='';$('pal').scrollTop=0}
  else if(d.ek){ek=d.ek}
@@ -629,11 +705,12 @@ const quiet=()=>{const a=document.activeElement,i=a?.id;if(a?.tagName==='SELECT'
 const fail=()=>{if(!D.matches){$('ptitle').textContent='No se pudieron cargar las partidas';$('hteam').textContent='Sin partidas cargadas';$('psub').textContent='Revisa tu internet y recarga la página.'}$('sync').textContent='No se pudieron cargar los datos de OP.GG.'};
 const all=()=>{quiet();drawHome()};
 /* números de OP.GG: se renuevan cada día en datos/datos.json */
-fetch('datos/datos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
+function leeDatos(){return fetch('datos/datos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
  for(const c of ['stats','matches','reports','solo','dias','detalle','tier'])D[c]=j[c]||{};
  const t=Math.max(0,...Object.values(D.stats).map(x=>+x.at||0));if(t)$('sync').textContent='OP.GG leído el '+new Intl.DateTimeFormat('es',{dateStyle:'long',timeStyle:'short'}).format(t)+'.';
  const r=D.reports.latest;$('rep').hidden=!r;if(r){$('rept').textContent=r.t;$('repat').textContent=new Intl.DateTimeFormat('es',{dateStyle:'long'}).format(+r.at)}
  if(D.tier.actual){const n=Math.ceil((new Date(2027,0,6)-Date.now())/864e5);$('season').textContent='Parche '+D.tier.actual.p+'. '+(n>1?'Quedan '+n+' días de temporada.':n===1?'Mañana termina la temporada.':n===0?'Hoy termina la temporada.':'')}
- drawM();redo();route()}).catch(e=>{console.error(e);fail()});
+ drawM();redo();if(!leido){leido=true;route();irRev()}})}
+let leido=false;leeDatos().catch(e=>{console.error(e);fail()});
 /* drafts, listas y baneos: en vivo para todo el equipo */
 conectar((c,o)=>{D[c]=o;all();if(c==='pools')drawP();if(c==='comps'&&!s.txt&&!/^f-/.test(document.activeElement?.id||''))fields(cur())},e=>console.error('base',e)).then(b=>{base=b;teamBtn()}).catch(e=>{console.error(e);teamBtn()});

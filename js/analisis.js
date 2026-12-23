@@ -9,11 +9,11 @@ const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1),vec
 /* detalle.<id>: a y b = filas "jugador|campeón|puntaje|puesto|K/D/A|participación|daño|recibido|control|centinelas|limpiados|cs|oro";
    o = "barón,dragón,heraldo,larvas,torres,inhibidores"; c = ventaja de oro por minuto; ev = "minuto,tipo,quién,víctima" (0-4 nosotros, 5-9 rival) */
 export function leer(id,d){
- const mn=d.t/60,fila=(x,i)=>{const[p,c,s,pos,kda,kp,dm,tk,cw,wa,wk,cs,g]=L(x),[k,dd,a]=kda.split('/').map(Number);return{p,c,r:i,s:+s,pos,k,d:dd,a,kp:+kp,dm:+dm,tk:+tk,cw:+cw,wa:+wa,wk:+wk,cs:+cs,cm:+cs/mn,g:+g}};
+ const mn=d.t/60,fila=(x,i)=>{const[p,c,s,pos,kda,kp,dm,tk,cw,wa,wk,cs,g]=L(x),[k,dd,a]=kda.split('/').map(Number);return{p,c,r:i,s:+s,pos,k,d:dd,a,kp:+kp,dm:+dm,tk:+tk,cw:+cw,wa:+wa,wk:wk===''?NaN:+wk,cs:+cs,cm:+cs/mn,g:+g}};
  const ob=t=>{const[b,d,h,g,t2,i]=t.split(',').map(Number);return{b,d,h,g,t:t2,i}};
  const ev=(d.ev||'').split(';').filter(Boolean).map(x=>{const[m,t,q,v]=x.split(',');return{m:+m,t,q:/\d/.test(q)?+q:-1,us:/\d/.test(q)?+q<5:t==='k'?+v>4:q==='a',v:v===''||v===undefined?-1:+v}});
  const A=d.a.map(fila),B=d.b.map(fila);A.forEach((x,i)=>{const e=B[i];x.e=e;x.dg=x.g-e.g;x.t14=ev.filter(y=>y.t==='k'&&y.v===i&&y.m<14).length});
- return{id:+id,w:d.w,mn,A,B,o:d.o.map(ob),g:d.g,c:d.c?d.c.split(',').map(Number):[],ev}}
+ return{id:+id,rap:!!d.rap,w:d.w,mn,A,B,o:d.o.map(ob),g:d.g,c:d.c?d.c.split(',').map(Number):[],ev}}
 const baja=t=>/ lo mató /.test(t)?t:t[0].toLowerCase()+t.slice(1);
 const suma=(a,k)=>a.reduce((s,x)=>s+x[k],0);
 const pico=c=>{let i=0;c.forEach((v,k)=>{if(v>c[i])i=k});return i},valle=c=>{let i=0;c.forEach((v,k)=>{if(v<c[i])i=k});return i};
@@ -27,7 +27,7 @@ export function revisar(x,P){
  const mu=(a,b,us)=>ev.filter(e=>e.t==='k'&&e.m>=a&&e.m<b&&e.us===us),i1=pico(c),i0=valle(c);
  /* historia */
  let titulo,hist;
- if(!c.length){titulo=w?'Victoria':'Derrota';hist='OP.GG no dio la línea de tiempo de esta partida.'}
+ if(!c.length){titulo=w?'Victoria':'Derrota';hist=x.rap?'Lectura rápida, recién traída. El oro minuto a minuto y lo que pasó en cada momento llegan con la lectura completa del día.':'OP.GG no dio la línea de tiempo de esta partida.'}
  else if(!w){
   const p=c.findLastIndex(v=>v>-2000);
   if(c[i1]>=2500){titulo='La tenían ganada y la soltaron';hist=`Iban ${mil(c[i1])} de oro arriba al minuto ${i1} y ${fin<0?`terminaron ${mil(-fin)} abajo`:'aun así perdieron'}.`}
@@ -47,7 +47,7 @@ export function revisar(x,P){
  /* equipo */
  if(!w&&c[i1]>=2500){const m=mu(i1,99,false).length,t=ev.filter(e=>e.t==='t'&&e.us&&e.m>=i1).length;add(mal,20,`Con ${mil(c[i1])} de oro a favor murieron ${veces(m)} más y tumbaron ${t} torre${t===1?'':'s'}. Con ventaja se cierra tomando torres, no buscando peleas.`)}
  if(c[15]<=-1500)add(mal,12,`Salieron de la fase de líneas ${mil(-c[15])} de oro abajo (minuto 15).`);if(c[15]>=1500)add(bien,12,`Salieron de la fase de líneas ${mil(c[15])} de oro arriba (minuto 15).`);
- const e0=mu(0,14,false).length,e1=mu(0,14,true).length;if(e0>=9&&e0>=e1)add(mal,9,`Murieron ${veces(e0)} antes del minuto 14.`);else if(e0<=6)add(bien,7,`Solo murieron ${veces(e0)} antes del minuto 14.`);
+ const e0=mu(0,14,false).length,e1=mu(0,14,true).length;if(e0>=9&&e0>=e1)add(mal,9,`Murieron ${veces(e0)} antes del minuto 14.`);else if(e0<=6&&ev.length)add(bien,7,`Solo murieron ${veces(e0)} antes del minuto 14.`);
  if(q.d-o.d>=2)add(mal,10,`Perdieron los dragones ${o.d} a ${q.d}.`);if(o.d-q.d>=2)add(bien,10,`Ganaron los dragones ${o.d} a ${q.d}.`);
  const reg=ev.filter(e=>!e.us&&'dbe'.includes(e.t)).filter(e=>mu(e.m-1,e.m+1,false).length>=2);
  if(reg.length)add(mal,8+reg.length*2,`Regalaron objetivos: ${lista(reg.map(e=>OBJ[e.t].replace('un ','el ')+' del '+e.m))} ${reg.length===1?'cayó':'cayeron'} justo después de 2 o más muertes de ustedes (el número es el minuto).`);
@@ -85,7 +85,7 @@ export function revisar(x,P){
  if(!w&&c[i1]>=2500)add(oro,2500,`Desde el minuto ${i1}, con ventaja: agrupar, visión en Barón y dragón, y nadie solo en una línea lateral.`);
  if(!oro.length)add(oro,1,'En esta partida no dejaron oro claro sobre la mesa: farmeo, muertes y torres estuvieron en orden.');
  const top=(l,k)=>l.sort((a,b)=>b.peso-a.peso).slice(0,k).map(z=>z.t);
- return{titulo,hist,clave,mal:top(mal,6),bien:top(bien,5),oro:top(oro,4),jug,vs:[['Oro',x.g[0],x.g[1]],['Daño a campeones',suma(A,'dm'),suma(B,'dm')],['Bajas',suma(A,'k'),suma(B,'k')],['Torres',o.t,q.t],['Dragones',o.d,q.d],['Barones',o.b,q.b],['CS',suma(A,'cs'),suma(B,'cs')],['Centinelas de control',ca,cb],['Centinelas limpiados',va,vb]]}}
+ return{titulo,hist,clave,mal:top(mal,6),bien:top(bien,5),oro:top(oro,4),jug,vs:[['Oro',x.g[0],x.g[1]],['Daño a campeones',suma(A,'dm'),suma(B,'dm')],['Bajas',suma(A,'k'),suma(B,'k')],['Torres',o.t,q.t],['Dragones',o.d,q.d],['Barones',o.b,q.b],['CS',suma(A,'cs'),suma(B,'cs')],['Centinelas de control',ca,cb],['Centinelas limpiados',va,vb]].filter(z=>!isNaN(z[1]))}}
 
 /* qué pasa en un minuto, para la gráfica */
 export function minuto(x,m,P){const nom=i=>i<5?P[x.A[i].p]||x.A[i].c:x.B[i-5].c,e=x.ev.filter(y=>y.m===m),t=[];
@@ -97,9 +97,9 @@ export function minuto(x,m,P){const nom=i=>i<5?P[x.A[i].p]||x.A[i].c:x.B[i-5].c,
 export function tendencias(X,P){
  const lo=X.filter(x=>!x.w),con=X.filter(x=>x.c.length>15),soltadas=lo.filter(x=>x.c.length&&Math.max(...x.c)>=3000),pr=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
  const ab=con.filter(x=>x.c[15]>0),jug={};
- X.forEach(x=>x.A.forEach(y=>{if(!P[y.p])return;const j=jug[y.p]??=[];j.push({...y,mn:x.mn,w:x.w})}));
+ X.forEach(x=>x.A.forEach(y=>{if(!P[y.p])return;const j=jug[y.p]??=[];j.push({...y,mn:x.mn,w:x.w,rap:!x.ev.length})}));
  return{n:X.length,lo:lo.length,soltadas,arriba15:[ab.filter(x=>x.w).length,ab.length],v15:pr(con.filter(x=>x.w).map(x=>x.c[15])),d15:pr(con.filter(x=>!x.w).map(x=>x.c[15])),
-  jug:Object.entries(jug).map(([p,a])=>{const con=a.filter(y=>META[y.r]),cs=con.length?pr(con.map(y=>y.cm)):null,f=pr(con.map(y=>Math.max(0,META[y.r]-y.cm)*y.mn*ORO_CS)),d=pr(a.map(y=>y.d)),md=Math.max(0,d-4)*ORO_BAJA,s=a.filter(y=>y.r===4).length>a.length/2,t=pr(a.map(y=>y.t14));
+  jug:Object.entries(jug).map(([p,a])=>{const con=a.filter(y=>META[y.r]),cs=con.length?pr(con.map(y=>y.cm)):null,f=pr(con.map(y=>Math.max(0,META[y.r]-y.cm)*y.mn*ORO_CS)),d=pr(a.map(y=>y.d)),lee=a.filter(y=>!y.rap),md=Math.max(0,d-4)*ORO_BAJA,s=a.filter(y=>y.r===4).length>a.length/2,t=pr(lee.map(y=>y.t14));
    const sub=s?(d>=5?['mu','Morir menos: cada muerte de más es oro y visión que pierde el equipo']:['ok','Va bien: mantener visión y pocas muertes']):f<500&&md<500?['ok','Va bien: convertir su ventaja en torres']:f>=md?['cs',`Farmear: le faltan unos ${mil(f)} de oro por partida en súbditos`]:['mu',`Morir menos: regala unos ${mil(md)} de oro por partida`];
    return{p,n:a.length,gm:pr(a.map(y=>y.dg/y.mn)),cs,meta:con.length?pr(con.map(y=>META[y.r])):null,d,t14:t,sub:sub[1],k:sub[0]}}).sort((a,b)=>b.n-a.n)}}
 
