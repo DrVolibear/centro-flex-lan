@@ -1,5 +1,5 @@
-import {conectar} from './base.js?v=20261222b';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222b';
+import {conectar} from './base.js?v=20261222c';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222c';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -187,7 +187,12 @@ function drawTop(){
  $('duoc').innerHTML=rank(li.filter(x=>x.w+x.l>=2)).slice(0,6).map((x,i)=>{const no=!s.pl.includes(x.p)||!s.pl.includes(x.q),ot=!no&&(!usual(s.pl.indexOf(x.p),x.c)||!usual(s.pl.indexOf(x.q),x.e));return '<li>'+pic(x.c,40)+pic(x.e,40)+'<span>'+esc(x.c)+' y '+esc(x.e)+'<small>'+P[x.p]+' y '+P[x.q]+'</small></span><b>'+x.w+'-'+x.l+'</b><button type="button" id="du-'+i+'" data-duo="'+esc([x.p,x.c,x.q,x.e].join('|'))+'"'+(no||ot?' disabled':'')+'>'+(no?'Descansa':ot?'Otro rol':'Usar')+'</button></li>'}).join('')||'<li>Todavía no hay parejas con 2 partidas y récord positivo.</li>';
  $('duop').innerHTML=Object.entries(J.p).map(([k,x])=>({k,w:x[0],l:x[1]})).filter(x=>x.w+x.l>=4).sort((a,b)=>adj(b.w,b.l)-adj(a.w,a.l)).slice(0,8).map(x=>'<li><span>'+P[x.k[0]]+' y '+P[x.k[1]]+'<small>'+Math.round(x.w/(x.w+x.l)*100)+'% de victorias</small></span><b class="'+(x.w>x.l?'up':x.w<x.l?'dn':'')+'">'+x.w+'-'+x.l+'</b></li>').join('')||'<li>Cargando partidas…</li>'}
 const btn=(a,on,t,cls='')=>`<button type="button" ${a} class="${cls}" aria-pressed="${!!on}">${t}</button>`;
-const compCard=(x,id,on,en,go)=>'<div class="cw"><button type="button" id="'+id+'" data-o="'+esc(x.id)+'"'+(go?' data-go="1"':' aria-pressed="'+on+'"')+'><span class="ct"><b>'+esc(x.n)+'</b><b>'+de(judge(x.pl,x.ch,en).n)+'</b></span><span class="cp">'+x.ch.map(c=>pic(c,go?48:30)).join('')+'</span>'+(go?'<small>'+x.ch.map((c,r)=>esc(c)+' ('+P[x.pl[r]]+')').join(', ')+'</small>':'')+(go||x.by?'<small>'+[go?'Descansa '+P[resting(x.pl)]+lineup(x.pl):'',P[x.by]?'Guardada por '+P[x.by]:''].filter(Boolean).join('. ')+'</small>':'')+'</button><button type="button" class="cx" id="x'+id+'" data-x="'+esc(x.id)+'" aria-label="Eliminar '+esc(x.n)+'">Eliminar</button></div>';
+const compCard=(x,id,on,en,go)=>'<div class="cw"><button type="button" id="'+id+'" data-o="'+esc(x.id)+'"'+(go?' data-go="1"':' aria-pressed="'+on+'"')+'><span class="ct"><b>'+esc(x.n)+'</b><b>'+de(judge(x.pl,x.ch,en).n)+'</b></span><span class="cp">'+x.ch.map(c=>pic(c,go?48:30)).join('')+'</span>'+(go?'<small>'+x.ch.map((c,r)=>esc(c)+' ('+P[x.pl[r]]+')').join(', ')+'</small>':'')+(go||x.by?'<small>'+[go?'Descansa '+P[resting(x.pl)]+lineup(x.pl):'',P[x.by]?'Guardada por '+P[x.by]:''].filter(Boolean).join('. ')+'</small>':'')+'</button><div class="cf"><button type="button" class="cx ce" id="e'+id+'" data-ed="'+esc(x.id)+'" aria-label="Editar '+esc(x.n)+'">Editar</button><button type="button" class="cx" id="x'+id+'" data-x="'+esc(x.id)+'" aria-label="Eliminar '+esc(x.n)+'">Eliminar</button></div></div>';
+/* modo de edición: s.ed es el draft guardado que se está cambiando */
+const editing=()=>s.ed&&s.ed===s.id?cur():null;
+const dirty=c=>c.pl!==s.pl||c.ch.some((x,i)=>x!==s.pick[i])||!!s.txt&&[c.n||'',c.w||'',...[0,1,2].map(i=>c.st?.[i]||'')].some((x,i)=>x!==(s.txt[i]||''));
+function startEdit(c){s.out=s.out.filter(x=>!c.ch.includes(x));s.en=s.en.map(x=>c.ch.includes(x)?'':x);useComp(c);s.ed=c.id;act=0;mode='pick';location.hash='draft';draw();say('');setTimeout(()=>{$('arm').scrollIntoView();$('edt').focus({preventScroll:true})},80)}
+function drawEd(){const c=editing();$('edbar').hidden=!c;$('gosave').hidden=!!c;$('arm').classList.toggle('editing',!!c);if(!c)return;const d=dirty(c);$('edt').textContent='Editando: '+c.n;$('eds').textContent=d?'Hay cambios sin guardar.':'Cambien campeones, jugadores, el nombre o el plan.';$('edsave').disabled=!d;if(document.activeElement!==$('edn'))$('edn').value=$('f-n').value}
 async function delComp(c){lastDel=c;await put('comps',c.id,BASE.some(x=>x.id===c.id)?{del:true}:null);if(s.id===c.id){const n=comps().find(x=>resting(x.pl)===resting(s.pl));if(n)useComp(n);else{s.id='';fields()}}const t='Eliminada: '+c.n+'. '+$('msg').textContent;draw();drawHome();say(t);$('hmsg').textContent=t;$('undo').hidden=$('undo2').hidden=false}
 function draw(){
  const c=cur(),rest=resting(s.pl),t=s.txt,j=judge(s.pl,s.pick,s.en);
@@ -206,7 +211,7 @@ function draw(){
  {const r=act,p=s.pl[r],l=poolOf(p,r),c0=s.pick[r],li=[...new Set([...l,...extra(p,r)])];
   $('pools').innerHTML='<div class="pool"><div><b>Lista de '+P[p]+'</b><br><span class="note">Borde morado: le va bien, pero no está en la lista.</span></div><div class="row">'+li.map((x,i)=>{const o=s.out.includes(x);return btn('id="p-'+r+'-'+i+'" data-r="'+r+'" data-c="'+esc(x)+'"',c0===x,pic(x,40)+'<span>'+esc(x)+'<small>'+(o?'No disponible':recTxt(p,x))+'</small></span>',o?'out':l.includes(x)?'':'sq')}).join('')+(c0&&!usual(r,c0)?'<span class="note">'+esc(c0)+' va de '+goes(c0)+'.</span>':c0&&!l.includes(c0)?'<button type="button" id="addl" class="main" style="padding-left:12px">Agregar '+esc(c0)+' a su lista</button>':'')+'</div></div>'+answers(p,r)}
  $('foes').innerHTML=R.map((n,r)=>{const c=s.en[r],u=c&&duel(s.pl[r],r,c);return '<button type="button" id="fo-'+r+'" data-foe="'+r+'" aria-pressed="'+(mode==='foe'&&r===eact)+'">'+pic(c,48)+'<small>'+n+'</small><span>'+(esc(c)||'Elegir')+'</span>'+(u?'<small>'+P[s.pl[r]]+' '+u.w+'\u2011'+u.l+'</small>':'')+'</button>'}).join('');$('foeclr').disabled=!s.en.some(Boolean);
- drawGrid();drawTop();
+ drawEd();drawGrid();drawTop();
  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
  $('save').disabled=!c;$('del').disabled=!c;
  const bans=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));
@@ -423,6 +428,10 @@ document.addEventListener('click',async e=>{
  if(d.h){hoy=d.h;keep('flex-hoy',hoy);drawHoy();$('hy-'+hoy).focus({preventScroll:true});return}
  if(d.to){$(d.to).scrollIntoView();return}
  if(id==='rcopy'){const t=shareTxt(curX());copyTxt(t).then(()=>$('rmsg').textContent='Copiado. Pégalo en el chat del equipo.',()=>$('rmsg').textContent='El navegador no dejó copiar.');return}
+ {const c=editing(),y=d.o||d.ed;if(c&&dirty(c)&&((y&&y!==c.id)||id==='reset')){say('Tienen cambios sin guardar en «'+c.n+'». Guárdenlos o toquen «Cancelar».');location.hash='draft';setTimeout(()=>$('edbar').scrollIntoView({block:'center'}),80);return}}
+ if(d.ed){const c=comps().find(x=>x.id===d.ed);if(c&&editing()?.id===c.id){location.hash='draft';setTimeout(()=>$('arm').scrollIntoView(),80)}else if(c)startEdit(c);return}
+ if(id==='edcancel'){const c=editing(),ch=c&&dirty(c);s.ed=null;if(c)useComp(c);draw();say(c&&ch?'Edición cancelada: «'+c.n+'» quedó como estaba.':'');return}
+ if(id==='edplan'){$('savebox').open=true;$('f-w').focus();return}
  if(d.x){const c=comps().find(x=>x.id===d.x);if(!c)return;if(!d.sure){d.sure=1;b.textContent='¿Seguro? Eliminar';b.classList.add('sure');setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent='Eliminar';b.classList.remove('sure')}},5000);return}b.disabled=true;await delComp(c);$(d.x&&!$('v-inicio').hidden?'undo2':'undo').focus({preventScroll:true});return}
  if(id==='undo2'&&lastDel){const{id:i,...x}=lastDel;lastDel=null;await put('comps',i,x);draw();drawHome();$('hmsg').textContent='Recuperada: '+x.n+'. '+$('msg').textContent;$('undo').hidden=b.hidden=true;return}
  if(d.l){history.replaceState(null,'','#tier/'+LK[+d.l]);tl=+d.l;tc=null;drawT();$('tl-'+tl).focus();return}
@@ -438,7 +447,8 @@ document.addEventListener('click',async e=>{
  if(id==='lno'){shut();return}
  if(b.type==='submit'&&b.form)return;
  say('');if(id!=='undo')$('undo').hidden=true;
- if(d.w){const c=comps().find(c=>resting(c.pl)===d.w);if(c)useComp(c);else{const inn=resting(s.pl);if(inn!==d.w){const r=s.pl.indexOf(d.w);s.pl=s.pl.replace(d.w,inn);s.pick[r]=free(inn,r);s.id='';s.txt=null;fields()}}}
+ if(d.w&&editing()){const inn=resting(s.pl);if(inn!==d.w){const r=s.pl.indexOf(d.w);s.pl=s.pl.replace(d.w,inn);s.pick[r]='';s.pick[r]=free(inn,r);say(P[inn]+' entra por '+P[d.w]+' en '+low(r)+'.')}}
+ else if(d.w){const c=comps().find(c=>resting(c.pl)===d.w);if(c)useComp(c);else{const inn=resting(s.pl);if(inn!==d.w){const r=s.pl.indexOf(d.w);s.pl=s.pl.replace(d.w,inn);s.pick[r]=free(inn,r);s.id='';s.txt=null;fields()}}}
  else if(d.o){const c=comps().find(c=>c.id===d.o);if(!c)return;useComp(c);if(d.go)location.hash='draft'}
  else if(d.m)mode=d.m;
  else if(d.g){gf=d.g;$('grid').scrollTop=0}
@@ -448,6 +458,7 @@ document.addEventListener('click',async e=>{
  else if(d.put){if(s.en.includes(d.ch)){say(d.ch+' lo tiene el rival.');return}const k=s.pl.indexOf(d.put);if(!usual(k,d.ch)){say(d.ch+' va de '+goes(d.ch)+', no de '+low(k)+'. Cambien a '+P[d.put]+' de rol para usarlo.');return}if(mode==='foe')mode='pick';place(k,d.ch)}
  else if(d.duo){const[p,c,q,x]=L(d.duo);place(s.pl.indexOf(p),c);place(s.pl.indexOf(q),x)}
  else if(id==='fill')fill();
+ else if(id==='clear'&&editing()){s.pick=['','','','',''];act=0;say('Todo vacío. Empiecen por el top.')}
  else if(id==='clear'){s.pick=['','','','',''];s.id='';s.txt=['Nueva composición','Elijan los cinco campeones.','','',''];act=0;fields();say('Todo vacío. Empiecen por el top.')}
  else if(id==='addl'){const p=s.pl[act],c=s.pick[act];await put('pools',p+act,{c:[...poolOf(p,act),c]})}
  else if(d.r&&mode==='foe')foePick(+d.r,d.c);
@@ -457,14 +468,15 @@ document.addEventListener('click',async e=>{
   else place(r,c)}
  else if(d.bx){const l=(get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}))).filter((_,i)=>i!==+d.bx);await put('config','bans',{l})}
  else if(d.sb){const l=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));await put('config','bans',{l:[...l.filter(x=>x.c!==d.sb),{c:d.sb,w:d.why}]})}
- else if(id==='sug')suggest();
+ else if(id==='sug'){const c=editing(),t=s.txt;suggest();if(c){s.id=c.id;s.txt=t;fields(c)}}
  else if(id==='best')better();
  else if(id==='reset'){s.out=[];s.en=['','','','',''];eact=0;mode='pick';sugs=[];const c=cur();if(c)useComp(c)}
- else if(id==='savenew'||id==='save'){
+ else if(id==='savenew'||id==='save'||id==='edsave'){
+  const was=id==='edsave';
   if(s.pick.some(c=>!c)){say('Falta elegir un campeón.');$('msg').scrollIntoView({block:'center'});return}
   if(id==='savenew'){const y=comps().find(c=>c.pl===s.pl&&c.ch.every((x,i)=>x===s.pick[i]));if(y){say('Esa composición ya está guardada como «'+y.n+'». Cambien un campeón o usen «Guardar cambios».');s.id=y.id;draw();return}}
-  const nid=id==='save'?s.id:slug(),n0=$('f-n').value.trim()||'Sin nombre',used=comps().filter(c=>c.id!==nid).map(c=>c.n);let n=n0;for(let k=2;used.includes(n);k++)n=n0.slice(0,45)+' ('+k+')';b.disabled=true;
-  await put('comps',nid,{n,w:$('f-w').value.trim(),pl:s.pl,ch:[...s.pick],st:[0,1,2].map(i=>$('f-'+i).value.trim()),by:base?.jugador||load('flex-yo','')||'',at:Date.now()});s.id=nid;s.txt=null;b.disabled=false}
+  const nid=id!=='savenew'?s.id:slug(),n0=$('f-n').value.trim()||'Sin nombre',used=comps().filter(c=>c.id!==nid).map(c=>c.n);let n=n0;for(let k=2;used.includes(n);k++)n=n0.slice(0,45)+' ('+k+')';b.disabled=true;
+  await put('comps',nid,{n,w:$('f-w').value.trim(),pl:s.pl,ch:[...s.pick],st:[0,1,2].map(i=>$('f-'+i).value.trim()),by:base?.jugador||load('flex-yo','')||'',at:Date.now()});s.id=nid;s.txt=null;s.ed=null;b.disabled=false;fields(cur());drawHome();if(was){draw();say('«'+n+'» actualizado. '+$('msg').textContent);$('msg2').focus?.();return}}
  else if(id==='del'){const c=cur();if(!c)return;await delComp(c);return}
  else if(id==='undo'&&lastDel){const{id:i,...x}=lastDel;await put('comps',i,x);useComp(lastDel);lastDel=null;drawHome();$('hmsg').textContent='';b.hidden=$('undo2').hidden=true}
  else return;
@@ -477,7 +489,7 @@ $('lform').addEventListener('submit',async e=>{e.preventDefault();const j=$('l-j
  $('lok').disabled=true;$('lerr').textContent='';try{await base.entrar(c,j);keep('flex-yo',j);const n=await uploadLocal();teamBtn();shut();all();say('Entraste como '+P[j]+'.'+(n?' Se subieron '+n+' cambios que tenías en este navegador.':''))}
  catch(x){$('lerr').textContent=x?.code==='permission-denied'?'Ese código no es. Pídelo en el grupo.':'No se pudo conectar. Revisa tu internet y prueba otra vez.'}$('lok').disabled=false});
 $('banf').addEventListener('submit',async e=>{e.preventDefault();const c=find($('b-c').value);if(!c)return $('b-c').focus();const l=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));await put('config','bans',{l:[...l.filter(x=>x.c!==c),{c,w:$('b-w').value.trim()}]});$('b-c').value=$('b-w').value='';draw()});
-document.addEventListener('input',e=>{const i=e.target.id;if(/^f-/.test(i)){s.txt=['n','w',0,1,2].map(k=>$('f-'+k).value);keep('flex-s',s)}});
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='edn')$('f-n').value=e.target.value;if(i==='f-n')$('edn').value=e.target.value;if(i==='edn'||/^f-/.test(i)){s.txt=['n','w',0,1,2].map(k=>$('f-'+k).value);keep('flex-s',s);drawEd()}});
 
 /* ---------- arranque ---------- */
 $('champs').innerHTML=ALL.map(c=>`<option value="${esc(c)}">`).join('');
