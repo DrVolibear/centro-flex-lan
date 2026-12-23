@@ -20,7 +20,7 @@ export function parejas(num, r, al) {
   return null;
 }
 /* cuánto ganan juntos por encima de lo que se espera de los dos, en puntos; con pocas partidas pesa menos */
-function dato(na, ra, nb, rb, A, B) {
+export function dato(na, ra, nb, rb, A, B) {
   const y = A && A.l.find(q => q.c === nb && q.r === rb) || B && B.l.find(q => q.c === na && q.r === ra); if (!y || y.n < 100) return null;
   const esp = (A ? A.m : .5) + (B ? B.m : .5) - .5; return {v: (y.w - y.n * esp) / (y.n + 400) * 100, p: y.w / y.n * 100, n: y.n};
 }

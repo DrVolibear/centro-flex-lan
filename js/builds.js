@@ -1,6 +1,7 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261223i';
-import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261223i';
+import {leerVivo} from './partidas.js?v=20261223j';
+import {pide, reparto} from './adaptar.js?v=20261223j';
+import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261223j';
 let datos = null, viaje = null;
 export const listo = () => datos;
 const DD = 'https://ddragon.leagueoflegends.com/', riot = async (u, ms) => { const r = await fetch(DD + u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error(r.status); return r.json(); };
@@ -21,35 +22,21 @@ export function cargar() {
 const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
 const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));
 const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l.at(-1) : l[0] || '';
-const AGUANTA = [3157, 3026, 6673, 3053, 3156, 3110, 3143];
 
 /* compra final: los tres principales y, para el resto, lo que más gana con el campeón más lo que pide el rival */
 export function armar(set, otro, p) {
   const B = datos, tag = (i, t) => !!B.obj[i]?.[2].includes(t), por = {}, nuc = set.co?.[0] || [], pronto = nuc.filter(i => (B.obj[i]?.[1] || 0) < 1500).map(i => [i, '']), ruta = nuc.filter(i => (B.obj[i]?.[1] || 0) >= 1500), botas = set.bo?.[0]?.[0] || 0;
-  const cu = p.cura.length > 1, fr = p.frente.length > 1, sal = p.salto.length > 1, 
-    // el soporte y los tanques pegan menos, y quien pega de los dos tipos se reparte: cuentan la mitad
-    pega = l => l.reduce((a, c) => a + (c === p.sop || p.frente.includes(c) || p.fis.includes(c) && p.mag.includes(c) ? .5 : 1), 0), fis = p.casiFis || pega(p.fis) >= 2.5, mag = p.casiMag || pega(p.mag) >= 2.5;
-  const pide = i => {
-    if (cu && tag(i, 'g')) return [.55, 'Corta las curaciones de ' + y(p.cura)];
-    if (fis && fis !== mag && tag(i, 'a')) return [.4, 'Da armadura: el rival pega sobre todo físico'];
-    if (mag && fis !== mag && tag(i, 'm')) return [.4, 'Da resistencia mágica: el rival pega sobre todo mágico'];
-    if (fr && tag(i, 'p')) return [.35, 'Atraviesa las defensas de ' + y(p.frente.slice(0, 2))];
-    // Fauces solo sirve contra daño mágico; Corazón de Hielo y Randuin, contra físico
-    const q = p.salto.filter(c => i === 3156 ? p.mag.includes(c) : i === 3110 || i === 3143 ? p.fis.includes(c) : true);
-    if (sal && q.length > 1 && AGUANTA.includes(i)) return [.35, 'Ayuda a aguantar a ' + y(q.slice(0, 2))];
-    // defensa del tipo que el rival casi no hace: que no desplace a algo útil
-    if (p.casiFis && (tag(i, 'm') && !tag(i, 'a') || i === 3156) || p.casiMag && tag(i, 'a') && !tag(i, 'm')) return [-.4, ''];
-    return [0, ''];
-  };
+  const cu = p.cura.length > 1, {fis, mag} = reparto(p), quiere = i => pide(i, tag, p);
   const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500 || i === 3041) continue; // Robaalmas solo se compra cuando ya van ganando: su porcentaje engaña
       const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
+  for (const i of ruta) { const t = quiere(i)[1]; if (t) por[i] = t; }
   const af = set.af || (() => 0), pasos = [set.i4, set.i5, set.i6], extra = otro ? [otro.i4, otro.i5, otro.i6] : [];
   const lista = [];
   pasos.forEach((l, n) => {
     if (ruta.length > 5) return;
     for (const k in op) delete op[k];
     suma(set.ult, .4); suma(l, 1); suma(extra[n], .5); if (n) suma(pasos[n - 1], .5);
-    const v = Object.entries(op).map(([i, o]) => { i = +i; const [b, t] = pide(i); return {i, t, v: Math.max(o.a ?? -9, o.b ?? -9) + b + af(i)}; }).filter(o => !choca(o.i, ruta)).sort((a, b) => b.v - a.v);
+    const v = Object.entries(op).map(([i, o]) => { i = +i; const [b, t] = quiere(i); return {i, t, v: Math.max(o.a ?? -9, o.b ?? -9) + b + af(i)}; }).filter(o => !choca(o.i, ruta)).sort((a, b) => b.v - a.v);
     if (!v.length) return; ruta.push(v[0].i); if (v[0].t) por[v[0].i] = v[0].t; lista.push(v.slice(1, 3).map(o => o.i));
   });
   // si se curan mucho y nada de la build lo corta, entra uno acorde a lo que ya compra
@@ -59,8 +46,14 @@ export function armar(set, otro, p) {
     if (g) { const ya = x => ruta.includes(x); let k = ya(g) ? -1 : ruta.findIndex(x => GRUPOS.some(q => q.includes(g) && q.includes(x))); const cambia = k >= 0; if (!cambia) k = Math.min(3, ruta.length); const v = ruta[k]; delete por[v]; ruta[k] = g; por[g] = 'Corta las curaciones de ' + y(p.cura) + (v ? '. Entra en lugar de ' + B.obj[v][0] : ''); }
     else { const m = Object.keys(B.obj).map(Number).find(i => B.obj[i][1] <= 1500 && tag(i, 'g') && tag(i, clase === 'c' ? 'f' : clase)); if (m) pronto.push([m, 'Corta las curaciones de ' + y(p.cura) + ' por poco oro']); }
   }
+  // uno solo que se cura mucho: alcanza con el objeto barato
+  else if (!cu && p.curaMucho?.length && !ruta.some(i => tag(i, 'g'))) {
+    const k = ruta.filter(i => tag(i, 'h')).length > ruta.filter(i => tag(i, 'f')).length ? 'h' : ruta.some(i => tag(i, 'f')) ? 'f' : 'a', m = Object.keys(B.obj).map(Number).find(i => B.obj[i][1] <= 1500 && tag(i, 'g') && tag(i, k));
+    if (m) pronto.push([m, 'Corta las curaciones de ' + y(p.curaMucho) + ' por poco oro, si se cura demasiado']);
+  }
   let bota = null;
-  if (botas) { if (fis && !mag && botas !== 3047) bota = [3047, 'El rival pega sobre todo físico']; else if ((mag && !fis || p.inicio.length > 3) && botas !== 3111) bota = [3111, mag && !fis ? 'El rival pega sobre todo mágico' : 'El rival tiene mucho control: ' + y(p.inicio.slice(0, 3))]; }
+  // si las botas ya se eligieron contando a los cinco rivales, no se cambian aquí
+  if (botas && !set.ad) { if (fis && !mag && botas !== 3047) bota = [3047, 'El rival pega sobre todo físico']; else if ((mag && !fis || p.inicio.length > 3) && botas !== 3111) bota = [3111, mag && !fis ? 'El rival pega sobre todo mágico' : 'El rival tiene mucho control: ' + y(p.inicio.slice(0, 3))]; }
   return {ruta, pronto, por, otras: lista, botas, bota};
 }
 /* los 18 niveles: OP.GG da 15; los tres últimos salen de lo que falta subir */

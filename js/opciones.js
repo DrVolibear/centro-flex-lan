@@ -106,7 +106,7 @@ export const usadas = o => { const n = x => x.n ?? x[1], f = l => [...l].sort((a
 export function juego(o, e, base, G) {
   const g = G.find(x => x.id === e.g) || G[0], v = g?.v[e.v] || g?.v[0], p = o.ru[e.ru] || o.ru[0], sk = o.sk[e.sk] || o.sk[0];
   const ult = o.la.filter(x => x[1] >= 20).slice(0, 20).map(x => [[x[0]], x[1], x[2]]);
-  return {...base, sp: e.hz?.length === 2 ? [e.hz, 0, 0] : o.sp[e.sp] || o.sp[0] || base.sp, st: o.st[e.st] || o.st[0] || base.st, bo: o.bo[e.bo] || o.bo[0] || base.bo, co: v ? [v.ids, v.n, v.w] : base.co, ru: p ? p.v[e.rv ?? p.m ?? 0] || p.v[0] : base.ru, sk: sk ? sk.o : base.sk, mx: sk ? sk.mx : base.mx, ult, g, v};
+  return {...base, ad: o.ad, sp: e.hz?.length === 2 ? [e.hz, 0, 0] : o.sp[e.sp] || o.sp[0] || base.sp, st: o.st[e.st] || o.st[0] || base.st, bo: o.bo[e.bo] || o.bo[0] || base.bo, co: v ? [v.ids, v.n, v.w] : base.co, ru: p ? p.v[e.rv ?? p.m ?? 0] || p.v[0] : base.ru, sk: sk ? sk.o : base.sk, mx: sk ? sk.mx : base.mx, ult, g, v};
 }
 
 /* ---------- favorita: lo que cada quien guardó de un campeón ---------- */

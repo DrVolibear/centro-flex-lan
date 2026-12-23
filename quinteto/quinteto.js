@@ -1,12 +1,12 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Quinteto: perfil, equipos, draft, baneos y review. */
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from '../js/campeones.js?v=20261223i';
-import {abrir,aDetalle} from '../js/partidas.js?v=20261223i';
-import {leer,revisar,de,mil,sg,PTS,lineas} from '../js/analisis.js?v=20261223i';
-import {TIPOS,suyas,sugerida,semanas,valida} from '../js/metas.js?v=20261223i';
-import {perfil as rival,consejos,puntuar} from '../js/recomendar.js?v=20261223i';
-import {plDe} from '../js/pl.js?v=20261223i';
-import {listo,cargar} from '../js/builds.js?v=20261223i';
-import {SERVIDOR} from '../js/config.js?v=20261223i';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from '../js/campeones.js?v=20261223j';
+import {abrir,aDetalle} from '../js/partidas.js?v=20261223j';
+import {leer,revisar,de,mil,sg,PTS,lineas} from '../js/analisis.js?v=20261223j';
+import {TIPOS,suyas,sugerida,semanas,valida} from '../js/metas.js?v=20261223j';
+import {perfil as rival,consejos,puntuar} from '../js/recomendar.js?v=20261223j';
+import {plDe} from '../js/pl.js?v=20261223j';
+import {listo,cargar} from '../js/builds.js?v=20261223j';
+import {SERVIDOR} from '../js/config.js?v=20261223j';
 if(!['drvolibear.github.io','localhost','127.0.0.1'].includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px"><h1>Esta es una copia</h1><p><a href="https://drvolibear.github.io/centro-flex-lan/quinteto/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
 const R=['Top','Jungla','Mid','ADC','Soporte'],REG={la1:['LAN','Latinoamérica Norte'],la2:['LAS','Latinoamérica Sur'],na1:['NA','Norteamérica'],br1:['BR','Brasil'],euw1:['EUW','Europa Oeste'],eun1:['EUNE','Europa Nórdica y Este'],kr:['KR','Corea'],jp1:['JP','Japón'],tr1:['TR','Turquía'],ru:['RU','Rusia'],me1:['ME','Medio Oriente'],oc1:['OCE','Oceanía'],sg2:['SEA','Sudeste Asiático'],tw2:['TW','Taiwán'],vn2:['VN','Vietnam']};

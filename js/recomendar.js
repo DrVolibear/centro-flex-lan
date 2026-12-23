@@ -1,4 +1,5 @@
 // Qué elegir según el draft rival. Lógica pura: recibe datos ya leídos y devuelve puntos con sus motivos.
+import {amenazas} from './adaptar.js?v=20261223j';
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
 const PROTEGE = L('Lulu|Janna|Milio|Braum|Thresh|Alistar|Poppy|Taric|Renata Glasc|Tahm Kench|Shen|Karma|Morgana');
@@ -10,7 +11,7 @@ const adj = (w, l) => (w + 5) / (w + l + 10), y = l => l.length > 1 ? l.slice(0,
 /* cómo es la composición rival; T trae las etiquetas de campeones que ya usa la página */
 export function perfil(en, T) {
   const e = en.filter(Boolean), de = k => e.filter(c => T[k].includes(c));
-  const p = {n: e.length, frente: de('FRONT'), inicio: de('INIT'), gancho: de('HOOK'), salto: de('DIVE'), quieto: de('STILL'), cura: e.filter(c => CURA.includes(c)), fis: e.filter(T.phys), mag: e.filter(T.mag), sop: en[4] || ''};
+  const p = {n: e.length, frente: de('FRONT'), inicio: de('INIT'), gancho: de('HOOK'), salto: de('DIVE'), quieto: de('STILL'), cura: e.filter(c => CURA.includes(c)), fis: e.filter(T.phys), mag: e.filter(T.mag), sop: en[4] || '', ...amenazas(e)};
   p.casiFis = e.length >= 3 && p.fis.length >= e.length - 1 && p.mag.length <= 1;
   p.casiMag = e.length >= 3 && p.mag.length >= e.length - 1 && p.fis.length <= 1;
   p.sinFrente = e.length >= 3 && !p.frente.length;
@@ -24,8 +25,12 @@ export function consejos(p) {
   if (p.sinFrente) l.push('No tienen frente: quien entre rápido llega directo a sus carries.');
   if (p.casiFis) l.push('Casi todo su daño es físico: armadura pronto.');
   if (p.casiMag) l.push('Casi todo su daño es mágico: resistencia mágica pronto.');
+  if (p.suprime.length) l.push(y(p.suprime) + (p.suprime.length > 1 ? ' inmovilizan' : ' inmoviliza') + ' a uno solo con su definitiva: no dejen solo a su carry.');
+  else if (p.control.length > 2) l.push('Mucho control (' + y(p.control.slice(0, 4)) + '): sepárense en las peleas y piensen en Botas de Mercurio.');
   if (p.cura.length > 1) l.push(y(p.cura) + ' se curan mucho: alguien compra cortacuraciones.');
-  return l;
+  if (p.molesta.length > 2) l.push(y(p.molesta.slice(0, 4)) + ' pegan de lejos: entren rápido o no se queden mirando.');
+  if (p.oculto.length > 1) l.push(y(p.oculto) + ' se hacen invisibles: compren Centinelas de Control.');
+  return l.slice(0, 5);
 }
 /* x = {c, r, solo, flex, jun, tier, rival, rivalTier, duelo, libres, otros, parejas, p, T, nombre, linea, S} */
 export function puntuar(x) {
@@ -40,22 +45,28 @@ export function puntuar(x) {
   if (x.tier) si(x.pts * 7, 'Tier ' + x.tier.t + ' en ' + x.linea + ' este parche');
   // 3. rival directo
   if (x.rival) {
-    if (x.rivalTier?.g.includes(c)) si(11, 'Le gana a ' + x.rival + ' en ' + x.linea);
-    if (x.tier?.g.includes(x.rival)) si(-11, x.rival + ' le gana en ' + x.linea);
+    // con el dato exacto de la línea se usa ese; si no, las listas de quién le gana a quién
+    if (x.cara?.n >= 100) { const {w, n} = x.cara, v = Math.max(-14, Math.min(14, (w - 50) * n / (n + 150) * 2.6)), d = w.toFixed(1).replace('.', ','); si(v, Math.abs(v) < 2 ? '' : v > 0 ? 'Le gana a ' + x.rival + ' en línea: ' + d + '%' : x.rival + ' le gana en línea: solo gana el ' + d + '%'); }
+    else { if (x.rivalTier?.g.includes(c)) si(11, 'Le gana a ' + x.rival + ' en ' + x.linea);
+      if (x.tier?.g.includes(x.rival)) si(-11, x.rival + ' le gana en ' + x.linea); }
     if (x.duelo) { const v = (adj(x.duelo.w, x.duelo.l) - .5) * 25; if (Math.abs(v) > 1) si(v, x.nombre + ' va ' + x.duelo.w + '-' + x.duelo.l + ' contra ' + x.rival + ' en SoloQ'); }
   } else if (x.libres.length > 2) si(-4, 'Todavía le pueden responder con ' + y(x.libres.slice(0, 2)));
   // 4. composición rival
   if (T.STILL.includes(c)) {
     if (p.gancho.length) si(-6, 'No tiene escape contra el gancho de ' + y(p.gancho));
-    if (p.salto.length > 1) si(-7, 'Sufre contra ' + y(p.salto) + ', que le saltan encima');
+    if (p.salto.length) si(-3.5 * Math.min(3, p.salto.length), 'Sufre contra ' + y(p.salto) + (p.salto.length > 1 ? ', que le saltan encima' : ', que le salta encima'));
   }
-  if (PROTEGE.includes(c) && p.salto.length > 1) si(8, 'Protege de ' + y(p.salto));
-  if (CORTA.includes(c) && p.inicio.length > 2) si(5, 'Frena las entradas de ' + y(p.inicio.slice(0, 2)));
-  if (TANQUES.includes(c) && p.frente.length > 1) si(7, 'Derrite a ' + y(p.frente.slice(0, 2)));
+  if (PROTEGE.includes(c) && p.salto.length) si([4, 8, 10][Math.min(2, p.salto.length - 1)], 'Protege de ' + y(p.salto));
+  if (CORTA.includes(c) && p.inicio.length > 1) si(2 * Math.min(4, p.inicio.length - 1), 'Frena las entradas de ' + y(p.inicio.slice(0, 2)));
+  if (TANQUES.includes(c) && p.frente.length) si([2.5, 7, 10][Math.min(2, p.frente.length - 1)], 'Derrite a ' + y(p.frente.slice(0, 3)));
+  if (T.FRONT.includes(c) && T.phys(c) && TANQUES.includes(x.rival)) si(-4, x.rival + ' derrite a los de frente');
   if (T.DIVE.includes(c) && p.sinFrente) si(6, 'Entra fácil: el rival no tiene frente');
   else if (T.DIVE.includes(c) && p.quieto.length && r !== 4) si(4, 'Llega a ' + y(p.quieto) + ', que no tiene escape'.replace('tiene', p.quieto.length > 1 ? 'tienen' : 'tiene'));
   if (ARMADURA.includes(c) && p.casiFis) si(7, 'Aguanta muy bien: el rival es casi todo físico');
+  else if (ARMADURA.includes(c) && p.basicos.length > 1) si(2.5 * Math.min(3, p.basicos.length), 'Castiga los ataques básicos de ' + y(p.basicos.slice(0, 3)));
   if (MAGICA.includes(c) && p.casiMag) si(7, 'Aguanta muy bien: el rival es casi todo mágico');
+  if (p.molesta.length > 2 && T.DIVE.includes(c)) si(4, 'Llega rápido a los que pegan de lejos');
+  if (p.molesta.length > 2 && r === 4 && T.INIT.includes(c)) si(4, 'Puede iniciar contra los que pegan de lejos');
   // 5. lo que le falta a nuestro equipo
   const o = x.otros.filter(Boolean);
   if (o.length > 1) {
@@ -65,6 +76,7 @@ export function puntuar(x) {
       if (F > 1 && !M) T.mag(c) ? si(6, 'Les falta daño mágico') : si(-5, 'Sería casi todo daño físico');
       if (M > 1 && !F) T.phys(c) ? si(6, 'Les falta daño físico') : si(-5, 'Sería casi todo daño mágico'); }
   }
+  for (const j of x.juntos || []) si(Math.max(-5, Math.min(5, j.v * 1.6)), Math.abs(j.v) < .8 ? '' : 'Con ' + j.c + (j.v > 0 ? ' gana más de lo normal: ' : ' gana menos de lo normal: ') + j.p.toFixed(1).replace('.', ',') + '%');
   if (x.parejas.length) si(4, 'Ya ganaron juntos con ' + y(x.parejas.slice(0, 2)));
   const v = 50 + m.reduce((a, b) => a + b.v, 0), t = m.filter(b => b.t);
   return {c, v: Math.max(1, Math.min(99, Math.round(v))), bruto: v, pro: t.filter(b => b.v >= 1).sort((a, b) => b.v - a.v).map(b => b.t), con: t.filter(b => b.v <= -1).sort((a, b) => a.v - b.v).map(b => b.t)};
