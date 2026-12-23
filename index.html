@@ -9,7 +9,7 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quinteto">
 <meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://drvolibear.github.io/centro-flex-lan/">
 <title>Quinteto</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261223o"><link rel="stylesheet" href="css/perfiles.css?v=20261223o">
+<link rel="stylesheet" href="css/estilo.css?v=20261223p"><link rel="stylesheet" href="css/perfiles.css?v=20261223p"><link rel="stylesheet" href="css/draft.css?v=20261223p">
 </head>
 <body>
 <header id="bar"><div class="in">
@@ -38,56 +38,42 @@
 </main>
 
 <main id="v-draft" hidden>
-<div class="band top pb"><div class="in"><h2>Armar el draft</h2><p class="lead">Prueben composiciones, miren su nota y guarden las que les gusten.</p><div class="pest" role="group" aria-label="Partes del draft"></div></div></div>
-<section class="band top" data-p="a"><div class="in">
-<p class="q" id="q1">¿Quién descansa?</p>
-<div class="row" id="who" role="group" aria-labelledby="q1"></div>
-<div id="board">
-<div id="map">
-<svg viewBox="0 0 600 600" role="img" aria-label="Mapa de la Grieta con la alineación elegida">
-<rect width="600" height="600" fill="#101a45"/>
-<g fill="#0b1233"><path d="M95 130Q160 90 230 190T300 280L180 400Q110 330 95 130Z"/><path d="M505 470Q440 510 370 410T300 320L420 200Q490 270 505 470Z"/><path d="M150 95Q290 70 400 175L320 265Q230 200 150 95Z"/><path d="M450 505Q310 530 200 425L280 335Q370 400 450 505Z"/></g>
-<g fill="#222f70"><circle cx="150" cy="235" r="30"/><circle cx="165" cy="330" r="24"/><circle cx="265" cy="450" r="28"/><circle cx="345" cy="470" r="22"/><circle cx="450" cy="365" r="30"/><circle cx="435" cy="270" r="24"/><circle cx="335" cy="150" r="28"/><circle cx="255" cy="130" r="22"/></g>
-<path d="M75 75Q150 175 235 225T365 375T525 525" fill="none" stroke="#2a4fb0" stroke-width="54"/><path d="M75 75Q150 175 235 225T365 375T525 525" fill="none" stroke="#5b9bf5" stroke-width="36"/>
-<g fill="none" stroke="#b08a45" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M50 550V85Q50 50 85 50H550"/><path d="M50 550H515Q550 550 550 515V50"/><path d="M50 550L550 50"/></g>
-<path d="M0 600V455A145 145 0 0 1 145 600Z" fill="#2455c4"/><path d="M0 600V505A95 95 0 0 1 95 600Z" fill="#6fb1ff"/>
-<path d="M600 0V145A145 145 0 0 1 455 0Z" fill="#5236b5"/><path d="M600 0V95A95 95 0 0 1 505 0Z" fill="#a98bff"/>
-<g stroke="#060a1b" stroke-width="5"><circle cx="205" cy="182" r="27" fill="#a98bff"/><circle cx="376" cy="428" r="27" fill="#f0c96f"/></g>
-<g fill="#f6f3ea" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle"><text x="265" y="172">Barón</text><text x="376" y="480">Dragón</text></g>
-</svg><div id="toks"></div></div>
-<div>
-<p class="q">Composiciones guardadas y su nota</p>
-<div class="comps mini" id="opts" role="group" aria-label="Composiciones guardadas"></div>
-<h2 id="cname" style="margin-top:24px;font-size:36px"></h2><p id="cwhy" class="lead" style="margin-top:6px"></p>
-<div id="score" aria-live="polite"><b id="num"></b><span>Nota del draft, de 0 a 10.<br><span id="verd"></span></span></div>
-<ul class="list" id="check"></ul>
-<details class="dd" id="dsgD" open><summary>De dónde sale la nota</summary><div id="dsgL"></div></details>
-<ol class="steps" id="steps"></ol>
-<div class="row"><button id="sug" class="main">Sugerir otra</button><button id="best">Mejorar esta</button><button type="button" data-to="arm">Cambiar campeones</button><button id="copy">Copiar texto</button><button id="link">Copiar enlace</button><button id="reset">Nueva partida</button></div>
-<label class="chk" style="margin-top:10px"><input type="checkbox" id="usesolo"><span>Sugerir también campeones que les van bien y no están en su lista</span></label>
-<p id="msg" role="status"></p><button id="undo" hidden>Deshacer</button>
-</div>
-</div>
-</div></section>
-
-<section class="band top" id="arm" data-p="b"><div class="in">
-<div class="head"><div><p class="lead" style="margin:0">Toquen un rol y después cualquier campeón, de los mejores de cada jugador o de la lista completa.</p></div>
-<div class="row" id="mode" role="group" aria-label="Al tocar un campeón"><button data-m="pick">Nuestro equipo</button><button data-m="foe">Rival</button><button data-m="out">Baneado o tomado</button><button data-m="del">Quitar de la lista</button></div></div>
+<div class="band top pb"><div class="in"><div class="head" style="margin:0"><div><h2>Armar el draft</h2><p class="lead">Prueben composiciones, miren su nota y guarden las que les gusten.</p></div><button type="button" data-pla="1">Editar jugadores y cuentas</button></div><div class="pest" role="group" aria-label="Partes del draft"></div></div></div>
+<section class="band top dr" data-p="a"><div class="in">
+<div class="dr0"><div class="drq"><p class="q" id="q1">¿Quién descansa?</p><div class="row" id="who" role="group" aria-labelledby="q1"></div></div></div>
 <div id="edbar" class="card" hidden><div><h3 id="edt" tabindex="-1"></h3><p class="note" id="eds" role="status" style="margin:2px 0 0"></p></div><label>Nombre<input id="edn" maxlength="50" autocomplete="off"></label><div class="row"><button type="button" id="edsave" class="main">Guardar cambios</button><button type="button" id="edplan">Editar el plan</button><button type="button" id="edcancel">Cancelar</button></div></div>
+<div class="esc">
+<header class="esh"><div><h2 id="cname"></h2><p id="cwhy"></p></div><div id="score" aria-live="polite"><span><span id="verd"></span></span><b id="num"></b></div></header>
 <div id="slots"></div>
-<div id="tools"><b id="num2"></b><button id="fill">Completar los vacíos</button><button id="clear">Vaciar todo</button><button id="gosave" class="main">Guardar</button></div><p id="msg2" role="status"></p>
+<div id="tools"><b id="num2"></b><button id="sug">Sugerir otra</button><button id="best">Mejorar esta</button><button id="fill">Completar los vacíos</button><button id="clear">Vaciar</button><span class="sep"></span><button id="copy">Copiar texto</button><button id="link">Copiar enlace</button><button id="gosave" class="main">Guardar</button></div>
+<p id="msg" role="status"></p><p id="msg2" hidden></p><button id="undo" hidden>Deshacer</button>
+</div>
+<div class="drg">
+<div id="arm">
+<div class="arh"><h3 id="gtitle"></h3><div class="seg" id="mode" role="group" aria-label="Al tocar un campeón"><button data-m="pick">Nuestro equipo</button><button data-m="foe">Rival</button><button data-m="out">Baneado o tomado</button></div></div>
+<p id="gnote" class="note"></p>
+<div id="pools"></div>
+<div id="gridbar"><input id="find" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar campeón"><div id="gf" class="seg" role="group" aria-label="Filtrar campeones"><button data-g="rol">De este rol</button><button data-g="play">Los que ha jugado</button><button data-g="all">Todos</button></div></div>
+<div id="grid" tabindex="0" role="group" aria-label="Todos los campeones"></div>
+<label class="chk"><input type="checkbox" id="usesolo"><span>Sugerir también campeones que les van bien y no están en su lista</span></label>
+</div>
+<aside class="drl">
+<div class="foe" id="foeb"><div class="fo0"><h3>Rival</h3><button id="foeclr">Limpiar</button></div><div id="foes"></div></div>
+<div class="card dran"><h3>Por qué esa nota</h3><ul class="list" id="check"></ul><details class="dd" id="dsgD"><summary>Ver cada punto</summary><div id="dsgL"></div></details></div>
+<div class="card"><h3>Cómo se juega</h3><div id="map"><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/map/map11.png" width="512" height="512" alt="Mapa de la Grieta con la alineación" loading="lazy"><div id="toks"></div></div><ol class="steps" id="steps"></ol></div>
+</aside>
+</div>
 <details id="savebox"><summary>Nombre y plan de juego</summary><div>
 <label>Nombre<input id="f-n" maxlength="50"></label><label>Idea en una línea<input id="f-w" maxlength="160"></label>
 <label>Al inicio<textarea id="f-0" rows="2" maxlength="260"></textarea></label><label>A mitad<textarea id="f-1" rows="2" maxlength="260"></textarea></label><label>En pelea<textarea id="f-2" rows="2" maxlength="260"></textarea></label>
 <div class="row"><button id="savenew" class="main">Guardar como nueva</button><button id="save">Guardar cambios</button><button id="del">Eliminar</button></div>
 </div></details>
-<div class="foe" id="foeb"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Toquen un rol y elijan en la lista de campeones. La nota se ajusta sola.</p></div><div id="foes"></div><button id="foeclr">Limpiar rival</button><p class="note" style="grid-column:1/-1;margin:0">¿Están en plena selección? En <a href="#vivo">Draft en vivo</a> salen las opciones para elegir según el rival.</p></div>
-<h3 class="sub" id="gtitle"></h3><p id="gnote">El número es el récord total de quien juega ese rol. Azul: le va bien. Rojo: le va mal.</p>
-<div id="pools" style="margin-top:14px"></div>
-<div id="gridbar"><input id="find" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar campeón"><div id="gf" role="group" aria-label="Filtrar campeones"><button data-g="rol">De este rol</button><button data-g="all">Todos</button><button data-g="play">Los que ha jugado</button></div></div>
-<div id="grid" tabindex="0" role="group" aria-label="Todos los campeones"></div>
-<details style="margin-top:24px"><summary>Los mejores campeones de cada jugador</summary><div><p id="t3note" class="note" style="margin:0"></p><div id="top3" style="margin:0"></div></div></details>
-<p class="note">Flex incluye Ranked 5s. THE C A N C E R suma sus dos cuentas.</p>
+</div></section>
+
+<section class="band top" data-p="b"><div class="in">
+<div class="head" style="margin-bottom:16px"><p class="lead" style="margin:0" id="optsT"></p><button id="reset">Empezar una nueva</button></div>
+<div class="comps" id="opts" role="group" aria-label="Composiciones guardadas"></div>
+<details style="margin-top:34px"><summary>Los mejores campeones de cada jugador</summary><div><p id="t3note" class="note" style="margin:0"></p><div id="top3" style="margin:0"></div></div></details>
 </div></section>
 
 <section class="band top" id="ban" data-p="c"><div class="in">
@@ -106,14 +92,19 @@
 
 <main id="v-vivo" hidden>
 <section class="band top"><div class="in">
-<div class="head"><div><h2>Qué elegir mientras el rival elige</h2><p class="lead">Con cada baneo y cada campeón rival cambian las opciones para cada uno, según lo que juegan bien, el parche y la composición contraria.</p></div><div class="row"><button type="button" id="live" class="main">Empezar de cero</button><button type="button" id="alab">Pasar a Draft para guardarlo</button></div></div>
-<div id="lolb" class="card"><div><h3 id="lolt" role="status"></h3><p class="note" id="loln" style="margin:2px 0 0"></p></div><div class="row lolr"><button type="button" id="lol"></button></div></div>
-<div id="autb" class="card" hidden><div class="aus"><label><input type="checkbox" id="auS"><span><b>Automático</b><small>Pone runas, hechizos y objetos al fijar campeón</small></span></label><label><input type="checkbox" id="auF"><span><b>Venir al frente</b><small>Cuando empieza la selección de campeones</small></span></label><label><input type="checkbox" id="auR"><span><b>Resumen al terminar</b><small>Notas, pros y contras de cada partida</small></span></label></div><div id="auM" role="status"></div></div>
-<p id="msg3" role="status"></p>
-<div class="foe"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Si alguien quedó en otra línea, toquen las dos para cambiarlos.</p></div><div id="vfoes"></div><button type="button" id="foeclr2">Limpiar rival</button><div id="eab"><input id="ea" type="search" autocomplete="off" placeholder="Agregar campeón" aria-label="Agregar campeón" aria-describedby="eaL"><div id="eak" role="group" aria-label="Agregar como"><button type="button" data-ek="foe">Rival</button><button type="button" data-ek="us">Nuestro</button><button type="button" data-ek="out">Baneado</button></div><p class="note" id="eaL"></p></div><div id="eam"></div><div id="vbanb"><p class="note">A quién banear</p><div id="vbans"></div></div><div id="outs"></div></div>
-<div id="pkb" class="card"><h3>Qué elegir ahora</h3><p id="pkh" role="status"></p><p class="note" id="pkn" style="margin:2px 0 0"></p><ul id="pkc" class="mas"></ul><div id="pkt" role="group" aria-label="Rol"></div><h4 id="pkw"></h4><div id="pkl"></div><button type="button" id="masB" aria-controls="pkl encb"></button><div id="pka"><button type="button" id="paT" aria-expanded="false" aria-controls="paB"></button><div id="paB" hidden><div class="row"><input id="paq" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar entre todos los campeones"><div id="paf" class="row" role="group" aria-label="Qué campeones mostrar"><button type="button" data-af="all">Todos</button><button type="button" data-af="rol"></button></div></div><div id="pal" class="cgrid" role="group" aria-label="Todos los campeones"></div></div></div><p class="qs"><button type="button" class="qb" data-qe="puntos">¿Qué son los puntos?</button><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></p><p class="note mas" style="margin:14px 0 0">Los puntos van de 1 a 99 y suman sus récords en SoloQ, Flex y juntos, el parche de U.GG, el rival directo, la composición rival y lo que falta en su equipo. Son una guía, no la probabilidad de ganar.</p></div>
+<div class="head vih"><div><h2>Draft en vivo</h2><p class="lead">Mientras el rival elige, aquí sale lo que más les conviene.</p></div><div class="row"><div id="lolb"><span><b id="lolt" role="status"></b><small id="loln"></small></span><div class="lolr"><button type="button" id="lol"></button></div></div><button type="button" id="alab">Pasar a Armar draft</button><button type="button" id="live" class="main">Empezar de cero</button></div></div>
+<div class="sel">
+<div class="sl0"><div class="csq"><p id="pkh" role="status"></p><p class="note" id="pkn"></p></div>
+<div id="eab"><div id="eak" class="seg" role="group" aria-label="Agregar como"><button type="button" data-ek="foe">Rival</button><button type="button" data-ek="us">Nuestro</button><button type="button" data-ek="out">Baneado</button></div><input id="ea" type="search" autocomplete="off" placeholder="Escriban un campeón" aria-label="Agregar campeón" aria-describedby="eaL"><p class="note" id="eaL"></p></div>
+<div id="eam"></div><p id="msg3" role="status"></p></div>
+<section class="csu" aria-label="Nuestro equipo"><h3>Nuestro equipo</h3><div id="pkt" role="group" aria-label="Rol"></div></section>
+<section class="csm" id="pkb"><h3 id="pkw"></h3><div id="pkl"></div><button type="button" id="masB" aria-controls="pkl encb"></button><ul id="pkc" class="mas"></ul><div id="pka"><button type="button" id="paT" aria-expanded="false" aria-controls="paB"></button><div id="paB" hidden><div class="row"><input id="paq" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar entre todos los campeones"><div id="paf" class="row" role="group" aria-label="Qué campeones mostrar"><button type="button" data-af="all">Todos</button><button type="button" data-af="rol"></button></div></div><div id="pal" class="cgrid" role="group" aria-label="Todos los campeones"></div></div></div><p class="qs"><button type="button" class="qb" data-qe="puntos">¿Qué son los puntos?</button><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></p></section>
+<section class="csr" aria-label="Rival"><h3>Rival<button type="button" id="foeclr2">Limpiar</button></h3><div id="vfoes"></div></section>
+<div class="csb"><div id="vbanb"><p class="note">A quién banear</p><div id="vbans"></div></div><div id="outs"></div></div>
+</div>
 <div id="encb" class="card" hidden></div>
 <div id="vbox" class="card" hidden></div>
+<details id="autb" class="card" hidden><summary>Automático y avisos</summary><div><div class="aus"><label><input type="checkbox" id="auS"><span><b>Automático</b><small>Pone runas, hechizos y objetos al fijar campeón</small></span></label><label><input type="checkbox" id="auF"><span><b>Venir al frente</b><small>Cuando empieza la selección de campeones</small></span></label><label><input type="checkbox" id="auR"><span><b>Resumen al terminar</b><small>Notas, pros y contras de cada partida</small></span></label></div><div id="auM" role="status"></div></div></details>
 </div></section>
 </main>
 
@@ -129,11 +120,11 @@
 
 <main id="v-tier" hidden>
 <section class="band top"><div class="in">
-<div class="head"><div><h2>Los mejores campeones de hoy</h2><p class="lead" id="tmeta" role="status">Leyendo las partidas de hoy…</p><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></div><div class="seg" id="tvi" role="group" aria-label="Cómo verlo"></div></div>
-<div class="filt"><div class="seg" id="tcol" role="group" aria-label="Cola"></div><div class="seg lin" id="tl" role="group" aria-label="Línea"></div><label><span class="vh">Rango</span><select id="trk"></select></label><label><span class="vh">Servidor</span><select id="trg"></select></label><label class="cre"><span class="vh">Buscar campeón</span><input id="tq" type="search" autocomplete="off" placeholder="Buscar campeón"></label></div>
+<div class="head"><div><h2 id="tit">Los mejores campeones de hoy</h2><p class="lead" id="tmeta" role="status">Leyendo las partidas de hoy…</p><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></div><div class="seg" id="tvi" role="group" aria-label="Cómo verlo"></div><div class="seg" id="tca" role="group" aria-label="Qué ver de ARAM: Caos" hidden></div></div>
+<div class="filt"><div class="seg" id="tcol" role="group" aria-label="Cola"></div><div class="seg lin" id="tl" role="group" aria-label="Línea"></div><label><span class="vh">Rango</span><select id="trk"></select></label><label><span class="vh">Servidor</span><select id="trg"></select></label><label class="cre"><span class="vh">Buscar</span><input id="tq" type="search" autocomplete="off" placeholder="Buscar campeón"></label></div>
 <div class="tg"><div id="tdet" class="card" aria-live="polite"></div>
 <div id="trows"></div></div>
-<p class="note">Borde dorado: alguien del equipo lo juega y gana. Datos de <a href="https://op.gg/lol/champions">OP.GG</a>, que los calcula con partidas de Riot. Si no responde, se usa la última copia de <a href="https://u.gg/lol/tier-list">U.GG</a>.</p>
+<p class="note"><span id="tdue">Borde dorado: alguien del equipo lo juega y gana. </span>Datos de <a href="https://op.gg/lol/champions">OP.GG</a>, que los calcula con millones de partidas de Riot.</p>
 </div></section>
 <section class="band deep"><div class="in"><h2 id="tusT"></h2><p class="lead">Lo que más les conviene a quienes juegan esta línea, según su estilo, sus récords y el parche.</p><div class="sg" id="tus"></div></div></section>
 </main>
@@ -169,7 +160,7 @@
 <main id="v-jugadores" hidden>
 <section class="band top"><div class="in">
 <h2 class="vh">Jugadores</h2>
-<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:14px"></div><p class="qs" style="margin-bottom:30px"><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button><button type="button" class="qb" data-qe="lp">¿Qué son los PL?</button></p>
+<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:14px"></div><p class="qs" style="margin-bottom:30px"><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button><button type="button" class="qb" data-qe="lp">¿Qué son los PL?</button> <button type="button" class="qb" data-pla="1">Editar jugadores y cuentas</button></p>
 <div id="panel"></div>
 <p class="note">«Línea» es el puntaje de fase de líneas de OP.GG: 50 es parejo. Los récords de campeones y rivales cubren toda la temporada de SoloQ; los errores y roles, solo las partidas recientes que OP.GG muestra una por una.</p>
 </div></section>
@@ -201,13 +192,14 @@
 <label>¿Quién eres?<select id="l-j"></select></label><label id="lcod" style="margin-top:12px">Código del equipo<input id="l-c" type="password" autocomplete="off" maxlength="40"></label><p id="lerr" role="alert"></p>
 <div class="row"><button class="main" id="lok" value="ok">Entrar</button><button type="button" id="lno">Ahora no</button><button type="button" id="lout" hidden>Salir de la cuenta</button></div></form></dialog>
 <div id="dice" role="status" aria-live="polite" hidden></div>
+<dialog id="plq" aria-labelledby="plT"><h3 id="plT" tabindex="-1">Jugadores y cuentas</h3><p class="note">Las partidas de todas las cuentas de un jugador se suman. Toquen las líneas en el orden en que las juega.</p><div id="plL"></div><button type="button" id="plN">Agregar jugador</button><div id="plF"></div><p id="plM" role="status"></p><div class="row plz"><button type="button" id="plS" class="main">Guardar</button><button type="button" id="plC">Cerrar</button></div></dialog>
 <dialog id="elige" class="qx" aria-labelledby="elT"><h3 id="elT">Elige un campeón</h3><input id="elQ" type="search" autocomplete="off" placeholder="Nombre del campeón" aria-label="Nombre del campeón"><div class="cgrid" id="elL"></div><div class="row"><button type="button" id="elX">Quitar</button><button type="button" id="elN">Cerrar</button></div></dialog>
 <dialog id="busd" aria-label="Buscar"><input id="busq" type="search" autocomplete="off" enterkeyhint="go" placeholder="Campeón, jugador o Nombre#LAN" aria-label="Buscar campeón, jugador o sección"><div id="busr"></div><button type="button" id="busx">Cerrar</button></dialog>
 <dialog id="ajd" aria-labelledby="ajt"><h3 id="ajt">Ajustes de la app</h3><div id="ajl" role="status"></div><div id="ajo"></div><p class="note" id="ajm" role="status"></p><button type="button" class="main" id="ajx">Listo</button></dialog>
 <dialog id="qed" aria-labelledby="qet"><h3 id="qet"></h3><p id="qep"></p><button type="button" class="main" id="qex">Entendido</button></dialog>
 <datalist id="champs"></datalist>
-<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>Tus datos.</b> Si entras con tu Riot ID guardamos tu cuenta, tu meta, tus equipos y tus partidas públicas de los últimos 45 días. No pedimos correo ni contraseña, y puedes borrarla cuando quieras en <a href="#cuenta">Cuenta</a>. Lee los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">privacidad</a>.</p><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
+<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>Tus datos.</b> Si entras con tu Riot ID guardamos tu cuenta, tu meta, tus equipos y tus partidas públicas de los últimos 45 días. No pedimos correo ni contraseña, y puedes borrarla cuando quieras en <a href="#cuenta">Cuenta</a>. Lee los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">privacidad</a>.</p><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/app.js?v=20261223o"></script>
+<script type="module" src="js/app.js?v=20261223p"></script>
 </body>
 </html>

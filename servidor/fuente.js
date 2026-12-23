@@ -8,11 +8,15 @@ class Riot extends Error { constructor(st, seg, dice = '') { super('Riot HTTP ' 
 
 /* lo que se ve de cada uno en la partida: campeón, K/D/A, nombre, etiqueta, hechizos, runas, racha de bajas y primera sangre */
 const quienes = (m, at, d) => ({at, d, x: m.info.participants.map(x => { const e = x.perks?.styles || []; return [nombre(x.championName), [x.kills, x.deaths, x.assists].join('/'), recto(x.riotIdGameName || '', 16), recto(x.riotIdTagline || '', 5), x.summoner1Id || 0, x.summoner2Id || 0, e[0]?.selections?.[0]?.perk || 0, e[1]?.style || 0, x.largestMultiKill || 0, x.firstBloodKill ? 1 : 0]; })});
+/* las cuentas del equipo salen de la base compartida, donde el equipo las edita; si no responde, se sigue con las que había */
+let plAt = 0;
+async function alDiaPlantel(env) { if (Date.now() - plAt < 6e4) return; const l = await trae(env.PLANTEL); if (l) { ponCuentas(cuentas(l)); plAt = Date.now(); } }
+const FABRICA = new Set(DE_FABRICA.flatMap(x => x.c));
 /* una sola copia para todos: por eso muchas visitas a la vez hacen una sola consulta */
 export class Historial {
   constructor(estado, env) {
     this.s = estado.storage; this.env = env; this.va = null;
-    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
+    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], cam: {}, no: {}, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
   }
   guardar() { return this.s.put('e', this.e); }
   async pedir(ruta, casa = 'americas') {
@@ -38,14 +42,16 @@ export class Historial {
       const e = this.e;
       // lo ya publicado no se vuelve a pedir
       if (!e.base) try { const j = await (await fetch(this.env.PUBLICADO || PUBLICADO, {signal: AbortSignal.timeout(8e3)})).json(); e.vistos = [...new Set([...e.vistos, ...Object.values(j.g).map(g => g.m).filter(Boolean), ...(j.vistos || [])])]; e.base = 1; } catch (x) { console.log('sin publicado: ' + x.message); }
-      for (const [p, n, t] of CUENTAS) if (!e.quien[n + '#' + t]) try { e.quien[n + '#' + t] = [(await this.pedir(`/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(n)}/${encodeURIComponent(t)}`)).puuid, p]; } catch (x) { if (x.st !== 404) throw x; console.log('cuenta no encontrada'); }
+      await alDiaPlantel(this.env); const hay = new Map(CUENTAS.map(([p, n, t]) => [n + '#' + t, p]));
+      if (plAt) { for (const k of Object.keys(e.quien)) if (!hay.has(k)) { delete e.quien[k]; e.rev++; } else e.quien[k][1] = hay.get(k); for (const m of [e.no, e.cam]) for (const k of Object.keys(m)) if (!hay.has(k)) delete m[k]; }
+      for (const [p, n, t] of CUENTAS) if (!e.quien[n + '#' + t] && !(Date.now() - e.no[n + '#' + t] < 36e5)) try { e.quien[n + '#' + t] = [(await this.pedir(`/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(n)}/${encodeURIComponent(t)}`)).puuid, p]; delete e.no[n + '#' + t]; e.rev++; } catch (x) { if (x.st !== 404) throw x; e.no[n + '#' + t] = Date.now(); e.rev++; console.log('cuenta no encontrada'); }
       const ids = new Set();
       for (const [k, [u]] of Object.entries(e.quien)) try { for (const i of await this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?start=0&count=20`)) ids.add(i); } catch (x) { if (x.st !== 400) throw x; delete e.quien[k]; } // 400: con otra clave cambian los identificadores
       const ya = new Set([...e.vistos, ...e.cola, ...Object.values(e.g).map(g => g.m)]);
       e.nq = [...ids].filter(i => !e.nx[i]).sort((a, b) => b.split('_')[1] - a.split('_')[1]);
       e.cola = [...e.cola, ...[...ids].filter(i => !ya.has(i))].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 150);
       await this.partidas();
-      await this.rangos();
+      await this.rangos(); await this.campeones();
     });
   }
   /* el rango de cada cuenta, para saber cuántos PL dio cada partida; si falla, el historial sigue igual */
@@ -56,6 +62,14 @@ export class Historial {
       e.plMal = ''; e.pld ??= Date.now();
     } catch (x) { if (x.st === 429) throw x; e.plMal = x.st ? x.message : 'sin respuesta'; console.log('rangos: ' + x.message); }
     if (this.unirPL()) e.rev++;
+  }
+  /* las cuentas que agregó el equipo no están en la lectura diaria: sus campeones de clasificatoria se le piden a OP.GG una vez al día, de a una por vuelta */
+  async campeones() {
+    const e = this.e, k = Object.keys(e.quien).find(k => !FABRICA.has(k) && !(Date.now() - (e.cam[k]?.at || 0) < (e.cam[k]?.c ? 864e5 : 18e5))); if (!k) return;
+    try {
+      const [name, args] = pidePerfil(...k.split('#')), r = await fetch(this.env.OPGG || 'https://mcp-api.op.gg/mcp', {method: 'POST', signal: AbortSignal.timeout(12e3), headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}})});
+      if (!r.ok) throw Error('HTTP ' + r.status); const x = perfilOP(await r.text()); e.cam[k] = {at: Date.now(), ...x}; e.rev++;
+    } catch (x) { e.cam[k] = {...e.cam[k], at: Date.now() - (e.cam[k]?.c ? 864e5 - 18e5 : 0)}; console.log('campeones: ' + x.message); }
   }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
@@ -104,7 +118,7 @@ export class Historial {
     const t = Date.now();
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at)}), plMal: e.plMal || ''});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || ''});
   }
 }
 export default {

@@ -1,4 +1,3 @@
-// Une los documentos nuevos de OP.GG y U.GG a datos/datos.json.
 // Uso: node herramientas/aplicar.mjs <carpeta>   Cada archivo se llama <colección>.<id>.json
 import {readFileSync, writeFileSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -17,9 +16,6 @@ for (const f of readdirSync(carpeta).filter(x => x.endsWith('.json'))) {
   if (falta.length) { errores.push(`${f}: falta ${falta.join(', ')}`); continue; }
   if (col === 'matches' && (doc.l.length !== 5 || doc.e.length !== 5)) { errores.push(`${f}: no tiene 5 contra 5`); continue; }
   if (col === 'detalle' && (doc.a.length !== 5 || doc.b.length !== 5 || [...doc.a, ...doc.b].some(x => x.split('|').length !== 13))) { errores.push(`${f}: el detalle no está completo`); continue; }
-  // La tabla de U.GG carga por partes: si no se bajó hasta el final, una línea viene corta
-  const filas = x => x.split('|').length;
-  if (col === 'tier' && (doc.r.length !== 5 || doc.r.some((x, i) => filas(x) < Math.max(25, antes ? filas(antes.r[i]) * 0.6 : 0)))) { errores.push(`${f}: alguna línea vino incompleta`); continue; }
   // Una tabla mucho más corta que la guardada suele ser una lectura fallida
   const largo = {stats: 'r', solo: 'c'}[col];
   if (largo && antes && doc[largo].length < antes[largo].length * 0.6) { errores.push(`${f}: trae muchos menos campeones que lo guardado`); continue; }

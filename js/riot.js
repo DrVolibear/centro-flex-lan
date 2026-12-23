@@ -1,7 +1,7 @@
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
-import {calcular} from './notas.js?v=20261223o';
+import {calcular} from './notas.js?v=20261223p';
 const LIN = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
-export const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'NORMAL', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 710: 'RANKED'};
+export const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'RECLUTA', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 710: 'RANKED'};
 const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || n + 1})).sort((a, b) => a.x.teamId - b.x.teamId || (LIN[a.x.teamPosition] ?? 9) - (LIN[b.x.teamPosition] ?? 9));
 
 /* una partida de Riot en el formato de js/partidas.js. quien = {puuid: letra}; nombre = id interno del campeón -> nombre; de los demás no se guarda nada personal */

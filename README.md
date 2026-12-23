@@ -11,7 +11,10 @@ Perfiles, partidas y equipos de League of Legends: drafts, builds, errores que s
 - `js/encaje.js`: cómo encaja un campeón con cada compañero y contra cada rival, con su motivo. Las parejas se leen de OP.GG al momento.
 - `js/metas.js`: metas por jugador y cómo van cada semana. Las que fija el equipo se guardan con las listas (`pools/meta-<jugador>`).
 - `js/opciones.js`: runas, hechizos, builds y habilidades de cada campeón por rango, cola, servidor y rival. Las lee de OP.GG al momento; `datos/builds.json` es el respaldo y trae los nombres de objetos y runas.
-- `datos/datos.json`: números de OP.GG y tier list de U.GG. Se renueva a diario. Los roles de cada campeón salen de ese tier list (más la lista de OP.GG en `js/app.js`).
+- `datos/datos.json`: números de OP.GG de cada jugador. Se renueva a diario.
+- `js/tier.js`: tier list de OP.GG en vivo; de ahí salen también los roles de cada campeón. `datos/tier.json` es la copia de respaldo (`herramientas/leer-tier.mjs`).
+- `datos/caos.json`: campeones, aumentos con su tier y builds de ARAM: Caos (`herramientas/leer-caos.mjs`).
+- `js/plantel.js` y `js/editor.js`: jugadores y cuentas del equipo, que se editan en la página y se guardan en `pools/plantel`. El servidor y las tareas de GitHub leen las cuentas de ahí.
 - `datos/partidas.json` y `datos/builds.json`: copia de respaldo. Lo más nuevo está en la rama `datos`, que renueva sola `.github/workflows/datos.yml` (partidas cada 15 minutos, builds cada día). Además, la tarea diaria del autor las renueva en `datos/`. Los nombres e íconos los lee la página de Riot cuando sale un parche nuevo (`js/catalogo.js`).
 - `terminos/`, `privacidad/`: páginas legales en español e inglés. Si cambia qué se guarda o por cuánto tiempo (`alarm` en `servidor/quinteto.js`), hay que actualizarlas junto con su fecha.
 - `herramientas/`: lectores que se ejecutan en el navegador (`leer-*.js`), receptor local (`recibir.mjs`) y unión de datos (`aplicar.mjs`).

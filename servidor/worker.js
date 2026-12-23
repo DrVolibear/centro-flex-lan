@@ -42,7 +42,7 @@ const PRUEBA = {n: PESOS.n, cerca: PESOS.cerca};
 
 return {CLAVES, medir, cuadrar, desglose, calcular, PRUEBA};
 })();
-const {VIVO, leerVivo, CUENTAS, TOPE, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, misma, abrir, esEquipo, aDetalle, recortar} = (() => {
+const {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, misma, abrir, esEquipo, aDetalle, recortar} = (() => {
 // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
 // rama «datos» del repositorio: la renueva sola la tarea .github/workflows/datos.yml
 const VIVO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
@@ -52,7 +52,11 @@ async function leerVivo(archivo, sirve) {
 }
 const CUENTAS = [['W', 'WeedmanCR', '4545'], ['T', 'THE C A N C E R', 'seak'], ['T', 'Duck Chuzz', 'PATOS'], ['K', 'FL Kervö', 'FEAR'], ['I', 'FL Îtry', 'FEAR'], ['R', 'Ruî', 'sago'], ['M', 'Maximus', '2304']];
 const TOPE = 40; // partidas que se guardan por jugador
-const QUIEN = Object.fromEntries(CUENTAS.map(([p, n, t]) => [n + '#' + t, p]));
+const QUIEN = {};
+/* cambia las cuentas que se leen; las letras de antes se conservan para las partidas viejas */
+const ponCuentas = l => { CUENTAS.splice(0, CUENTAS.length, ...l); for (const [p, n, t] of l) QUIEN[n + '#' + t] = p; };
+ponCuentas([...CUENTAS]);
+const dueno = (n, t) => QUIEN[n + '#' + t] || '';
 const CAMPOS = ['data.game_detail.{created_at,game_length_second,game_type,id}', 'data.game_detail.teams[].key',
   'data.game_detail.teams[].game_stat.{baron_kill,dragon_kill,gold_earned,horde_kill,inhibitor_kill,is_win,rift_herald_kill,tower_kill}',
   'data.game_detail.teams[].participants[].{champion_name,position,items[]}', 'data.game_detail.teams[].participants[].summoner.{game_name,tagline}',
@@ -113,13 +117,13 @@ function recortar(G) {
   const c = {}, r = {}; for (const at of Object.keys(G).sort((a, b) => b - a)) { const q = [...new Set(G[at].p.map(x => x.split('|')[0]).filter(Boolean))]; if (q.some(p => (c[p] = (c[p] || 0) + 1) <= TOPE)) r[at] = G[at]; } return r;
 }
 
-return {VIVO, leerVivo, CUENTAS, TOPE, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, misma, abrir, esEquipo, aDetalle, recortar};
+return {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, misma, abrir, esEquipo, aDetalle, recortar};
 })();
 const {COLA, convertir, tiempo, ordenar, girar} = (() => {
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
 
 const LIN = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
-const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'NORMAL', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 710: 'RANKED'};
+const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'RECLUTA', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 710: 'RANKED'};
 const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || n + 1})).sort((a, b) => a.x.teamId - b.x.teamId || (LIN[a.x.teamPosition] ?? 9) - (LIN[b.x.teamPosition] ?? 9));
 
 /* una partida de Riot en el formato de js/partidas.js. quien = {puuid: letra}; nombre = id interno del campeón -> nombre; de los demás no se guarda nada personal */
@@ -198,11 +202,57 @@ function plDe(lista, x, p) {
 
 return {COLAPL, escala, anotar, unir, plDe};
 })();
+const {TOPES_P, DE_FABRICA, mismaC, cuentaDe, lee, escribe, letra, falta, cuentas, trae, perfilOP, pidePerfil} = (() => {
+// El plantel del equipo: quiénes juegan, sus roles y sus cuentas de LoL. Se guarda en la base compartida como pools/plantel. Lógica pura: la usan la página y el servidor.
+const limpia = (t, n) => String(t ?? '').replace(/[<>&"'`|\\#\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const TOPES_P = {min: 5, max: 10, cuentas: 4, total: 14};
+const DE_FABRICA = [['W', 'Weedman', [0], ['WeedmanCR#4545']], ['T', 'THE C A N C E R', [1, 2, 4], ['THE C A N C E R#seak', 'Duck Chuzz#PATOS']], ['K', 'Kervö', [2, 4], ['FL Kervö#FEAR']], ['I', 'Îtry', [3], ['FL Îtry#FEAR']], ['R', 'Ruî', [4], ['Ruî#sago']], ['M', 'Maximus', [1, 2, 0], ['Maximus#2304']]].map(([p, n, r, c]) => ({p, n, r, c, on: true}));
+const mismaC = (a, b) => a.toLowerCase().replace(/\s/g, '') === b.toLowerCase().replace(/\s/g, '');
+/* «Nombre#ETIQUETA» limpio, o vacío si no tiene esa forma */
+function cuentaDe(t) { const s = String(t ?? '').normalize('NFC').split('#'); if (s.length !== 2) return ''; const n = limpia(s[0], 16), e = limpia(s[1], 5).replace(/\s/g, ''); return n.length >= 3 && e.length >= 2 ? n + '#' + e : ''; }
+/* de la base a la lista; null si no sirve, para seguir con la que ya había */
+function lee(c) {
+  if (!Array.isArray(c)) return null; const l = [], ya = [];
+  for (const t of c.slice(0, 40)) {
+    if (typeof t !== 'string' || t.length > 200) continue; const [p, on, n, r, ...cs] = t.split('|');
+    if (!/^[A-Z]$/.test(p) || p === 'J' || l.some(x => x.p === p)) continue;
+    const c = cs.map(cuentaDe).filter((x, i, m) => x && !ya.some(y => mismaC(x, y)) && m.findIndex(y => y && mismaC(x, y)) === i).slice(0, TOPES_P.cuentas); ya.push(...c);
+    l.push({p, n: limpia(n, 20) || 'Jugador ' + p, r: [...new Set([...(r || '')].map(Number))].filter(x => x >= 0 && x < 5), c, on: on === '1'});
+  }
+  const a = l.filter(x => x.on).length; return a >= TOPES_P.min && a <= TOPES_P.max ? l : null;
+}
+const escribe = l => l.map(x => [x.p, x.on ? 1 : 0, limpia(x.n, 20), x.r.join(''), ...x.c].join('|'));
+const letra = l => { const u = new Set([...l.map(x => x.p), 'J', ...DE_FABRICA.map(x => x.p)]); return [...'ABCDEFGHLNOPQSUVXYZ'].find(x => !u.has(x)) || ''; };
+/* qué falta para poder guardar; vacío si está bien */
+function falta(l) {
+  const a = l.filter(x => x.on), cs = a.flatMap(x => x.c.map(c => [c, x.n]));
+  if (a.length < TOPES_P.min) return 'Hacen falta al menos ' + TOPES_P.min + ' jugadores.'; if (a.length > TOPES_P.max) return 'Caben hasta ' + TOPES_P.max + ' jugadores.';
+  const s = a.find(x => !limpia(x.n, 20)); if (s) return 'Falta el nombre de un jugador.'; const r = a.find(x => !x.r.length); if (r) return 'Falta elegir la línea de ' + r.n + '.';
+  const c = a.find(x => !x.c.length); if (c) return 'Falta la cuenta de LoL de ' + c.n + '.'; if (cs.length > TOPES_P.total) return 'Caben hasta ' + TOPES_P.total + ' cuentas en total.';
+  for (let i = 0; i < cs.length; i++) { const d = cs.slice(0, i).find(y => mismaC(y[0], cs[i][0])); if (d) return 'La cuenta ' + cs[i][0] + ' está dos veces: con ' + d[1] + ' y con ' + cs[i][1] + '.'; }
+  return '';
+}
+/* todas las cuentas que se leen, también las de quien ya no juega: así sus partidas viejas conservan el nombre */
+const cuentas = l => l.filter(x => x.on).flatMap(x => x.c.map(c => [x.p, ...c.split('#')]));
+const BASE = 'https://firestore.googleapis.com/v1/projects/centro-flex-lan/databases/(default)/documents/pools/plantel';
+/* lo que hay en la base, desde el servidor o las herramientas; sin nada guardado, el de fábrica. null: no se pudo leer */
+async function trae(url = BASE) {
+  try { const r = await fetch(url, {signal: AbortSignal.timeout(5000)}); if (r.status === 404) return DE_FABRICA; if (!r.ok) return null; const j = await r.json(); return lee((j.fields?.c?.arrayValue?.values || []).map(x => x.stringValue)) || DE_FABRICA; } catch { return null; }
+}
+/* los campeones de clasificatoria de una cuenta según OP.GG: [campeón, ganadas, perdidas, bajas, muertes, asistencias, súbditos, segundos] */
+function perfilOP(t) {
+  const c = [...t.matchAll(/MyChampionStat\((\d+),(\d+),(\d+),(\d+),Basic\((\d+),(\d+),(\d+),(\d+)\),\\?"((?:[^"\\]|\\(?!"))*)\\?"\)/g)].map(([, , w, l, s, k, d, a, cs, n]) => [n, +w, +l, +k, +d, +a, +cs, +s]);
+  const r = t.match(/LeagueStat\(\\?"SOLORANKED\\?",TierInfo\(\\?"(\w+)\\?",(\d|null),(\d+)\),(\d+),(\d+)\)/); return {c, r: r ? [r[1][0] + r[1].slice(1).toLowerCase() + ' ' + r[2], +r[3], +r[4], +r[5]] : null};
+}
+const pidePerfil = (n, t) => ['lol_get_summoner_profile', {game_name: n, tag_line: t, region: 'LAN', desired_output_fields: ['data.summoner.ranked_most_champions.game_type', 'data.summoner.ranked_most_champions.my_champion_stats[].{champion_name,lose,play,win,game_second}', 'data.summoner.ranked_most_champions.my_champion_stats[].basic.{kill,death,assist,cs}', 'data.summoner.league_stats[].{game_type,win,lose}', 'data.summoner.league_stats[].tier_info.{tier,division,lp}']}];
+
+return {TOPES_P, DE_FABRICA, mismaC, cuentaDe, lee, escribe, letra, falta, cuentas, trae, perfilOP, pidePerfil};
+})();
 const NOMBRES = {"aatrox":"Aatrox","ahri":"Ahri","akali":"Akali","akshan":"Akshan","alistar":"Alistar","ambessa":"Ambessa","amumu":"Amumu","anivia":"Anivia","annie":"Annie","aphelios":"Aphelios","ashe":"Ashe","aurelionsol":"Aurelion Sol","aurora":"Aurora","azir":"Azir","bard":"Bard","belveth":"Bel'Veth","blitzcrank":"Blitzcrank","brand":"Brand","braum":"Braum","briar":"Briar","caitlyn":"Caitlyn","camille":"Camille","cassiopeia":"Cassiopeia","chogath":"Cho'Gath","corki":"Corki","darius":"Darius","diana":"Diana","draven":"Draven","drmundo":"Dr. Mundo","ekko":"Ekko","elise":"Elise","evelynn":"Evelynn","ezreal":"Ezreal","fiddlesticks":"Fiddlesticks","fiora":"Fiora","fizz":"Fizz","galio":"Galio","gangplank":"Gangplank","garen":"Garen","gnar":"Gnar","gragas":"Gragas","graves":"Graves","gwen":"Gwen","hecarim":"Hecarim","heimerdinger":"Heimerdinger","hwei":"Hwei","illaoi":"Illaoi","irelia":"Irelia","ivern":"Ivern","janna":"Janna","jarvaniv":"Jarvan IV","jax":"Jax","jayce":"Jayce","jhin":"Jhin","jinx":"Jinx","kaisa":"Kai'Sa","kalista":"Kalista","karma":"Karma","karthus":"Karthus","kassadin":"Kassadin","katarina":"Katarina","kayle":"Kayle","kayn":"Kayn","kennen":"Kennen","khazix":"Kha'Zix","kindred":"Kindred","kled":"Kled","kogmaw":"Kog'Maw","ksante":"K'Sante","leblanc":"LeBlanc","leesin":"Lee Sin","leona":"Leona","lillia":"Lillia","lissandra":"Lissandra","locke":"Locke","lucian":"Lucian","lulu":"Lulu","lux":"Lux","malphite":"Malphite","malzahar":"Malzahar","maokai":"Maokai","masteryi":"Master Yi","mel":"Mel","milio":"Milio","missfortune":"Miss Fortune","monkeyking":"Wukong","mordekaiser":"Mordekaiser","morgana":"Morgana","naafiri":"Naafiri","nami":"Nami","nasus":"Nasus","nautilus":"Nautilus","neeko":"Neeko","nidalee":"Nidalee","nilah":"Nilah","nocturne":"Nocturne","nunu":"Nunu & Willump","olaf":"Olaf","orianna":"Orianna","ornn":"Ornn","pantheon":"Pantheon","poppy":"Poppy","pyke":"Pyke","qiyana":"Qiyana","quinn":"Quinn","rakan":"Rakan","rammus":"Rammus","reksai":"Rek'Sai","rell":"Rell","renata":"Renata Glasc","renekton":"Renekton","rengar":"Rengar","riven":"Riven","rumble":"Rumble","ryze":"Ryze","samira":"Samira","sejuani":"Sejuani","senna":"Senna","seraphine":"Seraphine","sett":"Sett","shaco":"Shaco","shen":"Shen","shyvana":"Shyvana","singed":"Singed","sion":"Sion","sivir":"Sivir","skarner":"Skarner","smolder":"Smolder","sona":"Sona","soraka":"Soraka","swain":"Swain","sylas":"Sylas","syndra":"Syndra","tahmkench":"Tahm Kench","taliyah":"Taliyah","talon":"Talon","taric":"Taric","teemo":"Teemo","thresh":"Thresh","tristana":"Tristana","trundle":"Trundle","tryndamere":"Tryndamere","twistedfate":"Twisted Fate","twitch":"Twitch","udyr":"Udyr","urgot":"Urgot","varus":"Varus","vayne":"Vayne","veigar":"Veigar","velkoz":"Vel'Koz","vex":"Vex","vi":"Vi","viego":"Viego","viktor":"Viktor","vladimir":"Vladimir","volibear":"Volibear","warwick":"Warwick","xayah":"Xayah","xerath":"Xerath","xinzhao":"Xin Zhao","yasuo":"Yasuo","yone":"Yone","yorick":"Yorick","yunara":"Yunara","yuumi":"Yuumi","zaahen":"Zaahen","zac":"Zac","zed":"Zed","zeri":"Zeri","ziggs":"Ziggs","zilean":"Zilean","zoe":"Zoe","zyra":"Zyra"};
 /* ---------- Quinteto: cuentas, perfiles y equipos (versión de prueba cerrada) ---------- */
 // Se entra con el Riot ID de alguien de CUENTAS o con la invitación de un equipo. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
 const REGIONES = {la1: 'americas', la2: 'americas', na1: 'americas', br1: 'americas', euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', me1: 'europe', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea'};
-const COLASQ = {todas: [''], solo: [420], flex: [440], cinco: [710], aram: [450], caos: [2400]};
+const COLASQ = {todas: [''], solo: [420], flex: [440], recluta: [400], cinco: [710], aram: [450], caos: [2400]};
 const TOPES = {cuentas: 10, equipos: 4, miembros: 10, drafts: 40, bans: 20}, FRESCO = 90e3, DIA = 864e5;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
@@ -293,7 +343,7 @@ export class Quinteto {
   async entrar({reg, id, inv}, ip) {
     const t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 15) throw new Aviso('despacio', 429); v.push(t);
     if (!Object.hasOwn(REGIONES, reg)) throw new Aviso('region');
-    const [n, e] = riotID(id), casa = CUENTAS.some(([, a, b]) => reg === 'la1' && (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase()), eq = inv ? await this.porCodigo(inv) : null;
+    await alDiaPlantel(this.env); const [n, e] = riotID(id), casa = CUENTAS.some(([, a, b]) => reg === 'la1' && (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase()), eq = inv ? await this.porCodigo(inv) : null;
     if (!eq && !casa) throw new Aviso('cerrada', 403); if (eq && eq.mi.length >= TOPES.miembros) throw new Aviso('lleno');
     if (await this.cuantos('c:') >= TOPES.cuentas) throw new Aviso('cupo');
     const u = await this.quien(reg, id), sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null};
@@ -401,11 +451,15 @@ class Riot extends Error { constructor(st, seg, dice = '') { super('Riot HTTP ' 
 
 /* lo que se ve de cada uno en la partida: campeón, K/D/A, nombre, etiqueta, hechizos, runas, racha de bajas y primera sangre */
 const quienes = (m, at, d) => ({at, d, x: m.info.participants.map(x => { const e = x.perks?.styles || []; return [nombre(x.championName), [x.kills, x.deaths, x.assists].join('/'), recto(x.riotIdGameName || '', 16), recto(x.riotIdTagline || '', 5), x.summoner1Id || 0, x.summoner2Id || 0, e[0]?.selections?.[0]?.perk || 0, e[1]?.style || 0, x.largestMultiKill || 0, x.firstBloodKill ? 1 : 0]; })});
+/* las cuentas del equipo salen de la base compartida, donde el equipo las edita; si no responde, se sigue con las que había */
+let plAt = 0;
+async function alDiaPlantel(env) { if (Date.now() - plAt < 6e4) return; const l = await trae(env.PLANTEL); if (l) { ponCuentas(cuentas(l)); plAt = Date.now(); } }
+const FABRICA = new Set(DE_FABRICA.flatMap(x => x.c));
 /* una sola copia para todos: por eso muchas visitas a la vez hacen una sola consulta */
 export class Historial {
   constructor(estado, env) {
     this.s = estado.storage; this.env = env; this.va = null;
-    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
+    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], cam: {}, no: {}, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
   }
   guardar() { return this.s.put('e', this.e); }
   async pedir(ruta, casa = 'americas') {
@@ -431,14 +485,16 @@ export class Historial {
       const e = this.e;
       // lo ya publicado no se vuelve a pedir
       if (!e.base) try { const j = await (await fetch(this.env.PUBLICADO || PUBLICADO, {signal: AbortSignal.timeout(8e3)})).json(); e.vistos = [...new Set([...e.vistos, ...Object.values(j.g).map(g => g.m).filter(Boolean), ...(j.vistos || [])])]; e.base = 1; } catch (x) { console.log('sin publicado: ' + x.message); }
-      for (const [p, n, t] of CUENTAS) if (!e.quien[n + '#' + t]) try { e.quien[n + '#' + t] = [(await this.pedir(`/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(n)}/${encodeURIComponent(t)}`)).puuid, p]; } catch (x) { if (x.st !== 404) throw x; console.log('cuenta no encontrada'); }
+      await alDiaPlantel(this.env); const hay = new Map(CUENTAS.map(([p, n, t]) => [n + '#' + t, p]));
+      if (plAt) { for (const k of Object.keys(e.quien)) if (!hay.has(k)) { delete e.quien[k]; e.rev++; } else e.quien[k][1] = hay.get(k); for (const m of [e.no, e.cam]) for (const k of Object.keys(m)) if (!hay.has(k)) delete m[k]; }
+      for (const [p, n, t] of CUENTAS) if (!e.quien[n + '#' + t] && !(Date.now() - e.no[n + '#' + t] < 36e5)) try { e.quien[n + '#' + t] = [(await this.pedir(`/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(n)}/${encodeURIComponent(t)}`)).puuid, p]; delete e.no[n + '#' + t]; e.rev++; } catch (x) { if (x.st !== 404) throw x; e.no[n + '#' + t] = Date.now(); e.rev++; console.log('cuenta no encontrada'); }
       const ids = new Set();
       for (const [k, [u]] of Object.entries(e.quien)) try { for (const i of await this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?start=0&count=20`)) ids.add(i); } catch (x) { if (x.st !== 400) throw x; delete e.quien[k]; } // 400: con otra clave cambian los identificadores
       const ya = new Set([...e.vistos, ...e.cola, ...Object.values(e.g).map(g => g.m)]);
       e.nq = [...ids].filter(i => !e.nx[i]).sort((a, b) => b.split('_')[1] - a.split('_')[1]);
       e.cola = [...e.cola, ...[...ids].filter(i => !ya.has(i))].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 150);
       await this.partidas();
-      await this.rangos();
+      await this.rangos(); await this.campeones();
     });
   }
   /* el rango de cada cuenta, para saber cuántos PL dio cada partida; si falla, el historial sigue igual */
@@ -449,6 +505,14 @@ export class Historial {
       e.plMal = ''; e.pld ??= Date.now();
     } catch (x) { if (x.st === 429) throw x; e.plMal = x.st ? x.message : 'sin respuesta'; console.log('rangos: ' + x.message); }
     if (this.unirPL()) e.rev++;
+  }
+  /* las cuentas que agregó el equipo no están en la lectura diaria: sus campeones de clasificatoria se le piden a OP.GG una vez al día, de a una por vuelta */
+  async campeones() {
+    const e = this.e, k = Object.keys(e.quien).find(k => !FABRICA.has(k) && !(Date.now() - (e.cam[k]?.at || 0) < (e.cam[k]?.c ? 864e5 : 18e5))); if (!k) return;
+    try {
+      const [name, args] = pidePerfil(...k.split('#')), r = await fetch(this.env.OPGG || 'https://mcp-api.op.gg/mcp', {method: 'POST', signal: AbortSignal.timeout(12e3), headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}})});
+      if (!r.ok) throw Error('HTTP ' + r.status); const x = perfilOP(await r.text()); e.cam[k] = {at: Date.now(), ...x}; e.rev++;
+    } catch (x) { e.cam[k] = {...e.cam[k], at: Date.now() - (e.cam[k]?.c ? 864e5 - 18e5 : 0)}; console.log('campeones: ' + x.message); }
   }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
@@ -497,7 +561,7 @@ export class Historial {
     const t = Date.now();
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at)}), plMal: e.plMal || ''});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || ''});
   }
 }
 export default {

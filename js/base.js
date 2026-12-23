@@ -1,6 +1,7 @@
 // Base de datos compartida (Firebase Firestore). Todos leen; para guardar hace falta el código del equipo.
-import {firebaseConfig, emulador} from './config.js?v=20261223o';
+import {firebaseConfig, emulador} from './config.js?v=20261223p';
 const CDN = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+const DE_ANTES = ['W', 'T', 'K', 'I', 'R', 'M'];
 const COLECCIONES = ['comps', 'pools', 'config'];
 
 // alCambiar(coleccion, {id: datos}); alError(). Devuelve null si el sitio todavía no tiene base configurada.
@@ -26,7 +27,8 @@ export async function conectar(alCambiar, alError) {
       const {user} = auth.currentUser ? {user: auth.currentUser} : await U.signInAnonymously(auth);
       const ref = F.doc(db, 'miembros', user.uid);
       if (!codigo) codigo = (await F.getDoc(ref)).data()?.codigo || ''; // ya es del equipo: solo cambia de jugador
-      await F.setDoc(ref, {codigo, jugador});
+      await F.setDoc(ref, {codigo, jugador: DE_ANTES.includes(jugador) ? jugador : 'W'}); // las reglas solo conocen estas letras; la de alguien nuevo se recuerda en este navegador
+      try { localStorage.setItem('flex-miembro', jugador); } catch {}
       base.jugador = jugador;
     },
     async salir() { await U.signOut(auth); base.jugador = null; },
@@ -40,7 +42,7 @@ export async function conectar(alCambiar, alError) {
   if (auth.currentUser) {
     try {
       const m = await F.getDoc(F.doc(db, 'miembros', auth.currentUser.uid));
-      if (m.exists()) base.jugador = m.data().jugador;
+      if (m.exists()) { let l = ''; try { l = localStorage.getItem('flex-miembro') || ''; } catch {} base.jugador = /^[A-Z]$/.test(l) ? l : m.data().jugador; }
     } catch { /* sin conexión: podrá entrar después */ }
   }
   return base;

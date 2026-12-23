@@ -1,7 +1,7 @@
 /* ---------- Quinteto: cuentas, perfiles y equipos (versión de prueba cerrada) ---------- */
 // Se entra con el Riot ID de alguien de CUENTAS o con la invitación de un equipo. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
 const REGIONES = {la1: 'americas', la2: 'americas', na1: 'americas', br1: 'americas', euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', me1: 'europe', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea'};
-const COLASQ = {todas: [''], solo: [420], flex: [440], cinco: [710], aram: [450], caos: [2400]};
+const COLASQ = {todas: [''], solo: [420], flex: [440], recluta: [400], cinco: [710], aram: [450], caos: [2400]};
 const TOPES = {cuentas: 10, equipos: 4, miembros: 10, drafts: 40, bans: 20}, FRESCO = 90e3, DIA = 864e5;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
@@ -92,7 +92,7 @@ export class Quinteto {
   async entrar({reg, id, inv}, ip) {
     const t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 15) throw new Aviso('despacio', 429); v.push(t);
     if (!Object.hasOwn(REGIONES, reg)) throw new Aviso('region');
-    const [n, e] = riotID(id), casa = CUENTAS.some(([, a, b]) => reg === 'la1' && (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase()), eq = inv ? await this.porCodigo(inv) : null;
+    await alDiaPlantel(this.env); const [n, e] = riotID(id), casa = CUENTAS.some(([, a, b]) => reg === 'la1' && (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase()), eq = inv ? await this.porCodigo(inv) : null;
     if (!eq && !casa) throw new Aviso('cerrada', 403); if (eq && eq.mi.length >= TOPES.miembros) throw new Aviso('lleno');
     if (await this.cuantos('c:') >= TOPES.cuentas) throw new Aviso('cupo');
     const u = await this.quien(reg, id), sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null};

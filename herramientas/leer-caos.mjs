@@ -5,8 +5,8 @@ import {catalogo} from '../js/catalogo.js';
 const SAL = 'datos/caos.json', WEB = 'https://op.gg/', RUTA = '/lol/modes/aram-mayhem', DD = 'https://ddragon.leagueoflegends.com/', prueba = process.argv.includes('--prueba');
 const esp = ms => new Promise(r => setTimeout(r, ms)), num = u => +/\/item\/(\d+)\.png/.exec(u)?.[1] || 0;
 async function bajar(u) {
-  for (let n = 0; ; n++) try { const r = await fetch(u, {signal: AbortSignal.timeout(30000), headers: {'user-agent': 'Mozilla/5.0 (compatible; lector diario)'}}); if (!r.ok) throw Error('HTTP ' + r.status); return await r.text(); }
-  catch (e) { if (n > 1) throw e; await esp(2000 * (n + 1)); }
+  for (let n = 0; ; n++) try { const r = await fetch(u, {signal: AbortSignal.timeout(30000), headers: {'user-agent': 'Mozilla/5.0 (compatible; lector diario)'}}); if (!r.ok) throw Object.assign(Error('HTTP ' + r.status), {seg: r.status === 429 ? Math.min(60, +r.headers.get('retry-after') || 15) : 0}); return await r.text(); }
+  catch (e) { if (n > 3) throw e; await esp(e.seg ? (e.seg + n * 10) * 1000 : 2000 * (n + 1)); }
 }
 /* los datos que la página trae para dibujarse */
 const datos = h => { let t = ''; for (const m of h.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)) t += JSON.parse(m[1]); return t; };
@@ -17,6 +17,11 @@ export const sinHuecos = d => { const l = d.split(/(?<=[.!])\s+/), ok = l.filter
 export function lista(h) {
   const t = datos(h), a = t.indexOf('"champions":[{"key"'), b = t.search(/"data":\[\{"id":\d+,"tier":/); if (a < 0 || b < 0) throw Error('la lista cambió de formato');
   return {ch: trozo(t, a + 12), au: trozo(t, b + 7)};
+}
+/* todos los aumentos de un campeón con el tier que les da OP.GG: una lista por tier, de S+ a D, y al final los que casi nadie ha usado. Su «performance» no se guarda: Riot no permite publicar porcentajes de victorias de aumentos */
+export function aumentos(h) {
+  const t = datos(h), i = t.search(/"data":\[\{"id":\d+,"tier":\d,"performance"/); if (i < 0) throw Error('los aumentos cambiaron de formato');
+  const r = [[], [], [], [], [], [], []]; for (const a of trozo(t, i + 7)) r[a.popular > 0 ? Math.max(0, Math.min(5, a.tier ?? 5)) : 6].push(a.id); return r;
 }
 /* cada tabla de la página de un campeón: su título y, por fila, las imágenes en orden */
 export function campeon(h) {
@@ -30,10 +35,12 @@ async function todo() {
   for (const a of L.au) { if (!a.largeIcon || !a.name) continue; porFoto[png(a.largeIcon)] ??= a.id; au[a.id] = [a.name, png(a.largeIcon), a.rarity, sinHuecos(limpio(a.desc || a.tooltip)).slice(0, 260), a.tier]; }
   const hz = Object.fromEntries(Object.entries(B.hz).map(([k, x]) => [x[1].replace('.png', ''), +k])), pend = prueba ? L.ch.filter(x => /^(garen|teemo|jinx|sion|leesin)$/.test(x.key)) : [...L.ch], total = pend.length;
   const uno = async x => { try {
-    const d = campeon(await bajar(WEB + 'en' + RUTA + '/' + x.key + '/build')), a = d.au.map(f => porFoto[f]).filter(Boolean); if (a.length < 3) throw Error('faltan partes: ' + JSON.stringify([a.length, d.co.length, d.mx]));
-    c[x.id] = {t: x.tier, n: x.rank, au: [...new Set(a)], sp: d.sp.map(l => l.map(s => hz[s])).filter(l => l.every(Boolean)), mx: d.mx.length === 3 ? d.mx : '', sk: d.mx.length === 3 ? d.sk : '', st: d.st, bo: d.bo.map(l => l[0]), co: d.co};
+    const [hb, ha] = await Promise.all(['/build', '/augments'].map(p => bajar(WEB + 'en' + RUTA + '/' + x.key + p))), d = campeon(hb), T = aumentos(ha).map(l => l.filter(i => au[i] && [1, 4, 8].includes(au[i][2]))), a = d.au.map(f => porFoto[f]).filter(Boolean); if (a.length < 3 || T.slice(0, 5).flat().length < 30) throw Error('faltan partes: ' + JSON.stringify([a.length, d.co.length, d.mx]));
+    c[x.id] = {t: x.tier, n: x.rank, au: [...new Set(a)], ta: T, sp: d.sp.map(l => l.map(s => hz[s])).filter(l => l.every(Boolean)), mx: d.mx.length === 3 ? d.mx : '', sk: d.mx.length === 3 ? d.sk : '', st: d.st, bo: d.bo.map(l => l[0]), co: d.co};
   } catch (e) { mal.push(x.key + ': ' + e.message.slice(0, 90)); } };
-  await Promise.all([0, 1, 2, 3].map(async () => { while (pend.length) await uno(pend.shift()); }));
+  await Promise.all([0, 1].map(async () => { while (pend.length) await uno(pend.shift()); }));
+  // si alguno no se pudo leer, se queda lo que ya había de él
+  try { const v = JSON.parse(fs.readFileSync(SAL, 'utf8')).c; for (const x of L.ch) if (!c[x.id] && v[x.id] && !prueba) c[x.id] = {...v[x.id], t: x.tier, n: x.rank}; } catch {}
   // objetos que solo existen en el Abismo: van aparte y sin la marca «corta curaciones», para que nunca se propongan en la Grieta
   const D = (await (await fetch(`${DD}cdn/${B.v}/data/es_MX/item.json`)).json()).data, us = new Set(Object.values(c).flatMap(x => [...x.st, x.bo, ...x.co].flat()));
   for (const [i, x] of Object.entries(D)) if (x.maps?.['12'] && x.gold.purchasable && x.gold.total && +i < 10000) us.add(+i);

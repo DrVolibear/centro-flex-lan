@@ -3,7 +3,8 @@
 // Salida 0 = leído; 2 = no hay clave o Riot no la acepta (quien llama puede usar OP.GG).
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {CUENTAS, recortar, abrir, misma, esEquipo} from '../js/partidas.js';
+import {CUENTAS, ponCuentas, recortar, abrir, misma, esEquipo} from '../js/partidas.js';
+import {trae, cuentas as deLaBase} from '../js/plantel.js';
 import {COLA, convertir, tiempo, ordenar, girar} from '../js/riot.js';
 
 const BASE = process.env.RIOT_BASE || 'https://americas.api.riotgames.com', TOPE_PEDIDOS = 380, POR_VENTANA = +process.env.RIOT_VENTANA || 60; // el límite es 100 cada 2 minutos y se comparte con el servidor
@@ -31,6 +32,7 @@ async function todo() {
   Object.assign(G, {...G, ...prev.g});
   const vistos = new Set([...(base.vistos || []), ...(prev.vistos || [])]), colas = {...base.colas, ...prev.colas}, pas = JSON.parse(readFileSync(new URL('../datos/builds.json', import.meta.url), 'utf8')).pas, N = Object.fromEntries(Object.entries(pas).map(([n, x]) => [x[2].toLowerCase(), n]));
   const nombre = c => { const n = N[String(c).toLowerCase()]; if (!n) fallas.push('campeón nuevo: ' + c); return n || c; };
+  { const l = await trae(); if (l) ponCuentas(deLaBase(l)); }
   const quien = {}, ids = new Set(), intenta = async (que, f) => { try { return await f(); } catch (e) { if (e instanceof SinClave) throw e; fallas.push(que + ': ' + e.message); } }; let cuentas = 0;
   for (const [p, n, t] of CUENTAS) await intenta(n, async () => { const a = await pedir(`/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(n)}/${encodeURIComponent(t)}`); quien[a.puuid] = p; for (const x of await pedir(`/lol/match/v5/matches/by-puuid/${a.puuid}/ids?start=0&count=30`)) ids.add(x); cuentas++; });
   if (!cuentas) throw Error('Riot no respondió por ninguna cuenta');
@@ -43,6 +45,8 @@ async function todo() {
     const k = otra || at, x = abrir(k, G[k]);
     if (esEquipo(x)) await intenta(id + ' minuto a minuto', async () => { const t = tiempo(await pedir('/lol/match/v5/matches/' + id + '/timeline'), m); Object.assign(G[k], otra ? girar(t, g, G[otra]) : t); completas++; });
   });
+  // antes todas las normales se guardaban juntas: se pregunta de a pocas cuáles fueron de reclutamiento
+  for (const g of Object.values(G).filter(g => g.q === 'NORMAL' && g.m && !g.qn).slice(0, 15)) await intenta(g.m, async () => { g.q = COLA[(await pedir('/lol/match/v5/matches/' + g.m)).info.queueId] || g.q; g.qn = 1; });
   const R = recortar(G), queda = new Set(Object.values(R).map(g => g.m)); for (const g of Object.values(G)) if (g.m && !queda.has(g.m)) vistos.add(g.m);
   const v = [...vistos].filter(i => ids.has(i)); // las que ya no salen en ninguna lista no hacen falta
   writeFileSync(destino, '{"v":1,"at":' + Date.now() + ',"de":"riot","fin":1,"colas":' + JSON.stringify(colas) + ',"vistos":' + JSON.stringify(v) + ',"g":{\n' + Object.keys(R).sort((a, b) => b - a).map(k => `"${k}":${JSON.stringify(R[k])}`).join(',\n') + '\n}}\n');

@@ -1,8 +1,8 @@
 // ARAM y ARAM: Caos en Builds: la lista de campeones con su tier y, en Caos, los aumentos y objetos que lee herramientas/leer-caos.mjs cada día.
-import {leerVivo} from './partidas.js?v=20261223o';
+import {leerVivo} from './partidas.js?v=20261223p';
 const LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'], letra = t => LETRA[Math.max(0, Math.min(5, t ?? 5))];
 const viaje = {}, hecho = {};
-const caos = () => viaje.datos ||= leerVivo('caos.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au).catch(e => { viaje.datos = null; throw e; });
+const caos = () => viaje.datos ||= leerVivo('caos.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta).catch(e => { viaje.datos = null; throw e; });
 /* la lista de ARAM de OP.GG, al momento: tier, puesto, victorias, uso y partidas de cada campeón */
 export function listaAram(j) {
   return Object.fromEntries(j.data.filter(x => x.average_stats?.play).map(({id, average_stats: a}) => [id, {t: letra(a.tier), n: a.rank, w: a.win_rate * 100, p: a.pick_rate * 100, j: a.play}]));

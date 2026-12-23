@@ -1,10 +1,11 @@
 // Tier list en vivo de OP.GG por cola, rango y servidor, y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
-import {ALL} from './campeones.js?v=20261223o';
-import {NUM} from './lol.js?v=20261223o';
+import {ALL} from './campeones.js?v=20261223p';
+import {NUM} from './lol.js?v=20261223p';
+import {leerVivo} from './partidas.js?v=20261223p';
 const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
 const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
 /* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */
-const parche = v => { const [a, b] = String(v || '').split('.'); return a ? (+a + 10) + '.' + b : ''; };
+export const parche = v => { const [a, b] = String(v || '').split('.'); return a ? (+a + 10) + '.' + b : ''; };
 /* cada fila: campeón, tier, puesto, cambio de puesto desde el parche anterior, victorias, uso, baneo, partidas y quién le gana */
 export function tabla(j) {
   const L = [[], [], [], [], []];
@@ -41,10 +42,14 @@ export function tier(cola, k, reg, al) {
   const id = [reg, cola, k].join('/'); if (id in hecho) return hecho[id];
   leer(cola, k, reg).catch(() => { hecho[id] = false; setTimeout(() => delete hecho[id], 3e4); }).then(al); return undefined;
 }
+/* la última copia guardada del tier list de OP.GG (Flex, SoloQ y ARAM), por si no responde: la renueva cada día herramientas/leer-tier.mjs */
+let cop = null;
+export const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).catch(e => { cop = null; throw e; });
 /* lo que usan los equipos: Esmeralda o más, todo el mundo. Se guarda seis horas para que la página abra con los números ya puestos */
 export async function deEquipo() {
   const uno = async cola => { const id = 'global/' + cola + '/emerald_plus', g = guardado(id); if (g && Date.now() - g.t < HORAS) return hecho[id] = g.v;
     try { const v = await leer(cola, 'emerald_plus', 'global'); try { localStorage.setItem(llave(id), JSON.stringify({t: Date.now(), v})); } catch {} return v; } catch (e) { if (g) return g.v; throw e; } };
   const [flex, solo] = await Promise.all([uno('flex').catch(() => null), uno('ranked').catch(() => null)]);
-  if (!flex && !solo) throw Error('tier'); return {solo: solo || flex, mix: mezcla(flex, solo), sinFlex: !flex};
+  if (!flex && !solo) { const c = await copia(); return {solo: c.solo, mix: mezcla(c.flex, c.solo), copia: c.at}; }
+  return {solo: solo || flex, mix: mezcla(flex, solo), sinFlex: !flex};
 }

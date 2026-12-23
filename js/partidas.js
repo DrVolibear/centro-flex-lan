@@ -7,7 +7,11 @@ export async function leerVivo(archivo, sirve) {
 }
 export const CUENTAS = [['W', 'WeedmanCR', '4545'], ['T', 'THE C A N C E R', 'seak'], ['T', 'Duck Chuzz', 'PATOS'], ['K', 'FL Kervö', 'FEAR'], ['I', 'FL Îtry', 'FEAR'], ['R', 'Ruî', 'sago'], ['M', 'Maximus', '2304']];
 export const TOPE = 40; // partidas que se guardan por jugador
-const QUIEN = Object.fromEntries(CUENTAS.map(([p, n, t]) => [n + '#' + t, p]));
+const QUIEN = {};
+/* cambia las cuentas que se leen; las letras de antes se conservan para las partidas viejas */
+export const ponCuentas = l => { CUENTAS.splice(0, CUENTAS.length, ...l); for (const [p, n, t] of l) QUIEN[n + '#' + t] = p; };
+ponCuentas([...CUENTAS]);
+export const dueno = (n, t) => QUIEN[n + '#' + t] || '';
 const CAMPOS = ['data.game_detail.{created_at,game_length_second,game_type,id}', 'data.game_detail.teams[].key',
   'data.game_detail.teams[].game_stat.{baron_kill,dragon_kill,gold_earned,horde_kill,inhibitor_kill,is_win,rift_herald_kill,tower_kill}',
   'data.game_detail.teams[].participants[].{champion_name,position,items[]}', 'data.game_detail.teams[].participants[].summoner.{game_name,tagline}',

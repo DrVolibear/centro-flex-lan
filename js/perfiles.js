@@ -1,20 +1,20 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo} from './tier.js?v=20261223o';
-import {dia,pieDia} from './portada.js?v=20261223o';
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223o';
-import {abrir,aDetalle} from './partidas.js?v=20261223o';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223o';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223o';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223o';
-import {plDe} from './pl.js?v=20261223o';
-import {listo,cargar} from './builds.js?v=20261223o';
-import {SERVIDOR} from './config.js?v=20261223o';
+import {deEquipo} from './tier.js?v=20261223p';
+import {dia,pieDia} from './portada.js?v=20261223p';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223p';
+import {abrir,aDetalle} from './partidas.js?v=20261223p';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223p';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223p';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223p';
+import {plDe} from './pl.js?v=20261223p';
+import {listo,cargar} from './builds.js?v=20261223p';
+import {SERVIDOR} from './config.js?v=20261223p';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
 const R=['Top','Jungla','Mid','ADC','Soporte'],REG={la1:['LAN','Latinoamérica Norte'],la2:['LAS','Latinoamérica Sur'],na1:['NA','Norteamérica'],br1:['BR','Brasil'],euw1:['EUW','Europa Oeste'],eun1:['EUNE','Europa Nórdica y Este'],kr:['KR','Corea'],jp1:['JP','Japón'],tr1:['TR','Turquía'],ru:['RU','Rusia'],me1:['ME','Medio Oriente'],oc1:['OCE','Oceanía'],sg2:['SEA','Sudeste Asiático'],tw2:['TW','Taiwán'],vn2:['VN','Vietnam']};
-export const COLAS={SOLORANKED:'SoloQ',FLEXRANKED:'Flex',RANKED:'5 contra 5',NORMAL:'Normal',ARAM:'ARAM',CAOS:'ARAM: Caos',OTRA:'Otro modo'},MODOS={todas:'Todas',solo:'SoloQ',flex:'Flex',caos:'ARAM: Caos',aram:'ARAM normal',cinco:'5 contra 5'};
+export const COLAS={SOLORANKED:'SoloQ',FLEXRANKED:'Flex',RANKED:'5 contra 5',RECLUTA:'Reclutamiento',NORMAL:'Normal',ARAM:'ARAM',CAOS:'ARAM: Caos',OTRA:'Otro modo'},MODOS={todas:'Todas',solo:'SoloQ',flex:'Flex',recluta:'Reclutamiento',caos:'ARAM: Caos',aram:'ARAM normal',cinco:'5 contra 5'};
 /* la etiqueta con la que nace una cuenta en cada región */
 const ETI={la1:'LAN',la2:'LAS',na1:'NA1',br1:'BR1',euw1:'EUW',eun1:'EUNE',kr:'KR1',jp1:'JP1',tr1:'TR1',ru:'RU1',me1:'ME1',oc1:'OCE',sg2:'SG2',tw2:'TW2',vn2:'VN2'};
 const TIER={Iron:['Hierro','#8a7f7a'],Bronze:['Bronce','#b97a50'],Silver:['Plata','#a9b8c6'],Gold:['Oro','#e3bd6a'],Platinum:['Platino','#4fc3c9'],Emerald:['Esmeralda','#4fd08a'],Diamond:['Diamante','#7fa8ff'],Master:['Maestro','#c07bf0'],Grandmaster:['Gran Maestro','#ff6b6b'],Challenger:['Retador','#f6dfa4']};
@@ -45,7 +45,7 @@ const CASA=location.origin+location.pathname,aPerfil=(reg,n,t)=>'#perfil/'+reg+'
 const regs=v=>Object.entries(REG).map(([k,[a,b]])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+a+', '+b+'</option>').join('');
 /* tier list del parche, la misma que usa la página del equipo */
 let TI=null;const SLUG={nunu:'Nunu & Willump',renata:'Renata Glasc'};ALL.forEach(c=>SLUG[c.toLowerCase().replace(/[^a-z]/g,'')]=c);
-const cargaTier=()=>TI?Promise.resolve():deEquipo().then(t=>t.mix,()=>fetch(new URL('../datos/datos.json',import.meta.url)).then(r=>r.json()).then(d=>d.tier?.actual)).then(t=>{TI=lineas(t).map(l=>Object.fromEntries(l.map(x=>[x.c,{...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}])))}).catch(()=>{TI=[{},{},{},{},{}]});
+const cargaTier=()=>TI?Promise.resolve():deEquipo().then(({mix:t})=>{TI=lineas(t).map(l=>Object.fromEntries(l.map(x=>[x.c,{...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}])))}).catch(()=>{TI=[{},{},{},{},{}]});
 
 /* ---------- partidas de un perfil ---------- */
 export const abre=(m,q)=>{const x=abrir(m.at,{...m.g,p:m.g.p.map((f,i)=>(q(i)||'')+f)});x.nom=m.n;const n=k=>m.g.p.filter((_,i)=>i>=k&&i<k+5&&q(i)).length;x.base=n(5)>n(0)?5:0;return x};
@@ -87,11 +87,14 @@ function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;const F=S.j,X=S.X,v=X.
  $('pfb').innerHTML='<header class="pfh"><div class="ico">'+(F.ic!==null&&listo()?ico(F.ic,84):'<span class="bi vac"></span>')+(F.nv?'<b>'+F.nv+'</b>':'')+'</div><div><h1>'+esc(F.n)+' <span>#'+esc(F.t)+'</span></h1><p>'+REG[F.reg][1]+(F.at?'. Actualizado '+hace(F.at):'')+'</p></div><div class="row"><button type="button" class="main" data-act="1">Actualizar</button><button type="button" data-cop="'+esc(CASA+aPerfil(F.reg,F.n,F.t))+'">Copiar enlace</button></div></header>'
  +'<div class="row modos" role="group" aria-label="Modo de juego">'+Object.entries(MODOS).map(([k,t])=>'<button type="button" id="mo-'+k+'" data-mo="'+k+'" aria-pressed="'+(k===cola)+'">'+t+'</button>').join('')+'</div>'
  +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')
- +'<div class="pfg"><aside><section>'+rango(F,'SOLORANKED',1)+'<div class="rk2">'+rango(F,'FLEXRANKED')+rango(F,'RANKED')+'</div></section><section><h2>Historial de PL</h2>'+curva(F.hl)+'</section>'
+ +'<div class="seg pvs" role="group" aria-label="Qué ver">'+[['p','Partidas'],['c','Campeones y PL']].map(([k,t])=>'<button type="button" id="pv-'+k+'" data-pvi="'+k+'" aria-pressed="'+(k===vistaP)+'">'+t+'</button>').join('')+'</div>'
+ +'<div class="pfg'+(vistaP==='c'?' vc':'')+'"><aside><section>'+rango(F,'SOLORANKED',1)+'<div class="rk2">'+rango(F,'FLEXRANKED')+rango(F,'RANKED')+'</div></section><section><h2>Historial de PL</h2>'+curva(F.hl)+'</section>'
  +'<section><h2>Rendimiento por campeón</h2>'+(cs.length?'<ul class="cam">'+cs.slice(0,todosC?99:5).map(c=>'<li>'+pic(c.c,38)+'<span><b>'+esc(c.c)+'</b><small>KDA '+kda(c)+'</small></span><span class="fin"><b class="'+(c.w>c.l?'up':c.w<c.l?'dn':'')+'">'+pct(c.w,c.l)+'%</b><small>'+c.w+'-'+c.l+'</small></span></li>').join('')+'</ul>'+(cs.length>5?'<button type="button" id="todosC" data-tc="1">'+(todosC?'Ver menos':'Ver los '+cs.length)+'</button>':''):'<p class="note">Sin partidas completas en este modo.</p>')+'</section>'
  +(js.length?'<section><h2>Juega seguido con</h2><ul class="cam sin">'+js.map(j=>'<li><span><b>'+nomL(F.reg,j.n)+'</b><small>'+(j.w+j.l)+' partidas juntos</small></span><span class="fin"><b class="'+(j.w>j.l?'up':j.w<j.l?'dn':'')+'">'+pct(j.w,j.l)+'%</b><small>'+j.w+'-'+j.l+'</small></span></li>').join('')+'</ul></section>':'')+'</aside><div>'
  +(mia?metaH(v):'')+(v.length?'<p class="res"><b>'+w+'-'+(v.length-w)+'</b> en '+cu(v.length,'partida','partidas')+' <span>KDA '+kda({k:s('k'),d:s('d'),a:s('a')})+'</span><span>'+de(s('cm')/T.length)+' CS por min</span></p>':'')
  +(X.map(x=>fila(x,F,abN.has(String(x.id)))).join('')||'<p class="note">'+(S.falta||S.cargando?'Leyendo sus partidas…':'No hay partidas recientes en este modo.')+'</p>')+(X.length&&S.falta?'<p class="note">Faltan '+cu(S.falta,'partida','partidas')+' por leer.</p>':X.length>=cant&&cant<60?'<button type="button" id="masP" data-masp="1">Ver 20 partidas más</button>':'')+'</div></div>'}
+/* en el celular el perfil se ve por partes: primero las partidas */
+let vistaP='p';
 async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pfT);const kk=k+'/'+cola,S=PF[kk];
  if(S){F0=S;pintaPerfil();if(!fuerza&&!S.falta&&S.cant>=ct&&Date.now()-S.t<9e4)return}
  try{const j=await pide('perfil',{...d,cola,n:ct});if(mi!==vuelta||ct!==cant||kk!==k+'/'+cola)return;
@@ -111,7 +114,7 @@ async function vPortada(){$('v').innerHTML='<div class="por"><div><h1>Cinco juga
  try{const t=await deEquipo(),d=$('porD');if(d)d.innerHTML=dia(t.mix)+pieDia(t.mix,t.sinFlex?'SoloQ':'Flex')}catch{}}
 async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitacion',{inv})}catch(x){mal=x.t}
  if(yo&&eq){$('v').innerHTML='<h1 class="t">Únete a '+esc(eq.nom)+'</h1><p class="lead">Entras como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. El equipo verá tu perfil, tus campeones y las partidas que jueguen juntos.</p><div class="row" style="margin-top:22px"><button type="button" class="main" data-une="'+esc(inv)+'">Unirme al equipo</button><a class="btn" href="#equipos">Ahora no</a></div>';return}
- if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'?'<div class="eqs">'+C.grupo()+'</div>':'')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>';if(mal)$('enE').textContent=mal;return}
+ if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM y ARAM: Caos</small></a><a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de Flex LAN</small></a></div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>';if(mal)$('enE').textContent=mal;return}
  $('v').innerHTML='<div class="ini"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Mira tu perfil y el de cualquier jugador, arma el draft con lo que cada uno rinde y revisen juntos qué pasó en cada partida.</p>'+cincoG+'</div>'+forma(eq?inv:'',eq)+'</div>';if(mal)$('enE').textContent=mal}
 /* cuentas públicas de profesionales, comprobadas en OP.GG el 23 de diciembre de 2026. Si alguno cambia de nombre, el botón avisa que no existe */
 const PROS=[['Faker','kr','Hide on bush','KR1'],['Keria','kr','Keria','zxcv'],['Rekkles','euw1','Rekkles','1996'],['TitaN','br1','TitaN','lsy'],['Blaber','na1','blaberfish2','NA1'],['Pobelter','na1','Pobelter','NA1']];
@@ -187,6 +190,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.qx button');if(
  if(d.bus)C.bus();else if(d.otra)ir();else if(d.ab){abN.has(d.ab)?abN.delete(d.ab):abN.add(d.ab);pintaPerfil();$('ab-'+d.ab)?.focus()}
  else if(d.masp){cant+=20;b.disabled=true;b.textContent='Leyendo…';verPerfil(...dePerfil(),true)}
  else if(d.mo){cola=d.mo;cant=20;F0=PF[dePerfil()[1]+'/'+cola]||{...F0,X:ya(),falta:0,cargando:1,av:''};pintaPerfil();$('mo-'+cola).focus();verPerfil(...dePerfil())}
+ else if(d.pvi){vistaP=d.pvi;pintaPerfil();$('pv-'+vistaP)?.focus({preventScroll:true})}
  else if(d.tc){todosC=!todosC;pintaPerfil();$('todosC')?.focus()}
  else if(d.act)intenta(b,async()=>{await verPerfil(...dePerfil(),true);di('Perfil al día. Riot se consulta como máximo cada minuto y medio.')});
  else if(d.cop)intenta(b,async()=>{await copia(d.cop);di(d.dic||'Enlace copiado.')});
