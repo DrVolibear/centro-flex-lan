@@ -4,7 +4,7 @@
 //  - Cuando tocan «Poner en LoL», o al fijar campeón si encendieron el modo automático, escribe una página de runas, los hechizos y una lista de objetos.
 //  - Viene al frente al empezar una selección (se puede apagar) y nota cuándo termina la partida.
 //  - Si lo encienden en los ajustes: queda junto al reloj, se abre sola con LoL, se queda encima o cambia el tamaño del texto.
-//  - No elige, no banea, no acepta partidas y no toca el juego. Los nombres y la clave del cliente no salen de esta PC.
+//  - No elige, no banea, no acepta partidas y no toca el juego. Durante la partida muestra una ventana encima (app/Partida.cs). Los nombres y la clave del cliente no salen de esta PC.
 // Se arma con app/armar.ps1, con el compilador que ya trae Windows (C# 5).
 using System;
 using System.Collections;
@@ -31,8 +31,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyFileVersion("4.0.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -64,17 +64,17 @@ namespace CentroDeFlex {
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr v, IntPtr tras, int x, int y, int an, int al, uint f);
   }
 
-  /* lo que la persona enciende en «Ajustes de la app»; todo viene apagado */
+  /* lo que la persona cambia en «Ajustes de la app»; solo la ventana dentro del juego viene encendida */
   class Ajustes {
     public const string Callada = "--con-lol"; const string Clave = @"Software\Microsoft\Windows\CurrentVersion\Run", Nombre = "Quinteto";
-    readonly string nota; public bool Encima, ConLol; public int Zoom = 100;
+    readonly string nota; public bool Encima, ConLol, Sobre = true; public int Zoom = 100;
     public Ajustes(string carpeta) {
       nota = Path.Combine(carpeta, "ajustes.txt");
-      try { foreach (var l in File.ReadAllLines(nota)) { var p = l.Split('='); if (p.Length != 2) continue; int z; if (p[0] == "encima") Encima = p[1] == "1"; else if (p[0] == "conlol") ConLol = p[1] == "1"; else if (p[0] == "zoom" && int.TryParse(p[1], out z)) Zoom = Medida(z); } } catch { }
+      try { foreach (var l in File.ReadAllLines(nota)) { var p = l.Split('='); if (p.Length != 2) continue; int z; if (p[0] == "encima") Encima = p[1] == "1"; else if (p[0] == "conlol") ConLol = p[1] == "1"; else if (p[0] == "sobre") Sobre = p[1] == "1"; else if (p[0] == "zoom" && int.TryParse(p[1], out z)) Zoom = Medida(z); } } catch { }
       if (ConLol) ConWindows(true); // si movieron la carpeta, se corrige la dirección
     }
     public static int Medida(int z) { return Math.Max(70, Math.Min(150, z)); }
-    public void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(nota)); File.WriteAllLines(nota, new[] { "encima=" + (Encima ? 1 : 0), "conlol=" + (ConLol ? 1 : 0), "zoom=" + Zoom }); } catch { } }
+    public void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(nota)); File.WriteAllLines(nota, new[] { "encima=" + (Encima ? 1 : 0), "conlol=" + (ConLol ? 1 : 0), "zoom=" + Zoom, "sobre=" + (Sobre ? 1 : 0) }); } catch { } }
     // solo toca su propio renglón en los programas que Windows abre al iniciar
     public static bool ConWindows(bool si) {
       if (Programa.Prueba("FLEX_PERFIL") != null) return true;
@@ -118,7 +118,7 @@ namespace CentroDeFlex {
     readonly Espera espera = new Espera();
     readonly NotifyIcon junto = new NotifyIcon();
     readonly Ajustes aj;
-    readonly Lol lol = new Lol();
+    readonly Lol lol = new Lol(); readonly EnJuego juego;
     readonly string perfil, pagina; readonly Uri origen;
     bool enSeleccion, frente, mirando, escondida, callada, salir, habia, lista, aviseJunto; string visto = ""; int tardo, faltan; Action alTocar;
     readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 2000 }, cuenta = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -129,7 +129,7 @@ namespace CentroDeFlex {
       Text = "Quinteto"; BackColor = Fondo; MinimumSize = new Size(420, 560); ClientSize = new Size(1320, 880); StartPosition = FormStartPosition.CenterScreen;
       AutoScaleMode = AutoScaleMode.Dpi;
       try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("icono.ico")) if (s != null) Icon = new Icon(s, 256, 256); } catch { }
-      Recordar(); aj = new Ajustes(perfil); TopMost = aj.Encima; escondida = conLol && aj.ConLol && !lol.Abierto; habia = lol.Abierto;
+      Recordar(); aj = new Ajustes(perfil); juego = new EnJuego(pagina, Propia, t => { try { if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(t); } catch { } }, () => aj.Sobre); TopMost = aj.Encima; escondida = conLol && aj.ConLol && !lol.Abierto; habia = lol.Abierto;
       web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = Fondo; Controls.Add(web);
       espera.Di("Quinteto", "Abriendo…", true, null); espera.Boton.Click += delegate { if (alTocar != null) alTocar(); }; Controls.Add(espera); espera.BringToFront();
       var menu = new ContextMenuStrip(); menu.Items.Add("Abrir Quinteto", null, delegate { Mostrarse(); }); menu.Items.Add("Salir", null, delegate { salir = true; Close(); });
@@ -137,7 +137,7 @@ namespace CentroDeFlex {
       Load += delegate { Abrir(); }; reloj.Tick += delegate { Mirar(); }; cuenta.Tick += delegate { Contar(); };
       FormClosing += (s, e) => {
         Guardar(); if (aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; escondida = true; habia = lol.Abierto; Hide(); if (!aviseJunto) { aviseJunto = true; junto.ShowBalloonTip(5000, "Quinteto sigue abierta", "Vuelve sola cuando abran LoL. Para cerrarla del todo, usen el ícono junto al reloj.", ToolTipIcon.None); } return; }
-        reloj.Stop(); cuenta.Stop(); junto.Visible = false;
+        reloj.Stop(); cuenta.Stop(); juego.Fin(); junto.Visible = false;
       };
       if (escondida) { var h = Handle; reloj.Start(); }
     }
@@ -162,7 +162,7 @@ namespace CentroDeFlex {
       if (faltan > 0) { if (--faltan == 0) Otra(); else Pinta(); return; }
       if (lista) { cuenta.Stop(); return; } if (++tardo == 8) espera.Di("Quinteto", "Está tardando más de lo normal. Revisen que tengan internet.", true, null);
     }
-    string Inicio() { return pagina + "?app=3#" + (lol.Abierto ? "vivo" : ""); }
+    string Inicio() { return pagina + "?app=4#" + (lol.Abierto ? "vivo" : ""); }
 
     /* tamaño y lugar de la ventana de una vez a otra */
     string Nota { get { return Path.Combine(perfil, "ventana.txt"); } }
@@ -179,7 +179,7 @@ namespace CentroDeFlex {
       try {
         var o = new CoreWebView2EnvironmentOptions(Programa.Prueba("FLEX_ARGS"), "es");
         var amb = await CoreWebView2Environment.CreateAsync(null, perfil, o);
-        await web.EnsureCoreWebView2Async(amb);
+        await web.EnsureCoreWebView2Async(amb); juego.Amb = amb;
       } catch (WebView2RuntimeNotFoundException) { Mal("Falta un componente de Windows", "Se llama «Microsoft Edge WebView2» y es gratis. Instálenlo desde la página de Microsoft y abran Quinteto otra vez.", false, "Ir a la página de Microsoft", () => Fuera("https://developer.microsoft.com/microsoft-edge/webview2/")); return; }
       catch (Exception x) { Mal("No se pudo abrir la ventana", x.Message, false, "Reintentar", Otra); return; }
       var c = web.CoreWebView2; var a = c.Settings;
@@ -207,6 +207,7 @@ namespace CentroDeFlex {
         else if ((op as string) == "poner") r = await Task.Run(() => lol.Poner(d as Mapa));
         else if ((op as string) == "paginas") r = await Task.Run(() => lol.Paginas());
         else if ((op as string) == "quien") r = await Task.Run(() => lol.Quien());
+        else if ((op as string) == "jugador") r = await juego.Jugador(d);
         else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
         else if ((op as string) == "parpadea") { Parpadear(); r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
         else return;
@@ -219,14 +220,15 @@ namespace CentroDeFlex {
       if (d.TryGetValue("frente", out v)) frente = v as bool? == true;
       if (d.TryGetValue("encima", out v)) TopMost = aj.Encima = v as bool? == true;
       if (d.TryGetValue("conLol", out v)) { bool si = v as bool? == true; bien = Ajustes.ConWindows(si); if (bien) junto.Visible = aj.ConLol = si; }
+      if (d.TryGetValue("sobre", out v)) aj.Sobre = v as bool? == true;
       if (d.TryGetValue("zoom", out v)) { try { aj.Zoom = Ajustes.Medida(Convert.ToInt32(v)); web.ZoomFactor = aj.Zoom / 100.0; } catch { } }
       if (d.Keys.Any(k => k != "frente")) aj.Guardar();
-      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "version", "3.0" } };
+      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", "4.0" } };
     }
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {
       if (escondida) { bool hay = lol.Abierto; if (hay && !habia) { habia = hay; SinQuitarTeclado(); } else habia = hay; }
-      if (mirando || IsDisposed || web.CoreWebView2 == null) return; mirando = true;
+      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); if (mirando) return; mirando = true;
       try {
         var r = await Task.Run(() => lol.Draft()); if (IsDisposed) return; Avisar(r);
         var t = new JavaScriptSerializer().Serialize(r); if (t != visto) { visto = t; web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"cambio\"}"); }
@@ -248,7 +250,7 @@ namespace CentroDeFlex {
 
   /* el cliente de LoL, por la dirección local que él mismo abre */
   class Lol {
-    class Resp { public int cod; public object j; }
+    internal class Resp { public int cod; public object j; }
     const string Marca = "Flex: ";
     static readonly HttpClient http = Crear();
     readonly string sello = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); int vuelta; bool dentro; long mapa; readonly object uno = new object();
@@ -260,20 +262,22 @@ namespace CentroDeFlex {
       ServicePointManager.ServerCertificateValidationCallback = (o, c, h, err) => { var q = o as HttpWebRequest; return err == SslPolicyErrors.None || q != null && q.RequestUri.Host == "127.0.0.1"; };
       return new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(4) };
     }
-    static string[] Cliente() {
-      var l = new List<string>(); var prueba = Programa.Prueba("FLEX_LOCKFILE");
-      if (prueba != null) l.Add(prueba); else {
-        try { var y = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Riot Games\Metadata\league_of_legends.live\league_of_legends.live.product_settings.yaml");
-          var m = Regex.Match(File.ReadAllText(y), "product_install_full_path:\\s*\"([^\"]+)\""); if (m.Success) l.Add(Path.Combine(m.Groups[1].Value, "lockfile")); } catch { }
-        l.Add(@"C:\Riot Games\League of Legends\lockfile");
-      }
+    // dónde está instalado LoL
+    internal static List<string> Carpetas() {
+      var l = new List<string>(); var prueba = Programa.Prueba("FLEX_LOL"); if (prueba != null) { l.Add(prueba); return l; }
+      try { var y = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Riot Games\Metadata\league_of_legends.live\league_of_legends.live.product_settings.yaml");
+        var m = Regex.Match(File.ReadAllText(y), "product_install_full_path:\\s*\"([^\"]+)\""); if (m.Success) l.Add(m.Groups[1].Value); } catch { }
+      l.Add(@"C:\Riot Games\League of Legends"); return l;
+    }
+    internal static string[] Cliente() {
+      var prueba = Programa.Prueba("FLEX_LOCKFILE"); var l = prueba != null ? new List<string> { prueba } : Carpetas().Select(f => Path.Combine(f, "lockfile")).ToList();
       foreach (var r in l) try {
         using (var f = new FileStream(r, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var t = new StreamReader(f)) { var p = t.ReadToEnd().Trim().Split(':'); int n; if (p.Length >= 5 && int.TryParse(p[2], out n)) return new[] { p[2], p[3] }; }
       } catch { }
       return null;
     }
     public bool Abierto { get { return Cliente() != null; } }
-    static Resp Pedir(string[] c, string metodo, string ruta, object cuerpo = null) {
+    internal static Resp Pedir(string[] c, string metodo, string ruta, object cuerpo = null) {
       try {
         using (var q = new HttpRequestMessage(new HttpMethod(metodo), "https://127.0.0.1:" + c[0] + ruta)) {
           q.Headers.TryAddWithoutValidation("Authorization", "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("riot:" + c[1])));
@@ -283,14 +287,14 @@ namespace CentroDeFlex {
         }
       } catch { return new Resp(); }
     }
-    static JavaScriptSerializer Js() { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 200 }; }
-    static object V(object m, string k) { var d = m as Mapa; object v; return d != null && d.TryGetValue(k, out v) ? v : null; }
-    static string T(object m, string k) { return Convert.ToString(V(m, k) ?? ""); }
-    static long N(object v) { try { return Convert.ToInt64(v ?? 0); } catch { return 0; } }
-    static bool B(object m, string k) { return V(m, k) as bool? == true; }
-    static IEnumerable<object> L(object v) { var a = v as IEnumerable; return a == null || v is string || v is Mapa ? Enumerable.Empty<object>() : a.Cast<object>(); }
+    internal static JavaScriptSerializer Js() { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 200 }; }
+    internal static object V(object m, string k) { var d = m as Mapa; object v; return d != null && d.TryGetValue(k, out v) ? v : null; }
+    internal static string T(object m, string k) { return Convert.ToString(V(m, k) ?? ""); }
+    internal static long N(object v) { try { return Convert.ToInt64(v ?? 0); } catch { return 0; } }
+    internal static bool B(object m, string k) { return V(m, k) as bool? == true; }
+    internal static IEnumerable<object> L(object v) { var a = v as IEnumerable; return a == null || v is string || v is Mapa ? Enumerable.Empty<object>() : a.Cast<object>(); }
     static bool Bien(Resp r) { return r.cod >= 200 && r.cod < 300; }
-    static Mapa Est(string e) { return new Mapa { { "v", 1 }, { "estado", e } }; }
+    internal static Mapa Est(string e) { return new Mapa { { "v", 1 }, { "estado", e } }; }
 
     public Mapa Draft() { lock (uno) return Leer(); }
     Mapa Leer() {

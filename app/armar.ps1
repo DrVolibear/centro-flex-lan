@@ -12,7 +12,7 @@ foreach ($d in $dll) {
 }
 $net = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warn:4 /codepage:65001 "/out:$Salida\Quinteto.exe" "/win32icon:$PSScriptRoot\icono.ico" "/win32manifest:$PSScriptRoot\app.manifest" "/resource:$PSScriptRoot\icono.ico,icono.ico" `
-  "/reference:$Salida\Microsoft.Web.WebView2.Core.dll" "/reference:$Salida\Microsoft.Web.WebView2.WinForms.dll" /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll "$PSScriptRoot\CentroDeFlex.cs"
+  "/reference:$Salida\Microsoft.Web.WebView2.Core.dll" "/reference:$Salida\Microsoft.Web.WebView2.WinForms.dll" /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll "$PSScriptRoot\CentroDeFlex.cs" "$PSScriptRoot\Partida.cs"
 if ($LASTEXITCODE) { throw 'No compiló' }
 Get-ChildItem -LiteralPath $Salida | Select-Object Name, Length
 # El zip que se descarga desde la página: la app y los avisos de licencia, dentro de una carpeta

@@ -12,14 +12,14 @@ export const PC = !!W;
 /* versión de la app: la 2 avisa sola de los cambios, viene al frente y permite el modo automático */
 export const AV = PC ? +new URLSearchParams(location.search).get('app') || 1 : 0;
 export const alAvisar = f => { avisa = f; };
-W?.addEventListener('message', e => { const {id, r, ev} = e.data || {}; if (ev) { avisa?.(ev); return; } const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } });
+W?.addEventListener('message', e => { const {id, r, ev, d} = e.data || {}; if (ev) { avisa?.(ev, d); return; } const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } });
 const app = (op, d, espera) => new Promise((ok, no) => {
   const id = ++turno; esperan.set(id, ok);
   setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, espera);
   W.postMessage({id, op, d});
 });
 export const poner = d => app('poner', d, 20000);
-export const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), parpadea = () => app('parpadea', null, 9000);
+export const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), parpadea = () => app('parpadea', null, 9000), jugador = (n, t) => app('jugador', {n, t}, 60000);
 export async function pedir(espera) {
   if (W) return app('draft', null, Math.min(espera, 8000));
   const r = await fetch(DIR, {cache: 'no-store', signal: AbortSignal.timeout(espera)});

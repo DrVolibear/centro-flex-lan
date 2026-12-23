@@ -9,12 +9,12 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quinteto">
 <meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://drvolibear.github.io/centro-flex-lan/">
 <title>Quinteto</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261223t"><link rel="stylesheet" href="css/perfiles.css?v=20261223t"><link rel="stylesheet" href="css/draft.css?v=20261223t">
+<link rel="stylesheet" href="css/estilo.css?v=20261223u"><link rel="stylesheet" href="css/perfiles.css?v=20261223u"><link rel="stylesheet" href="css/draft.css?v=20261223u">
 </head>
 <body>
 <header id="bar"><div class="in">
 <a class="logo" href="#" aria-label="Quinteto, inicio"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="2"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#7a5cf0"/></svg>Quinteto</a>
-<nav id="nav" aria-label="Secciones"><a href="#yo"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Perfil</a><a href="#inicio"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 5-4 5-4-5zM5 12l4 5-4 5-4-5zM19 12l4 5-4 5-4-5z"/></svg>Equipos</a><a href="#buscar"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Buscar</a><a href="#builds"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6M14 4h6v6M4 14l6 6"/></svg>Builds</a><a href="#tier"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H2"/></svg>Tier list</a><a href="#cuenta"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>Cuenta</a></nav><button type="button" id="lolc" aria-haspopup="dialog" hidden><span role="status"></span></button><button id="busb" type="button" aria-label="Buscar campeón, jugador o sección" title="Buscar en la app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Buscar campeón, jugador o sección</span><kbd>/</kbd></button><button id="team" type="button">Entrar</button>
+<nav id="nav" aria-label="Secciones"><a href="#yo"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Perfil</a><a href="#inicio"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 5-4 5-4-5zM5 12l4 5-4 5-4-5zM19 12l4 5-4 5-4-5z"/></svg>Equipos</a><a href="#buscar"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Buscar</a><a href="#builds"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6M14 4h6v6M4 14l6 6"/></svg>Builds</a><a href="#tier"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H2"/></svg>Tier list</a><a href="#cuenta"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>Cuenta</a><a href="#partida" id="navp" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>En partida</a></nav><button type="button" id="lolc" aria-haspopup="dialog" hidden><span role="status"></span></button><button id="busb" type="button" aria-label="Buscar campeón, jugador o sección" title="Buscar en la app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Buscar campeón, jugador o sección</span><kbd>/</kbd></button><button id="team" type="button">Entrar</button>
 </div></header>
 <nav id="sub" aria-label="Centro de equipos" hidden><div class="in"><a href="#inicio">Resumen</a><a href="#vivo">Draft en vivo</a><a href="#draft">Armar draft</a><a href="#historial">Historial</a><a href="#review">Review</a><a href="#partidas">Informe</a><a href="#jugadores">Jugadores</a><a href="#equipos" class="otr">Cambiar de equipo</a></div></nav>
 
@@ -109,6 +109,15 @@
 </div></section>
 </main>
 
+<main id="v-partida" hidden>
+<section class="band top"><div class="in"><h1 class="vh">En partida</h1>
+<p id="pvx" hidden><span>Es un ejemplo: ni los nombres ni los números son de alguien.</span> <button type="button" id="pvs">Cerrar el ejemplo</button></p>
+<div id="pvi" hidden></div>
+<div id="pvn"><h2 id="pvt"></h2><p class="lead" id="pvl"></p><div class="row"><button type="button" class="main" id="pve">Ver un ejemplo</button></div>
+<ul class="pvk"><li><kbd>Alt + I</kbd><span>Los diez jugadores, frente a frente</span></li><li><kbd>Alt + O</kbd><span>Tu build, habilidades y runas</span></li><li><kbd>Alt + P</kbd><span>Oro y tiempos de jungla</span></li><li><kbd>Tab</kbd><span>Dentro del juego: oro, jungla, build y habilidades en paneles que se mueven</span></li></ul>
+<p class="note">Los datos salen de lo que el juego muestra en esta PC y de las partidas públicas en OP.GG. Se piden desde tu PC y se borran al terminar: no pasan por el servidor de Quinteto.</p></div>
+</div></section></main>
+
 <main id="v-builds" hidden>
 <section class="band top"><div class="in ban">
 <h2 class="vh">Builds</h2>
@@ -201,6 +210,6 @@
 <datalist id="champs"></datalist>
 <footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>Tus datos.</b> Si entras con tu Riot ID guardamos tu cuenta, tu meta, tus equipos y tus partidas públicas de los últimos 45 días. No pedimos correo ni contraseña, y puedes borrarla cuando quieras en <a href="#cuenta">Cuenta</a>. Lee los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">privacidad</a>.</p><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/app.js?v=20261223t"></script>
+<script type="module" src="js/app.js?v=20261223u"></script>
 </body>
 </html>

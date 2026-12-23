@@ -1,9 +1,20 @@
-﻿Quinteto, app para Windows. Versión 3.0
+﻿Quinteto, app para Windows. Versión 4.0
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
 2. Abran «Quinteto».
 3. Abran League of Legends. Arriba a la derecha tiene que decir «LoL conectado».
+
+Durante la partida
+  Alt + I   Los diez jugadores, frente a frente
+  Alt + O   Tu build, habilidades y runas
+  Alt + P   Oro y tiempos de jungla
+  Tab       Oro, jungla, habilidades y build en paneles que se mueven arrastrando su título
+La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran Alt + P y toquen «Acomodar el minimapa».
+El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pantalla completa no se ven.
+La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.
+El oro es una estimación: lo que cuestan los objetos de cada jugador.
+Todo se apaga en «Ajustes de la app».
 
 El modo automático viene apagado. Se enciende en «Ajustes de la app», tocando el estado de LoL arriba a la derecha. Ahí también pueden hacer que se abra sola con LoL, que quede encima de otras ventanas y cambiar el tamaño del texto.
 Para actualizarla, cierren la app y reemplacen la carpeta por la nueva.
