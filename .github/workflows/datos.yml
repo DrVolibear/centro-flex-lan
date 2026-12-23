@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-riot.mjs', 'herramientas/leer-builds.mjs', 'js/partidas.js', 'datos/partidas.json', 'datos/builds.json']
+    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-riot.mjs', 'herramientas/leer-builds.mjs', 'js/partidas.js', 'js/riot.js', 'datos/partidas.json', 'datos/builds.json']
 permissions:
   contents: write
 concurrency:

@@ -7,3 +7,5 @@ export const firebaseConfig = {
 };
 // true solo para probar en esta computadora con el simulador de Firebase
 export const emulador = false;
+// servidor que le pregunta a Riot al momento (carpeta servidor/); vacío = solo lo publicado
+export const SERVIDOR = '';

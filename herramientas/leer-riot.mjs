@@ -4,41 +4,9 @@
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {CUENTAS, recortar, abrir, misma, esEquipo} from '../js/partidas.js';
-import {calcular} from '../js/notas.js';
+import {COLA, convertir, tiempo, ordenar, girar} from '../js/riot.js';
 
-const LIN = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4}, COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'NORMAL', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'ARAM'};
-const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || n + 1})).sort((a, b) => a.x.teamId - b.x.teamId || (LIN[a.x.teamPosition] ?? 9) - (LIN[b.x.teamPosition] ?? 9));
-
-/* una partida de Riot en el formato de js/partidas.js. quien = {puuid: letra}; nombre = id interno del campeón -> nombre; de los demás no se guarda nada personal */
-export function convertir(m, quien, nombre, colas = {}) {
-  const i = m.info, l = lados(i); if (l.length !== 10 || !i.gameCreation) throw Error('partida incompleta');
-  // la hora que se guarda es la del final, como en OP.GG: creación más duración
-  const d = Math.round(i.gameEndTimestamp ? i.gameDuration : i.gameDuration / 1000), at = (Math.floor(i.gameCreation / 1000) + d) * 1000, T = [l.slice(0, 5), l.slice(5)];
-  const r = i.participants.some(x => x.gameEndedInEarlySurrender) ? 1 : 0, suma = (e, k) => e.reduce((s, {x}) => s + (+x[k] || 0), 0);
-  const eq = T.map(e => { const t = i.teams.find(t => t.teamId === e[0].x.teamId) || {}, o = k => t.objectives?.[k]?.kills || 0; return {win: !!t.win, t: [t.win ? 1 : 0, o('baron'), o('dragon'), o('riftHerald'), o('horde'), o('tower'), o('inhibitor'), suma(e, 'goldEarned')].join(',')}; });
-  // el espacio de la misión de línea: en el tirador son sus botas; en los demás, una marca que no es objeto
-  const f = l.map(({x}, n) => ({p: quien[x.puuid] || '', c: nombre(x.championName), r: LIN[x.teamPosition] ?? '', k: x.kills, d: x.deaths, a: x.assists, cs: (x.totalMinionsKilled || 0) + (x.neutralMinionsKilled || 0), g: x.goldEarned, dm: x.totalDamageDealtToChampions, tk: x.totalDamageTaken, cw: x.visionWardsBoughtInGame || 0, wa: x.wardsPlaced || 0, wk: x.wardsKilled || 0, nv: x.champLevel, it: [0, 1, 2, 3, 4, 5].map(q => x['item' + q]).concat(x.teamPosition === 'BOTTOM' && x.roleBoundItem || 0).filter((v, q, a) => v && a.indexOf(v) === q || v && q < 6), e: n < 5 ? 0 : 1}));
-  // la nota es un cálculo nuestro: Riot no da ninguna
-  const linea = f.every(y => y.r !== '') && [0, 1].every(e => new Set(f.filter(y => y.e === e).map(y => y.r)).size === 5);
-  if (linea && !r && d >= 300) for (const y of f) { const mio = f.filter(z => z.e === y.e), ri = f.find(z => z.e !== y.e && z.r === y.r); y.s = calcular({...y, kp: Math.round((y.k + y.a) / Math.max(1, mio.reduce((s, z) => s + z.k, 0)) * 100)}, {w: eq[y.e].win, mn: d / 60, dm: mio.reduce((s, z) => s + z.dm, 0), dg: y.g - ri.g}); }
-  [...f].filter(y => y.s).sort((a, b) => b.s - a.s).forEach((y, n) => y.pos = n + 1);
-  return [at, {m: m.metadata.matchId, q: colas[i.queueId] || COLA[i.queueId] || 'OTRA', d, r, nc: 1, o: eq.map(e => e.t), p: f.map(y => [y.p, y.c, y.r, y.k + '/' + y.d + '/' + y.a, y.cs, y.g, y.dm, y.tk, y.cw, y.wa, y.s || 0, y.pos || 0, y.nv, y.it.join('+')].join('|')), wk: f.map(y => y.wk).join()}];
-}
-/* oro por minuto (primer equipo menos segundo) y sucesos "minuto,tipo,quién,víctima" */
-export function tiempo(t, m) {
-  const l = lados(m.info), pos = {}; l.forEach(({n}, i) => pos[n] = i); const equipo = l[0].x.teamId, ev = [];
-  const c = t.info.frames.map(f => Object.entries(f.participantFrames || {}).reduce((s, [n, x]) => s + (pos[n] < 5 ? 1 : -1) * (x.totalGold || 0), 0));
-  const MON = {BARON_NASHOR: 'b', RIFTHERALD: 'h', HORDE: 'g', DRAGON: 'd'};
-  for (const e of t.info.frames.flatMap(f => f.events || [])) {
-    const min = Math.floor(e.timestamp / 6e4), q = (id, lado) => pos[id] ?? lado;
-    if (e.type === 'CHAMPION_KILL' && pos[e.victimId] !== undefined) ev.push([min, 'k', q(e.killerId, '?'), pos[e.victimId]]);
-    else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) ev.push([min, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], q(e.killerId, e.killerTeamId === equipo ? 'a' : 'b'), '']);
-    else if (e.type === 'BUILDING_KILL') ev.push([min, e.buildingType === 'INHIBITOR_BUILDING' ? 'i' : 't', q(e.killerId, e.teamId === equipo ? 'b' : 'a'), '']);
-  }
-  return {c: c.join(), ev: ev.map(x => x.join()).join(';')};
-}
-
-const BASE = process.env.RIOT_BASE || 'https://americas.api.riotgames.com', TOPE_PEDIDOS = 380, POR_VENTANA = +process.env.RIOT_VENTANA || 95; // el límite es 100 cada 2 minutos
+const BASE = process.env.RIOT_BASE || 'https://americas.api.riotgames.com', TOPE_PEDIDOS = 380, POR_VENTANA = +process.env.RIOT_VENTANA || 60; // el límite es 100 cada 2 minutos y se comparte con el servidor
 class SinClave extends Error {}
 const horas = []; let pedidos = 0;
 async function pedir(ruta) {
@@ -79,12 +47,5 @@ async function todo() {
   const v = [...vistos].filter(i => ids.has(i)); // las que ya no salen en ninguna lista no hacen falta
   writeFileSync(destino, '{"v":1,"at":' + Date.now() + ',"de":"riot","fin":1,"colas":' + JSON.stringify(colas) + ',"vistos":' + JSON.stringify(v) + ',"g":{\n' + Object.keys(R).sort((a, b) => b - a).map(k => `"${k}":${JSON.stringify(R[k])}`).join(',\n') + '\n}}\n');
   console.log(`Riot: ${nuevas} partidas nuevas, ${completas} con minuto a minuto, ${Object.keys(R).length} guardadas, ${cuentas} de ${CUENTAS.length} cuentas, ${pedidos} consultas`); if (fallas.length) console.log('Avisos:\n' + [...new Set(fallas)].slice(0, 12).join('\n'));
-}
-/* OP.GG puede tener los equipos o las líneas en otro orden: se emparejan por campeón y línea */
-const mapa = (g, h) => { const k = x => x.split('|'), H = h.p.map(k); return g.p.map((x, i) => { const a = k(x), j = H.findIndex(b => b[1] === a[1] && b[3] === a[3]); return j < 0 ? i : j; }); };
-export const ordenar = (g, h, l) => { const r = []; mapa(g, h).forEach((j, i) => r[j] = l[i]); return r; };
-export function girar(t, g, h) {
-  const mp = mapa(g, h), al = mp[0] >= 5, q = x => /\d/.test(x) ? mp[x] : al ? {a: 'b', b: 'a'}[x] || x : x;
-  return {c: al ? t.c.split(',').map(v => -v || 0).join() : t.c, ev: t.ev.split(';').filter(Boolean).map(e => { const [m, k, a, b] = e.split(','); return [m, k, q(a), b === '' ? '' : q(b)].join(); }).join(';')};
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) try { await todo(); } catch (e) { console.error('No se cambió nada: ' + e.message); process.exitCode = e instanceof SinClave ? 2 : 1; }

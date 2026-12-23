@@ -1,13 +1,14 @@
-import {conectar} from './base.js?v=20261222q';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222q';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261222q';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222q';
+import {conectar} from './base.js?v=20261222r';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222r';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261222r';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222r';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222q';
-import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222q';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261222q';
+import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222r';
+import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222r';
+import {SERVIDOR} from './config.js?v=20261222r';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261222r';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -402,14 +403,19 @@ function drawTd(){
 const COLA={FLEXRANKED:'Flex',RANKED:'Ranked 5s',SOLORANKED:'SoloQ',NORMAL:'Normal',ARAM:'ARAM'},cola=q=>COLA[q]||'Otra cola',OPGG={};CUENTAS.forEach(([p,n,t])=>(OPGG[p]??=[]).push('https://op.gg/lol/summoners/lan/'+encodeURIComponent(n)+'-'+t));
 let hi={p:'',q:'',n:20,ab:0},hiCarga=false,hiViaje=null,hiPub=0;
 const vale=x=>!x.r&&x.d>=300,hace=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':m<1440*7?'hace '+Math.round(m/1440)+(Math.round(m/1440)===1?' día':' días'):fdia.format(t)},dur=d=>Math.floor(d/60)+':'+String(d%60).padStart(2,'0');
-function ponPG(g){for(const[at,x]of Object.entries(g||{}).sort((a,b)=>!!b[1].m-!!a[1].m))try{abrir(at,x);if(!PG[at]&&Object.entries(PG).some(y=>misma(y,[at,x])))continue;PG[at]=x}catch(e){console.error('partida',at,e)}PX=Object.entries(PG).map(([at,x])=>abrir(at,x)).filter(x=>x.nos.p.length===5&&x.riv.p.length===5).sort((a,b)=>b.id-a.id)}
+/* lo que ya está con nota de OP.GG no lo reemplaza la misma partida leída después de Riot */
+function ponPG(g){for(const[at,x]of Object.entries(g||{}).sort((a,b)=>!!b[1].m-!!a[1].m))try{abrir(at,x);if(!PG[at]&&Object.entries(PG).some(y=>misma(y,[at,x])))continue;if(PG[at]&&!PG[at].nc&&x.nc)continue;PG[at]=x}catch(e){console.error('partida',at,e)}PX=Object.entries(PG).map(([at,x])=>abrir(at,x)).filter(x=>x.nos.p.length===5&&x.riv.p.length===5).sort((a,b)=>b.id-a.id)}
 /* lo publicado se comparte con todos; flex-pg son partidas que este navegador guardó antes, hasta que se publiquen */
-async function cargaPG(){const j=await leerVivo('partidas.json',j=>j?.g&&Object.keys(j.g).length>50);hiPub=j.at;hiDe=j.de||'';const mias=load('flex-pg',{}),solo=Object.fromEntries(Object.entries(mias&&typeof mias==='object'?mias:{}).filter(([k])=>!j.g[k]&&Date.now()-k<14*864e5));keep('flex-pg',solo);ponPG({...solo,...j.g})}
+async function cargaPub(){const j=await leerVivo('partidas.json',j=>j?.g&&Object.keys(j.g).length>50);hiPub=j.at;hiDe=j.de||'';const mias=load('flex-pg',{}),solo=Object.fromEntries(Object.entries(mias&&typeof mias==='object'?mias:{}).filter(([k])=>!j.g[k]&&Date.now()-k<14*864e5));keep('flex-pg',solo);ponPG({...solo,...j.g})}
+/* el servidor le pregunta a Riot en el momento; si no está o falla, queda lo publicado */
+let srvRev='',srvMal='';
+async function cargaSrv(){if(!SERVIDOR)return false;try{const r=await fetch(SERVIDOR+'/partidas?rev='+srvRev,{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)throw Error(r.status);const j=await r.json();srvMal=j.aviso||'';if(!j.igual){ponPG(j.g);srvRev=j.rev}if(!srvMal)hiDe='riot';return true}catch(e){srvMal='servidor';console.warn('servidor del historial',e);return false}}
+async function cargaPG(){let mal;await cargaPub().catch(e=>{mal=e});const s=await cargaSrv();if(mal&&!s)throw mal}
 /* un enlace a una partida baja hasta su review, también si el historial carga después */
 let rvTap=false,rvVa=false;
 const irRev=()=>{if(!location.hash.startsWith('#review/'))return;rvVa=!hiCarga;$('revd').scrollIntoView()};
 const pintaPG=()=>{loadX();const[h,j]=location.hash.slice(1).split('/');if(h==='review')rid=XS.find(x=>x.id===+j)?.id??(j?rid:XS[0]?.id??null);drawHi();drawCj();drawR();drawTd()};
-function verPG(){if(!hiViaje)hiViaje=cargaPG().then(()=>{hiCarga=true;pintaPG();if(rvVa)irRev();if(!$('v-inicio').hidden)drawHome()},e=>{hiViaje=null;console.error(e);$('hiL').innerHTML='<p class="note">No se pudo cargar el historial. Revisen su internet y recarguen la página.</p>'});if(!listo())cargar().then(()=>{if(hiCarga)drawHi()},()=>{});return hiViaje}
+function verPG(){if(!hiViaje)hiViaje=cargaPub().catch(async e=>{if(!await cargaSrv())throw e}).then(()=>{hiCarga=true;pintaPG();if(rvVa)irRev();if(!$('v-inicio').hidden)drawHome();llegan(cargaSrv)},e=>{hiViaje=null;console.error(e);$('hiL').innerHTML='<p class="note">No se pudo cargar el historial. Revisen su internet y recarguen la página.</p>'});if(!listo())cargar().then(()=>{if(hiCarga)drawHi()},()=>{});return hiViaje}
 const hiX=()=>PX.filter(x=>hi.p?x.quien.includes(hi.p)&&(!hi.q||(hi.q==='FLEXRANKED'?['FLEXRANKED','RANKED'].includes(x.q):x.q===hi.q)):x.n>=3&&(x.q==='FLEXRANKED'||x.q==='RANKED')).slice(0,hi.n);
 const itI=(l,z=30)=>'<span class="its">'+l.map(i=>listo()?im(dd('item',i+'.png'),z,listo().obj[i]?.[0]||''):'').join('')+'</span>',kdaT=y=>y.d?((y.k+y.a)/y.d).toFixed(1).replace('.',','):'Perfecto';
 function filaHi(x){const p=hi.p,mio=p?x.de(p):x.nos,otro=mio===x.nos?x.riv:x.nos,y=p&&mio.p.find(z=>z.p===p),v=vale(x),ab=hi.ab===x.id,mini=e=>'<span class="mt">'+e.p.map(z=>pic(z.c,26)).join('')+'</span>';
@@ -437,13 +443,15 @@ async function traePG(){if(hiVa)return;hiVa=true;const b=$('hiGo'),antes=new Set
   await Promise.all([cargaPG(),leeDatos().catch(()=>{})]);hiCarga=true;hiViaje??=Promise.resolve();hiUlt=Date.now();pintaPG();
   const n=Object.keys(PG).filter(k=>!antes.has(k)).length;
   if(n)$('hiM').textContent=n===1?'Llegó 1 partida nueva.':'Llegaron '+n+' partidas nuevas.';
-  else $('hiM').innerHTML='Todavía no hay partidas nuevas.'+(PX[0]?' La última es de '+hace(PX[0].id)+'.':'')+(hiDe==='riot'?' Las que terminen aparecen aquí solas con la próxima lectura.':' Si acaban de terminar una, toquen «Update» en <a href="'+OPGG[hi.p||'M'][0]+'" target="_blank" rel="noopener">OP.GG</a> y aparecerá aquí con la próxima lectura.');
+  else $('hiM').innerHTML='Todavía no hay partidas nuevas.'+(PX[0]?' La última es de '+hace(PX[0].id)+'.':'')+(srvMal==='clave'?' Riot no acepta la clave del servidor: hay que renovarla.':srvMal==='limite'?' Riot pidió esperar un poco; prueben en un par de minutos.':srvMal?' El servidor no respondió; prueben en un minuto.':SERVIDOR?' Las que terminen aparecen aquí solas en unos minutos.':hiDe==='riot'?' Las que terminen aparecen aquí solas con la próxima lectura.':' Si acaban de terminar una, toquen «Update» en <a href="'+OPGG[hi.p||'M'][0]+'" target="_blank" rel="noopener">OP.GG</a> y aparecerá aquí con la próxima lectura.');
  }catch(e){console.error(e);$('hiM').textContent='No se pudo cargar. Revisen su internet y prueben otra vez.'}
  b.disabled=false;b.textContent='Buscar partidas nuevas';hiVa=false}
-/* lo publicado se busca solo cada 5 minutos y al volver a la página, en cualquier sección */
+/* se busca solo: cada minuto con el historial a la vista, cada 5 en otra sección y al volver a la página */
 let hiUlt=Date.now();
-function buscaPG(){if(document.hidden||!hiCarga||hiVa||Date.now()-hiUlt<24e4)return;hiUlt=Date.now();const n=PX[0]?.id;cargaPG().then(()=>{if(PX[0]?.id===n)return;pintaPG();if(!$('v-inicio').hidden)drawHome();$('hiM').textContent='Llegaron partidas nuevas.'},()=>{})}
-setInterval(buscaPG,3e5);document.addEventListener('visibilitychange',buscaPG);window.addEventListener('hashchange',buscaPG);
+function buscaPG(){if(document.hidden||!hiCarga||hiVa||Date.now()-hiUlt<(SERVIDOR&&!$('v-review').hidden?5e4:24e4))return;hiUlt=Date.now();llegan(++hiVez%5&&SERVIDOR?cargaSrv:cargaPG)}
+let hiVez=0;
+function llegan(f){const n=new Set(Object.keys(PG)),c=()=>PX.filter(x=>x.c).length,a=c();return f().then(()=>{const k=Object.keys(PG).filter(x=>!n.has(x)).length;if(!k&&c()===a)return;pintaPG();if(!$('v-inicio').hidden)drawHome();if(k)$('hiM').textContent=k===1?'Llegó 1 partida nueva.':'Llegaron '+k+' partidas nuevas.'},()=>{})}
+setInterval(buscaPG,6e4);document.addEventListener('visibilitychange',buscaPG);window.addEventListener('hashchange',buscaPG);
 
 /* ---------- composiciones que ya ganaron y drafts posibles ---------- */
 let cjD=[];

@@ -18,3 +18,4 @@ Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de
 ## Autoría
 
 © 2026 DrVolibear. Todos los derechos reservados; ver `LICENSE`. La página solo funciona en su dirección original (lista `CASA` en `js/app.js`).
+- `servidor/`: servidor del historial en Cloudflare Workers. Se edita `fuente.js` y se arma `worker.js` con `node herramientas/armar-servidor.mjs`. La clave de Riot va solo como secreto `RIOT_API_KEY`, nunca en el repositorio.
