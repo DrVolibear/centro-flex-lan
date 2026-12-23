@@ -9,12 +9,12 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
 <meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://drvolibear.github.io/centro-flex-lan/">
 <title>Centro de Flex LAN</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261223d">
+<link rel="stylesheet" href="css/estilo.css?v=20261223e">
 </head>
 <body>
 <header id="bar"><div class="in">
 <a class="logo" href="#inicio"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="2"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#7a5cf0"/></svg>Centro de Flex LAN</a>
-<nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#vivo"><span class="lg">Draft en vivo</span><span class="sm">En vivo</span></a><a href="#builds">Builds</a><a href="#tier">Tier list</a><a href="#review">Review</a><a href="#jugadores">Jugadores</a><a href="#partidas">Partidas</a></nav><span id="lolc" role="status" hidden></span><button id="team" type="button">Entrar</button>
+<nav id="nav" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#builds">Builds</a><a href="#review">Review</a><a href="#jugadores">Jugadores</a></nav><span id="lolc" role="status" hidden></span><button id="team" type="button">Entrar</button>
 </div></header>
 
 <main id="v-inicio">
@@ -44,6 +44,7 @@
 
 <main id="v-draft" hidden>
 <section class="band top"><div class="in">
+<nav class="subn" aria-label="Draft"><a href="#vivo">En vivo</a><a href="#draft" aria-current="page">Armar y guardar</a></nav>
 <div class="row jump" role="group" aria-label="Ir a"><button type="button" data-to="arm">Armar</button><button type="button" data-to="foeb">Rival</button><button type="button" data-to="ban">Baneos</button></div><p class="q" id="q1">¿Quién descansa?</p>
 <div class="row" id="who" role="group" aria-labelledby="q1"></div>
 <div id="board">
@@ -107,18 +108,21 @@
 
 <main id="v-vivo" hidden>
 <section class="band top"><div class="in">
+<nav class="subn" aria-label="Draft"><a href="#vivo" aria-current="page">En vivo</a><a href="#draft">Armar y guardar</a></nav>
 <div class="head"><div><p class="eye">Draft en vivo</p><h2>Qué elegir mientras el rival elige</h2><p class="lead">Con cada baneo y cada campeón rival cambian las opciones para cada uno, según lo que juegan bien, el parche y la composición contraria.</p></div><div class="row"><button type="button" id="live" class="main">Empezar de cero</button><button type="button" id="alab">Pasar a Draft para guardarlo</button></div></div>
 <div id="lolb" class="card"><div><h3 id="lolt" role="status"></h3><p class="note" id="loln" style="margin:2px 0 0"></p></div><div class="row lolr"><a class="btn main sinapp" href="descargas/Centro-de-Flex-LAN.zip" download>Descargar la app</a><button type="button" id="lol"></button></div></div>
 <div id="autb" class="card" hidden><div class="aus"><label><input type="checkbox" id="auS"><span><b>Automático</b><small>Pone runas, hechizos y objetos al fijar campeón</small></span></label><label><input type="checkbox" id="auF"><span><b>Venir al frente</b><small>Cuando empieza la selección de campeones</small></span></label><label><input type="checkbox" id="auR"><span><b>Resumen al terminar</b><small>Notas, pros y contras de cada partida</small></span></label></div><div id="auM" role="status"></div></div>
 <p id="msg3" role="status"></p>
 <div class="foe"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Si alguien quedó en otra línea, toquen las dos para cambiarlos.</p></div><div id="vfoes"></div><button type="button" id="foeclr2">Limpiar rival</button><div id="eab"><input id="ea" type="search" autocomplete="off" placeholder="Agregar campeón" aria-label="Agregar campeón" aria-describedby="eaL"><div id="eak" role="group" aria-label="Agregar como"><button type="button" data-ek="foe">Rival</button><button type="button" data-ek="us">Nuestro</button><button type="button" data-ek="out">Baneado</button></div><p class="note" id="eaL"></p></div><div id="eam"></div><div id="vbanb"><p class="note">A quién banear</p><div id="vbans"></div></div><div id="outs"></div></div>
 <div id="pkb" class="card"><h3>Qué elegir ahora</h3><p id="pkh" role="status"></p><p class="note" id="pkn" style="margin:2px 0 0"></p><ul id="pkc"></ul><div id="pkt" role="group" aria-label="Rol"></div><h4 id="pkw"></h4><div id="pkl"></div><div id="pka"><button type="button" id="paT" aria-expanded="false" aria-controls="paB"></button><div id="paB" hidden><div class="row"><input id="paq" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar entre todos los campeones"><div id="paf" class="row" role="group" aria-label="Qué campeones mostrar"><button type="button" data-af="all">Todos</button><button type="button" data-af="rol"></button></div></div><div id="pal" class="cgrid" role="group" aria-label="Todos los campeones"></div></div></div><p class="note" style="margin:14px 0 0">Los puntos van de 1 a 99 y suman sus récords en SoloQ, Flex y juntos, el parche de U.GG, el rival directo, la composición rival y lo que falta en su equipo. Son una guía, no la probabilidad de ganar.</p></div>
+<div id="encb" class="card" hidden></div>
 <div id="vbox" class="card" hidden></div>
 </div></section>
 </main>
 
 <main id="v-builds" hidden>
 <section class="band top"><div class="in">
+<nav class="subn" aria-label="Builds"><a href="#builds" aria-current="page">Por campeón</a><a href="#tier">Tier list</a></nav>
 <h2 class="vh">Builds</h2>
 <div class="row" id="bfil"><div class="row" id="bl" role="group" aria-label="Línea"></div><input id="bq" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar campeón"><div class="row" id="bp" role="group" aria-label="Campeones de"></div></div>
 <div id="blist" role="group" aria-label="Campeones"></div>
@@ -129,6 +133,7 @@
 
 <main id="v-tier" hidden>
 <section class="band top"><div class="in">
+<nav class="subn" aria-label="Builds"><a href="#builds">Por campeón</a><a href="#tier" aria-current="page">Tier list</a></nav>
 <p class="eye" id="tmeta">Tier list</p><h2>Los mejores campeones del parche</h2><p class="lead">Elijan una línea y toquen un campeón para ver sus números, quién le gana y quién del equipo lo juega.</p>
 <div class="row" id="tl" role="group" aria-label="Línea" style="margin-top:24px"></div>
 <div id="tdet" class="card" aria-live="polite"></div>
@@ -141,6 +146,7 @@
 <main id="v-review" hidden>
 <section class="band top" id="resb" hidden><div class="in" id="resu"></div></section>
 <section class="band top"><div class="in">
+<nav class="subn" aria-label="Review"><a href="#review" aria-current="page">Partidas</a><a href="#partidas">El equipo</a></nav>
 <div class="head"><div><p class="eye">Historial</p><h2 id="hiT">Partidas recientes</h2><p class="lead">Lo último que jugó cada uno en todas las colas. Toquen una partida para ver a los diez jugadores.</p></div><button type="button" id="hiGo" class="main">Buscar partidas nuevas</button></div>
 <p id="hiM" role="status"></p>
 <div class="row" id="hiP" role="group" aria-label="De quién"></div>
@@ -168,6 +174,7 @@
 
 <main id="v-partidas" hidden>
 <section class="band top"><div class="in">
+<nav class="subn" aria-label="Review"><a href="#review">Partidas</a><a href="#partidas" aria-current="page">El equipo</a></nav>
 <p class="eye">Partidas en equipo</p><h2 id="ptitle">Cargando partidas…</h2><p class="lead" id="psub"></p><div id="pats" style="margin-top:26px"></div>
 </div></section>
 <section class="band deep" id="rep" hidden><div class="in"><h2>Informe del equipo</h2><p class="note" id="repat"></p><div class="ans" id="rept"></div></div></section>
@@ -182,6 +189,7 @@
 </div></section>
 <section class="band"><div class="in"><h2>Récords del equipo</h2><p class="lead" id="recm"></p><div class="recs" id="recs"></div></div></section>
 </main>
+<div id="nueva" class="card" role="status" hidden><p>Hay una versión nueva de la página.</p><div class="row"><button type="button" class="main" id="nuevaB">Actualizar</button></div></div>
 <div id="finb" class="card" role="status" hidden><p id="fint"></p><div class="row"><button type="button" class="main" id="finv" hidden></button><button type="button" id="finx">Cerrar</button></div></div>
 <dialog id="login" aria-labelledby="lt"><form method="dialog" id="lform"><h3 id="lt">Entrar al equipo</h3><p class="note" id="lnote" style="margin:6px 0 14px">Ver la página no pide nada. El código es solo para guardar drafts, listas y baneos para todos.</p>
 <label>¿Quién eres?<select id="l-j"></select></label><label id="lcod" style="margin-top:12px">Código del equipo<input id="l-c" type="password" autocomplete="off" maxlength="40"></label><p id="lerr" role="alert"></p>
@@ -189,6 +197,6 @@
 <datalist id="champs"></datalist>
 <footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/app.js?v=20261223d"></script>
+<script type="module" src="js/app.js?v=20261223e"></script>
 </body>
 </html>
