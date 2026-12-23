@@ -68,11 +68,13 @@ async function todo() {
     obj[i] = [x.name, x.gold.total, t.join(''), (x.from || []).map(Number)]; }
   const run = {}; runas.forEach(p => { run[p.id] = [p.name, p.icon]; p.slots.forEach(s => s.runes.forEach(x => run[x.id] = [x.name, x.icon, limpio(x.shortDesc).slice(0, 170)])); });
   const hz = {}; Object.values(hech.data).forEach(x => hz[x.key] = [x.name, x.image.full]);
-  const hab = {}; Object.values(ch.data).forEach(x => { const n = C.find(y => y.id === x.id)?.name; if (n) hab[n] = x.spells.map(y => [y.name, y.image.full]); });
+  // hab: Q, W, E y R; pas: pasiva y nombre interno del campeón; arb: las filas de cada árbol de runas
+  const hab = {}, pas = {}, arb = Object.fromEntries(runas.map(p => [p.id, p.slots.map(s => s.runes.map(x => x.id))]));
+  Object.values(ch.data).forEach(x => { const n = C.find(y => y.id === x.id)?.name; if (n) { hab[n] = x.spells.map(y => [y.name, y.image.full]); pas[n] = [x.passive.name, x.passive.image.full, x.id]; } });
   const n = b.reduce((a, x) => a + Object.keys(x).length, 0);
   console.log('builds ' + n + ' de ' + total + ', parche ' + parche + ', Data Dragon ' + v); if (mal.length) console.log('Con problemas: ' + mal.length + '\n' + mal.slice(0, 20).join('\n'));
   // si falló demasiado, se queda el archivo anterior
   if (n < total * .9) { console.log('NO se guardó: faltan demasiadas.'); process.exitCode = 1; return; }
-  const txt = JSON.stringify({v, p: tier.p, op: parche, at: Date.now(), b, obj, run, hz, hab}); fs.writeFileSync(SAL, txt); console.log(SAL + ': ' + Math.round(txt.length / 1024) + ' KB');
+  const txt = JSON.stringify({v, p: tier.p, op: parche, at: Date.now(), b, obj, run, hz, hab, pas, arb}); fs.writeFileSync(SAL, txt); console.log(SAL + ': ' + Math.round(txt.length / 1024) + ' KB');
 }
 if (process.argv[1]?.endsWith('leer-builds.mjs')) await todo();

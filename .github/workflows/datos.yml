@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-builds.mjs', 'js/partidas.js', 'datos/partidas.json']
+    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-builds.mjs', 'js/partidas.js', 'datos/partidas.json', 'datos/builds.json']
 permissions:
   contents: write
 concurrency:
@@ -35,12 +35,15 @@ jobs:
       - name: Guardar si hay algo nuevo
         run: |
           cp datos/partidas.json ../nuevo/partidas.json
-          [ -f ../nuevo/builds.json ] || cp ../antes/builds.json ../nuevo/ 2>/dev/null || cp datos/builds.json ../nuevo/
+          # al publicar cambios manda la copia del repositorio, si no es más vieja que la guardada
+          [ -f ../nuevo/builds.json ] || node -e "
+            const fs=require('fs'),lee=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},a=lee('../antes/builds.json'),r=lee('datos/builds.json');
+            fs.copyFileSync(a&&(process.env.GITHUB_EVENT_NAME!=='push'||a.at>r.at)?'../antes/builds.json':'datos/builds.json','../nuevo/builds.json')"
           node -e "
             const fs=require('fs'),lee=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}};
             const a=lee('../antes/partidas.json'),n=lee('../nuevo/partidas.json'),x=lee('../antes/builds.json'),y=lee('../nuevo/builds.json');
             if(!n||!Object.keys(n.g).length||!y||y.b.length!==5){console.error('datos incompletos: no se guarda nada');process.exit(1)}
-            const igual=a&&x&&JSON.stringify(Object.keys(a.g).sort())===JSON.stringify(Object.keys(n.g).sort())&&x.at===y.at;
+            const igual=a&&x&&JSON.stringify(Object.keys(a.g).sort())===JSON.stringify(Object.keys(n.g).sort())&&JSON.stringify(x)===JSON.stringify(y);
             fs.appendFileSync(process.env.GITHUB_ENV,'CAMBIO='+(igual?'no':'si')+'\n');console.log(igual?'Sin partidas nuevas':'Hay datos nuevos')"
           . "$GITHUB_ENV"
           [ "$CAMBIO" = si ] || exit 0

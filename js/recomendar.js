@@ -10,7 +10,7 @@ const adj = (w, l) => (w + 5) / (w + l + 10), y = l => l.length > 1 ? l.slice(0,
 /* cómo es la composición rival; T trae las etiquetas de campeones que ya usa la página */
 export function perfil(en, T) {
   const e = en.filter(Boolean), de = k => e.filter(c => T[k].includes(c));
-  const p = {n: e.length, frente: de('FRONT'), inicio: de('INIT'), gancho: de('HOOK'), salto: de('DIVE'), quieto: de('STILL'), cura: e.filter(c => CURA.includes(c)), fis: e.filter(T.phys), mag: e.filter(T.mag)};
+  const p = {n: e.length, frente: de('FRONT'), inicio: de('INIT'), gancho: de('HOOK'), salto: de('DIVE'), quieto: de('STILL'), cura: e.filter(c => CURA.includes(c)), fis: e.filter(T.phys), mag: e.filter(T.mag), sop: en[4] || ''};
   p.casiFis = e.length >= 3 && p.fis.length >= e.length - 1 && p.mag.length <= 1;
   p.casiMag = e.length >= 3 && p.mag.length >= e.length - 1 && p.fis.length <= 1;
   p.sinFrente = e.length >= 3 && !p.frente.length;

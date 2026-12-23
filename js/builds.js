@@ -1,5 +1,5 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261222j';
+import {leerVivo} from './partidas.js?v=20261222m';
 let datos = null, viaje = null;
 export const listo = () => datos;
 export function cargar() {
@@ -15,7 +15,9 @@ const AGUANTA = [3157, 3026, 6673, 3053, 3156, 3110, 3143];
 /* compra final: los tres principales y, para el resto, lo que más gana con el campeón más lo que pide el rival */
 export function armar(set, otro, p) {
   const B = datos, tag = (i, t) => !!B.obj[i]?.[2].includes(t), por = {}, nuc = set.co?.[0] || [], pronto = nuc.filter(i => (B.obj[i]?.[1] || 0) < 1500).map(i => [i, '']), ruta = nuc.filter(i => (B.obj[i]?.[1] || 0) >= 1500), botas = set.bo?.[0]?.[0] || 0;
-  const cu = p.cura.length > 1, fr = p.frente.length > 1, sal = p.salto.length > 1, fis = p.casiFis || p.fis.length >= 3, mag = p.casiMag || p.mag.length >= 3;
+  const cu = p.cura.length > 1, fr = p.frente.length > 1, sal = p.salto.length > 1, 
+    // el soporte y los tanques pegan menos, y quien pega de los dos tipos se reparte: cuentan la mitad
+    pega = l => l.reduce((a, c) => a + (c === p.sop || p.frente.includes(c) || p.fis.includes(c) && p.mag.includes(c) ? .5 : 1), 0), fis = p.casiFis || pega(p.fis) >= 2.5, mag = p.casiMag || pega(p.mag) >= 2.5;
   const pide = i => {
     if (cu && tag(i, 'g')) return [.55, 'Corta las curaciones de ' + y(p.cura)];
     if (fis && fis !== mag && tag(i, 'a')) return [.4, 'Da armadura: el rival pega sobre todo físico'];
@@ -28,7 +30,8 @@ export function armar(set, otro, p) {
     if (p.casiFis && (tag(i, 'm') && !tag(i, 'a') || i === 3156) || p.casiMag && tag(i, 'a') && !tag(i, 'm')) return [-.4, ''];
     return [0, ''];
   };
-  const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500) continue; const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
+  const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500 || i === 3041) continue; // Robaalmas solo se compra cuando ya van ganando: su porcentaje engaña
+      const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
   const pasos = [set.i4, set.i5, set.i6], extra = otro ? [otro.i4, otro.i5, otro.i6] : [];
   const lista = [];
   pasos.forEach((l, n) => {
