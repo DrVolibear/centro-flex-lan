@@ -9,3 +9,5 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 - `js/config.js`: datos públicos del proyecto de Firebase donde se guardan drafts, listas y baneos.
 
 Página de fans, sin relación con Riot Games. Fotos: Data Dragon.
+
+Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
