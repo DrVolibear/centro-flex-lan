@@ -3,7 +3,9 @@
 Página de un equipo de Flex de League of Legends: drafts, mejores campeones de cada jugador y análisis de partidas.
 
 - `index.html`, `css/`, `js/`: la página, sin compilación.
-- `datos/datos.json`: números de OP.GG. Se renueva a diario.
+- `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
+- `datos/datos.json`: números de OP.GG y tier list de U.GG. Se renueva a diario.
+- `herramientas/`: lectores que se ejecutan en el navegador (`leer-*.js`), receptor local (`recibir.mjs`) y unión de datos (`aplicar.mjs`).
 - `js/config.js`: datos públicos del proyecto de Firebase donde se guardan drafts, listas y baneos.
 
 Página de fans, sin relación con Riot Games. Fotos: Data Dragon.

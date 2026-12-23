@@ -13,7 +13,7 @@
 <body>
 <header id="bar"><div class="in">
 <a class="logo" href="#inicio"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="2"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#7a5cf0"/></svg>Centro de Flex LAN</a>
-<nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#jugadores">Jugadores</a><a href="#partidas">Partidas</a></nav><button id="team" type="button">Entrar</button>
+<nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#tier">Tier list</a><a href="#review">Review</a><a href="#jugadores">Jugadores</a><a href="#partidas">Partidas</a></nav><button id="team" type="button">Entrar</button>
 </div></header>
 
 <main id="v-inicio">
@@ -35,7 +35,7 @@
 <div class="strip"><div class="in"><span id="sync">Cargando datos de OP.GG…</span><span id="tot"></span><span id="season">Parche 26.24. La temporada termina el 6 de enero.</span></div></div>
 <section class="band top"><div class="in"><p class="eye">Jugadores</p><h2>Cómo llega cada uno</h2><p class="lead">SoloQ de esta temporada. Abran un panel para ver campeones, rivales, evolución y errores.</p><div class="cards" id="home"></div></div></section>
 <section class="band"><div class="in"><div class="head"><div><p class="eye">Composiciones</p><h2>Los drafts del equipo</h2><p class="lead">Ordenados por nota. Toquen uno para abrirlo.</p></div><span class="note" id="basest" style="margin:0"></span></div><div class="comps" id="hcomps"></div></div></section>
-<section class="band deep"><div class="in"><p class="eye">Equipo</p><h2 id="hteam">Cargando partidas…</h2><p id="hbest" hidden></p><div class="row" style="margin-top:22px"><a class="btn" href="#partidas">Ver partidas y errores</a></div></div></section>
+<section class="band deep"><div class="in"><a class="card last" id="hrev" href="#review" hidden></a><p class="eye">Equipo</p><h2 id="hteam">Cargando partidas…</h2><p id="hbest" hidden></p><div class="row" style="margin-top:22px"><a class="btn" href="#partidas">Ver partidas y errores</a></div></div></section>
 </main>
 
 <main id="v-draft" hidden>
@@ -99,6 +99,27 @@
 </div></section>
 </main>
 
+<main id="v-tier" hidden>
+<section class="band top"><div class="in">
+<p class="eye" id="tmeta">Tier list</p><h2>Los mejores campeones del parche</h2><p class="lead">Elijan una línea y toquen un campeón para ver sus números, quién le gana y quién del equipo lo juega.</p>
+<div class="row" id="tl" role="group" aria-label="Línea" style="margin-top:24px"></div>
+<div id="tdet" class="card" aria-live="polite"></div>
+<div id="trows"></div>
+<p class="note">Borde dorado: alguien del equipo lo juega y gana. Números de <a href="https://u.gg/lol/tier-list">U.GG</a>, Esmeralda o más, todas las regiones.</p>
+</div></section>
+<section class="band deep"><div class="in"><h2 id="tusT"></h2><p class="lead">Lo que más les conviene a quienes juegan esta línea, según su estilo, sus récords y el parche.</p><div class="sg" id="tus"></div></div></section>
+</main>
+
+<main id="v-review" hidden>
+<section class="band top"><div class="in">
+<div id="rpick" role="group" aria-label="Partida"></div>
+<div id="rbody"></div>
+</div></section>
+<section class="band deep"><div class="in"><p class="eye">Todas las partidas</p><h2 id="tdT">Qué se repite</h2><p class="lead" id="tdS"></p><div class="tiles" id="tdN"></div>
+<h3 class="sub">Por dónde sube cada uno su oro</h3><table class="stack"><thead><tr><th>Jugador</th><th>Partidas</th><th>Oro por minuto contra su rival</th><th>CS por minuto</th><th>Muertes</th><th>Antes del 14</th><th>Lo primero</th></tr></thead><tbody id="tdJ"></tbody></table>
+<p class="note">El oro es aproximado: un súbdito vale unos 20 y una muerte unos 300 para el rival. Todo sale de reglas fijas sobre los números de OP.GG, sin ver la repetición.</p></div></section>
+</main>
+
 <main id="v-jugadores" hidden>
 <section class="band top"><div class="in">
 <div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:34px"></div>
@@ -126,7 +147,7 @@
 <label>¿Quién eres?<select id="l-j"></select></label><label style="margin-top:12px">Código del equipo<input id="l-c" type="password" autocomplete="off" maxlength="40"></label><p id="lerr" role="alert"></p>
 <div class="row"><button class="main" id="lok" value="ok">Entrar</button><button type="button" id="lno">Ahora no</button></div></form></dialog>
 <datalist id="champs"></datalist>
-<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p></div></footer>
+<footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p></div></footer>
 
 <script type="module" src="js/app.js"></script>
 </body>
