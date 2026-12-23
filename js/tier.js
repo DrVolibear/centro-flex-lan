@@ -1,7 +1,7 @@
 // Tier list en vivo de OP.GG por cola, rango y servidor, y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
-import {ALL} from './campeones.js?v=20261223p';
-import {NUM} from './lol.js?v=20261223p';
-import {leerVivo} from './partidas.js?v=20261223p';
+import {ALL} from './campeones.js?v=20261223q';
+import {NUM} from './lol.js?v=20261223q';
+import {leerVivo} from './partidas.js?v=20261223q';
 const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
 const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
 /* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */
@@ -13,7 +13,7 @@ export function tabla(j) {
     const c = nom(x.id); if (!c) continue;
     for (const p of x.positions || []) {
       const r = POS.indexOf(p.name), s = p.stats, d = s?.tier_data; if (r < 0 || !s?.play || !d?.rank) continue;
-      L[r].push({c, t: LETRA[Math.max(0, Math.min(5, d.tier ?? 5))], k: d.rank, d: d.rank_prev_patch ? d.rank_prev_patch - d.rank : 0, w: s.win_rate * 100, p: s.pick_rate * 100, b: s.ban_rate * 100, n: s.play,
+      L[r].push({c, t: LETRA[Math.max(0, Math.min(5, d.tier ?? 5))], k: d.rank, d: d.rank_prev_patch ? d.rank_prev_patch - d.rank : 0, w: s.win_rate * 100, p: s.pick_rate * 100, b: s.ban_rate * 100, n: s.play, a: s.kda || 0,
         q: (p.counters || []).filter(y => y.play && y.win / y.play < .5).map(y => nom(y.champion_id)).filter(Boolean).map(slug)});
     }
   }

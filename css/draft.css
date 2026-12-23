@@ -78,3 +78,10 @@ body:has(#pfb) .in{max-width:1440px}
 @media(min-width:1400px){.qx .pfg{grid-template-columns:300px minmax(0,1fr);gap:26px 44px}.qx .pa1{grid-template-columns:120px 230px minmax(130px,1fr) auto minmax(300px,1.2fr) 44px}}
 /* en vivo, en el celular: filas más bajas y las opciones antes que el rival */
 @media(max-width:759px){.sel{grid-template-areas:"t" "u" "m" "r" "b"}.lin.riv,.lin.riv>button:not(.sx){min-height:56px}#vfoes{gap:6px}}
+/* comparar dos composiciones */
+#cmpc{margin-top:26px}.cms{display:grid;gap:12px;margin-top:14px}@media(min-width:640px){.cms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cmr.cmr{margin:20px 0 10px;font-size:17px;max-width:none}.cmt{width:100%;border-collapse:collapse;table-layout:fixed}.cmt th:first-child{width:112px;text-align:left;font-size:14px;font-weight:400;color:var(--soft)}.cmt td,.cmt th{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle;text-align:left}.cmt thead th{border:0;vertical-align:bottom}.cmt thead small{display:block;font-weight:400;color:var(--soft);font-size:14px;line-height:1.3}
+.cmn{display:block;font-size:34px;line-height:1.1;letter-spacing:-.04em}.cmt thead .mj .cmn{color:var(--gold2)}.cmt td.mj{background:#1a2150}.cmt td>em{float:right;font-style:normal;font-weight:700;line-height:40px}.cmt td>small{display:inline-block;max-width:calc(100% - 52px);color:var(--soft);font-size:14px;line-height:1.35;vertical-align:middle}.cml{display:inline-flex;align-items:center;gap:10px;max-width:calc(100% - 52px)}.cml b{display:block;font-size:15px;line-height:1.2}.cml small{color:var(--soft);font-size:13px}
+.cmu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0 112px}.cmu .note{margin:0}
+@media(max-width:640px){.cmt th:first-child{width:78px;font-size:12px}.cmt td,.cmt th{padding:9px 6px}.cml{flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}.cmt td>em{float:none;line-height:1.4;display:block}.cmt td>small{max-width:100%}.cmu{margin-left:0}}
+#v-vivo .vih .row>button{flex:1 1 auto;min-width:max-content}@media(min-width:761px){#v-vivo .vih .row>button{flex:none}}

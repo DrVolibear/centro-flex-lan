@@ -9,7 +9,7 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quinteto">
 <meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://drvolibear.github.io/centro-flex-lan/">
 <title>Quinteto</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261223p"><link rel="stylesheet" href="css/perfiles.css?v=20261223p"><link rel="stylesheet" href="css/draft.css?v=20261223p">
+<link rel="stylesheet" href="css/estilo.css?v=20261223q"><link rel="stylesheet" href="css/perfiles.css?v=20261223q"><link rel="stylesheet" href="css/draft.css?v=20261223q">
 </head>
 <body>
 <header id="bar"><div class="in">
@@ -22,9 +22,9 @@
 
 <main id="v-inicio">
 <section class="band top" id="hero"><div class="in"><div>
-<h1>Centro de equipos</h1>
-<p>Armen el draft con lo que cada uno rinde de verdad en SoloQ y Flex, y vean qué corregir antes de la próxima partida.</p>
-<div class="row"><a class="btn main" href="#vivo">Draft en vivo</a><button type="button" data-to="hoyb">Preparar la partida</button><a class="btn" href="#review">Ver el último review</a></div></div>
+<h1>Qué hacer hoy</h1>
+<ul class="hh" id="hh" aria-live="polite"><li><small>Quién juega</small><div><b>Leyendo sus partidas…</b></div></li></ul>
+<div class="row"><a class="btn main" href="#vivo">Draft en vivo</a><button type="button" data-to="hoyb">Ver el plan completo</button><a class="btn" href="#review">Último review</a></div></div>
 <div id="hdia"></div></div></section>
 <section class="band top" id="yob"><div class="in" id="yoI"></div></section>
 <div class="strip"><div class="in"><span id="sync">Cargando datos de OP.GG…</span><span id="tot"></span><span id="season">Parche 26.24. La temporada termina el 6 de enero.</span></div></div>
@@ -45,7 +45,7 @@
 <div class="esc">
 <header class="esh"><div><h2 id="cname"></h2><p id="cwhy"></p></div><div id="score" aria-live="polite"><span><span id="verd"></span></span><b id="num"></b></div></header>
 <div id="slots"></div>
-<div id="tools"><b id="num2"></b><button id="sug">Sugerir otra</button><button id="best">Mejorar esta</button><button id="fill">Completar los vacíos</button><button id="clear">Vaciar</button><span class="sep"></span><button id="copy">Copiar texto</button><button id="link">Copiar enlace</button><button id="gosave" class="main">Guardar</button></div>
+<div id="tools"><b id="num2"></b><button id="sug">Sugerir otra</button><button id="best">Mejorar esta</button><button id="fill">Completar los vacíos</button><button id="clear">Vaciar</button><span class="sep"></span><button type="button" id="cmpG">Comparar</button><button id="copy">Copiar texto</button><button id="link">Copiar enlace</button><button id="gosave" class="main">Guardar</button></div>
 <p id="msg" role="status"></p><p id="msg2" hidden></p><button id="undo" hidden>Deshacer</button>
 </div>
 <div class="drg">
@@ -73,6 +73,7 @@
 <section class="band top" data-p="b"><div class="in">
 <div class="head" style="margin-bottom:16px"><p class="lead" style="margin:0" id="optsT"></p><button id="reset">Empezar una nueva</button></div>
 <div class="comps" id="opts" role="group" aria-label="Composiciones guardadas"></div>
+<div class="card" id="cmpc" hidden><h3>Comparar dos composiciones</h3><div class="cms"><label>Una<select id="cmA"></select></label><label>La otra<select id="cmB"></select></label></div><div id="cmO" aria-live="polite"></div></div>
 <details style="margin-top:34px"><summary>Los mejores campeones de cada jugador</summary><div><p id="t3note" class="note" style="margin:0"></p><div id="top3" style="margin:0"></div></div></details>
 </div></section>
 
@@ -92,7 +93,7 @@
 
 <main id="v-vivo" hidden>
 <section class="band top"><div class="in">
-<div class="head vih"><div><h2>Draft en vivo</h2><p class="lead">Mientras el rival elige, aquí sale lo que más les conviene.</p></div><div class="row"><div id="lolb"><span><b id="lolt" role="status"></b><small id="loln"></small></span><div class="lolr"><button type="button" id="lol"></button></div></div><button type="button" id="alab">Pasar a Armar draft</button><button type="button" id="live" class="main">Empezar de cero</button></div></div>
+<div class="head vih"><div><h2>Draft en vivo</h2><p class="lead">Mientras el rival elige, aquí sale lo que más les conviene.</p></div><div class="row"><div id="lolb"><span><b id="lolt" role="status"></b><small id="loln"></small></span><div class="lolr"><button type="button" id="lol"></button></div></div><button type="button" id="demo">Ver un ejemplo</button><button type="button" id="alab">Pasar a Armar draft</button><button type="button" id="live" class="main">Empezar de cero</button></div></div>
 <div class="sel">
 <div class="sl0"><div class="csq"><p id="pkh" role="status"></p><p class="note" id="pkn"></p></div>
 <div id="eab"><div id="eak" class="seg" role="group" aria-label="Agregar como"><button type="button" data-ek="foe">Rival</button><button type="button" data-ek="us">Nuestro</button><button type="button" data-ek="out">Baneado</button></div><input id="ea" type="search" autocomplete="off" placeholder="Escriban un campeón" aria-label="Agregar campeón" aria-describedby="eaL"><p class="note" id="eaL"></p></div>
@@ -121,7 +122,7 @@
 <main id="v-tier" hidden>
 <section class="band top"><div class="in">
 <div class="head"><div><h2 id="tit">Los mejores campeones de hoy</h2><p class="lead" id="tmeta" role="status">Leyendo las partidas de hoy…</p><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></div><div class="seg" id="tvi" role="group" aria-label="Cómo verlo"></div><div class="seg" id="tca" role="group" aria-label="Qué ver de ARAM: Caos" hidden></div></div>
-<div class="filt"><div class="seg" id="tcol" role="group" aria-label="Cola"></div><div class="seg lin" id="tl" role="group" aria-label="Línea"></div><label><span class="vh">Rango</span><select id="trk"></select></label><label><span class="vh">Servidor</span><select id="trg"></select></label><label class="cre"><span class="vh">Buscar</span><input id="tq" type="search" autocomplete="off" placeholder="Buscar campeón"></label></div>
+<div class="filt"><div class="seg" id="tcol" role="group" aria-label="Cola"></div><div class="seg lns" id="tl" role="group" aria-label="Línea"></div><label><span class="vh">Rango</span><select id="trk"></select></label><label><span class="vh">Servidor</span><select id="trg"></select></label><label class="cre"><span class="vh">Buscar</span><input id="tq" type="search" autocomplete="off" placeholder="Buscar campeón"></label></div>
 <div class="tg"><div id="tdet" class="card" aria-live="polite"></div>
 <div id="trows"></div></div>
 <p class="note"><span id="tdue">Borde dorado: alguien del equipo lo juega y gana. </span>Datos de <a href="https://op.gg/lol/champions">OP.GG</a>, que los calcula con millones de partidas de Riot.</p>
@@ -136,7 +137,7 @@
 <div class="row" id="hiP" role="group" aria-label="De quién"></div>
 <div class="row" id="hiQ" role="group" aria-label="Cola y cantidad"></div>
 <div id="hiR"></div>
-<label class="hibu"><span class="vh">Buscar por campeón</span><input id="hiB" type="search" autocomplete="off" placeholder="Buscar un campeón"></label>
+<div class="hif"><label>Campeón<select id="hiB"></select></label><label>Fecha<select id="hiD"></select></label><div id="hiE" hidden><label>Desde<input type="date" id="hiA1"></label><label>Hasta<input type="date" id="hiA2"></label></div><button type="button" id="hiZ" hidden>Quitar filtros</button></div>
 <div id="hiL" class="qx"></div>
 <details class="hiN"><summary>Con qué campeones les va mejor y peor</summary><div id="hiN"></div></details>
 <p class="qs"><button type="button" class="qb" data-qe="nota">¿Qué es la nota?</button><button type="button" class="qb" data-qe="cs">¿Qué es el CS?</button><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button><button type="button" class="qb" data-qe="lp">¿Qué son los PL?</button></p>
@@ -159,8 +160,8 @@
 
 <main id="v-jugadores" hidden>
 <section class="band top"><div class="in">
-<h2 class="vh">Jugadores</h2>
-<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:14px"></div><p class="qs" style="margin-bottom:30px"><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button><button type="button" class="qb" data-qe="lp">¿Qué son los PL?</button> <button type="button" class="qb" data-pla="1">Editar jugadores y cuentas</button></p>
+<div class="head" style="margin-bottom:16px"><h2>Jugadores</h2><button type="button" class="main" data-pla="1">Editar jugadores y cuentas</button></div>
+<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:14px"></div><p class="qs" style="margin-bottom:30px"><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button><button type="button" class="qb" data-qe="lp">¿Qué son los PL?</button></p>
 <div id="panel"></div>
 <p class="note">«Línea» es el puntaje de fase de líneas de OP.GG: 50 es parejo. Los récords de campeones y rivales cubren toda la temporada de SoloQ; los errores y roles, solo las partidas recientes que OP.GG muestra una por una.</p>
 </div></section>
@@ -171,12 +172,12 @@
 <h2>Informe del equipo</h2><p class="lead">Lo que muestran todas sus partidas juntas, no una sola.</p><div class="pest" role="group" aria-label="Partes del informe"></div></div></div>
 <section class="band top" data-p="a"><div class="in"><h3 class="gt3" id="ptitle">Cargando partidas…</h3><p class="lead" id="psub"></p><div id="pats" style="margin-top:26px"></div>
 </div></section>
-<section class="band" data-p="a"><div class="in"><h3 class="gt3" id="tdT">Qué se repite</h3><p class="lead" id="tdS"></p><div class="tiles" id="tdN"></div></div></section>
+<section class="band" data-p="a"><div class="in"><h3 class="gt3" id="tdT">Qué se repite</h3><p class="lead" id="tdS"></p><div class="gf2" id="tdG"></div><div class="tiles" id="tdN"></div></div></section>
 <section class="band top" id="cjb" data-p="c" hidden><div class="in"><h3 class="gt3">Composiciones que les funcionan</h3><p class="lead" id="cjS"></p><div id="cjL" class="cj"></div><h3 class="sub">Drafts posibles a partir de esas victorias</h3><p class="note" id="cjN"></p><div id="cjP" class="cj"></div></div></section>
 <section class="band top" id="rep" data-p="e" hidden><div class="in"><h3 class="gt3">Lectura del equipo</h3><p class="note" id="repat"></p><div class="ans" id="rept"></div></div></section>
 <section class="band top" data-p="b"><div class="in"><h3 class="gt3">En qué debe trabajar cada uno</h3><table class="stack"><thead><tr><th>Jugador</th><th>Récord</th><th>KDA</th><th>Muertes</th><th>Líneas ganadas</th><th>Lo que más se repite</th></tr></thead><tbody id="ptab"></tbody></table>
-<h3 class="gt3 sep">Por dónde sube cada uno su oro</h3><table class="stack"><thead><tr><th>Jugador</th><th>Partidas</th><th>Oro por minuto contra su rival</th><th>CS por minuto</th><th>Muertes</th><th>Antes del 14</th><th>Lo primero</th></tr></thead><tbody id="tdJ"></tbody></table>
-<p class="note">El oro es aproximado: un súbdito vale unos 20 y una muerte unos 300 para el rival. Todo sale de reglas fijas sobre los números de OP.GG, sin ver la repetición.</p><h3 class="gt3 sep">Quién rinde en cada rol</h3><p class="lead">Victorias y derrotas del equipo según quién jugó cada rol.</p><div id="roles" style="margin-top:18px"></div></div></section>
+<h3 class="gt3 sep">Quién le saca oro a su rival</h3><p class="note" style="margin:4px 0 0">Oro por minuto contra su rival directo. A la derecha del centro, va ganando.</p><div id="tdO"></div><details class="masd"><summary>Ver los números</summary><div><table class="stack"><thead><tr><th>Jugador</th><th>Partidas</th><th>Oro por minuto contra su rival</th><th>CS por minuto</th><th>Muertes</th><th>Antes del 14</th><th>Lo primero</th></tr></thead><tbody id="tdJ"></tbody></table>
+<p class="note">El oro es aproximado: un súbdito vale unos 20 y una muerte unos 300 para el rival. Todo sale de reglas fijas sobre los números de OP.GG, sin ver la repetición.</p></div></details><h3 class="gt3 sep">Quién rinde en cada rol</h3><p class="lead">Victorias y derrotas del equipo según quién jugó cada rol.</p><div id="roles" style="margin-top:18px"></div></div></section>
 <section class="band top" id="plan" data-p="e"><div class="in"><h3 class="gt3">Plan de práctica</h3><ul>
 <li>Primeras 5 partidas: Weedman, THE C A N C E R, Kervö, Îtry y Ruî, sin cambiar roles.</li><li>Otras 5: Maximus en jungla. THE C A N C E R descansa o va mid con Galio, y Kervö pasa a soporte.</li><li>Quédense con la alineación que gane más.</li><li>Si pierden dos seguidas, paren y revisen aquí los errores.</li><li>Los campeones nuevos se practican primero en normales.</li><li>Flex no admite grupos de cuatro.</li></ul></div></section>
 <section class="band top" data-p="d"><div class="in">
@@ -195,11 +196,11 @@
 <dialog id="plq" aria-labelledby="plT"><h3 id="plT" tabindex="-1">Jugadores y cuentas</h3><p class="note">Las partidas de todas las cuentas de un jugador se suman. Toquen las líneas en el orden en que las juega.</p><div id="plL"></div><button type="button" id="plN">Agregar jugador</button><div id="plF"></div><p id="plM" role="status"></p><div class="row plz"><button type="button" id="plS" class="main">Guardar</button><button type="button" id="plC">Cerrar</button></div></dialog>
 <dialog id="elige" class="qx" aria-labelledby="elT"><h3 id="elT">Elige un campeón</h3><input id="elQ" type="search" autocomplete="off" placeholder="Nombre del campeón" aria-label="Nombre del campeón"><div class="cgrid" id="elL"></div><div class="row"><button type="button" id="elX">Quitar</button><button type="button" id="elN">Cerrar</button></div></dialog>
 <dialog id="busd" aria-label="Buscar"><input id="busq" type="search" autocomplete="off" enterkeyhint="go" placeholder="Campeón, jugador o Nombre#LAN" aria-label="Buscar campeón, jugador o sección"><div id="busr"></div><button type="button" id="busx">Cerrar</button></dialog>
-<dialog id="ajd" aria-labelledby="ajt"><h3 id="ajt">Ajustes de la app</h3><div id="ajl" role="status"></div><div id="ajo"></div><p class="note" id="ajm" role="status"></p><button type="button" class="main" id="ajx">Listo</button></dialog>
+<dialog id="ajd" aria-labelledby="ajt"><h3 id="ajt">Ajustes de la app</h3><div id="ajw"><div id="ajl" role="status"></div><div id="ajo"></div><p class="note" id="ajm" role="status"></p></div><button type="button" class="main" id="ajx">Listo</button></dialog>
 <dialog id="qed" aria-labelledby="qet"><h3 id="qet"></h3><p id="qep"></p><button type="button" class="main" id="qex">Entendido</button></dialog>
 <datalist id="champs"></datalist>
 <footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>Tus datos.</b> Si entras con tu Riot ID guardamos tu cuenta, tu meta, tus equipos y tus partidas públicas de los últimos 45 días. No pedimos correo ni contraseña, y puedes borrarla cuando quieras en <a href="#cuenta">Cuenta</a>. Lee los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">privacidad</a>.</p><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/app.js?v=20261223p"></script>
+<script type="module" src="js/app.js?v=20261223q"></script>
 </body>
 </html>
