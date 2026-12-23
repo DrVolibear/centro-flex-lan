@@ -1,13 +1,13 @@
-import {conectar} from './base.js?v=20261222m';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222m';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261222m';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222m';
+import {conectar} from './base.js?v=20261222n';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222n';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261222n';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222n';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222m';
-import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222m';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,esEquipo,aDetalle} from './partidas.js?v=20261222m';
+import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222n';
+import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222n';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,esEquipo,aDetalle} from './partidas.js?v=20261222n';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -580,19 +580,22 @@ function drawVB(){const B=listo(),r=s.pick[act]?act:s.pick[vbr]?vbr:s.pick.findI
  $('vbox').innerHTML='<h3>Build de '+esc(c)+' para '+P[s.pl[r]]+'</h3><div class="vbl"><div><small>Hechizos</small><div>'+(x.sp?.[0]||[]).map(i=>B.hz[i]?im(dd('spell',B.hz[i][1]),36,B.hz[i][0]):'').join('')+'</div></div>'+(k?'<div><small>Runas</small><div>'+im(dd('img',k[1]),40,k[0])+x.ru[1].slice(1).concat(x.ru[3]).map(i=>B.run[i]?im(dd('img',B.run[i][1]),26,B.run[i][0]):'').join('')+'</div></div>':'')+'<div><small>Subir primero</small><div><b>'+[...x.mx].slice(0,3).join(', ')+'</b></div></div><div><small>Botas</small><div>'+(z.botas?obj(z.bota?.[0]||z.botas,40):'')+'</div></div><div><small>Objetos, en orden</small><div>'+z.ruta.map(i=>obj(i,40)).join('')+'</div></div></div>'+(s.pick.filter(Boolean).length>1?'<p class="note">Toquen otra línea, arriba, para ver la build de su campeón.</p>':'')+(m.length?'<ul class="list">'+m.map(([i,t])=>'<li class="go"><b>'+onom(i)+':</b> '+esc(t[0].toLowerCase()+t.slice(1))+'.</li>').join('')+'</ul>':'')+'<a class="btn" href="#builds/'+LK[r]+'/'+norm(c)+'">Ver la build completa</a>'}
 
 /* ---------- conexión con el cliente de LoL ---------- */
-let lolOn=load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,turno=[],turnoK='';
+/* dentro de la app de PC (?app=1) la conexión arranca sola y sigue aunque estén en otra sección */
+const APP=new URLSearchParams(location.search).has('app');
+let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,turno=[],turnoK='';
 const LT={'':['Conexión con LoL','Con el programa «Conectar LoL» abierto en esta PC, los picks y baneos entran solos. Va aparte y sigue en prueba: sin él, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abran el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 function drawLol(){const[t,n]=LT[lolOn?lolSt||'busca':'']||LT.error;$('lolt').textContent=t;$('loln').textContent=n;$('lol').textContent=lolOn?'Desconectar':'Conectar con LoL';$('lol').className=lolOn?'':'main';$('lolb').className='card '+(lolOn&&['cliente','seleccion'].includes(lolSt)?'si':lolOn&&lolSt==='no'?'no':'')}
 function lolSwitch(){lolOn=!lolOn;keep('flex-lol',lolOn);lolSt='';turno=[];turnoK='';if(lolOn){lolYa=false;lolGo()}else clearTimeout(lolT);draw();$('lol').focus({preventScroll:true})}
 /* pregunta una vez por segundo mientras «Draft en vivo» está abierto; la primera espera más, por si el navegador pide permiso */
-async function lolGo(){clearTimeout(lolT);if(!lolOn||!enVivo||lolRun)return;lolRun=true;let j=null;try{j=await pedir(lolYa?4000:90000);lolYa=true}catch{}lolRun=false;if(!lolOn)return;if(enVivo){const st=j?(LT[j.estado]?j.estado:'error'):'no',cam=st!==lolSt;lolSt=st;if(st==='seleccion')lolIn(j);else{if(turno.length||cam){turno=[];turnoK='';quiet()}}}
- clearTimeout(lolT);lolT=setTimeout(lolGo,j?1000:3000)}
+async function lolGo(){clearTimeout(lolT);if(!lolOn||!(enVivo||APP)||lolRun)return;lolRun=true;let j=null;try{j=await pedir(lolYa?4000:90000);lolYa=true}catch{}lolRun=false;if(!lolOn)return;if(enVivo){const st=j?(LT[j.estado]?j.estado:'error'):'no',cam=st!==lolSt;lolSt=st;if(st==='seleccion')lolIn(j);else{if(turno.length||cam){turno=[];turnoK='';quiet()}}}
+ else if(j){const e=j.estado,ya=lolSt==='seleccion';if(e!=='seleccion')lolSt=e;else if(!ya)location.hash='#vivo'}
+ clearTimeout(lolT);lolT=setTimeout(lolGo,j&&enVivo?1000:3000)}
 function lolIn(j){let nueva=false;if(s.lol!==j.id){s={...vacio(s.pl),lol:j.id};act=Math.max(0,linea(j.yo));vsel=-1;nueva=true;say('Empezó una selección nueva.')}
  const l=aplicar(s,j,n=>{const i=n>0?NUM.indexOf(n):-1;return i<0?'':ALL[i]},reparte),k=j.fase+(j.turno||[]).join(),cam=k!==turnoK;
  if(linea(j.yo)>=0)vbr=linea(j.yo);if(cam){turnoK=k;turno=(j.turno||[]).map(linea).filter(r=>r>=0);const yo=linea(j.yo),r=turno.includes(yo)?yo:turno[0];if(r>=0)act=r}
  if(l.length)say(l.slice(-3).map(([t,c,r])=>t==='ban'?c+' baneado':t==='riv'?'El rival eligió '+c:c+' es nuestro '+low(r)).join('. ')+'.');
  if(nueva||cam||l.length||$('lolt').textContent!==LT.seleccion[0])quiet()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)lolGo()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lolGo()});if(APP)setTimeout(lolGo,1500);
 
 /* ---------- inicio: antes de jugar ---------- */
 let hoy=load('flex-hoy',null);
