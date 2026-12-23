@@ -10,5 +10,5 @@ addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('flex-')&&k!==N).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!q.url.startsWith(registration.scope)||u.pathname.includes('/quinteto/'))return;
  if(u.searchParams.has('v'))e.respondWith(fijo(q));
- else if(q.mode==='navigate')e.respondWith(fresco(e,registration.scope,{cache:'no-cache'}));
+ else if(q.mode==='navigate'){if(q.url.split(/[?#]/)[0].replace(/index\.html$/,'')===registration.scope)e.respondWith(fresco(e,registration.scope,{cache:'no-cache'}))} // términos y privacidad no reemplazan la copia de la principal
  else if(q.cache!=='reload')e.respondWith(fresco(e,u.origin+u.pathname,{cache:q.cache==='default'?'default':'no-cache'}))});
