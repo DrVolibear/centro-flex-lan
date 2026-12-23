@@ -1,11 +1,11 @@
-import {conectar} from './base.js?v=20261222e';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222e';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222e';
+import {conectar} from './base.js?v=20261222f';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222f';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222f';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222e';
-import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222e';
+import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222f';
+import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222f';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -398,8 +398,9 @@ const lineup=pl=>{const g=M.filter(m=>m.t.every((x,r)=>x.p===pl[r]));return g.le
 
 /* ---------- qué elegir ahora: se recalcula con cada campeón rival, baneo o pick ---------- */
 const TG={FRONT,INIT,HOOK,DIVE,STILL,phys,mag};let ek='foe';
-function picksFor(p,r){rec(p,'');const no=c=>s.out.includes(c)||s.en.includes(c)||s.pick.some((x,i)=>x===c&&i!==r),lista=poolOf(p,r);
- const own=Object.keys(RC[p]).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3&&(prime(r,c)||roleOf(p,c)===r)),l=[...new Set([...lista,...own,...avail(p,r),...(s.pick[r]?[s.pick[r]]:[])])].filter(c=>!no(c));
+function picksFor(p,r,otros){rec(p,'');const no=c=>s.out.includes(c)||s.en.includes(c)||s.pick.some((x,i)=>x===c&&i!==r),lista=poolOf(p,r);
+ const own=Object.keys(RC[p]).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3&&(prime(r,c)||roleOf(p,c)===r));let l=[...new Set([...lista,...own,...avail(p,r),...(s.pick[r]?[s.pick[r]]:[])])];
+ if(otros)l=otros;l=l.filter(c=>!no(c));
  const pf=perfil(s.en,TG),e=s.en[r],J=juntos(),busy=c=>s.out.includes(c)||s.en.includes(c)||s.pick.includes(c);
  return l.map(c=>{const x=split(p,c),t=TI2(r,c);return{...puntuar({c,r,solo:x.s,flex:x.f,jun:J.c[p+c],tier:t,pts:t?PTS[t.t]:0,rival:e,rivalTier:e&&TI2(r,e),duelo:e&&duel(p,r,e),libres:e||!t?[]:t.g.filter(k=>!busy(k)&&(TI2(r,k)?.p||0)>=2),
   otros:s.pick.map((k,i)=>i===r?'':k),parejas:s.pick.filter((k,i)=>{if(!k||i===r)return false;const q=s.pl[i],[a,b]=IDS.indexOf(p)<IDS.indexOf(q)?[[p,c],[q,k]]:[[q,k],[p,c]],y=J.d[[...a,...b].join('|')];return y&&y[0]>=2&&y[0]>y[1]}),p:pf,T:TG,nombre:P[p],linea:low(r)}),t}}).sort((a,b)=>b.bruto-a.bruto)}
@@ -417,7 +418,14 @@ function drawVivo(){
  document.querySelectorAll('#eak button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ek===ek));$('eaL').textContent=ek==='us'?'Se agrega a nuestro '+low(act)+'.':ek==='out'?'Se agrega a los baneados.':vsel>=0?'Va a la línea que tocaron: '+low(vsel)+'.':'Se acomoda solo en su línea más probable.';
  $('vfoes').innerHTML=R.map((n,i)=>{const c=s.en[i],u=c&&duel(s.pl[i],i,c);return '<div><button type="button" id="vf-'+i+'" data-vf="'+i+'" aria-pressed="'+(vsel===i)+'">'+pic(c,48)+'<small>'+n+'</small><span>'+(esc(c)||'Vacío')+'</span>'+(u?'<small>'+P[s.pl[i]]+' '+u.w+'\u2011'+u.l+'</small>':'')+'</button>'+(c?'<button type="button" class="fx" id="vx-'+i+'" data-fx="'+i+'" aria-label="Quitar '+esc(c)+' del rival">Quitar</button>':'')+'</div>'}).join('');$('foeclr2').disabled=!s.en.some(Boolean);
  const no=[...s.out,...s.en,...s.pick],bl=[...myBans().map(b=>({c:b.c,w:b.w})),...recBans(s.pl,s.pick,s.en,6)].filter((b,i,l)=>ALL.includes(b.c)&&!no.includes(b.c)&&l.findIndex(y=>y.c===b.c)===i).slice(0,6);$('vbanb').hidden=hay>1||!bl.length;$('vbans').innerHTML=bl.map((b,i)=>'<button type="button" id="vb-'+i+'" data-vb="'+esc(b.c)+'" title="'+esc(b.w)+'">'+pic(b.c,40)+esc(b.c)+'</button>').join('');
- drawLol();drawVB();drawEa()}
+ drawLol();drawVB();drawEa();drawPa()}
+/* cualquier campeón para la línea activa, aunque no esté en su lista */
+let paO=load('flex-todos',false),paF='all';
+const paL=()=>{const q=norm($('paq').value);return ALL.filter(c=>(paF==='all'||q||usual(act,c))&&(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q))).sort((a,b)=>q?norm(b).startsWith(q)-norm(a).startsWith(q)||a.localeCompare(b):a.localeCompare(b))},paX=c=>s.en.includes(c)?'Rival':s.out.includes(c)?'Fuera':'';
+function drawPa(){const r=act,p=s.pl[r];$('paT').textContent=paO?'Ocultar los demás campeones':'Elegir otro campeón para '+P[p]+' en '+low(r);$('paT').setAttribute('aria-expanded',paO);$('paB').hidden=!paO;if(!paO)return;
+ document.querySelectorAll('#paf button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.af===paF);if(b.dataset.af==='rol')b.textContent='Solo de '+low(r)});
+ const l=paL(),v=Object.fromEntries(picksFor(p,r,l).map(x=>[x.c,x.v]));
+ $('pal').innerHTML=l.map(c=>{const x=paX(c),i=s.pick.indexOf(c),on=i===r;return '<button type="button" id="pa-'+ALL.indexOf(c)+'" data-pk="'+r+'" data-c="'+esc(c)+'" aria-pressed="'+on+'"'+(x?' disabled':'')+'>'+pic(c,48)+'<span>'+esc(c)+'</span><small>'+(x||(on?'Elegido':i>=0?'En '+low(i):v[c]??''))+'</small></button>'}).join('')||'<p class="note">Ningún campeón coincide.</p>'}
 const eaList=()=>{const q=norm($('ea').value);if(!q)return[];const n=c=>norm(c),ok=ALL.filter(c=>n(c).includes(q)||(ALIAS[c]||'').includes(q));return ok.sort((a,b)=>n(b).startsWith(q)-n(a).startsWith(q)).slice(0,6)};
 const eaOff=c=>s.en.includes(c)||s.out.includes(c);
 function drawEa(){$('eam').innerHTML=eaList().map((c,i)=>'<button type="button" id="em-'+i+'" data-ea="'+esc(c)+'"'+(eaOff(c)?' disabled':'')+'>'+pic(c,40)+esc(c)+(eaOff(c)?'<small>Ya está</small>':'')+'</button>').join('')||($('ea').value?'<span class="note">Ningún campeón coincide.</span>':'')}
@@ -559,6 +567,8 @@ document.addEventListener('click',async e=>{
  else if(id==='lxu'&&lastLx){const x=lastLx;b.disabled=true;await put('pools',x.k,{c:x.l});lastLx=null;drawP();say(x.c+' volvió a la lista. '+$('msg').textContent)}
  else if(d.pk){mode='pick';place(+d.pk,d.c)}
  else if(d.ea){addEa(d.ea);draw();$('ea').focus({preventScroll:true});return}
+ else if(id==='paT'){paO=!paO;keep('flex-todos',paO);draw();if(paO)$('paq').focus({preventScroll:true});return}
+ else if(d.af){paF=d.af;$('paq').value='';$('pal').scrollTop=0}
  else if(d.ek){ek=d.ek}
  else if(d.vf){const r=+d.vf;if(vsel<0||vsel===r){vsel=vsel===r?-1:r;say(vsel<0?'':s.en[r]?'Toquen otra línea para cambiar de lugar a '+s.en[r]+'.':'Escriban el '+low(r)+' rival, o toquen un campeón para moverlo aquí.')}else{const a=s.en[vsel],c=s.en[r];if(a||c){s.en=[...s.en];s.en[vsel]=c;s.en[r]=a;fija(a,c);vsel=-1;say([a&&a+' va de '+low(r),c&&c+' va de '+low(s.en.indexOf(c))].filter(Boolean).join('; ')+'.')}else vsel=r}}
  else if(d.vb){s.out.push(d.vb);s.pick=s.pick.map(x=>x===d.vb?'':x);say(d.vb+' baneado.')}
@@ -599,6 +609,8 @@ document.addEventListener('change',e=>{if(e.target.id==='usesolo'){use7=e.target
 $('find').addEventListener('input',()=>{drawGrid();$('grid').scrollTop=0});
 $('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=shown()[0];if(c&&$('find').value){$('g-'+ALL.indexOf(c))?.click();$('find').value='';drawGrid();$('find').focus({preventScroll:true})}});
 $('ea').addEventListener('input',drawEa);
+$('paq').addEventListener('input',()=>{$('pal').scrollTop=0;drawPa()});
+$('paq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=e.target.value&&paL().find(c=>!paX(c));if(!c)return;e.target.value='';if(s.pick[act]!==c)place(act,c);draw();e.target.focus({preventScroll:true})});
 $('bq').addEventListener('input',e=>{bs.q=e.target.value;if(listo())drawB()});
 $('bq').addEventListener('keydown',e=>{if(e.key!=='Enter'||!listo())return;e.preventDefault();const q=norm(bs.q),c=q&&(listaB()[0]?.c||ALL.find(x=>norm(x).startsWith(q)&&lanesB(x).length));if(c){e.target.value=bs.q='';if(!setsOf(bs.r,c))bs.r=lanesB(c)[0];bs.c=c;bs.k=0;drawB();history.replaceState(null,'','#builds/'+LK[bs.r]+'/'+norm(c));$('bdet').scrollIntoView()}});
 $('ea').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=eaList().find(x=>!eaOff(x));if(c){addEa(c);draw()}});
