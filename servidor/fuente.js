@@ -1,16 +1,18 @@
 // Servidor del historial (Cloudflare Workers). Le pregunta a Riot por las partidas nuevas del equipo cuando alguien abre la página.
-// La clave vive solo aquí, en el secreto RIOT_API_KEY. Solo consulta las cuentas de CUENTAS y no guarda nombres de los demás jugadores.
+// La clave vive solo aquí, en el secreto RIOT_API_KEY. Solo consulta las cuentas de CUENTAS. Los nombres de los demás en las partidas recientes se quedan aquí: nunca se publican en el repositorio.
 // Este archivo no se despliega: herramientas/armar-servidor.mjs lo une con js/ en worker.js.
 const SITIO = 'https://drvolibear.github.io', PUBLICADO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/partidas.json';
 const ESPERA = 45e3, RONDA = 10 * 6e4, LOTE = 12; // entre consultas a Riot, vuelta sin visitas y partidas por vuelta
 const dormir = ms => new Promise(s => setTimeout(s, ms)), nombre = c => NOMBRES[String(c).toLowerCase()] || c;
 class Riot extends Error { constructor(st, seg, dice = '') { super('Riot HTTP ' + st + (dice && ': ' + dice)); this.st = st; this.seg = seg; } }
 
+/* lo que se ve de cada uno en la partida: campeón, K/D/A, nombre, etiqueta, hechizos, runas, racha de bajas y primera sangre */
+const quienes = (m, at, d) => ({at, d, x: m.info.participants.map(x => { const e = x.perks?.styles || []; return [nombre(x.championName), [x.kills, x.deaths, x.assists].join('/'), recto(x.riotIdGameName || '', 16), recto(x.riotIdTagline || '', 5), x.summoner1Id || 0, x.summoner2Id || 0, e[0]?.selections?.[0]?.perk || 0, e[1]?.style || 0, x.largestMultiKill || 0, x.firstBloodKill ? 1 : 0]; })});
 /* una sola copia para todos: por eso muchas visitas a la vez hacen una sola consulta */
 export class Historial {
   constructor(estado, env) {
     this.s = estado.storage; this.env = env; this.va = null;
-    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
+    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
   }
   guardar() { return this.s.put('e', this.e); }
   async pedir(ruta, casa = 'americas') {
@@ -40,6 +42,7 @@ export class Historial {
       const ids = new Set();
       for (const [k, [u]] of Object.entries(e.quien)) try { for (const i of await this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?start=0&count=20`)) ids.add(i); } catch (x) { if (x.st !== 400) throw x; delete e.quien[k]; } // 400: con otra clave cambian los identificadores
       const ya = new Set([...e.vistos, ...e.cola, ...Object.values(e.g).map(g => g.m)]);
+      e.nq = [...ids].filter(i => !e.nx[i]).sort((a, b) => b.split('_')[1] - a.split('_')[1]);
       e.cola = [...e.cola, ...[...ids].filter(i => !ya.has(i))].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 150);
       await this.partidas();
       await this.rangos();
@@ -64,7 +67,7 @@ export class Historial {
       try {
         const m = await this.pedir('/lol/match/v5/matches/' + id), fuera = () => { e.cola = e.cola.filter(x => x !== id); };
         if (m.info?.participants?.length !== 10) { e.vistos.push(id); return fuera(); }
-        const [at, g] = convertir(m, P, nombre); e.g[at] = g; nuevas++; fuera();
+        const [at, g] = convertir(m, P, nombre); e.g[at] = g; e.nx[id] = quienes(m, at, g.d); this.avisa(m); nuevas++; fuera();
         e.cta[at] = Object.entries(e.quien).map(([k, [u]]) => [k, m.info.participants.find(x => x.puuid === u)]).filter(x => x[1]).map(([k, x]) => [k, x.win ? 1 : 0]);
         if (esEquipo(abrir(at, g))) e.tl.push({id, at, n: 0, l: m.info.participants.map((x, n) => [x.teamId, x.teamPosition, x.participantId || n + 1])});
       } catch (x) { if (x.st === 404 || !x.st && x.name !== 'TimeoutError' && !(x instanceof TypeError)) { e.vistos.push(id); e.cola = e.cola.filter(y => y !== id); console.log(id + ': ' + x.message); } else falla = x; }
@@ -72,6 +75,15 @@ export class Historial {
     if (nuevas) { const R = recortar(e.g); for (const [at, g] of Object.entries(e.g)) if (!R[at]) e.vistos.push(g.m); e.g = R; for (const at of Object.keys(e.cta)) if (!R[at]) delete e.cta[at]; this.unirPL(); e.rev++; }
     e.vistos = [...new Set(e.vistos)].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 600);
     if (falla) throw falla;
+  }
+  /* los jugadores de cada partida leída se pueden sugerir al buscar */
+  avisa(m) { const Q = this.env.QUINTETO; if (Q) Q.get(Q.idFromName('prueba')).fetch(new Request('https://q/q/anota', {method: 'POST', headers: {'x-dentro': '1'}, body: JSON.stringify({l: [m.info.participants.map(({riotIdGameName, riotIdTagline, profileIcon, summonerLevel}) => ({riotIdGameName, riotIdTagline, profileIcon, summonerLevel}))]})})).catch(x => console.log('sugerencias: ' + x.message)); }
+  /* nombres, hechizos y runas de las partidas recientes leídas antes de que se guardaran; de a poco para no gastar el límite de la clave */
+  async nombres() {
+    const e = this.e, lote = e.nq.filter(i => !e.nx[i]).slice(0, 3); let n = 0;
+    try { await Promise.all(lote.map(async id => { try { const m = await this.pedir('/lol/match/v5/matches/' + id); e.nx[id] = m.info?.participants?.length === 10 ? (this.avisa(m), quienes(m, ...(([at, g]) => [at, g.d])(convertir(m, {}, nombre)))) : {at: 0, d: 0, x: []}; n++; } catch (x) { if (x.st === 429 || !x.st) throw x; e.nx[id] = {at: 0, d: 0, x: []}; } })); }
+    catch (x) { e.bloq = Date.now() + Math.min(600, x.seg || 60) * 1000; console.log('nombres: ' + x.message); }
+    e.nq = e.nq.filter(i => !e.nx[i]); e.nx = Object.fromEntries(Object.entries(e.nx).sort((a, b) => b[0].split('_')[1] - a[0].split('_')[1]).slice(0, 260)); if (n) e.rev++; await this.guardar();
   }
   /* minuto a minuto de una partida; el intento se anota antes, por si es demasiado pesada y se corta */
   async minutos() {
@@ -82,17 +94,17 @@ export class Historial {
       e.tl = e.tl.filter(x => x !== t);
     });
   }
-  async programar() { const e = this.e, p = e.cola.length || e.tl.length; await this.s.setAlarm(Math.max(Date.now() + (p ? 1500 : RONDA), p ? e.bloq + 500 : 0)); }
+  async programar() { const e = this.e, p = e.cola.length || e.tl.length; const q = !p && e.nq.length; await this.s.setAlarm(Math.max(Date.now() + (p ? 1500 : q ? 15e3 : RONDA), p || q ? e.bloq + 500 : 0)); }
   turno(f) { return this.va ??= f().finally(async () => { this.va = null; await this.programar(); }); }
   async alarm() {
     if (Date.now() < this.e.bloq) return this.programar();
-    await this.turno(() => this.e.tl.length ? this.minutos() : this.e.cola.length ? this.cuidar(() => this.partidas()) : this.leer());
+    await this.turno(() => this.e.tl.length ? this.minutos() : this.e.cola.length ? this.cuidar(() => this.partidas()) : this.e.nq.length && Date.now() - this.e.ult < RONDA ? this.nombres() : this.leer());
   }
   async fetch(req) {
     const t = Date.now();
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0}), plMal: e.plMal || ''});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at)}), plMal: e.plMal || ''});
   }
 }
 export default {

@@ -8,7 +8,7 @@ import {CLAVES, medir} from '../js/notas.js';
 const G = JSON.parse(readFileSync('datos/partidas.json')).g, F = [];
 for (const [at, g] of Object.entries(G)) {
   const x = abrir(at, g);
-  if (x.r || x.d < 900 || x.q === 'ARAM') continue;
+  if (x.r || x.d < 900 || x.q === 'ARAM' || x.q === 'CAOS') continue;
   for (const [e, o] of [[x.nos, x.riv], [x.riv, x.nos]]) for (const y of e.p) {
     const v = o.p.find(z => z.r === y.r);
     if (v && y.s && y.r >= 0) F.push({at, r: y.r, s: y.s, f: medir(y, {w: e.w, mn: x.d / 60, dm: e.p.reduce((s, z) => s + z.dm, 0), dg: y.g - v.g})});
