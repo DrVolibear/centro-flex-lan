@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {CUENTAS, pideLista, pideDetalle, texto, indice, partida, recortar, misma} from '../js/partidas.js';
 const destino = fileURLToPath(new URL('../datos/partidas.json', import.meta.url)), G = existsSync(destino) ? JSON.parse(readFileSync(destino, 'utf8')).g : {}, fallas = []; let mas = {};
 // PREVIAS: otro archivo igual con partidas ya leídas (lo usa la tarea de GitHub), para no pedirlas de nuevo
-if (process.env.PREVIAS && existsSync(process.env.PREVIAS)) try { const j = JSON.parse(readFileSync(process.env.PREVIAS, 'utf8')); Object.assign(G, j.g); if (j.vistos) mas = {colas: j.colas, vistos: j.vistos}; } catch (e) { fallas.push('previas: ' + e.message); }
+if (process.env.PREVIAS && existsSync(process.env.PREVIAS)) try { const j = JSON.parse(readFileSync(process.env.PREVIAS, 'utf8')); Object.assign(G, j.g); if (j.fin) mas = {fin: 1, colas: j.colas, vistos: j.vistos}; } catch (e) { fallas.push('previas: ' + e.message); }
 async function pedir([name, args]) {
   for (let n = 0; ; n++) try {
     const r = await fetch('https://mcp-api.op.gg/mcp', {method: 'POST', signal: AbortSignal.timeout(25e3), headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}})});

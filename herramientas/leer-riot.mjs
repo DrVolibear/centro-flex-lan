@@ -12,10 +12,12 @@ const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || 
 /* una partida de Riot en el formato de js/partidas.js. quien = {puuid: letra}; nombre = id interno del campeón -> nombre; de los demás no se guarda nada personal */
 export function convertir(m, quien, nombre, colas = {}) {
   const i = m.info, l = lados(i); if (l.length !== 10 || !i.gameCreation) throw Error('partida incompleta');
-  const at = Math.floor(i.gameCreation / 1000) * 1000, d = Math.round(i.gameEndTimestamp ? i.gameDuration : i.gameDuration / 1000), T = [l.slice(0, 5), l.slice(5)];
+  // la hora que se guarda es la del final, como en OP.GG: creación más duración
+  const d = Math.round(i.gameEndTimestamp ? i.gameDuration : i.gameDuration / 1000), at = (Math.floor(i.gameCreation / 1000) + d) * 1000, T = [l.slice(0, 5), l.slice(5)];
   const r = i.participants.some(x => x.gameEndedInEarlySurrender) ? 1 : 0, suma = (e, k) => e.reduce((s, {x}) => s + (+x[k] || 0), 0);
   const eq = T.map(e => { const t = i.teams.find(t => t.teamId === e[0].x.teamId) || {}, o = k => t.objectives?.[k]?.kills || 0; return {win: !!t.win, t: [t.win ? 1 : 0, o('baron'), o('dragon'), o('riftHerald'), o('horde'), o('tower'), o('inhibitor'), suma(e, 'goldEarned')].join(',')}; });
-  const f = l.map(({x}, n) => ({p: quien[x.puuid] || '', c: nombre(x.championName), r: LIN[x.teamPosition] ?? '', k: x.kills, d: x.deaths, a: x.assists, cs: (x.totalMinionsKilled || 0) + (x.neutralMinionsKilled || 0), g: x.goldEarned, dm: x.totalDamageDealtToChampions, tk: x.totalDamageTaken, cw: x.visionWardsBoughtInGame || 0, wa: x.wardsPlaced || 0, wk: x.wardsKilled || 0, nv: x.champLevel, it: [0, 1, 2, 3, 4, 5].map(q => x['item' + q]).concat(x.roleBoundItem || 0).filter((v, q, a) => v && a.indexOf(v) === q || v && q < 6), e: n < 5 ? 0 : 1}));
+  // el espacio de la misión de línea: en el tirador son sus botas; en los demás, una marca que no es objeto
+  const f = l.map(({x}, n) => ({p: quien[x.puuid] || '', c: nombre(x.championName), r: LIN[x.teamPosition] ?? '', k: x.kills, d: x.deaths, a: x.assists, cs: (x.totalMinionsKilled || 0) + (x.neutralMinionsKilled || 0), g: x.goldEarned, dm: x.totalDamageDealtToChampions, tk: x.totalDamageTaken, cw: x.visionWardsBoughtInGame || 0, wa: x.wardsPlaced || 0, wk: x.wardsKilled || 0, nv: x.champLevel, it: [0, 1, 2, 3, 4, 5].map(q => x['item' + q]).concat(x.teamPosition === 'BOTTOM' && x.roleBoundItem || 0).filter((v, q, a) => v && a.indexOf(v) === q || v && q < 6), e: n < 5 ? 0 : 1}));
   // la nota es un cálculo nuestro: Riot no da ninguna
   const linea = f.every(y => y.r !== '') && [0, 1].every(e => new Set(f.filter(y => y.e === e).map(y => y.r)).size === 5);
   if (linea && !r && d >= 300) for (const y of f) { const mio = f.filter(z => z.e === y.e), ri = f.find(z => z.e !== y.e && z.r === y.r); y.s = calcular({...y, kp: Math.round((y.k + y.a) / Math.max(1, mio.reduce((s, z) => s + z.k, 0)) * 100)}, {w: eq[y.e].win, mn: d / 60, dm: mio.reduce((s, z) => s + z.dm, 0), dg: y.g - ri.g}); }
@@ -56,6 +58,8 @@ async function todo() {
   if (!process.env.RIOT_API_KEY?.trim()) throw new SinClave('Falta la clave RIOT_API_KEY');
   const destino = fileURLToPath(new URL('../datos/partidas.json', import.meta.url)), lee = f => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}, base = lee(destino), G = base.g || {}, fallas = [];
   let prev = {}; if (process.env.PREVIAS) try { prev = lee(process.env.PREVIAS); } catch (e) { fallas.push('previas: ' + e.message); }
+  // la primera lectura guardó la hora de inicio y repitió partidas: esas se descartan y se leen otra vez
+  if (prev.de === 'riot' && !prev.fin) { prev.g = Object.fromEntries(Object.entries(prev.g).filter(([, g]) => !g.nc)); prev.vistos = []; }
   Object.assign(G, {...G, ...prev.g});
   const vistos = new Set([...(base.vistos || []), ...(prev.vistos || [])]), colas = {...base.colas, ...prev.colas}, pas = JSON.parse(readFileSync(new URL('../datos/builds.json', import.meta.url), 'utf8')).pas, N = Object.fromEntries(Object.entries(pas).map(([n, x]) => [x[2].toLowerCase(), n]));
   const nombre = c => { const n = N[String(c).toLowerCase()]; if (!n) fallas.push('campeón nuevo: ' + c); return n || c; };
@@ -73,7 +77,7 @@ async function todo() {
   });
   const R = recortar(G), queda = new Set(Object.values(R).map(g => g.m)); for (const g of Object.values(G)) if (g.m && !queda.has(g.m)) vistos.add(g.m);
   const v = [...vistos].filter(i => ids.has(i)); // las que ya no salen en ninguna lista no hacen falta
-  writeFileSync(destino, '{"v":1,"at":' + Date.now() + ',"de":"riot","colas":' + JSON.stringify(colas) + ',"vistos":' + JSON.stringify(v) + ',"g":{\n' + Object.keys(R).sort((a, b) => b - a).map(k => `"${k}":${JSON.stringify(R[k])}`).join(',\n') + '\n}}\n');
+  writeFileSync(destino, '{"v":1,"at":' + Date.now() + ',"de":"riot","fin":1,"colas":' + JSON.stringify(colas) + ',"vistos":' + JSON.stringify(v) + ',"g":{\n' + Object.keys(R).sort((a, b) => b - a).map(k => `"${k}":${JSON.stringify(R[k])}`).join(',\n') + '\n}}\n');
   console.log(`Riot: ${nuevas} partidas nuevas, ${completas} con minuto a minuto, ${Object.keys(R).length} guardadas, ${cuentas} de ${CUENTAS.length} cuentas, ${pedidos} consultas`); if (fallas.length) console.log('Avisos:\n' + [...new Set(fallas)].slice(0, 12).join('\n'));
 }
 /* OP.GG puede tener los equipos o las líneas en otro orden: se emparejan por campeón y línea */
