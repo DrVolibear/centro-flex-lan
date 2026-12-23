@@ -1,17 +1,17 @@
-import {conectar} from './base.js?v=20261223e';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223e';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223e';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223e';
+import {conectar} from './base.js?v=20261223f';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223f';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223f';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223f';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261223e';
-import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223e';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea} from './lol.js?v=20261223e';
-import {NIVEL,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223e';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223e';
-import {SERVIDOR} from './config.js?v=20261223e';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223e';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261223f';
+import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223f';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea} from './lol.js?v=20261223f';
+import {NIVEL,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223f';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223f';
+import {SERVIDOR} from './config.js?v=20261223f';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223f';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -717,7 +717,7 @@ function drawAu(){const v=PC;$('autb').hidden=!v;if(!v)return;const viejo=AV<2;f
 async function pidePag(){au.pag=null;let j=null;try{j=await paginas()}catch{}if(AUT.on&&j?.estado==='ok'&&!j.mia&&!j.libre&&!j.pag.some(q=>q.id===AUT.pag)){au.pag=j.pag;au.msg='No queda espacio para otra página de runas. ¿Cuál puede reemplazar el automático? Será siempre la misma; las demás no se tocan.'}drawAu()}
 async function autCam(id,v){const k={auS:'on',auF:'frente',auR:'fin'}[id];AUT[k]=v;autG();if(k==='frente')ajustes({frente:v}).catch(()=>{});if(k==='on'){au.msg='';au.pag=null;au.cla='';drawAu();if(v){await pidePag();autoPasa()}}else drawAu()}
 /* al fijar campeón: su favorita o la que más gana en su rango y contra su rival. Se repasa si aparece el rival directo y al final de la selección */
-function autoPasa(){const j=ultJ;if(AV<2||!AUT.on||au.oc||j?.estado!=='seleccion')return;const di=t=>{if(au.msg!==t){au.msg=t;drawAu()}},m=j.mio;
+function autoPasa(){const j=ultJ;if(AV<2||!AUT.on||au.oc||j?.estado!=='seleccion'||!datosYa())return;const di=t=>{if(au.msg!==t){au.msg=t;drawAu()}},m=j.mio;
  if(j.banca||j.mapa&&j.mapa!==11){di('Esta partida no es en la Grieta del Invocador: aquí el automático no pone nada.');return}
  const c=m?.listo&&m.c>0?ALL[NUM.indexOf(m.c)]:'';if(!c){di('Encendido. En cuanto fijen campeón, la build se pone sola.');return}
  if(!listo()){cargar().then(autoPasa,()=>di('No se pudieron cargar las builds. Revisen su internet.'));return}
@@ -761,7 +761,9 @@ async function lolGo(){clearTimeout(lolT);if(!lolOn||!(enVivo||APP))return;if(lo
  else if(j){const e=j.estado,ya=lolSt==='seleccion';if(e!=='seleccion')lolSt=e;else if(!ya){lolSt=e;location.hash='#vivo'}}
  autoPasa();if(au.msg&&j?.estado!=='seleccion'&&au.k&&!au.oc){au.k=au.msg='';drawAu()}
  clearTimeout(lolT);lolT=setTimeout(lolGo,otraV?50:j&&enVivo?1000:3000)}
-function lolIn(j){let nueva=false;if(s.lol!==j.id){s={...vacio(s.pl),lol:j.id};act=Math.max(0,linea(j.yo));vsel=-1;nueva=true;say('Empezó una selección nueva.')}
+/* sin los datos de líneas no se sabe dónde va cada uno: si la selección ya empezó al abrir, se espera a que carguen */
+const datosYa=()=>leido||performance.now()>1e4;
+function lolIn(j){if(!datosYa())return;let nueva=false;if(s.lol!==j.id){s={...vacio(s.pl),lol:j.id};act=Math.max(0,linea(j.yo));vsel=-1;nueva=true;say('Empezó una selección nueva.')}
  const l=aplicar(s,j,n=>{const i=n>0?NUM.indexOf(n):-1;return i<0?'':ALL[i]},reparte),k=j.fase+(j.turno||[]).join(),cam=k!==turnoK;
  if(linea(j.yo)>=0)vbr=linea(j.yo);if(cam){turnoK=k;turno=(j.turno||[]).map(linea).filter(r=>r>=0);const yo=linea(j.yo),r=turno.includes(yo)?yo:turno[0];if(r>=0)act=r}
  if(l.length)say(l.slice(-3).map(([t,c,r])=>t==='ban'?c+' baneado':t==='riv'?'El rival eligió '+c:c+' es nuestro '+low(r)).join('. ')+'.');
