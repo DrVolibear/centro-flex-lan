@@ -1,16 +1,16 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261223q';
-import {dia,pieDia} from './portada.js?v=20261223q';
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223q';
-import {abrir,aDetalle} from './partidas.js?v=20261223q';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223q';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223q';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223q';
-import {plDe} from './pl.js?v=20261223q';
-import {listo,cargar} from './builds.js?v=20261223q';
-import {contraRango} from './comparar.js?v=20261223q';
-import {SERVIDOR} from './config.js?v=20261223q';
+import {deEquipo,tier} from './tier.js?v=20261223r';
+import {dia,pieDia} from './portada.js?v=20261223r';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223r';
+import {abrir,aDetalle} from './partidas.js?v=20261223r';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223r';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223r';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223r';
+import {plDe} from './pl.js?v=20261223r';
+import {listo,cargar} from './builds.js?v=20261223r';
+import {contraRango} from './comparar.js?v=20261223r';
+import {SERVIDOR} from './config.js?v=20261223r';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -98,7 +98,7 @@ function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;const F=S.j,X=S.X,v=X.
  +'<div class="seg pvs" role="group" aria-label="Qué ver">'+[['p','Partidas'],['c','Campeones y PL']].map(([k,t])=>'<button type="button" id="pv-'+k+'" data-pvi="'+k+'" aria-pressed="'+(k===vistaP)+'">'+t+'</button>').join('')+'</div>'
  +'<div class="pfg'+(vistaP==='c'?' vc':'')+'"><aside><section>'+rango(F,'SOLORANKED',1)+'<div class="rk2">'+rango(F,'FLEXRANKED')+rango(F,'RANKED')+'</div></section><section><h2>Historial de PL</h2>'+curva(F.hl)+'</section>'
  +'<section><h2>Rendimiento por campeón</h2>'+(cs.length?'<ul class="cam">'+cs.slice(0,todosC?99:5).map(c=>'<li>'+pic(c.c,38)+'<span><b>'+esc(c.c)+'</b><small>KDA '+kda(c)+'</small>'+enR(c)+'</span><span class="fin"><b class="'+(c.w>c.l?'up':c.w<c.l?'dn':'')+'">'+pct(c.w,c.l)+'%</b><small>'+c.w+'-'+c.l+'</small></span></li>').join('')+'</ul>'+(cs.length>5?'<button type="button" id="todosC" data-tc="1">'+(todosC?'Ver menos':'Ver los '+cs.length)+'</button>':''):'<p class="note">Sin partidas completas en este modo.</p>')+'</section>'
- +(js.length?'<section><h2>Juega seguido con</h2><ul class="cam sin">'+js.map(j=>'<li><span><b>'+nomL(F.reg,j.n)+'</b><small>'+(j.w+j.l)+' partidas juntos</small></span><span class="fin"><b class="'+(j.w>j.l?'up':j.w<j.l?'dn':'')+'">'+pct(j.w,j.l)+'%</b><small>'+j.w+'-'+j.l+'</small></span></li>').join('')+'</ul></section>':'')+'</aside><div>'
+ +(js.length?'<section><h2>Juega seguido con</h2><ul class="cam sin">'+js.map(j=>'<li>'+ico(S.ic?.[j.n[0]+'#'+j.n[1]],36)+'<span><b>'+nomL(F.reg,j.n)+'</b><small>'+(j.w+j.l)+' partidas juntos</small></span><span class="fin"><b class="'+(j.w>j.l?'up':j.w<j.l?'dn':'')+'">'+pct(j.w,j.l)+'%</b><small>'+j.w+'-'+j.l+'</small></span></li>').join('')+'</ul></section>':'')+'</aside><div>'
  +(mia?metaH(v):'')+rangoH(v,mia)+(v.length?'<p class="res"><b>'+w+'-'+(v.length-w)+'</b> en '+cu(v.length,'partida','partidas')+' <span>KDA '+kda({k:s('k'),d:s('d'),a:s('a')})+'</span><span>'+de(s('cm')/T.length)+' CS por min</span></p>':'')
  +(X.map(x=>fila(x,F,abN.has(String(x.id)))).join('')||'<p class="note">'+(S.falta||S.cargando?'Leyendo sus partidas…':'No hay partidas recientes en este modo.')+'</p>')+(X.length&&S.falta?'<p class="note">Faltan '+cu(S.falta,'partida','partidas')+' por leer.</p>':X.length>=cant&&cant<60?'<button type="button" id="masP" data-masp="1">Ver 20 partidas más</button>':'')+'</div></div>'}
 /* en el celular el perfil se ve por partes: primero las partidas */
@@ -106,7 +106,7 @@ let vistaP='p';
 async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pfT);const kk=k+'/'+cola,S=PF[kk];
  if(S){F0=S;pintaPerfil();if(!fuerza&&!S.falta&&S.cant>=ct&&Date.now()-S.t<9e4)return}
  try{const j=await pide('perfil',{...d,cola,n:ct});if(mi!==vuelta||ct!==cant||kk!==k+'/'+cola)return;
-  const X=j.g.map(m=>abre(m,i=>i===m.yo?'Y':'')),fal=j.faltan&&cola!=='todas'?ya().filter(x=>!X.some(y=>y.id===x.id)):[];F0=PF[kk]={j:j.j,X:[...X,...fal].sort((a,b)=>b.id-a.id),falta:j.faltan,cant:ct,t:Date.now(),mia:k==='yo',av:j.aviso?(j.aviso.c==='espera'?'Riot pide esperar unos segundos. Las partidas que faltan llegan solas.':ERR[j.aviso.c]||ERR.riot):''};
+  const X=j.g.map(m=>abre(m,i=>i===m.yo?'Y':'')),fal=j.faltan&&cola!=='todas'?ya().filter(x=>!X.some(y=>y.id===x.id)):[];F0=PF[kk]={j:j.j,ic:{...F0?.ic,...j.ic},X:[...X,...fal].sort((a,b)=>b.id-a.id),falta:j.faltan,cant:ct,t:Date.now(),mia:k==='yo',av:j.aviso?(j.aviso.c==='espera'?'Riot pide esperar unos segundos. Las partidas que faltan llegan solas.':ERR[j.aviso.c]||ERR.riot):''};
   if(k!=='yo')recuerda(j.j);pintaPerfil();if(j.faltan&&n<7)pfT=setTimeout(()=>mi===vuelta&&verPerfil(d,k,true,n+1),j.aviso?Math.min(90,j.aviso.seg||30)*1000:300)}
  catch(x){if(mi!==vuelta)return;if(!x.t)console.error(x);if(F0&&S)di(x.t||ERR.servidor);else if($('pfb'))$('pfb').innerHTML='<h1>No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><div class="row"><a class="btn" href="#buscar">Buscar otra cuenta</a></div>'}}
 /* ---------- meta ---------- */

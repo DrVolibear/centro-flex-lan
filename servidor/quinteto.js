@@ -54,7 +54,16 @@ export class Quinteto {
     const M = l.map(i => hay.get('m:' + i)).filter(m => m && !m.x && m.u.includes(pu));
     if (cola === 'caos') for (const i of l) { const m = hay.get('m:' + i); if (m?.g && m.g.q === 'ARAM') { m.g.q = 'CAOS'; await this.s.put('m:' + i, m); } } // las leídas antes de separar los dos ARAM
     if (j.est.pp.length) { const L = M.filter(m => !m.g.r).map(m => { const i = m.u.indexOf(pu); return {at: m.at, q: m.g.q, k: 'y', w: m.g.o[i < 5 ? 0 : 1][0] === '1' ? 1 : 0}; }), n = await this.s.get('j:' + u); if (n) { unir(n.est, L, t); await this.s.put('j:' + u, n); j = n; } }
-    return {j: this.ficha(j), g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+    return {j: this.ficha(j), g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+  }
+  /* ícono de con quién juega seguido: sale de lo ya leído y, si falta, se le pregunta a Riot (seis por visita) */
+  async iconos(reg, pu, M, pide) {
+    const V = {}; for (const m of M) { const i = m.u.indexOf(pu); if (i < 0) continue; const b = i < 5 ? 0 : 5; for (let k = b; k < b + 5; k++) { const [n, e] = m.n[k] || []; if (k !== i && n && e) (V[n + '#' + e] ??= {n, e, u: m.u[k], v: 0}).v++; } }
+    const L = Object.entries(V).filter(([, x]) => x.v > 1).sort((a, b) => b[1].v - a[1].v).slice(0, 40), cl = x => 'n:' + reg + '|' + plano(x.n + '#' + x.e); if (!L.length) return {};
+    const H = await this.s.get([...new Set(L.map(([, x]) => cl(x)))]), r = {}, falta = [];
+    for (const [k, x] of L) { const h = H.get(cl(x)); if (h && h[2] !== null) r[k] = h[2]; else if (x.u) falta.push([k, x]); }
+    await Promise.all(falta.slice(0, pide ? 6 : 0).map(async ([k, x]) => { try { const s = await this.pedir(reg, '/lol/summoner/v4/summoners/by-puuid/' + x.u); r[k] = s.profileIconId; await this.s.put(cl(x), [x.n, x.e, s.profileIconId, s.summonerLevel || 0, Date.now()]); } catch {} }));
+    return r;
   }
   /* índice para sugerir mientras se escribe: los jugadores que salieron en partidas ya leídas, por región */
   conocidos(reg, m) {
