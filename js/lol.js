@@ -1,11 +1,23 @@
-// Conexión con el cliente de LoL a través del programa «Conectar LoL», que corre en la misma PC. Solo lectura.
+// Conexión con el cliente de LoL: dentro de la app de PC, directo con ella; en el navegador, con el programa «Conectar LoL» (solo lectura).
 const DIR = 'http://localhost:21337/draft';
 // número de cada campeón en el cliente, en el mismo orden que ALL
 export const NUM = [266,103,84,166,12,799,32,34,1,523,22,136,893,268,432,200,53,63,201,233,51,164,69,31,42,122,131,36,119,245,60,28,81,9,114,105,3,41,86,150,79,104,887,120,74,910,420,39,427,40,59,24,126,202,222,897,145,429,43,30,38,55,10,141,85,121,203,240,96,7,64,89,876,127,805,236,117,99,54,90,57,11,800,902,21,82,25,950,267,75,111,518,76,895,56,20,2,61,516,80,78,555,246,133,497,33,421,526,888,58,107,92,68,13,360,113,235,147,875,35,98,102,27,14,15,72,901,37,16,50,517,134,223,163,91,44,17,412,18,48,23,4,29,77,6,110,67,45,161,711,254,234,112,8,106,19,62,498,101,5,157,777,83,804,350,904,154,238,221,115,26,142,143];
 const POS = {top: 0, jungle: 1, middle: 2, bottom: 3, utility: 4};
 export const linea = p => POS[p] ?? -1;
 
+/* dentro de la app de PC se habla directo con ella, sin pasar por la red */
+const W = window.chrome?.webview, esperan = new Map();
+let turno = 0;
+export const PC = !!W;
+W?.addEventListener('message', e => { const {id, r} = e.data || {}, f = esperan.get(id); if (f) { esperan.delete(id); f(r); } });
+const app = (op, d, espera) => new Promise((ok, no) => {
+  const id = ++turno; esperan.set(id, ok);
+  setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, espera);
+  W.postMessage({id, op, d});
+});
+export const poner = d => app('poner', d, 20000);
 export async function pedir(espera) {
+  if (W) return app('draft', null, Math.min(espera, 8000));
   const r = await fetch(DIR, {cache: 'no-store', signal: AbortSignal.timeout(espera)});
   if (!r.ok) throw Error(r.status);
   const j = await r.json();

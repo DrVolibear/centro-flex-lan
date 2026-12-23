@@ -1,11 +1,13 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261222s';
+import {leerVivo} from './partidas.js?v=20261222t';
 let datos = null, viaje = null;
 export const listo = () => datos;
 export function cargar() {
   return viaje ||= leerVivo('builds.json', j => j?.v && j.b?.length === 5 && Object.keys(j.obj || {}).length > 50).then(j => datos = j).catch(e => { viaje = null; throw e; });
 }
-export const RANGO = {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', all: 'todos los rangos'};
+export const RANGO = {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'todos los rangos', flex: 'Flex, todos los rangos'};
+// nombre corto y orden en el menú
+export const RGC = {flex: 'Flex', all: 'Todos los rangos', gold_plus: 'Oro o más', platinum_plus: 'Platino o más', emerald_plus: 'Esmeralda o más', diamond_plus: 'Diamante o más', master_plus: 'Maestro o más'};
 // objetos que no se pueden tener juntos o que cumplen lo mismo
 const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
 const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));

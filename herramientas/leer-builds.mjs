@@ -23,10 +23,10 @@ export function leer(t) {
   const lista = f => { const a = []; for (;;) { while (/[\s,]/.test(t[i])) i++; if (t[i] === f) { i++; return a; } a.push(val()); } };
   return val().data;
 }
-async function pedir(champion, position, tier) {
+async function pedir(champion, position, tier, game_mode = 'ranked') {
   for (let n = 0; ; n++) try {
     const r = await fetch('https://mcp-api.op.gg/mcp', {method: 'POST', signal: AbortSignal.timeout(30000), headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'},
-      body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'lol_get_champion_analysis', arguments: {game_mode: 'ranked', champion, position, tier, lang: 'en_US', desired_output_fields: CAMPOS}}})});
+      body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'lol_get_champion_analysis', arguments: {game_mode, champion, position, tier, lang: 'en_US', desired_output_fields: CAMPOS}}})});
     const t = await r.text(); if (!r.ok) throw Error('HTTP ' + r.status);
     const j = JSON.parse(t.slice(t.indexOf('{'))); return leer(j.result.content[0].text);
   } catch (e) { if (n > 2) throw e; await esp(1500 * (n + 1)); }
@@ -51,7 +51,13 @@ async function todo() {
     let alto = null; for (const k of ['master_plus', 'diamond_plus']) { const d = await pedir(key, LIN[r], k); if (basta(d)) { alto = corto(d, k); break; } }
     const g = corto(gen, 'emerald_plus'), l = alto ? [alto, g] : [g];
     if (!basta(gen)) { const t = await pedir(key, LIN[r], 'all'); if (t.core_items?.play > (gen.core_items?.play || 0)) l.splice(alto ? 1 : 0, 1, corto(t, 'all')); }
-    if (!l[0].co || !l[0].ru) throw Error('sin build'); b[r][c] = l;
+    if (!l[0].co || !l[0].ru) throw Error('sin build');
+    // los demás rangos, para elegir en el menú: solo los que tienen partidas suficientes
+    for (const k of ['diamond_plus', 'platinum_plus', 'gold_plus', 'all']) if (!l.some(x => x.k === k)) { const d = await pedir(key, LIN[r], k).catch(() => null); if (d && basta(d)) l.push(corto(d, k)); }
+    // Flex: de runas y habilidades hay de sobra; si de objetos hay pocas partidas, se usan los de SoloQ y se avisa (pr)
+    const f = await pedir(key, LIN[r], 'all', 'flex').catch(() => null);
+    if (f?.runes?.play >= 100 && f.skills?.order?.length >= 11) { const x = corto(f, 'flex'), o = l.find(y => y.k === 'all') || g; if (!(x.co?.[1] >= 60)) for (const q of ['co', 'i4', 'i5', 'i6', 'bo', 'pr']) x[q] = q === 'pr' ? o.k : o[q]; if (x.co) l.push(x); }
+    b[r][c] = l;
   } catch (e) { mal.push(LIN[r] + ' ' + c + ': ' + e.message.slice(0, 80)); } if (++hechos % 50 === 0) console.log(hechos + '/' + total); };
   await Promise.all([0, 1, 2, 3].map(async () => { while (pend.length) await uno(pend.shift()); }));
   // orden de habilidades que falte: el del mismo campeón en otra lectura o línea
