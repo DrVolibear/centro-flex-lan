@@ -1,6 +1,6 @@
-# Lee OP.GG y guarda los resultados en la rama «datos» (un solo commit que se reemplaza, para que el repositorio no crezca).
+# Lee las partidas en Riot (o en OP.GG si Riot falla) y las builds en OP.GG. Guarda todo en la rama «datos» (un solo commit que se reemplaza, para que el repositorio no crezca).
 # No toca main ni gh-pages (esas ramas las publica el autor). La página lee esa rama y, si no responde, usa la copia de datos/.
-name: Datos de OP.GG
+name: Partidas y builds
 on:
   schedule:
     - cron: '11,26,41,56 * * * *'   # partidas, cada 15 minutos; GitHub se salta algunas vueltas
@@ -59,5 +59,5 @@ jobs:
           git rm -rfq --cached .
           B=$(git hash-object -w ../nuevo/builds.json); P=$(git hash-object -w ../nuevo/partidas.json)
           git update-index --add --cacheinfo 100644,$B,builds.json --cacheinfo 100644,$P,partidas.json
-          git commit -qm "Datos de OP.GG"
+          git commit -qm "Partidas y builds"
           git push -qf origin HEAD:refs/heads/datos
