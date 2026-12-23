@@ -1,14 +1,14 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic} from './campeones.js?v=20261223w';
-import {NUM} from './lol.js?v=20261223w';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261223w';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261223w';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261223w';
-import {perfil} from './recomendar.js?v=20261223w';
-import {lineas} from './analisis.js?v=20261223w';
-import {copia} from './tier.js?v=20261223w';
-import {texto} from './partidas.js?v=20261223w';
-import {TG, ordenar, oro, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261223w';
+import {ALL, LI, pic} from './campeones.js?v=20261223x';
+import {NUM} from './lol.js?v=20261223x';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261223x';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261223x';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261223x';
+import {perfil} from './recomendar.js?v=20261223x';
+import {lineas} from './analisis.js?v=20261223x';
+import {copia} from './tier.js?v=20261223x';
+import {texto} from './partidas.js?v=20261223x';
+import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, gastados, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261223x';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 export const PEST = [['j', 'Jugadores', 'Alt + I'], ['b', 'Mi build', 'Alt + O'], ['o', 'Oro y jungla', 'Alt + P']], TECLA = {KeyI: 'j', KeyO: 'b', KeyP: 'o'};
@@ -23,7 +23,7 @@ const hzn = (i, s) => { const o = listo()?.hz[i]; return o ? im(dd('spell', o[1]
 const hzj = (q, s) => { const B = listo(), n = /Smite/i.test(q) ? 'SummonerSmite' : (/Summoner[A-Za-z_]+/.exec(String(q).replace(/^.*?_SummonerSpell_/, '')) || [''])[0].replace(/_(DisplayName|Description).*$/, ''), o = B && Object.values(B.hz).find(x => x[1] === n + '.png'); return o ? im(dd('spell', o[1]), s, o[0]) : vacia(s); };
 const et = ([t, k]) => `<span class="et ${k}">${k === 'b' ? '+ ' : k === 'm' ? '− ' : ''}${esc(t)}</span>`, ets = l => l.length ? `<div class="ets">${l.map(et).join('')}</div>` : '';
 const rombo = (c, s, k) => `<span class="rb ${k}" style="--t:${s}px" role="img" aria-label="${esc(c)}">${pic(c, s - 8)}</span>`;
-const cp = v => v >= 54 ? 'b' : v < 48 ? 'm' : 'n';
+const uno = v => v.toFixed(1).replace('.', ','), cp = v => v >= 54 ? 'b' : v < 48 ? 'm' : 'n';
 const LOGO = '<svg class="lg" aria-hidden="true" viewBox="0 0 34 40"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="3"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#a98bff"/></svg>';
 const FL = '<svg class="fl" aria-hidden="true" width="9" height="14" viewBox="0 0 9 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
@@ -36,12 +36,12 @@ function iguala(a, b) {
 }
 /* jugador(n, t) lo da la app: pregunta a OP.GG desde esta PC. cambio() avisa que llegó algo y hay que pintar otra vez */
 export function crear({jugador, cambio}) {
-  let x = null, E = null, U = null, ses = '', F = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
+  let x = null, E = null, U = null, ses = '', F = {}, CM = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
-    x = d; if (!d) { E = null; F = {}; ses = ''; return; }
-    base(); const id = (d.j || []).map(p => p.n + p.raw).join(); if (id !== ses) { ses = id; F = {}; }
-    E = ordenar(d, listo(), share);
+    x = d; if (!d) { E = null; F = {}; CM = {}; ses = ''; return; }
+    base(); const id = (d.j || []).map(p => p.n + p.raw).join(); if (id !== ses) { ses = id; F = {}; CM = {}; }
+    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0);
     for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
       const f = F[p.id] = {st: 'va', veces: 0}, ir = () => jugador(p.n, p.t).then(r => { if (F[p.id] !== f) return; if (r?.estado !== 'ok') { if (r?.estado === 'nohay') f.st = 'no'; else if (f.veces++ < 2) { setTimeout(ir, 6000 * f.veces); return; } else f.st = 'mal'; } else if (r.pf) Object.assign(f, {st: 'ok', pf: r.pf, ul: r.ul}); else { try { f.pf = leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } try { f.ul = leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } } cambio(); }, () => { f.st = 'mal'; cambio(); });
       ir();
@@ -64,14 +64,13 @@ export function crear({jugador, cambio}) {
       h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}, KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span>` : '<span>Sin clasificatorias recientes con este campeón</span>'}${y.ul.length ? `<span class="ul" role="img" aria-label="Últimas partidas, de la más nueva a la más vieja: ${y.ul.map(w => w ? 'ganó' : 'perdió').join(', ')}">${y.ul.map(w => `<i class="${w ? 'g' : 'p'}"></i>`).join('')}</span>` : ''}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
     }
     const g = y?.liga, rg = y ? `<span class="rg" style="--c:${CR[g?.k] || '#8b95b8'}">${g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'}</span>` : '';
-    return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}${rg}</div>${h}</div></div>`;
+    return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}${rg}</div>${p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? p.cs + ' CS' : `<b>${uno(porMin(p, x.t))} CS por minuto</b>`}</p>`}${h}</div></div>`;
   }
-  const med = (p, a, b) => { const q = cruza(a, b); return `<div class="md">${E.grieta ? LI[p] : ''}${q ? `<b class="${q.k}">${q.t}</b><span>${Math.round(q.w)}% en esta línea</span>` : `<span>${E.grieta ? 'Pocas partidas entre los dos' : 'Todos juntos'}</span>`}</div>`; };
-  const pares = () => { const n = Math.max(E.nos.length, E.riv.length); return [...Array(n).keys()].map(i => { const a = E.grieta ? E.nos.find(p => p.r === i) || (i >= 5 ? E.nos[i] : null) : E.nos[i], b = E.grieta ? E.riv.find(p => p.r === i) || (i >= 5 ? E.riv[i] : null) : E.riv[i]; return [a, b, i]; }); };
+  const med = (p, a, b) => { const q = cruza(a, b); return `<div class="md">${LI[p] || ''}${q ? `<b class="${q.k}">${q.t}</b><span>${Math.round(q.w)}% en esta línea</span>` : `<span>${E.grieta ? 'Pocas partidas entre los dos' : 'Todos juntos'}</span>`}</div>`; };
   const eqs = () => { const du = p => c => datoC(p.find(y => y.c === c))?.du; return [equipo(E.nos, du(E.nos)), equipo(E.riv, du(E.riv))]; };
   function jugadores() {
     const [a, b] = eqs();
-    return `<div class="fs">${pares().map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div><div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div><span>Como equipo</span><div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
+    return `<div class="fs">${parejas(E).map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div><div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div><span>Como equipo</span><div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
   }
 
   /* ---------- Alt + O: mi build ---------- */
@@ -89,8 +88,8 @@ export function crear({jugador, cambio}) {
     const pct = i => { const w = [...(x0.i4 || []), ...(x0.i5 || []), ...(s.ult || [])].filter(y => y?.[0][0] === i && y[1] >= 40); const n = w.reduce((a, y) => a + y[1], 0); return n ? Math.round(w.reduce((a, y) => a + y[2], 0) / n * 100) : 0; };
     mia.id = id; return mia.v = {p, r, s, z, tres, fin: [...fin, ...otras], pct, nivs: niveles(s), g: s.v?.n ? Math.round(s.v.w / s.v.n * 100) : 0, n: o.n, k, copia: o.copia};
   }
-  const tengo = i => E.yo.it.some(y => y[0] === i), botasYa = () => E.yo.it.some(([i]) => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900), nivel = () => E.yo.nv || x.nivel || 1;
-  const orden = (M, s = 30) => { const n = nivel(), H = listo().hab[M.p.c] || [], a = x.hab || {}; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q === k ? k === 'R' ? 'on r' : 'on' : ''}${v < n ? ' ya' : ''}${v === n ? ' sg' : ''}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
+  const tengo = i => E.yo.it.some(y => y[0] === i), botasYa = () => E.yo.it.some(([i]) => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
+  const orden = (M, s = 30) => { const n = gastados(x, E.yo), H = listo().hab[M.p.c] || []; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q === k ? k === 'R' ? 'on r' : 'on' : ''}${v < n ? ' ya' : ''}${v === n ? ' sg' : ''}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
   const fuente = M => M.copia ? 'Copia de hoy de OP.GG' : 'OP.GG, ' + (M.k === 'all' ? 'todos los rangos' : RN[M.k] || '') + (M.n ? ', ' + mil(M.n) + ' partidas' : '');
   const espera = t => `<p class="nt cg gr">${t}</p>`, sinB = M => M?.esp || !listo() ? espera('Buscando tu build…') : espera(E.yo ? 'Todavía no hay builds de este campeón.' : 'Estás de espectador: aquí sale la build de quien juega.');
   const prim = M => { const a = []; for (const q of M.nivs) if (!a.includes(q)) a.push(q); return a.filter(q => q !== 'R').slice(0, 3); };
@@ -108,9 +107,10 @@ export function crear({jugador, cambio}) {
 
   /* ---------- Alt + P: oro y jungla ---------- */
   const pico = (iz, n) => `<svg class="pi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">${[...Array(n).keys()].map(k => `<path d="M${iz ? 17 - k * 8 : 3 + k * 8} 2l${iz ? -7 : 7} 8 ${iz ? 7 : -7} 8" fill="none" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`;
+  const cara = p => p ? pic(p.c, 42) : vacia(42), suyo = (p, k) => { const m = p && porMin(p, x.t); return `<span class="${k}">${p ? mil(p.oro) : ''}<small>${m === null || !p ? '' : uno(m) + '/min'}</small></span>`; };
   function escalera(mango = '') {
     const G = oro(E), d = G.d, s = G.a + G.b;
-    return `<div class="or">${mango}<div class="ot"><div><b class="a">${mil(G.a)}</b><span>Oro global</span><b class="r">${mil(G.b)}</b></div><div class="ob2"><i style="flex:${G.a || 1}"></i><u style="flex:${G.b || 1}"></u></div><strong>${!s ? 'Todavía no hay compras' : Math.abs(d) < 150 ? 'Van parejos' : d > 0 ? 'Van ganando por ' + mil(d) : 'Van perdiendo por ' + mil(-d)}</strong></div><div class="es">${G.filas.map(([a, b]) => { const v = a.oro - b.oro, n = Math.abs(v) >= 400 ? 2 : Math.abs(v) >= 100 ? 1 : 0; return `<div>${pic(a.c, 42)}<span class="ad">${mil(a.oro)}</span><em class="a">${pico(1, v > 0 ? n : 0)}</em><span class="rg2 ${v > 0 ? 'a' : v < 0 ? 'r' : ''}"><b>${mil(Math.abs(v))}</b></span><em class="r">${pico(0, v < 0 ? n : 0)}</em><span>${mil(b.oro)}</span>${pic(b.c, 42)}</div>`; }).join('')}</div><p class="sv pd">Según lo que cuestan los objetos que lleva cada quien.</p></div>`;
+    return `<div class="or">${mango}<div class="ot"><div><b class="a">${mil(G.a)}</b><span>Oro global</span><b class="r">${mil(G.b)}</b></div><div class="ob2"><i style="flex:${G.a || 1}"></i><u style="flex:${G.b || 1}"></u></div><strong>${!s ? 'Todavía no hay compras' : Math.abs(d) < 150 ? 'Van parejos' : d > 0 ? 'Van ganando por ' + mil(d) : 'Van perdiendo por ' + mil(-d)}</strong></div><div class="es">${G.filas.map(([a, b]) => { const v = (a?.oro || 0) - (b?.oro || 0), n = Math.abs(v) >= 400 ? 2 : Math.abs(v) >= 100 ? 1 : 0; return `<div>${cara(a)}${suyo(a, 'ad')}<em class="a">${pico(1, v > 0 ? n : 0)}</em><span class="rg2 ${v > 0 ? 'a' : v < 0 ? 'r' : ''}"><b>${mil(Math.abs(v))}</b></span><em class="r">${pico(0, v < 0 ? n : 0)}</em>${suyo(b, '')}${cara(b)}</div>`; }).join('')}</div><p class="sv pd">Oro: lo que cuestan los objetos que lleva cada quien.</p></div>`;
   }
   function jungla(marcas, mango = '') {
     const o = objetivos(x); if (!o) return `<div class="jg">${mango}<p class="nt">Los tiempos de jungla salen en la Grieta del Invocador, en partidas normales y clasificatorias.</p></div>`;
@@ -118,6 +118,14 @@ export function crear({jugador, cambio}) {
     const col = eq => `<div><b class="${eq === mi ? 'a' : 'r'}">${eq === mi ? 'Nuestra' : 'Suya'}</b>${L.filter(c => c.eq === eq).map(c => `<button type="button" data-camp="${c.id}" class="${c.en !== null ? 'on' : ''}" aria-label="${c.n}, ${eq === mi ? 'nuestra jungla' : 'su jungla'}: ${c.en !== null ? 'sale en ' + reloj(c.en) + (c.marcado ? '. Tocar para borrar' : '') : 'sin marcar. Tocar cuando lo limpien'}"><i class="${c.k}"></i><span>${c.n}</span><b>${c.en !== null ? reloj(c.en) : 'Marcar'}</b></button>`).join('')}</div>`;
     return `<div class="jg">${mango}<div class="gs">${g(o.dragon, 'dr')}${g(r, 'ba')}</div><div class="cs">${col(mi)}${col(mi === 'o' ? 'c' : 'o')}</div><p class="sv">Toca un campamento cuando lo veas caer y empieza la cuenta.</p></div>`;
   }
+  /* tu partida: súbditos por minuto contra tu rival y contra lo tuyo de siempre */
+  function pRitmo(mango = '') {
+    const R = E && ritmo(E, F[E.yo?.id], x.cola, lee('flex-sobre', {})?.meta); if (!R) return `<div class="rt">${mango}<p class="nt">Estás de espectador.</p></div>`;
+    const top = Math.max(R.me?.v || 0, R.m || 0, R.mr || 0, R.mio || 0, 1), b = (n, v, k) => v === null ? '' : `<div class="rl ${k}"><span>${n}</span><i style="--w:${Math.round(v / top * 100)}%"></i><b>${uno(v)}</b></div>`, de = R.me ? R.me.v : R.mio, dif = R.m !== null && de !== null ? R.m - de : null;
+    return `<div class="rt">${mango}<div class="rg3"><b>${R.m === null ? '–' : uno(R.m)}</b><span>CS por minuto<small>LoL los da de 10 en 10</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a')}${R.riv ? b(esc(R.riv.c), R.mr, 'r') : ''}${R.me ? b('Meta de ' + R.me.n, R.me.v, 'g') : ''}${b(R.conEl ? 'Tu promedio con ' + esc(R.p.c) : 'Tu promedio', R.mio, 'p')}</div>${dif === null ? '' : `<p class="${dif >= .3 ? 'b' : dif <= -.3 ? 'm' : 'sv'}">${Math.abs(dif) < .3 ? (R.me ? 'Vas justo en la meta' : 'Vas como siempre') : `Vas ${uno(Math.abs(dif))} por ${dif > 0 ? 'encima' : 'debajo'} de ${R.me ? 'la meta' : 'tu promedio'}`}</p>`}`}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
+  }
+  /* el contador que se ve siempre */
+  const contador = () => { const p = E?.yo, m = porMin(p, x?.t || 0); if (m === null) return ''; const g = E.clasica && metaCS(p, F[p.id], x.cola, lee('flex-sobre', {})?.meta); return uno(m) + ' CS/min' + (g ? '  meta ' + uno(g.v) : ''); };
   /* lo que va sobre el minimapa: [x, y, texto, fondo, tinta], con x e y de 0 a 1 */
   function chapas(marcas) {
     const o = x && objetivos(x); if (!o) return []; const l = [], q = arriba(o);
@@ -133,9 +141,9 @@ export function crear({jugador, cambio}) {
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
-  const cuerpo = (t, marcas) => !E ? '' : t === 'j' ? jugadores() : t === 'b' ? build() : `<div class="dos">${escalera()}${jungla(marcas)}</div>`;
-  const cabeza = (t, cierra) => `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${PEST.map(([k, n, q]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>${q}</kbd></button>`).join('')}<span class="hu">${cierra ? 'La misma tecla la oculta' : ''}</span>${cierra ? '<button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>' : ''}</div>`;
-  return {pon, cuerpo, cabeza, escalera, jungla, chapas, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
+  const cuerpo = (t, marcas) => !E ? '' : t === 'j' ? jugadores() : t === 'b' ? build() : `<div class="dos">${escalera()}<div class="col">${E.yo ? pRitmo('<h3>Tu partida</h3>') : ''}${jungla(marcas)}</div></div>`;
+  const cabeza = (t, cierra, no = {}) => `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${PEST.filter(([k]) => !no['v' + k]).map(([k, n, q]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>${q}</kbd></button>`).join('')}<span class="hu">${cierra ? 'La misma tecla la oculta' : ''}</span>${cierra ? '<button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>' : ''}</div>`;
+  return {pon, cuerpo, cabeza, escalera, jungla, chapas, pRitmo, contador, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
 }
 /* los campamentos que se marcaron, compartidos entre la ventana del juego y la app; se olvidan con la partida */
 export const marcasDe = x => { const m = lee('flex-marcas', null); return m && m.g === sello(x) ? m.m : {}; };

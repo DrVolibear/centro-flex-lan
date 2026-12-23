@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261223w';
-import {objeto} from './partidas.js?v=20261223w';
-import {perfil, repartir} from './recomendar.js?v=20261223w';
-import {reparto} from './adaptar.js?v=20261223w';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261223x';
+import {objeto} from './partidas.js?v=20261223x';
+import {perfil, repartir} from './recomendar.js?v=20261223x';
+import {reparto} from './adaptar.js?v=20261223x';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -25,14 +25,45 @@ export function ordenar(x, B, share = () => 0) {
     return l.sort((a, b) => a.r - b.r).map(p => ({...p, lin: true}));
   };
   const nos = lado(mio), riv = lado(mio === 'ORDER' ? 'CHAOS' : 'ORDER');
-  return {grieta, clasica: x.modo === 'CLASSIC' && grieta, azul: mio === 'ORDER', nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0};
+  return {grieta, clasica: normal(x) && grieta, azul: mio === 'ORDER', nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0};
 }
+/* la Grieta de siempre; la Herramienta de práctica tiene los mismos tiempos */
+export const normal = x => x.modo === 'CLASSIC' || x.modo === 'PRACTICETOOL' && x.mapa === 11;
 /* lo que cuestan los objetos que lleva encima: es lo único del oro que el juego enseña de los diez */
 export const valor = (it, O) => (it || []).reduce((a, [i, n]) => a + (O?.[i]?.[1] || 0) * (n || 1), 0);
 export function oro(E) {
   const s = l => l.reduce((a, p) => a + p.oro, 0), a = s(E.nos), b = s(E.riv);
-  return {a, b, d: a - b, filas: E.nos.map((p, i) => [p, E.grieta ? E.riv.find(q => q.r === p.r) : E.riv[i]]).filter(f => f[1])};
+  return {a, b, d: a - b, filas: parejas(E)};
 }
+/* quién va contra quién: por línea y, si no coinciden (en práctica el juego no manda los roles), en orden. Nadie se queda sin fila: [nuestro o null, rival o null, línea o -1] */
+export function parejas(E) {
+  if (!E.grieta) return [...Array(Math.max(E.nos.length, E.riv.length)).keys()].map(i => [E.nos[i] || null, E.riv[i] || null, -1]);
+  const F = [], ya = new Set(); for (let r = 0; r < 5; r++) { const a = E.nos.find(p => p.r === r), b = E.riv.find(p => p.r === r); if (a && b) { F.push([a, b, r]); ya.add(a).add(b); } }
+  const A = E.nos.filter(p => !ya.has(p)), B = E.riv.filter(p => !ya.has(p)); for (let i = 0; i < Math.max(A.length, B.length); i++) F.push([A[i] || null, B[i] || null, -1]);
+  const l = f => f[2] >= 0 ? f[2] : f[0]?.r ?? f[1].r; return F.sort((x, y) => l(x) - l(y));
+}
+/* el juego da los CS de 10 en 10. Cuando la decena cambia, ese es el número justo; entre un cambio y otro se sigue al mismo paso, sin pasar de 9 más. M = memoria de la partida */
+export function cuentaCS(M, p, t) {
+  const k = p.eq + p.i, n = p.cs || 0, m = M[k]; if (!m) M[k] = {n, t: t < 30 ? t : 0}; else if (n !== m.n) M[k] = {n, t};
+  const q = M[k]; return !n ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
+}
+/* CS por minuto; antes de los dos minutos todavía no dice nada */
+export const porMin = (p, t) => p && t >= 120 && p.cs !== undefined ? (p.ce ?? p.cs) / (t / 60) : null;
+/* cómo vas tú: contra tu rival y contra lo tuyo de siempre, que sale de tus partidas públicas */
+/* CS por minuto que se lleva en cada rango: top, jungla, mid y ADC. Promedio de 377 clasificatorias de LAN según OP.GG, 23 de diciembre de 2026 */
+export const CSR = {IRON: [5.3, 5.6, 5.1, 5.3], BRONZE: [5.5, 5.7, 5.2, 5.5], SILVER: [6.1, 6.1, 5.9, 6.2], GOLD: [6.4, 6.3, 5.9, 6.7], PLATINUM: [6.6, 6.7, 6.5, 6.9], EMERALD: [6.6, 6.9, 6.5, 6.9], DIAMOND: [7.0, 7.0, 7.0, 7.2], MASTER: [7.1, 7.3, 7.2, 7.7]};
+/* la meta sale del rango que elija la persona o, si no eligió, del suyo. El soporte no lleva meta de CS */
+export function metaCS(p, f, cola, el) {
+  const pf = f?.pf, g = pf && (cola === 440 ? pf.flex || pf.solo : pf.solo || pf.flex), k0 = el || g?.k, k = /GRAND|CHALL/.test(k0) ? 'MASTER' : k0, r = (p.hz || []).some(q => /Smite/i.test(q)) ? 1 : p.r, v = CSR[k]?.[r];
+  return v ? {v, n: TI[k], mio: !el} : null;
+}
+export function ritmo(E, f, cola, el) {
+  const p = E.yo; if (!p) return null; const riv = parejas(E).find(q => q[0] === p)?.[1] || null, K = E.nos.reduce((a, q) => a + (q.k || 0), 0), l = f?.pf?.ch || [], c = l.find(y => y.c === p.c && y.n >= 5), g = c || promedio(l);
+  return {p, riv, me: E.clasica ? metaCS(p, f, cola, el) : null, m: porMin(p, E.t), mr: porMin(riv, E.t), mio: g && g.n >= 5 && g.min ? g.cs / g.min : null, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
+}
+/* puntos de habilidad que ya se gastaron. Elise, Jayce, Karma y Nidalee empiezan con la R puesta, y esa no cuenta */
+const RGRATIS = ['Elise', 'Jayce', 'Karma', 'Nidalee'];
+export function gastados(x, p) { const h = x.hab || {}, n = p.nv || x.nivel || 1, v = ['Q', 'W', 'E', 'R'].map(k => h[k]); if (v.some(y => y === undefined)) return n; const s = v.reduce((a, y) => a + y, 0) - (RGRATIS.includes(p.c) && h.R > 0 ? 1 : 0); return Math.max(0, Math.min(18, s)); }
 
 /* ---------- objetivos y campamentos ---------- */
 export const CAMPOS = [['azul', 'Azul', 300, 55, .262, .468], ['lobos', 'Lobos', 135, 55, .262, .565], ['sapo', 'Sapo', 135, 67, .145, .435], ['picos', 'Picuchillos', 135, 55, .47, .63], ['rojo', 'Rojo', 300, 55, .525, .73], ['krugs', 'Krugs', 135, 67, .565, .82]];
@@ -40,7 +71,7 @@ export const CAMPOS = [['azul', 'Azul', 300, 55, .262, .468], ['lobos', 'Lobos',
 const equipoDe = (x, e) => { const q = n => (x.j || []).find(p => p.n === n || p.n + '#' + p.t === n)?.eq; return q(e.k) || (e.as || []).map(q).find(Boolean) || ''; };
 /* faltan: segundos para que salga; 0 = ya está; null = no vuelve o no se sabe */
 export function objetivos(x) {
-  if (x.modo !== 'CLASSIC') return null;
+  if (!normal(x)) return null;
   const t = x.t || 0, ev = x.ev || [], ult = l => l.length ? l.at(-1).t : null, f = v => v === null ? null : Math.max(0, v - t);
   const D = ev.filter(e => e.n === 'DragonKill'), n = {ORDER: 0, CHAOS: 0, '': 0}; let anc = false, sale = 300;
   for (const e of D) { const eq = equipoDe(x, e); if (/elder/i.test(e.dr || '')) { anc = true; sale = e.t + 360; continue; } n[eq]++; anc = n.ORDER > 3 || n.CHAOS > 3; sale = e.t + (anc ? 360 : 300); }
@@ -52,7 +83,7 @@ export function objetivos(x) {
 export const arriba = o => !o ? null : o.larvas.en > 0 ? o.larvas : o.heraldo.en !== null && o.larvas.en === null ? o.heraldo : o.larvas.en === 0 ? o.larvas : o.baron;
 /* marcas = {"o-azul": segundo en que la persona lo marcó}. Riot no da los campamentos: antes de salir se cuenta el tiempo fijo y después, solo lo marcado */
 export function campamentos(x, marcas = {}) {
-  if (x.modo !== 'CLASSIC') return [];
+  if (!normal(x)) return [];
   return ['o', 'c'].flatMap(eq => CAMPOS.map(([k, n, vuelve, primero, px, py]) => {
     const id = eq + '-' + k, m = marcas[id], t = x.t || 0, en = t < primero ? primero - t : m !== undefined && m <= t + 1 && m + vuelve > t ? m + vuelve - t : null;
     return {id, k, n, eq, en, marcado: t >= primero && en !== null, x: eq === 'o' ? px : 1 - px, y: eq === 'o' ? py : 1 - py};
@@ -61,7 +92,7 @@ export function campamentos(x, marcas = {}) {
 export const reloj = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 /* ---------- cada jugador, con sus partidas públicas en OP.GG ---------- */
-const TI = {IRON: 'Hierro', BRONZE: 'Bronce', SILVER: 'Plata', GOLD: 'Oro', PLATINUM: 'Platino', EMERALD: 'Esmeralda', DIAMOND: 'Diamante', MASTER: 'Maestro', GRANDMASTER: 'Gran Maestro', CHALLENGER: 'Retador'};
+export const TI = {IRON: 'Hierro', BRONZE: 'Bronce', SILVER: 'Plata', GOLD: 'Oro', PLATINUM: 'Platino', EMERALD: 'Esmeralda', DIAMOND: 'Diamante', MASTER: 'Maestro', GRANDMASTER: 'Gran Maestro', CHALLENGER: 'Retador'};
 const LIN = {TOP: 0, JUNGLE: 1, MID: 2, ADC: 3, SUPPORT: 4}, n0 = v => +v || 0;
 export function leerPerfil(t) {
   const s = objeto(t).data.summoner, L = s.league_stats || [], liga = k => { const q = L.find(y => y.game_type === k), i = q?.tier_info; return i?.tier ? {t: TI[i.tier] || i.tier, k: i.tier, d: /MASTER|CHALL/.test(i.tier) ? '' : i.division, lp: n0(i.lp), w: n0(q.win), l: n0(q.lose)} : null; };

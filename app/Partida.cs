@@ -45,7 +45,12 @@ namespace CentroDeFlex {
     [DllImport("gdi32.dll")] public static extern IntPtr SelectObject(IntPtr d, IntPtr o);
     [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o);
     [DllImport("user32.dll")] public static extern bool UpdateLayeredWindow(IntPtr v, IntPtr d, ref Pun donde, ref Pun tam, IntPtr de, ref Pun desde, int color, ref Mezcla m, int f);
-    public static bool Baja(int k) { return (GetAsyncKeyState(k) & 0x8000) != 0; }
+    [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr v, int i);
+    [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr v, int i, int n);
+    [DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(IntPtr v, uint color, byte alfa, uint que);
+    public static int[] Fingidas; // solo en pruebas: teclas que se fingen, para no tocar el teclado de verdad
+    public static int Estado(int k) { return Fingidas != null ? Fingidas[k & 255] : GetAsyncKeyState(k); }
+    public static bool Baja(int k) { return (Estado(k) & 0x8000) != 0; }
     /* la ventana del juego (no la del cliente) */
     public static IntPtr Juego() { var t = Programa.Prueba("FLEX_VENTANA"); return t != null ? FindWindow(null, t) : FindWindow("RiotWindowClass", null); }
   }
@@ -80,7 +85,7 @@ namespace CentroDeFlex {
         { "it", Lol.L(Lol.V(p, "items")).Select(i => (object)new[] { Lol.N(Lol.V(i, "itemID")), Math.Max(1, Lol.N(Lol.V(i, "count"))) }).ToArray() },
         { "hz", new[] { Lol.T(Lol.V(sp, "summonerSpellOne"), "rawDisplayName"), Lol.T(Lol.V(sp, "summonerSpellTwo"), "rawDisplayName") } },
         { "ru", new[] { Lol.N(Lol.V(Lol.V(ru, "keystone"), "id")), Lol.N(Lol.V(Lol.V(ru, "primaryRuneTree"), "id")), Lol.N(Lol.V(Lol.V(ru, "secondaryRuneTree"), "id")) } },
-        { "k", Lol.N(Lol.V(m, "kills")) }, { "d", Lol.N(Lol.V(m, "deaths")) }, { "a", Lol.N(Lol.V(m, "assists")) }, { "cs", Lol.N(Lol.V(m, "creepScore")) } };
+        { "k", Lol.N(Lol.V(m, "kills")) }, { "d", Lol.N(Lol.V(m, "deaths")) }, { "a", Lol.N(Lol.V(m, "assists")) }, { "cs", Lol.N(Lol.V(m, "creepScore")) }, { "vi", Seg(Lol.V(m, "wardScore")) } };
     }
     static readonly string[] Sirven = { "DragonKill", "BaronKill", "HeraldKill", "HordeKill" };
     static object[] Eventos(object j) { return Lol.L(Lol.V(Lol.V(j, "events"), "Events")).Where(e => Sirven.Contains(Lol.T(e, "EventName"))).Select(e => (object)new Mapa { { "n", Lol.T(e, "EventName") }, { "t", Seg(Lol.V(e, "EventTime")) }, { "k", Lol.T(e, "KillerName") }, { "as", Lol.L(Lol.V(e, "Assisters")).Select(a => Convert.ToString(a)).ToArray() }, { "dr", Lol.T(e, "DragonType") } }).ToArray(); }
@@ -159,17 +164,18 @@ namespace CentroDeFlex {
   class Sobre : Form {
     static readonly bool prueba = Programa.Prueba("FLEX_VENTANA") != null; static readonly int[] Teclas = { 0x49, 0x4F, 0x50 }; static readonly string[] Letra = { "j", "b", "o" };
     readonly WebView2 web = new WebView2(); readonly Chapas chapas = new Chapas(); readonly EnJuego dueno; readonly Func<string> ultima; readonly Func<string, bool> propia;
-    bool lista, tab, puestas, hayZonas; readonly bool[] mia = new bool[3], abajo = new bool[3]; Rectangle donde;
-    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80 | 8; return c; } } // no se activa, no sale en la barra de tareas, siempre encima
+    bool lista, tab, puestas, hayZonas; readonly bool[] mia = new bool[3], abajo = new bool[3], usa = { true, true, true }; Rectangle donde; readonly DateTime[] vez = new DateTime[3]; bool pasa;
+    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80000 | 0x80 | 8; return c; } } // no se activa, no sale en la barra de tareas, siempre encima, y por capas para poder aclararla
     protected override bool ShowWithoutActivation { get { return true; } }
 
     public Sobre(CoreWebView2Environment amb, string url, Func<string, bool> esPropia, EnJuego de, Func<string> datos) {
+      if (prueba) Win.Fingidas = new int[256];
       dueno = de; ultima = datos; propia = esPropia; Text = "Quinteto en el juego"; AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Color.FromArgb(7, 11, 26);
       web.DefaultBackgroundColor = BackColor; Controls.Add(web); Abrir(amb, url);
     }
     async void Abrir(CoreWebView2Environment amb, string url) {
       try {
-        var h = Handle; var h2 = web.Handle; await web.EnsureCoreWebView2Async(amb); var c = web.CoreWebView2; var a = c.Settings;
+        var h = Handle; var h2 = web.Handle; Win.SetLayeredWindowAttributes(h, 0, 255, 2); await web.EnsureCoreWebView2Async(amb); var c = web.CoreWebView2; var a = c.Settings;
         a.AreDevToolsEnabled = false; a.IsStatusBarEnabled = false; a.AreDefaultContextMenusEnabled = false; a.IsZoomControlEnabled = false; a.AreBrowserAcceleratorKeysEnabled = false;
         c.NavigationStarting += (s, e) => { if (!propia(e.Uri)) e.Cancel = true; }; c.NewWindowRequested += (s, e) => { e.Handled = true; }; c.WebMessageReceived += Mensaje;
         c.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
@@ -183,6 +189,9 @@ namespace CentroDeFlex {
         var m = Lol.Js().DeserializeObject(e.WebMessageAsJson) as Mapa; if (m == null) return; var op = Lol.T(m, "op"); var d = Lol.V(m, "d");
         if (op == "lista") { lista = true; Manda("{\"ev\":\"partida\",\"d\":" + (ultima() ?? "null") + "}"); }
         else if (op == "zonas") Zonas(d);
+        else if (op == "claro") Win.SetLayeredWindowAttributes(Handle, 0, (byte)Math.Max(77, Math.Min(255, Lol.N(d) * 255 / 100)), 2);
+        else if (op == "pasa") { bool si = d as bool? == true; if (si != pasa) { pasa = si; int n = Win.GetWindowLong(Handle, -20); Win.SetWindowLong(Handle, -20, si ? n | 0x20 : n & ~0x20); } }
+        else if (op == "teclas") { var q = Lol.L(d).Select(k => Convert.ToString(k)).ToArray(); Atajos(false); for (int i = 0; i < 3; i++) usa[i] = q.Contains(Letra[i]); }
         else if (op == "chapas") chapas.Pon((int)Lol.N(Lol.V(d, "f")), Lol.L(Lol.V(d, "l")).Select(x => Lol.L(x).ToArray()).Where(x => x.Length == 5).ToList());
         else if (op == "jugador") { var r = await dueno.Jugador(d); if (!IsDisposed) Manda(Lol.Js().Serialize(new Mapa { { "id", Lol.V(m, "id") }, { "r", r } })); }
       } catch { }
@@ -197,22 +206,22 @@ namespace CentroDeFlex {
       var f = Win.GetForegroundWindow(); bool mio = f == Handle, al = !Win.IsIconic(juego) && (f == juego || mio || prueba);
       if (al) { Win.Rec r; var p = new Win.Pun(); if (Win.GetClientRect(juego, out r) && Win.ClientToScreen(juego, ref p) && r.a > 0) { var q = new Rectangle(p.x, p.y, r.a, r.b); if (q != donde) { donde = q; Bounds = q; web.Bounds = new Rectangle(0, 0, q.Width, q.Height); } } }
       if (mio && !Win.Baja(1)) Nativo.SetForegroundWindow(juego); // un clic en un panel no debe dejar al juego sin teclado
-      Atajos(al); if (!prueba) Tab(al && Win.Baja(9) && !Win.Baja(18));
+      Atajos(al); Tab(al && Win.Baja(9) && !Win.Baja(18));
       bool ver = al && lista && hayZonas; if (Visible != ver) Visible = ver;
       chapas.Ver(al && lista, donde.Location);
     }
     void Tab(bool si) { if (si != tab) { tab = si; Manda("{\"ev\":\"tab\",\"d\":" + (si ? "true" : "false") + "}"); } }
-    /* Alt + I, O y P se reservan solo con el juego al frente; si otro programa ya las tiene, se leen sin quitárselas */
+    /* Alt + I, O y P se reservan con el juego al frente, pero LoL puede no dejar pasar ese aviso: por eso siempre se leen también directo, igual que Tab. La que llegue primero vale */
     void Atajos(bool si) {
-      if (si != puestas) { puestas = si; for (int i = 0; i < 3; i++) { if (si) mia[i] = !prueba && Win.RegisterHotKey(Handle, i + 1, 0x4001, (uint)Teclas[i]); else if (mia[i]) { Win.UnregisterHotKey(Handle, i + 1); mia[i] = false; } } }
-      if (!si || prueba) return; bool alt = Win.Baja(18);
-      for (int i = 0; i < 3; i++) { bool b = !mia[i] && alt && Win.Baja(Teclas[i]); if (b && !abajo[i]) Tecla(i); abajo[i] = b; }
+      if (si != puestas) { puestas = si; for (int i = 0; i < 3; i++) { if (si) mia[i] = usa[i] && !prueba && Win.RegisterHotKey(Handle, i + 1, 0x4001, (uint)Teclas[i]); else if (mia[i]) { Win.UnregisterHotKey(Handle, i + 1); mia[i] = false; } abajo[i] = true; Win.Estado(Teclas[i]); } if (si) return; } // lo que se escribió fuera del juego no cuenta
+      if (!si) return; bool alt = Win.Baja(18);
+      for (int i = 0; i < 3; i++) { int n = Win.Estado(Teclas[i]); bool b = (n & 0x8000) != 0; if (usa[i] && alt && !abajo[i] && (b || (n & 1) != 0)) Tecla(i); abajo[i] = b; }
     }
-    void Tecla(int i) { Manda("{\"ev\":\"tecla\",\"d\":\"" + Letra[i] + "\"}"); }
+    void Tecla(int i) { var ya = DateTime.UtcNow; if ((ya - vez[i]).TotalMilliseconds < 250) return; vez[i] = ya; Manda("{\"ev\":\"tecla\",\"d\":\"" + Letra[i] + "\"}"); }
     protected override void WndProc(ref Message m) {
       if (m.Msg == 0x0312) { int i = (int)m.WParam - 1; if (i >= 0 && i < 3) Tecla(i); return; }
       if (m.Msg == 0x0021) { m.Result = (IntPtr)3; return; } // clic sin activar la ventana
-      if (prueba && m.Msg == 0x8001) { Tab(m.WParam != IntPtr.Zero); return; }
+      if (prueba && m.Msg == 0x8001) { Win.Fingidas[(int)m.WParam & 255] = (int)m.LParam; return; }
       base.WndProc(ref m);
     }
     public void Cerrar() { Atajos(false); chapas.Close(); chapas.Dispose(); Close(); Dispose(); }

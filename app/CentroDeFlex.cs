@@ -31,8 +31,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyVersion("4.1.0.0")]
+[assembly: AssemblyFileVersion("4.1.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -162,7 +162,7 @@ namespace CentroDeFlex {
       if (faltan > 0) { if (--faltan == 0) Otra(); else Pinta(); return; }
       if (lista) { cuenta.Stop(); return; } if (++tardo == 8) espera.Di("Quinteto", "Está tardando más de lo normal. Revisen que tengan internet.", true, null);
     }
-    string Inicio() { return pagina + "?app=4#" + (lol.Abierto ? "vivo" : ""); }
+    string Inicio() { return pagina + "?app=4.1#" + (lol.Abierto ? "vivo" : ""); }
 
     /* tamaño y lugar de la ventana de una vez a otra */
     string Nota { get { return Path.Combine(perfil, "ventana.txt"); } }
@@ -223,7 +223,7 @@ namespace CentroDeFlex {
       if (d.TryGetValue("sobre", out v)) aj.Sobre = v as bool? == true;
       if (d.TryGetValue("zoom", out v)) { try { aj.Zoom = Ajustes.Medida(Convert.ToInt32(v)); web.ZoomFactor = aj.Zoom / 100.0; } catch { } }
       if (d.Keys.Any(k => k != "frente")) aj.Guardar();
-      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", "4.0" } };
+      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", "4.1" } };
     }
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {
@@ -336,7 +336,7 @@ namespace CentroDeFlex {
       if (Pedir(c, "GET", "/lol-summoner/v1/current-summoner").cod == 0) return Est("sin-cliente");
       var s = Est("ok"); var nombre = T(d, "nombre"); if (nombre.Length > 30) nombre = nombre.Substring(0, 30);
       if (V(d, "runas") != null) Runas(c, V(d, "runas"), nombre, N(V(d, "reemplazar")), N(V(d, "autoR")) == 2, s);
-      if (V(d, "hechizos") != null) s["hechizos"] = Hechizos(c, L(V(d, "hechizos")).Select(N).ToArray(), N(V(d, "auto")) == 2);
+      if (V(d, "hechizos") != null) s["hechizos"] = Hechizos(c, L(V(d, "hechizos")).Select(N).ToArray(), N(V(d, "auto")) == 2, B(d, "fijo"));
       if (V(d, "bloques") != null) s["objetos"] = Objetos(c, N(V(d, "campeon")), nombre, L(V(d, "bloques")).ToList());
       return s;
     }
@@ -363,12 +363,12 @@ namespace CentroDeFlex {
       var ya = L(Pedir(c, "GET", "/lol-perks/v1/pages").j).FirstOrDefault(x => T(x, "name") == Marca + nombre);
       if (ya != null && L(V(ya, "selectedPerkIds")).Select(N).OrderBy(n => n).SequenceEqual(p.OrderBy(n => n))) { runasPuestas = p.OrderBy(n => n).ToArray(); s["runas"] = "ok"; s["pagina"] = Marca + nombre; }
     }
-    static string Hechizos(string[] c, long[] h, bool repaso) {
+    static string Hechizos(string[] c, long[] h, bool repaso, bool fijo) {
       if (h.Length != 2) return "error"; var x = Pedir(c, "GET", "/lol-champ-select/v1/session"); if (x.cod == 404) return "fuera"; if (!Bien(x)) return "error";
-      // Destello se queda en la tecla donde cada quien lo usa
+      // h[0] va en D y h[1] en F. Con «fijo» manda lo que la persona eligió; si no eligió, Destello se queda en la tecla donde lo tenga
       long yo = N(V(x.j, "localPlayerCellId")); var j = L(V(x.j, "myTeam")).FirstOrDefault(m => N(V(m, "cellId")) == yo); long d = N(V(j, "spell1Id")), f = N(V(j, "spell2Id"));
       if (repaso && !new[] { d, f }.OrderBy(n => n).SequenceEqual(hechizosPuestos)) return "suya";
-      if (f == 4 && h[0] == 4 || d == 4 && h[1] == 4 || f != 4 && d != 4 && (f == h[0] || d == h[1])) h = new[] { h[1], h[0] };
+      if (!fijo && (f == 4 && h[0] == 4 || d == 4 && h[1] == 4 || f != 4 && d != 4 && (f == h[0] || d == h[1]))) h = new[] { h[1], h[0] };
       if (!Bien(Pedir(c, "PATCH", "/lol-champ-select/v1/session/my-selection", new Mapa { { "spell1Id", h[0] }, { "spell2Id", h[1] } }))) return "error";
       hechizosPuestos = h.OrderBy(n => n).ToArray(); return "ok";
     }
