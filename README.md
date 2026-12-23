@@ -5,6 +5,7 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 - `index.html`, `css/`, `js/`: la página, sin compilación.
 - `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
 - `js/celular.js`, `sw.js`, `manifest.webmanifest`: la app para celular (se instala desde el navegador y abre sin internet).
+- `js/pl.js`: PL de cada partida. El servidor compara el rango de antes y de después; Riot no publica ese dato.
 - `js/encaje.js`: cómo encaja un campeón con cada compañero y contra cada rival, con su motivo. Las parejas se leen de OP.GG al momento.
 - `js/metas.js`: metas por jugador y cómo van cada semana. Las que fija el equipo se guardan con las listas (`pools/meta-<jugador>`).
 - `js/opciones.js`: runas, hechizos, builds y habilidades de cada campeón por rango, cola, servidor y rival. Las lee de OP.GG al momento; `datos/builds.json` es el respaldo y trae los nombres de objetos y runas.

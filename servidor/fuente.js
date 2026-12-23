@@ -10,11 +10,11 @@ class Riot extends Error { constructor(st, seg, dice = '') { super('Riot HTTP ' 
 export class Historial {
   constructor(estado, env) {
     this.s = estado.storage; this.env = env; this.va = null;
-    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
+    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
   }
   guardar() { return this.s.put('e', this.e); }
-  async pedir(ruta) {
-    const r = await fetch((this.env.RIOT_BASE || 'https://americas.api.riotgames.com') + ruta, {headers: {'X-Riot-Token': (this.env.RIOT_API_KEY || '').trim()}, signal: AbortSignal.timeout(15e3)});
+  async pedir(ruta, casa = 'americas') {
+    const r = await fetch((this.env.RIOT_BASE || `https://${casa}.api.riotgames.com`) + ruta, {headers: {'X-Riot-Token': (this.env.RIOT_API_KEY || '').trim()}, signal: AbortSignal.timeout(15e3)});
     if (r.ok) return r.json();
     const dice = await r.text().then(t => { try { return JSON.parse(t).status.message; } catch { return /cloudflare|<html/i.test(t) ? 'página de bloqueo' : ''; } }, () => '');
     throw new Riot(r.status, +r.headers.get('retry-after') || 0, String(dice || '').replace(/RGAPI\S*/g, '').slice(0, 60));
@@ -42,7 +42,21 @@ export class Historial {
       const ya = new Set([...e.vistos, ...e.cola, ...Object.values(e.g).map(g => g.m)]);
       e.cola = [...e.cola, ...[...ids].filter(i => !ya.has(i))].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 150);
       await this.partidas();
+      await this.rangos();
     });
+  }
+  /* el rango de cada cuenta, para saber cuántos PL dio cada partida; si falla, el historial sigue igual */
+  async rangos() {
+    const e = this.e;
+    try {
+      await Promise.all(Object.entries(e.quien).map(async ([k, [u, p]]) => { const l = await this.pedir('/lol/league/v4/entries/by-puuid/' + u, 'la1'); anotar(e, k, p, l, Date.now()); }));
+      e.plMal = ''; e.pld ??= Date.now();
+    } catch (x) { if (x.st === 429) throw x; e.plMal = x.st ? x.message : 'sin respuesta'; console.log('rangos: ' + x.message); }
+    if (this.unirPL()) e.rev++;
+  }
+  unirPL() {
+    const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
+    return unir(e, l, Date.now());
   }
   async partidas() {
     const e = this.e, P = Object.fromEntries(Object.values(e.quien)), lote = e.cola.slice(0, LOTE); let falla = null, nuevas = 0;
@@ -51,10 +65,11 @@ export class Historial {
         const m = await this.pedir('/lol/match/v5/matches/' + id), fuera = () => { e.cola = e.cola.filter(x => x !== id); };
         if (m.info?.participants?.length !== 10) { e.vistos.push(id); return fuera(); }
         const [at, g] = convertir(m, P, nombre); e.g[at] = g; nuevas++; fuera();
+        e.cta[at] = Object.entries(e.quien).map(([k, [u]]) => [k, m.info.participants.find(x => x.puuid === u)]).filter(x => x[1]).map(([k, x]) => [k, x.win ? 1 : 0]);
         if (esEquipo(abrir(at, g))) e.tl.push({id, at, n: 0, l: m.info.participants.map((x, n) => [x.teamId, x.teamPosition, x.participantId || n + 1])});
       } catch (x) { if (x.st === 404 || !x.st && x.name !== 'TimeoutError' && !(x instanceof TypeError)) { e.vistos.push(id); e.cola = e.cola.filter(y => y !== id); console.log(id + ': ' + x.message); } else falla = x; }
     }));
-    if (nuevas) { const R = recortar(e.g); for (const [at, g] of Object.entries(e.g)) if (!R[at]) e.vistos.push(g.m); e.g = R; e.rev++; }
+    if (nuevas) { const R = recortar(e.g); for (const [at, g] of Object.entries(e.g)) if (!R[at]) e.vistos.push(g.m); e.g = R; for (const at of Object.keys(e.cta)) if (!R[at]) delete e.cta[at]; this.unirPL(); e.rev++; }
     e.vistos = [...new Set(e.vistos)].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 600);
     if (falla) throw falla;
   }
@@ -77,7 +92,7 @@ export class Historial {
     const t = Date.now();
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g})});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0}), plMal: e.plMal || ''});
   }
 }
 export default {

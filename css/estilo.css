@@ -251,3 +251,5 @@ kbd{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:
 .opt{width:100%;margin-top:10px;border-style:dashed;color:var(--gold2)}#vbox .opt{width:auto;margin:14px 0 0}
 .rt .ini .ic img{width:28px;height:28px}
 @media(min-width:900px) and (max-width:1199px){#tdet{grid-template-columns:220px 170px minmax(0,1fr)}}
+/* PL de cada partida */
+.plb{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:var(--soft)}.plb.up{color:var(--blue)}.plb.dn{color:var(--red)}.gr .plb{display:block}.g5 .plb{font-size:13px}.plt{margin:0 0 6px;font-size:15px}
