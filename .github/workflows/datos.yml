@@ -1,5 +1,5 @@
 # Lee OP.GG y guarda los resultados en la rama «datos» (un solo commit que se reemplaza, para que el repositorio no crezca).
-# No toca main ni gh-pages. La página lee esa rama y, si no responde, usa la copia de datos/.
+# No toca main ni gh-pages (esas ramas las publica el autor). La página lee esa rama y, si no responde, usa la copia de datos/.
 name: Datos de OP.GG
 on:
   schedule:

@@ -75,8 +75,20 @@ export function revisar(x,P){
   if(!h.length&&dg<=-1500)add(h,1,'Farmeó y murió normal, pero su rival sacó más oro de bajas y torres: pegarle a la torre cada vez que su rival vuelva a base.');
   if(!h.length)add(h,1,w?'Repetir esta partida: no hay nada que corregir en los números.':'Sus números no explican la derrota: buscar cómo pasar su ventaja al resto.');
   const ord=l=>l.sort((a,b)=>b.peso-a.peso).map(z=>z.t);
+  /* pros y contras de su nota: lo de arriba más cómo quedó frente a los otros nueve */
+  const pro=[...b],con=[...m],todos=[...A,...B],pd=y.dm/Math.max(1,suma(A,'dm')),kda=(y.k+y.a)/Math.max(1,y.d);
+  if(kda>=4)add(pro,6.5,`KDA de ${de(kda)}: ${y.k+y.a} bajas y asistencias por ${y.d===1?'1 muerte':y.d+' muertes'}`);else if(kda<1.5)add(con,7.5,`KDA de ${de(kda)}: ${y.k+y.a} bajas y asistencias por ${y.d===1?'1 muerte':y.d+' muertes'}`);
+  if(y.d>=6&&todos.every(z=>z===y||z.d<y.d))add(con,8.5,'Fue quien más murió de los diez');
+  if(todos.every(z=>z===y||z.dm<y.dm))add(pro,8,`Hizo más daño que nadie en la partida (${mil(y.dm)})`);else if(i!==4&&pd>=.27)add(pro,6,`Hizo el ${Math.round(pd*100)}% del daño del equipo`);else if(i!==4&&pd<=(i===1?.12:.15))add(con,5.5,`Hizo solo el ${Math.round(pd*100)}% del daño del equipo`);
+  if((i<2||i===4)&&y.tk&&todos.every(z=>z===y||z.tk<y.tk))add(pro,5,`Fue quien más daño aguantó (${mil(y.tk)})`);
+  if(dg>=500&&dg<1500)add(pro,4,`Sacó ${mil(dg)} de oro más que ${e.c}`);else if(dg<=-500&&dg>-1500)add(con,4,`Quedó ${mil(-dg)} de oro debajo de ${e.c}`);
+  if(i===0&&y.kp<30)add(con,4,`Estuvo en el ${y.kp}% de las bajas`);
+  /* si un lado queda vacío: su mejor o su peor número frente a su rival directo */
+  if(!pro.length||!con.length){const met=[['daño',y.dm,e.dm],['bajas y asistencias',y.k+y.a,e.k+e.a],['oro',y.g,e.g],['centinelas puestos',y.wa,e.wa],...(i===4?[]:[['CS',y.cs,e.cs]])].map(([t,u,v])=>({t:`${t} (${mil(u)} contra ${mil(v)})`,r:(u+1)/(v+1)})).concat([{t:`muertes (${y.d} contra ${e.d})`,r:(e.d+1)/(y.d+1),d:1}]).sort((a,b)=>b.r-a.r),hi=met[0],lo=met.at(-1);
+   if(!pro.length&&hi.r>1.02)add(pro,1,`Lo mejor: ${hi.d?'menos':'más'} ${hi.t} que ${e.c}`.replace(/ \((.*)\) que (.*)$/,' que $2 ($1)'));
+   if(!con.length&&lo.r<.98)add(con,1,`Lo más flojo: ${lo.d?'más':'menos'} ${lo.t} que ${e.c}`.replace(/ \((.*)\) que (.*)$/,' que $2 ($1)'))}
   if(nm){m.filter(z=>z.peso>=9).slice(0,1).forEach(z=>add(mal,z.peso-1,nm+': '+baja(z.t)+'.'));b.filter(z=>z.peso>=9.5).slice(0,1).forEach(z=>add(bien,z.peso-2,nm+': '+baja(z.t)+'.'))}
-  return{...y,nm,f,mal:ord(m).slice(0,3),bien:ord(b).slice(0,2),hacer:ord(h)[0]}});
+  return{...y,nm,f,mal:ord(m).slice(0,3),bien:ord(b).slice(0,2),pro:ord(pro).slice(0,4),con:ord(con).slice(0,4),hacer:ord(h)[0]}});
  /* oro */
  jug.filter(y=>y.nm&&y.f>=20).forEach(y=>add(oro,y.f*ORO_CS,`${y.nm} farmeó ${de(y.cm)} por minuto. Con ${de(META[y.r],META[y.r]%1?1:0)} habría sumado ${y.f} CS, unos ${mil(y.f*ORO_CS)} de oro.`));
  const md=suma(A,'d'),mr=suma(B,'d');if(md>mr)add(oro,(md-mr)*ORO_BAJA,`Murieron ${md-mr} veces más que el rival: unos ${mil((md-mr)*ORO_BAJA)} de oro regalados, sin contar rachas.`);
