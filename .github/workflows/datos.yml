@@ -3,7 +3,7 @@
 name: Datos de OP.GG
 on:
   schedule:
-    - cron: '7,37 * * * *'   # partidas, cada 30 minutos
+    - cron: '11,26,41,56 * * * *'   # partidas, cada 15 minutos; GitHub se salta algunas vueltas
     - cron: '20 9 * * *'     # builds, una vez al día
   workflow_dispatch:
   push:

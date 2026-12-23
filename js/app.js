@@ -1,13 +1,13 @@
-import {conectar} from './base.js?v=20261222o';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222o';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261222o';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222o';
+import {conectar} from './base.js?v=20261222p';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261222p';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261222p';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261222p';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222o';
-import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222o';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261222o';
+import {listo,cargar,armar,niveles,RANGO} from './builds.js?v=20261222p';
+import {NUM,pedir,aplicar,linea} from './lol.js?v=20261222p';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261222p';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -448,7 +448,10 @@ async function traePG(solo){if(hiVa)return;hiVa=true;const b=$('hiGo'),di=(t,h='
   pintaPG()
  }catch(e){console.error(e);if(!solo)di('No se pudo cargar. Revisen su internet y prueben otra vez.')}
  b.disabled=false;b.textContent='Cargar partidas recientes';hiVa=false}
-setInterval(()=>{if(document.hidden||$('v-review').hidden)return;if(hiProg)traePG(true);else if(hiCarga&&!hiVa){const n=PX[0]?.id;cargaPG().then(()=>{if(PX[0]?.id!==n){pintaPG();$('hiM').textContent='Llegaron partidas nuevas.'}},()=>{})}},3e5);
+/* lo publicado se busca solo cada 5 minutos y al volver a la página, en cualquier sección */
+let hiUlt=Date.now();
+function buscaPG(){if(document.hidden||!hiCarga||hiVa||Date.now()-hiUlt<24e4)return;hiUlt=Date.now();if(hiProg&&!$('v-review').hidden)return traePG(true);const n=PX[0]?.id;cargaPG().then(()=>{if(PX[0]?.id===n)return;pintaPG();if(!$('v-inicio').hidden)drawHome();$('hiM').textContent='Llegaron partidas nuevas.'},()=>{})}
+setInterval(buscaPG,3e5);document.addEventListener('visibilitychange',buscaPG);window.addEventListener('hashchange',buscaPG);
 
 /* ---------- composiciones que ya ganaron y drafts posibles ---------- */
 let cjD=[];
