@@ -1,16 +1,16 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261223x';
-import {dia,pieDia} from './portada.js?v=20261223x';
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223x';
-import {abrir,aDetalle} from './partidas.js?v=20261223x';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223x';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223x';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223x';
-import {plDe} from './pl.js?v=20261223x';
-import {listo,cargar} from './builds.js?v=20261223x';
-import {contraRango} from './comparar.js?v=20261223x';
-import {SERVIDOR} from './config.js?v=20261223x';
+import {deEquipo,tier} from './tier.js?v=20261223y';
+import {dia,pieDia} from './portada.js?v=20261223y';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223y';
+import {abrir,aDetalle} from './partidas.js?v=20261223y';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223y';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223y';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223y';
+import {plDe} from './pl.js?v=20261223y';
+import {listo,cargar} from './builds.js?v=20261223y';
+import {contraRango} from './comparar.js?v=20261223y';
+import {SERVIDOR} from './config.js?v=20261223y';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);

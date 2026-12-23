@@ -1,14 +1,14 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic} from './campeones.js?v=20261223x';
-import {NUM} from './lol.js?v=20261223x';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261223x';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261223x';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261223x';
-import {perfil} from './recomendar.js?v=20261223x';
-import {lineas} from './analisis.js?v=20261223x';
-import {copia} from './tier.js?v=20261223x';
-import {texto} from './partidas.js?v=20261223x';
-import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, gastados, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261223x';
+import {ALL, LI, pic} from './campeones.js?v=20261223y';
+import {NUM} from './lol.js?v=20261223y';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261223y';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261223y';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261223y';
+import {perfil} from './recomendar.js?v=20261223y';
+import {lineas} from './analisis.js?v=20261223y';
+import {copia} from './tier.js?v=20261223y';
+import {texto} from './partidas.js?v=20261223y';
+import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, gastados, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261223y';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 export const PEST = [['j', 'Jugadores', 'Alt + I'], ['b', 'Mi build', 'Alt + O'], ['o', 'Oro y jungla', 'Alt + P']], TECLA = {KeyI: 'j', KeyO: 'b', KeyP: 'o'};

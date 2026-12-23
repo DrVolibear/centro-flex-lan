@@ -1,30 +1,30 @@
-import {conectar} from './base.js?v=20261223x';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223x';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223x';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223x';
+import {conectar} from './base.js?v=20261223y';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223y';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223y';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223y';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261223x';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223x';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261223x';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261223x';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261223x';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261223x';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261223x';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261223x';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261223x';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223x';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223x';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223x';
-import {plDe} from './pl.js?v=20261223x';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261223x';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca} from './perfiles.js?v=20261223x';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223x';
-import {SERVIDOR} from './config.js?v=20261223x';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261223x';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261223x';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223x';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261223y';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223y';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261223y';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261223y';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261223y';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261223y';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261223y';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261223y';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261223y';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223y';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223y';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223y';
+import {plDe} from './pl.js?v=20261223y';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261223y';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca} from './perfiles.js?v=20261223y';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223y';
+import {SERVIDOR} from './config.js?v=20261223y';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261223y';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261223y';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223y';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -986,7 +986,7 @@ const hkH=()=>[4,11].map(i=>'<div class="sw"><span><b>'+HN[i]+'</b><small>'+(i==
 function drawAj(){if(!ajw.isConnected)ajCasa();const e=lolVe||'busca',bien=['cliente','seleccion'].includes(e);$('ajl').className=bien?'si':'';$('ajl').innerHTML='<b>'+(LT[e]||LT.no)[0]+'</b><p>'+(LT[e]||LT.no)[1]+'</p>';
  $('ajo').innerHTML=AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='on'?hkH():'')}).join('')
   +'<div class="sw"><span><b>Tamaño del texto</b><small>También con Ctrl y las teclas + o −</small></span><div class="seg" role="group" aria-label="Tamaño del texto">'+[90,100,110,125].map(z=>btn('id="az-'+z+'" data-az="'+z+'"'+(ajA?'':' disabled'),ajA?.zoom===z,z+'%')).join('')+'</div></div>';
- if(AV<APPU)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||'3.0')+'.'}
+ if(AV<APPU)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.'}
 /* los ajustes viven en su ventana y, en Cuenta, dentro de la página: es la misma pieza que cambia de lugar */
 const ajw=$('ajw'),ajCasa=()=>{if(!$('ajd').contains(ajw))$('ajx').before(ajw)};
 PF.ajustes=()=>{ajCasa();const c=$('ajc');if(!c)return;if(PC){c.innerHTML='<h2 class="h0">Ajustes de la app</h2>';c.append(ajw);drawAj();leeAj();return}

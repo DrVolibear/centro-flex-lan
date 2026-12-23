@@ -1,5 +1,5 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, marca, marcasDe, pintaEn, TECLA} from './tablero.js?v=20261223x';
+import {crear, marca, marcasDe, pintaEn, TECLA} from './tablero.js?v=20261223y';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), lee = () => { try { return JSON.parse(localStorage.getItem('flex-sobre')) || {}; } catch { return {}; } };
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
 /* pos y tam: lugar y tamaño de cada panel; no: lo que no se ve; fijo: lo que se queda sin Tab; claro: opacidad en %; z: tamaño de todo; meta: rango para la meta de CS */
