@@ -1,13 +1,10 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261222t';
+import {leerVivo} from './partidas.js?v=20261223a';
 let datos = null, viaje = null;
 export const listo = () => datos;
 export function cargar() {
   return viaje ||= leerVivo('builds.json', j => j?.v && j.b?.length === 5 && Object.keys(j.obj || {}).length > 50).then(j => datos = j).catch(e => { viaje = null; throw e; });
 }
-export const RANGO = {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'todos los rangos', flex: 'Flex, todos los rangos'};
-// nombre corto y orden en el menú
-export const RGC = {flex: 'Flex', all: 'Todos los rangos', gold_plus: 'Oro o más', platinum_plus: 'Platino o más', emerald_plus: 'Esmeralda o más', diamond_plus: 'Diamante o más', master_plus: 'Maestro o más'};
 // objetos que no se pueden tener juntos o que cumplen lo mismo
 const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
 const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));
@@ -34,13 +31,13 @@ export function armar(set, otro, p) {
   };
   const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500 || i === 3041) continue; // Robaalmas solo se compra cuando ya van ganando: su porcentaje engaña
       const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
-  const pasos = [set.i4, set.i5, set.i6], extra = otro ? [otro.i4, otro.i5, otro.i6] : [];
+  const af = set.af || (() => 0), pasos = [set.i4, set.i5, set.i6], extra = otro ? [otro.i4, otro.i5, otro.i6] : [];
   const lista = [];
   pasos.forEach((l, n) => {
     if (ruta.length > 5) return;
     for (const k in op) delete op[k];
-    suma(l, 1); suma(extra[n], .5); if (n) suma(pasos[n - 1], .5);
-    const v = Object.entries(op).map(([i, o]) => { i = +i; const [b, t] = pide(i); return {i, t, v: Math.max(o.a ?? -9, o.b ?? -9) + b}; }).filter(o => !choca(o.i, ruta)).sort((a, b) => b.v - a.v);
+    suma(set.ult, .4); suma(l, 1); suma(extra[n], .5); if (n) suma(pasos[n - 1], .5);
+    const v = Object.entries(op).map(([i, o]) => { i = +i; const [b, t] = pide(i); return {i, t, v: Math.max(o.a ?? -9, o.b ?? -9) + b + af(i)}; }).filter(o => !choca(o.i, ruta)).sort((a, b) => b.v - a.v);
     if (!v.length) return; ruta.push(v[0].i); if (v[0].t) por[v[0].i] = v[0].t; lista.push(v.slice(1, 3).map(o => o.i));
   });
   // si se curan mucho y nada de la build lo corta, entra uno acorde a lo que ya compra

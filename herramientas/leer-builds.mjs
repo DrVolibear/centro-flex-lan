@@ -40,6 +40,23 @@ const corto = (d, k) => ({k, n: d.summary.average_stats.play, w: +(d.summary.ave
 // cuántas partidas hacen falta para fiarse de una build
 const basta = d => d.core_items?.play >= 60 && d.runes?.play >= 100 && d.skills?.order?.length >= 11;
 
+const limpiar = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+/* nombre, oro, marcas y receta de cada objeto de la Grieta que se puede comprar, más los que usen las builds.
+   Marcas: a armadura, m resistencia mágica, g corta curaciones, p penetración, l letalidad, v vida, f daño físico, h poder, c crítico, s velocidad de ataque, b botas */
+export function catalogo(D, usados = new Set()) {
+  const mal = [], obj = {}, corta = i => /Heridas Graves/i.test(limpiar(D[i]?.description || '')) || (D[i]?.from || []).some(corta);
+  for (const [i, x] of Object.entries(D)) if (x.maps?.['11'] && x.gold.purchasable && x.gold.total && +i < 10000 && !x.requiredChampion && !x.requiredAlly) usados.add(+i);
+  for (const i of [...usados]) (D[i]?.from || []).forEach(f => usados.add(+f));
+  for (const i of usados) { const x = D[i]; if (!x) { mal.push('objeto ' + i); continue; } const s = x.stats || {}, t = [], des = limpiar(x.description);
+    if (s.FlatArmorMod) t.push('a'); if (s.FlatSpellBlockMod) t.push('m'); if (corta(i)) t.push('g'); if (/% de Penetración/i.test(des)) t.push('p'); if (/\d de Letalidad/i.test(des)) t.push('l'); if (s.FlatHPPoolMod) t.push('v'); if (s.FlatPhysicalDamageMod) t.push('f'); if (s.FlatMagicDamageMod) t.push('h'); if (s.FlatCritChanceMod) t.push('c'); if (s.PercentAttackSpeedMod) t.push('s'); if (x.tags.includes('Boots')) t.push('b');
+    obj[i] = [x.name, x.gold.total, t.join(''), (x.from || []).map(Number)]; }
+  return {obj, mal};
+}
+// solo rehace el catálogo de objetos de la copia guardada:  node herramientas/leer-builds.mjs --objetos
+async function soloObjetos() {
+  const j = JSON.parse(fs.readFileSync(SAL, 'utf8')), D = (await (await fetch(`${DD}cdn/${j.v}/data/es_MX/item.json`)).json()).data, antes = Object.keys(j.obj).length;
+  j.obj = catalogo(D, new Set(Object.keys(j.obj).map(Number))).obj; fs.writeFileSync(SAL, JSON.stringify(j)); console.log('objetos: ' + antes + ' -> ' + Object.keys(j.obj).length);
+}
 async function todo() {
   const tier = JSON.parse(fs.readFileSync('datos/datos.json', 'utf8')).tier.actual, dd = async p => (await fetch(DD + p)).json();
   const v = (await dd('api/versions.json'))[0], [ch, items, runas, hech] = await Promise.all(['championFull', 'item', 'runesReforged', 'summoner'].map(x => dd(`cdn/${v}/data/es_MX/${x}.json`)));
@@ -63,15 +80,7 @@ async function todo() {
   // orden de habilidades que falte: el del mismo campeón en otra lectura o línea
   for (const x of b) for (const [c, l] of Object.entries(x)) for (const y of l) if (!y.sk || y.mx.length < 3) { const o = [...l, ...b.flatMap(z => z[c] || [])].find(z => z.sk && z.mx.length > 2); if (o) { y.sk = o.sk; y.mx = o.mx; } }
   const usados = new Set(), todos = b.flatMap(x => Object.values(x)).flat(); todos.forEach(x => [x.st, x.bo, x.co, ...x.i4, ...x.i5, ...x.i6].forEach(y => y?.[0].forEach(i => usados.add(i))));
-  const limpio = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), D = items.data;
-  const corta = i => /Heridas Graves/i.test(limpio(D[i]?.description || '')) || (D[i]?.from || []).some(corta);
-  // además de los usados, los que cortan curaciones: hacen falta contra algunos rivales
-  for (const [i, x] of Object.entries(D)) if (x.maps?.['11'] && x.gold.purchasable && +i < 10000 && corta(i)) usados.add(+i);
-  for (const i of [3047, 3111]) usados.add(i);
-  for (const i of [...usados]) (D[i]?.from || []).forEach(f => usados.add(+f));
-  const obj = {}; for (const i of usados) { const x = D[i]; if (!x) { mal.push('objeto ' + i); continue; } const s = x.stats || {}, t = [];
-    const des = limpio(x.description); if (s.FlatArmorMod) t.push('a'); if (s.FlatSpellBlockMod) t.push('m'); if (corta(i)) t.push('g'); if (/% de Penetración/i.test(des)) t.push('p'); if (s.FlatHPPoolMod) t.push('v'); if (s.FlatPhysicalDamageMod) t.push('f'); if (s.FlatMagicDamageMod) t.push('h'); if (s.FlatCritChanceMod) t.push('c'); if (x.tags.includes('Boots')) t.push('b');
-    obj[i] = [x.name, x.gold.total, t.join(''), (x.from || []).map(Number)]; }
+  const {obj, mal: sinDatos} = catalogo(items.data, usados), limpio = limpiar; mal.push(...sinDatos);
   const run = {}; runas.forEach(p => { run[p.id] = [p.name, p.icon]; p.slots.forEach(s => s.runes.forEach(x => run[x.id] = [x.name, x.icon, limpio(x.shortDesc).slice(0, 170)])); });
   const hz = {}; Object.values(hech.data).forEach(x => hz[x.key] = [x.name, x.image.full]);
   // hab: Q, W, E y R; pas: pasiva y nombre interno del campeón; arb: las filas de cada árbol de runas
@@ -83,4 +92,4 @@ async function todo() {
   if (n < total * .9) { console.log('NO se guardó: faltan demasiadas.'); process.exitCode = 1; return; }
   const txt = JSON.stringify({v, p: tier.p, op: parche, at: Date.now(), b, obj, run, hz, hab, pas, arb}); fs.writeFileSync(SAL, txt); console.log(SAL + ': ' + Math.round(txt.length / 1024) + ' KB');
 }
-if (process.argv[1]?.endsWith('leer-builds.mjs')) await todo();
+if (process.argv[1]?.endsWith('leer-builds.mjs')) await (process.argv.includes('--objetos') ? soloObjetos() : todo());
