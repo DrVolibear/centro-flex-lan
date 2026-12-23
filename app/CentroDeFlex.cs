@@ -293,7 +293,7 @@ namespace CentroDeFlex {
       var titulo = Marca + nombre; var todo = (Mapa)r.j;
       var l = L(V(todo, "itemSets")).Where(x => !(T(x, "title").StartsWith(Marca, StringComparison.Ordinal) && L(V(x, "associatedChampions")).Select(N).Contains(campeon))).ToList(); int antes = l.Count;
       var bloques = bl.Select(b => (object)new Mapa { { "type", T(b, "t") }, { "hideIfSummonerSpell", "" }, { "showIfSummonerSpell", "" }, { "items", L(V(b, "i")).Select(N).GroupBy(n => n).Select(g => (object)new Mapa { { "id", g.Key.ToString() }, { "count", g.Count() } }).ToArray() } }).ToArray();
-      l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", Guid.NewGuid().ToString() } });
+      l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", Guid.NewGuid().ToString() } });
       todo["itemSets"] = l.ToArray(); if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
       if (!Bien(Pedir(c, "PUT", ruta, todo))) return "error";
       var ya = L(V(Pedir(c, "GET", ruta).j, "itemSets")).ToList(); return ya.Count == antes + 1 && ya.Any(x => T(x, "title") == titulo) ? "ok" : "error";

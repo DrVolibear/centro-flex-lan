@@ -1,13 +1,13 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223l';
-import {abrir,aDetalle} from './partidas.js?v=20261223l';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223l';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223l';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223l';
-import {plDe} from './pl.js?v=20261223l';
-import {listo,cargar} from './builds.js?v=20261223l';
-import {SERVIDOR} from './config.js?v=20261223l';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223m';
+import {abrir,aDetalle} from './partidas.js?v=20261223m';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223m';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223m';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223m';
+import {plDe} from './pl.js?v=20261223m';
+import {listo,cargar} from './builds.js?v=20261223m';
+import {SERVIDOR} from './config.js?v=20261223m';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);

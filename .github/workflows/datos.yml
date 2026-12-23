@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-riot.mjs', 'herramientas/leer-builds.mjs', 'js/partidas.js', 'js/riot.js', 'datos/partidas.json', 'datos/builds.json']
+    paths: ['.github/workflows/datos.yml', 'herramientas/leer-partidas.mjs', 'herramientas/leer-riot.mjs', 'herramientas/leer-builds.mjs', 'herramientas/leer-caos.mjs', 'js/partidas.js', 'js/riot.js', 'datos/partidas.json', 'datos/builds.json', 'datos/caos.json']
 permissions:
   contents: write
 concurrency:
@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p ../antes ../nuevo
           if git fetch -q --depth 1 origin datos; then
-            for f in partidas builds; do git show FETCH_HEAD:$f.json > ../antes/$f.json || rm -f ../antes/$f.json; done
+            for f in partidas builds caos; do git show FETCH_HEAD:$f.json > ../antes/$f.json || rm -f ../antes/$f.json; done
           fi
       - name: Leer partidas
         env:
@@ -38,18 +38,22 @@ jobs:
         if: github.event.schedule == '20 9 * * *' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: node herramientas/leer-builds.mjs && cp datos/builds.json ../nuevo/builds.json
+      - name: Leer ARAM Caos
+        if: github.event.schedule == '20 9 * * *' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: node herramientas/leer-caos.mjs && cp datos/caos.json ../nuevo/caos.json
       - name: Guardar si hay algo nuevo
         run: |
           cp datos/partidas.json ../nuevo/partidas.json
           # al publicar cambios manda la copia del repositorio, si no es más vieja que la guardada
-          [ -f ../nuevo/builds.json ] || node -e "
-            const fs=require('fs'),lee=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},a=lee('../antes/builds.json'),r=lee('datos/builds.json');
-            fs.copyFileSync(a&&(process.env.GITHUB_EVENT_NAME!=='push'||a.at>r.at)?'../antes/builds.json':'datos/builds.json','../nuevo/builds.json')"
+          for f in builds caos; do [ -f ../nuevo/$f.json ] || F=$f.json node -e "
+            const fs=require('fs'),F=process.env.F,lee=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},a=lee('../antes/'+F),r=lee('datos/'+F);
+            fs.copyFileSync(a&&(process.env.GITHUB_EVENT_NAME!=='push'||a.at>r.at)?'../antes/'+F:'datos/'+F,'../nuevo/'+F)"; done
           node -e "
             const fs=require('fs'),lee=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}};
-            const a=lee('../antes/partidas.json'),n=lee('../nuevo/partidas.json'),x=lee('../antes/builds.json'),y=lee('../nuevo/builds.json');
-            if(!n||!Object.keys(n.g).length||!y||y.b.length!==5){console.error('datos incompletos: no se guarda nada');process.exit(1)}
-            const igual=a&&x&&JSON.stringify([a.g,a.vistos])===JSON.stringify([n.g,n.vistos])&&JSON.stringify(x)===JSON.stringify(y);
+            const a=lee('../antes/partidas.json'),n=lee('../nuevo/partidas.json'),x=lee('../antes/builds.json'),y=lee('../nuevo/builds.json'),u=lee('../antes/caos.json'),w=lee('../nuevo/caos.json');
+            if(!n||!Object.keys(n.g).length||!y||y.b.length!==5||!w||Object.keys(w.c).length<100){console.error('datos incompletos: no se guarda nada');process.exit(1)}
+            const igual=a&&x&&u&&JSON.stringify(u)===JSON.stringify(w)&&JSON.stringify([a.g,a.vistos])===JSON.stringify([n.g,n.vistos])&&JSON.stringify(x)===JSON.stringify(y);
             fs.appendFileSync(process.env.GITHUB_ENV,'CAMBIO='+(igual?'no':'si')+'\n');console.log(igual?'Sin partidas nuevas':'Hay datos nuevos')"
           . "$GITHUB_ENV"
           [ "$CAMBIO" = si ] || exit 0
@@ -57,7 +61,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -q --orphan datos-nuevo
           git rm -rfq --cached .
-          B=$(git hash-object -w ../nuevo/builds.json); P=$(git hash-object -w ../nuevo/partidas.json)
-          git update-index --add --cacheinfo 100644,$B,builds.json --cacheinfo 100644,$P,partidas.json
+          B=$(git hash-object -w ../nuevo/builds.json); P=$(git hash-object -w ../nuevo/partidas.json); C=$(git hash-object -w ../nuevo/caos.json)
+          git update-index --add --cacheinfo 100644,$B,builds.json --cacheinfo 100644,$P,partidas.json --cacheinfo 100644,$C,caos.json
           git commit -qm "Partidas y builds"
           git push -qf origin HEAD:refs/heads/datos
