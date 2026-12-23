@@ -168,23 +168,25 @@ const NOMBRES = {"aatrox":"Aatrox","ahri":"Ahri","akali":"Akali","akshan":"Aksha
 const SITIO = 'https://drvolibear.github.io', PUBLICADO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/partidas.json';
 const ESPERA = 45e3, RONDA = 10 * 6e4, LOTE = 12; // entre consultas a Riot, vuelta sin visitas y partidas por vuelta
 const dormir = ms => new Promise(s => setTimeout(s, ms)), nombre = c => NOMBRES[String(c).toLowerCase()] || c;
-class Riot extends Error { constructor(st, seg) { super('Riot HTTP ' + st); this.st = st; this.seg = seg; } }
+class Riot extends Error { constructor(st, seg, dice = '') { super('Riot HTTP ' + st + (dice && ': ' + dice)); this.st = st; this.seg = seg; } }
 
 /* una sola copia para todos: por eso muchas visitas a la vez hacen una sola consulta */
 export class Historial {
   constructor(estado, env) {
     this.s = estado.storage; this.env = env; this.va = null;
-    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, ...await this.s.get('e')}; });
+    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
   }
   guardar() { return this.s.put('e', this.e); }
   async pedir(ruta) {
     const r = await fetch((this.env.RIOT_BASE || 'https://americas.api.riotgames.com') + ruta, {headers: {'X-Riot-Token': (this.env.RIOT_API_KEY || '').trim()}, signal: AbortSignal.timeout(15e3)});
     if (r.ok) return r.json();
-    throw new Riot(r.status, +r.headers.get('retry-after') || 0);
+    const dice = await r.text().then(t => { try { return JSON.parse(t).status.message; } catch { return /cloudflare|<html/i.test(t) ? 'página de bloqueo' : ''; } }, () => '');
+    throw new Riot(r.status, +r.headers.get('retry-after') || 0, String(dice || '').replace(/RGAPI\S*/g, '').slice(0, 60));
   }
   /* corre f y anota por qué falló; solo estos errores detienen la vuelta */
   async cuidar(f) {
-    try { await f(); this.e.aviso = ''; } catch (x) {
+    try { await f(); this.e.aviso = this.e.causa = ''; } catch (x) {
+      this.e.causa = (/^RGAPI-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(this.env.RIOT_API_KEY.trim()) ? '' : 'La clave no tiene la forma completa. ') + (x.st ? x.message : 'sin respuesta');
       if (x.st === 401 || x.st === 403) { this.e.aviso = 'clave'; this.e.bloq = Date.now() + 5 * 6e4; }
       else if (x.st === 429) { this.e.aviso = 'limite'; this.e.bloq = Date.now() + Math.min(600, x.seg || 60) * 1000; }
       else { this.e.aviso = 'riot'; this.e.bloq = Date.now() + 2e4; }
@@ -193,7 +195,7 @@ export class Historial {
     this.e.ult = Date.now(); await this.guardar();
   }
   async leer() {
-    if (!(this.env.RIOT_API_KEY || '').trim()) { this.e.aviso = 'clave'; return; }
+    if (!(this.env.RIOT_API_KEY || '').trim()) { this.e.aviso = 'clave'; this.e.causa = 'no hay clave'; return; }
     await this.cuidar(async () => {
       const e = this.e;
       // lo ya publicado no se vuelve a pedir
@@ -239,7 +241,7 @@ export class Historial {
     const t = Date.now();
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g})});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g})});
   }
 }
 export default {

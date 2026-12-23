@@ -14,8 +14,8 @@ Página de fans, sin relación con Riot Games. Fotos: Data Dragon.
 Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
+- `servidor/`: servidor del historial en Cloudflare Workers. Se edita `fuente.js` y se arma `worker.js` con `node herramientas/armar-servidor.mjs`. La clave de Riot va solo como secreto `RIOT_API_KEY`, nunca en el repositorio.
 
 ## Autoría
 
 © 2026 DrVolibear. Todos los derechos reservados; ver `LICENSE`. La página solo funciona en su dirección original (lista `CASA` en `js/app.js`).
-- `servidor/`: servidor del historial en Cloudflare Workers. Se edita `fuente.js` y se arma `worker.js` con `node herramientas/armar-servidor.mjs`. La clave de Riot va solo como secreto `RIOT_API_KEY`, nunca en el repositorio.
