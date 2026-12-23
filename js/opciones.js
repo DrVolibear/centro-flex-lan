@@ -35,7 +35,7 @@ async function leer(p) {
     for (const q of falta()) if (basta(e, q) || suma(e[CAMPO[q]]) > suma((de[q]?.d || d)[CAMPO[q]])) de[q] = {d: e, t};
   }
   const v = (k, piso) => porVictorias((de[k]?.d || d)[CAMPO[k]] || [], x => x.play, x => x.win, piso), uso = k => (de[k]?.d || d)[CAMPO[k]] || [], s = d.summary?.positions?.find(x => x.name === LIN[p.r].toUpperCase())?.stats || (p.cola === 'aram' ? d.summary?.average_stats : null);
-  return {de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
+  return {de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
     ru: v('ru').map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
       return {a: x.primary_page_id, b: x.secondary_page_id, n: x.play, w: x.win, v: l, m: l.indexOf(porVictorias(l.filter((y, i) => !i || y[5] >= 50), y => y[5], y => y[6], .08)[0])}; }).filter(x => x.v.length),
     sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: uso('st').map(x => [x.ids, x.play, x.win]), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]),
