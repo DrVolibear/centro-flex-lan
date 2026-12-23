@@ -19,7 +19,7 @@ export function prepara(alCambiar){
   addEventListener('appinstalled',()=>{pide=null;alCambiar()})}
 /* guarda una copia de lo que usa esta versión y borra la de versiones viejas */
 export async function sinInternet(ver){if(!('serviceWorker'in navigator)||!window.caches)return;
-  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const c=await caches.open('flex-1'),aqui=new URL('./',location.href).href;
+  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const c=await caches.open('flex-2'),aqui=new URL('./',location.href).href;
     for(const q of await c.keys()){const v=new URL(q.url).searchParams.get('v');if(v&&v!==ver)await c.delete(q)}
     const usa=new Set([aqui,...['datos/datos.json','datos/builds.json','datos/partidas.json','img/icono-192.png'].map(x=>aqui+x),...performance.getEntriesByType('resource').map(x=>x.name).filter(u=>u.startsWith(aqui)&&!u.includes('sw.js'))]);
     await Promise.all([...usa].map(async u=>{const x=new URL(u),k=x.searchParams.has('v')?u:x.origin+x.pathname;if(!await c.match(k)){const r=await fetch(u);if(r.ok)await c.put(k,r)}}))}catch(e){console.warn('sin copia',e)}}

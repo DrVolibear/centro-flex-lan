@@ -7,4 +7,4 @@ const usa = {notas: ['pesos'], partidas: [], riot: ['notas'], pesos: [], pl: []}
   return `const {${sale.join(', ')}} = (() => {\n${t.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nreturn {${sale.join(', ')}};\n})();\n`;
 };
 const pas = JSON.parse(lee('datos/builds.json')).pas, N = Object.fromEntries(Object.entries(pas).map(([n, x]) => [x[2].toLowerCase(), n]));
-writeFileSync(new URL('../servidor/worker.js', import.meta.url), '// Generado por herramientas/armar-servidor.mjs. No editar: los cambios van en servidor/fuente.js y js/.\n' + ['pesos', 'notas', 'partidas', 'riot', 'pl'].map(pieza).join('') + 'const NOMBRES = ' + JSON.stringify(N) + ';\n' + lee('servidor/fuente.js'));
+writeFileSync(new URL('../servidor/worker.js', import.meta.url), '// Generado por herramientas/armar-servidor.mjs. No editar: los cambios van en servidor/fuente.js y js/.\n' + ['pesos', 'notas', 'partidas', 'riot', 'pl'].map(pieza).join('') + 'const NOMBRES = ' + JSON.stringify(N) + ';\n' + lee('servidor/quinteto.js') + lee('servidor/fuente.js'));

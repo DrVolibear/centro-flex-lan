@@ -1,6 +1,6 @@
 // PL que da o quita cada partida. Riot no los publica: se compara el rango de antes y de después. Lógica pura: la usan la página y el servidor.
 const TIER = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'], DIV = {IV: 0, III: 1, II: 2, I: 3};
-const COLAPL = {RANKED_SOLO_5x5: 'SOLORANKED', RANKED_FLEX_SR: 'FLEXRANKED', RANKED_PREMADE_5x5: 'RANKED', RANKED_TEAM_5x5: 'RANKED'};
+export const COLAPL = {RANKED_SOLO_5x5: 'SOLORANKED', RANKED_FLEX_SR: 'FLEXRANKED', RANKED_PREMADE_5x5: 'RANKED', RANKED_TEAM_5x5: 'RANKED'};
 const MIN = 6e4, ESPERA_PL = 6 * 60 * MIN;
 /* todo el camino de Hierro 4 a Retador en una sola cuenta; de Maestro en adelante no hay divisiones */
 export const escala = (t, d, lp) => { const i = TIER.indexOf(t); return i < 0 ? null : (i >= 7 ? 2800 : i * 400 + (DIV[d] ?? 0) * 100) + lp; };

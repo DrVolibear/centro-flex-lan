@@ -1,35 +1,24 @@
-import {conectar} from './base.js?v=20261223h';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223h';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223h';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223h';
+import {conectar} from './base.js?v=20261223i';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223i';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223i';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223i';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261223h';
-import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223h';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea} from './lol.js?v=20261223h';
-import {NIVEL,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223h';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223h';
-import {plDe} from './pl.js?v=20261223h';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223h';
-import {SERVIDOR} from './config.js?v=20261223h';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223h';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261223i';
+import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223i';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea} from './lol.js?v=20261223i';
+import {NIVEL,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223i';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223i';
+import {L,ALL,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223i';
+import {plDe} from './pl.js?v=20261223i';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223i';
+import {SERVIDOR} from './config.js?v=20261223i';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223i';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
 const R=['Top','Jungla','Mid','ADC','Soporte'],XY=[[21,17],[28,63],[55,44],[56,90],[81,72]];
-const L=t=>t.split('|');
-const ALL=L("Aatrox|Ahri|Akali|Akshan|Alistar|Ambessa|Amumu|Anivia|Annie|Aphelios|Ashe|Aurelion Sol|Aurora|Azir|Bard|Bel'Veth|Blitzcrank|Brand|Braum|Briar|Caitlyn|Camille|Cassiopeia|Cho'Gath|Corki|Darius|Diana|Dr. Mundo|Draven|Ekko|Elise|Evelynn|Ezreal|Fiddlesticks|Fiora|Fizz|Galio|Gangplank|Garen|Gnar|Gragas|Graves|Gwen|Hecarim|Heimerdinger|Hwei|Illaoi|Irelia|Ivern|Janna|Jarvan IV|Jax|Jayce|Jhin|Jinx|K'Sante|Kai'Sa|Kalista|Karma|Karthus|Kassadin|Katarina|Kayle|Kayn|Kennen|Kha'Zix|Kindred|Kled|Kog'Maw|LeBlanc|Lee Sin|Leona|Lillia|Lissandra|Locke|Lucian|Lulu|Lux|Malphite|Malzahar|Maokai|Master Yi|Mel|Milio|Miss Fortune|Mordekaiser|Morgana|Naafiri|Nami|Nasus|Nautilus|Neeko|Nidalee|Nilah|Nocturne|Nunu & Willump|Olaf|Orianna|Ornn|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rakan|Rammus|Rek'Sai|Rell|Renata Glasc|Renekton|Rengar|Riven|Rumble|Ryze|Samira|Sejuani|Senna|Seraphine|Sett|Shaco|Shen|Shyvana|Singed|Sion|Sivir|Skarner|Smolder|Sona|Soraka|Swain|Sylas|Syndra|Tahm Kench|Taliyah|Talon|Taric|Teemo|Thresh|Tristana|Trundle|Tryndamere|Twisted Fate|Twitch|Udyr|Urgot|Varus|Vayne|Veigar|Vel'Koz|Vex|Vi|Viego|Viktor|Vladimir|Volibear|Warwick|Wukong|Xayah|Xerath|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Yuumi|Zaahen|Zac|Zed|Zeri|Ziggs|Zilean|Zoe|Zyra");
-// cada foto está en campeones.webp en la misma posición que su campeón en ALL, 14 por fila
-const pic=(c,s=44)=>{const i=ALL.indexOf(c);return i<0?`<ch-pic class="no" style="--s:${s}px"></ch-pic>`:`<ch-pic style="--s:${s}px;--x:${i%14};--y:${i/14|0}"></ch-pic>`};
-// campeones que se juegan en cada rol según OP.GG, parche 26.24
-const ROL=["Malphite|Garen|Zaahen|Kayle|Camille|Sett|Fiora|Gangplank|Darius|Mordekaiser|Ornn|Shen|Aatrox|Teemo|Irelia|Sion|Renekton|Olaf|Singed|Nasus|Yone|Jax|Dr. Mundo|Urgot|Warwick|Cho'Gath|Illaoi|Pantheon|Akali|Kled|Gwen|Kennen|Tryndamere|Volibear|Anivia|Gragas|Gnar|Riven|Zed|Tahm Kench|Quinn|Yasuo|Yorick|Poppy|Ambessa|Zac|Jayce|Ryze|Vladimir|Vayne|Aurora|Lissandra|Sylas|K'Sante|Trundle","Sion|Jarvan IV|Lillia|Lee Sin|Wukong|Viego|Cho'Gath|Nocturne|Naafiri|Graves|Sylas|Bel'Veth|Shyvana|Zyra|Talon|Kayn|Ekko|Warwick|Zac|Kha'Zix|Shaco|Zaahen|Hecarim|Elise|Master Yi|Briar|Rek'Sai|Kindred|Vi|Taliyah|Evelynn|Xin Zhao|Sejuani|Fiddlesticks|Rammus|Diana|Ivern|Nidalee|Nunu & Willump|Darius|Udyr|Amumu|Aatrox|Gwen|Qiyana|Rengar|Skarner|Gragas|Dr. Mundo|Trundle|Volibear|Zed|Quinn|Karthus|Jax","Ahri|Ekko|Fizz|Katarina|Annie|Twisted Fate|Yasuo|Yone|Lissandra|Vex|Vladimir|Galio|Viktor|Xerath|Zed|Hwei|Akali|Lux|Diana|LeBlanc|Malzahar|Syndra|Sylas|Kassadin|Aurora|Locke|Veigar|Zoe|Akshan|Aurelion Sol|Gwen|Vel'Koz|Anivia|Taliyah|Talon|Ryze|Riven|Orianna|Irelia|Naafiri|Gragas|Pantheon|Mel|Qiyana|Swain|Kayle|Azir|Malphite|Ziggs|Sion|Cassiopeia|Ezreal|Brand","Jhin|Smolder|Jinx|Twitch|Zeri|Kog'Maw|Corki|Xayah|Vel'Koz|Kai'Sa|Yunara|Sivir|Miss Fortune|Hwei|Yasuo|Swain|Vayne|Karthus|Tristana|Ashe|Draven|Varus|Lucian|Aurelion Sol|Caitlyn|Aphelios|Samira|Mel|Viktor|Ezreal|Ziggs|Veigar|Kalista|Nilah|Katarina|Lux|Taliyah|Xerath|Syndra|Kennen","Thresh|Nami|Blitzcrank|Alistar|Senna|Leona|Braum|Lulu|Janna|Rell|Nautilus|Sona|Milio|Soraka|Zilean|Seraphine|Rakan|Vel'Koz|Taric|Pyke|Galio|Bard|Karma|Morgana|Poppy|Maokai|Zyra|Lux|Neeko|Renata Glasc|Elise|Yuumi|Amumu|Tahm Kench|Xerath|Brand|Swain|Hwei|Pantheon|Camille|LeBlanc|Sylas|Shaco|Zoe|Shen|Ashe"].map(L);
-const BOTH=L("Kai'Sa|Kog'Maw|Corki|Jax|Volibear|Udyr|Warwick"),NONE=L("Locke|Dr. Mundo|Shen|Ornn|Tahm Kench|Alistar|Taric|Rell"),
-PHYS=L("Aatrox|Akshan|Ambessa|Aphelios|Ashe|Bel'Veth|Briar|Caitlyn|Camille|Darius|Draven|Ezreal|Fiora|Gangplank|Garen|Gnar|Graves|Hecarim|Illaoi|Irelia|Jarvan IV|Jayce|Jhin|Jinx|K'Sante|Kalista|Kayn|Kha'Zix|Kindred|Kled|Lee Sin|Lucian|Master Yi|Miss Fortune|Naafiri|Nasus|Nilah|Nocturne|Olaf|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rek'Sai|Renekton|Rengar|Riven|Samira|Senna|Sett|Shaco|Sion|Sivir|Skarner|Smolder|Talon|Tristana|Trundle|Tryndamere|Twitch|Urgot|Varus|Vayne|Vi|Viego|Wukong|Xayah|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Zaahen|Zed|Zeri").concat(BOTH),
-FRONT=L("Aatrox|Alistar|Ambessa|Amumu|Blitzcrank|Braum|Cho'Gath|Darius|Dr. Mundo|Galio|Garen|Gnar|Gragas|Hecarim|Illaoi|Jarvan IV|Jax|K'Sante|Kled|Leona|Malphite|Maokai|Mordekaiser|Nasus|Nautilus|Nunu & Willump|Olaf|Ornn|Poppy|Rammus|Rell|Renekton|Sejuani|Sett|Shen|Shyvana|Singed|Sion|Skarner|Swain|Tahm Kench|Taric|Trundle|Udyr|Urgot|Vi|Volibear|Warwick|Wukong|Xin Zhao|Yorick|Zaahen|Zac"),
-INIT=L("Ahri|Alistar|Amumu|Anivia|Annie|Ashe|Bard|Blitzcrank|Briar|Camille|Diana|Elise|Fiddlesticks|Galio|Gnar|Gragas|Hecarim|Jarvan IV|K'Sante|Kennen|Kled|Lee Sin|Leona|Lillia|Lissandra|Lux|Malphite|Malzahar|Maokai|Morgana|Nami|Nautilus|Neeko|Nocturne|Nunu & Willump|Ornn|Pantheon|Pyke|Qiyana|Rakan|Rammus|Rek'Sai|Rell|Sejuani|Seraphine|Sett|Shen|Shyvana|Sion|Skarner|Sona|Syndra|Thresh|Twisted Fate|Varus|Vi|Warwick|Wukong|Xin Zhao|Zac|Zoe|Zyra"),
-HOOK=L("Blitzcrank|Thresh|Nautilus|Pyke"),DIVE=L("Nocturne|Kayn|Camille|Vi|Hecarim|Diana|Kha'Zix|Zed|Rengar|Talon|Akali|Irelia|Briar|Jarvan IV|Wukong|Fizz|Qiyana|Katarina|Naafiri|Evelynn"),STILL=L("Twitch|Ashe|Varus|Kog'Maw|Jhin|Jinx|Miss Fortune|Senna|Aphelios");
-const phys=c=>PHYS.includes(c),mag=c=>BOTH.includes(c)||(ALL.includes(c)&&!PHYS.includes(c)&&!NONE.includes(c));
 const POOL={W0:"K'Sante|Dr. Mundo|Illaoi|Mordekaiser|Gnar|Shen",M0:"Gnar|Kayle|Shen",T1:"Graves|Lee Sin|Kayn|Viego|Sejuani|Shyvana",M1:"Wukong|Lillia|Shyvana",K2:"Ahri|Galio|Mel|Syndra",M2:"Malzahar|Anivia|Galio",T2:"Galio|Syndra",I3:"Twitch|Kai'Sa|Varus|Ashe|Jhin",W3:"Varus|Kog'Maw|Ashe",R4:"Nami|Lulu|Milio|Seraphine|Sona",K4:"Nami|Thresh|Seraphine|Milio|Rakan",T4:"Thresh|Soraka",W4:"Senna|Lulu|Milio|Soraka"};
 // Récords de respaldo por si la base de datos no carga (22 dic 2026)
 const REC0={W:"K'Sante 1-0|Dr. Mundo 3-1|Illaoi 1-0|Mordekaiser 2-0|Gnar 1-0|Shen 7-7|Senna 10-4|Varus 9-4|Kog'Maw 4-2|Ashe 15-13",T:"Graves 56-32|Lee Sin 12-5|Kayn 11-7|Viego 7-3|Syndra 2-1",K:"Ahri 17-16|Galio 1-1|Mel 6-4|Syndra 11-11|Nami 70-35|Thresh 28-17|Seraphine 13-10|Milio 32-28",I:"Twitch 31-16|Kai'Sa 16-9|Varus 44-31|Ashe 32-23|Jhin 5-2",R:"Nami 12-7|Lulu 10-9|Milio 8-6|Seraphine 11-13|Sona 3-0",M:"Wukong 54-23|Lillia 4-2|Shyvana 18-14|Malzahar 10-6|Anivia 7-4|Galio 2-2|Gnar 3-2|Kayle 14-1|Shen 2-2"};

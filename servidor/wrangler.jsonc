@@ -5,6 +5,6 @@
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,
-  "durable_objects": {"bindings": [{"name": "HISTORIAL", "class_name": "Historial"}]},
-  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Historial"]}]
+  "durable_objects": {"bindings": [{"name": "HISTORIAL", "class_name": "Historial"}, {"name": "QUINTETO", "class_name": "Quinteto"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Historial"]}, {"tag": "v2", "new_sqlite_classes": ["Quinteto"]}]
 }

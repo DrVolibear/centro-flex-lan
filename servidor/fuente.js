@@ -98,6 +98,7 @@ export class Historial {
 export default {
   async fetch(req, env) {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
+    if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
     if (u.pathname === '/') return new Response('Historial de Centro de Flex LAN: funcionando.', {headers: h});
     if (u.pathname !== '/partidas') return new Response(null, {status: 404, headers: h});
