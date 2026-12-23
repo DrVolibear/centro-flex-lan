@@ -2,27 +2,29 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060a1b"><meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Drafts, campeones y análisis de un equipo de Flex de League of Legends en LAN.">
 <meta property="og:type" content="website"><meta property="og:title" content="Centro de Flex LAN"><meta property="og:description" content="Drafts del equipo, los mejores campeones de cada uno y qué mejorar."><meta property="og:image" content="https://drvolibear.github.io/centro-flex-lan/img/portada.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flex LAN">
 <meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://drvolibear.github.io/centro-flex-lan/">
 <title>Centro de Flex LAN</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261223f">
+<link rel="stylesheet" href="css/estilo.css?v=20261223g">
 </head>
 <body>
 <header id="bar"><div class="in">
 <a class="logo" href="#inicio"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="2"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#7a5cf0"/></svg>Centro de Flex LAN</a>
-<nav id="nav" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#builds">Builds</a><a href="#review">Review</a><a href="#jugadores">Jugadores</a></nav><span id="lolc" role="status" hidden></span><button id="team" type="button">Entrar</button>
+<nav id="nav" aria-label="Secciones"><a href="#inicio"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9"/></svg>Inicio</a><a href="#draft"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 10-9 10-9-10zM3 12h18"/></svg>Draft</a><a href="#builds"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6M14 4h6v6M4 14l6 6"/></svg>Builds</a><a href="#review"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H2"/></svg>Review</a><a href="#jugadores"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jugadores</a></nav><span id="lolc" role="status" hidden></span><button id="busb" type="button" aria-label="Buscar campeón o jugador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Buscar</span></button><button id="team" type="button">Entrar</button>
 </div></header>
+
+<div id="apn" class="card" role="status" hidden><p></p><button type="button" id="apnx">Entendido</button></div>
 
 <main id="v-inicio">
 <section class="band top" id="hero"><div class="in"><div>
 <p class="eye" style="margin:0 0 18px;font-size:13px;color:var(--gold)">Equipo de seis, League of Legends</p>
 <h1><span>Centro de</span><span>Flex LAN</span></h1>
 <p>Armen el draft con lo que cada uno rinde de verdad en SoloQ y Flex, y vean qué corregir antes de la próxima partida.</p>
-<div class="row"><button type="button" class="main" data-to="hoyb">Preparar la partida</button><a class="btn" href="#vivo">Draft en vivo</a><a class="btn" href="#draft">Armar el draft</a><a class="btn" href="#review">Ver el último review</a><button type="button" class="sinapp" data-to="appb">Descargar la app</button></div></div>
+<div class="row"><button type="button" class="main" data-to="hoyb">Preparar la partida</button><a class="btn" href="#vivo">Draft en vivo</a><a class="btn" href="#draft">Armar el draft</a><a class="btn" href="#review">Ver el último review</a><button type="button" class="sinapp insb" data-cel="ir">App para celular</button></div></div>
 <svg id="gem" viewBox="0 0 400 460" role="img" aria-label="Cristal azul y morado en un marco dorado">
 <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbeab9"/><stop offset=".5" stop-color="#c8963e"/><stop offset="1" stop-color="#7b5520"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9fd0ff"/><stop offset="1" stop-color="#2466e8"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7d5cf5"/><stop offset="1" stop-color="#35208f"/></linearGradient></defs>
 <path d="M200 6L392 230 200 454 8 230Z" fill="url(#g1)"/><path d="M200 34L368 230 200 426 32 230Z" fill="#0a1030"/>
@@ -33,12 +35,12 @@
 <g fill="url(#g1)"><path d="M200 0L222 30 200 58 178 30Z"/><path d="M200 402L222 430 200 460 178 430Z"/><path d="M0 230L30 206 60 230 30 254Z"/><path d="M340 230L370 206 400 230 370 254Z"/></g>
 <g fill="#6fb1ff"><path d="M200 18L210 30 200 42 190 30Z"/><path d="M200 418L210 430 200 442 190 430Z"/></g><g fill="#a98bff"><path d="M18 230L30 220 42 230 30 240Z"/><path d="M358 230L370 220 382 230 370 240Z"/></g>
 </svg></div></section>
+<section class="band top" id="yob"><div class="in" id="yoI"></div></section>
 <div class="strip"><div class="in"><span id="sync">Cargando datos de OP.GG…</span><span id="tot"></span><span id="season">Parche 26.24. La temporada termina el 6 de enero.</span></div></div>
 <section class="band top" id="hoyb"><div class="in"><p class="eye">Antes de jugar</p><h2>¿Quién falta hoy?</h2><p class="lead">Toquen a quien descansa y sale el plan: draft, baneos y una meta para cada uno.</p><div class="row" id="hywho" role="group" aria-label="Quién descansa" style="margin-top:20px"></div><div id="hy" aria-live="polite"></div><a class="card last" id="hrev" href="#review" hidden></a></div></section>
 <section class="band"><div class="in"><p class="eye">Jugadores</p><h2>Cómo llega cada uno</h2><p class="lead">SoloQ de esta temporada. Abran un panel para ver campeones, rivales, evolución y errores.</p><div class="cards" id="home"></div></div></section>
-<section class="band"><div class="in"><div class="head"><div><p class="eye">Composiciones</p><h2>Los drafts del equipo</h2><p class="lead">Ordenados por nota. Toquen uno para abrirlo, «Editar» para cambiarlo o «Eliminar» para borrarlo.</p></div><span class="note" id="basest" style="margin:0"></span></div><p class="note" id="hmsg" role="status" style="margin:0 0 10px"></p><button id="undo2" type="button" hidden style="margin-bottom:14px">Deshacer</button><div class="comps" id="hcomps"></div></div></section>
-<section class="band sinapp" id="appb"><div class="in apd"><div><p class="eye">App para Windows</p><h2>Llévenla a la PC</h2><p class="lead">Es esta misma página en su propia ventana, conectada con League of Legends.</p><ul class="list"><li>Lee la selección de campeones sola y viene al frente cuando empieza.</li><li>Pone runas, hechizos y objetos en el cliente. El modo automático lo encienden ustedes.</li><li>Al terminar la partida abre el resumen con la nota de cada uno.</li></ul><div class="row"><a class="btn main" id="apz" href="descargas/Centro-de-Flex-LAN.zip" download>Descargar para Windows</a></div><p class="note">Versión 2.0, menos de 1 MB. Windows 10 u 11 de 64 bits.</p></div>
-<div class="card"><h3>Cómo se instala</h3><ol class="apo"><li>Abran el archivo descargado y elijan <b>Extraer todo</b>. No la abran desde adentro del zip.</li><li>En la carpeta que sale, abran <b>Centro de Flex LAN</b>.</li><li>Si Windows avisa que no conoce la app, es porque no tiene firma de pago. Si la bajaron de esta página, toquen <b>Más información</b> y <b>Ejecutar de todas formas</b>.</li><li>Abran League of Legends. Arriba tiene que decir <b>LoL conectado</b>.</li></ol><p class="note">No elige ni banea campeones, no toca el juego y no pide contraseñas. Para actualizarla, ciérrenla y reemplacen la carpeta.</p></div></div></section>
+<section class="band"><div class="in"><div class="head"><div><p class="eye">Composiciones</p><h2>Los drafts del equipo</h2><p class="lead">Ordenados por nota. Toquen uno para abrirlo, «Editar» para cambiarlo o «Eliminar» para borrarlo.</p><p class="qs"><button type="button" class="qb" data-qe="draft">¿Qué es la nota del draft?</button></p></div><span class="note" id="basest" style="margin:0"></span></div><p class="note" id="hmsg" role="status" style="margin:0 0 10px"></p><button id="undo2" type="button" hidden style="margin-bottom:14px">Deshacer</button><div class="comps" id="hcomps"></div></div></section>
+<section class="band sinapp" id="celb"><div class="in apd"><div><p class="eye">App para celular</p><h2>Llévenla en el teléfono</h2><p class="lead">Es esta misma página con su propio ícono y a pantalla completa. Pesa unos 2 MB y se actualiza sola.</p><ul class="list"><li>Armen el draft, miren builds y revisen partidas desde el celular.</li><li>Abre aunque falle internet, con lo último que cargó.</li><li>El celular no puede leer LoL: ahí los picks y baneos se agregan a mano.</li></ul></div><div class="card" id="celI" aria-live="polite"></div></div></section>
 <section class="band deep"><div class="in"><p class="eye">Equipo</p><h2 id="hteam">Cargando partidas…</h2><p id="hbest" hidden></p><div class="row" style="margin-top:22px"><a class="btn" href="#partidas">Ver partidas y errores</a></div></div></section>
 </main>
 
@@ -110,11 +112,11 @@
 <section class="band top"><div class="in">
 <nav class="subn" aria-label="Draft"><a href="#vivo" aria-current="page">En vivo</a><a href="#draft">Armar y guardar</a></nav>
 <div class="head"><div><p class="eye">Draft en vivo</p><h2>Qué elegir mientras el rival elige</h2><p class="lead">Con cada baneo y cada campeón rival cambian las opciones para cada uno, según lo que juegan bien, el parche y la composición contraria.</p></div><div class="row"><button type="button" id="live" class="main">Empezar de cero</button><button type="button" id="alab">Pasar a Draft para guardarlo</button></div></div>
-<div id="lolb" class="card"><div><h3 id="lolt" role="status"></h3><p class="note" id="loln" style="margin:2px 0 0"></p></div><div class="row lolr"><a class="btn main sinapp" href="descargas/Centro-de-Flex-LAN.zip" download>Descargar la app</a><button type="button" id="lol"></button></div></div>
+<div id="lolb" class="card"><div><h3 id="lolt" role="status"></h3><p class="note" id="loln" style="margin:2px 0 0"></p></div><div class="row lolr"><button type="button" id="lol"></button></div></div>
 <div id="autb" class="card" hidden><div class="aus"><label><input type="checkbox" id="auS"><span><b>Automático</b><small>Pone runas, hechizos y objetos al fijar campeón</small></span></label><label><input type="checkbox" id="auF"><span><b>Venir al frente</b><small>Cuando empieza la selección de campeones</small></span></label><label><input type="checkbox" id="auR"><span><b>Resumen al terminar</b><small>Notas, pros y contras de cada partida</small></span></label></div><div id="auM" role="status"></div></div>
 <p id="msg3" role="status"></p>
 <div class="foe"><div><h3>Draft rival</h3><p class="note" style="margin:2px 0 0">Si alguien quedó en otra línea, toquen las dos para cambiarlos.</p></div><div id="vfoes"></div><button type="button" id="foeclr2">Limpiar rival</button><div id="eab"><input id="ea" type="search" autocomplete="off" placeholder="Agregar campeón" aria-label="Agregar campeón" aria-describedby="eaL"><div id="eak" role="group" aria-label="Agregar como"><button type="button" data-ek="foe">Rival</button><button type="button" data-ek="us">Nuestro</button><button type="button" data-ek="out">Baneado</button></div><p class="note" id="eaL"></p></div><div id="eam"></div><div id="vbanb"><p class="note">A quién banear</p><div id="vbans"></div></div><div id="outs"></div></div>
-<div id="pkb" class="card"><h3>Qué elegir ahora</h3><p id="pkh" role="status"></p><p class="note" id="pkn" style="margin:2px 0 0"></p><ul id="pkc"></ul><div id="pkt" role="group" aria-label="Rol"></div><h4 id="pkw"></h4><div id="pkl"></div><div id="pka"><button type="button" id="paT" aria-expanded="false" aria-controls="paB"></button><div id="paB" hidden><div class="row"><input id="paq" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar entre todos los campeones"><div id="paf" class="row" role="group" aria-label="Qué campeones mostrar"><button type="button" data-af="all">Todos</button><button type="button" data-af="rol"></button></div></div><div id="pal" class="cgrid" role="group" aria-label="Todos los campeones"></div></div></div><p class="note" style="margin:14px 0 0">Los puntos van de 1 a 99 y suman sus récords en SoloQ, Flex y juntos, el parche de U.GG, el rival directo, la composición rival y lo que falta en su equipo. Son una guía, no la probabilidad de ganar.</p></div>
+<div id="pkb" class="card"><h3>Qué elegir ahora</h3><p id="pkh" role="status"></p><p class="note" id="pkn" style="margin:2px 0 0"></p><ul id="pkc" class="mas"></ul><div id="pkt" role="group" aria-label="Rol"></div><h4 id="pkw"></h4><div id="pkl"></div><button type="button" id="masB" aria-controls="pkl encb"></button><div id="pka"><button type="button" id="paT" aria-expanded="false" aria-controls="paB"></button><div id="paB" hidden><div class="row"><input id="paq" type="search" autocomplete="off" placeholder="Buscar campeón" aria-label="Buscar entre todos los campeones"><div id="paf" class="row" role="group" aria-label="Qué campeones mostrar"><button type="button" data-af="all">Todos</button><button type="button" data-af="rol"></button></div></div><div id="pal" class="cgrid" role="group" aria-label="Todos los campeones"></div></div></div><p class="qs"><button type="button" class="qb" data-qe="puntos">¿Qué son los puntos?</button><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></p><p class="note mas" style="margin:14px 0 0">Los puntos van de 1 a 99 y suman sus récords en SoloQ, Flex y juntos, el parche de U.GG, el rival directo, la composición rival y lo que falta en su equipo. Son una guía, no la probabilidad de ganar.</p></div>
 <div id="encb" class="card" hidden></div>
 <div id="vbox" class="card" hidden></div>
 </div></section>
@@ -134,7 +136,7 @@
 <main id="v-tier" hidden>
 <section class="band top"><div class="in">
 <nav class="subn" aria-label="Builds"><a href="#builds">Por campeón</a><a href="#tier" aria-current="page">Tier list</a></nav>
-<p class="eye" id="tmeta">Tier list</p><h2>Los mejores campeones del parche</h2><p class="lead">Elijan una línea y toquen un campeón para ver sus números, quién le gana y quién del equipo lo juega.</p>
+<p class="eye" id="tmeta">Tier list</p><h2>Los mejores campeones del parche</h2><p class="lead">Elijan una línea y toquen un campeón para ver sus números, quién le gana y quién del equipo lo juega.</p><p class="qs"><button type="button" class="qb" data-qe="tier">¿Qué es el tier?</button></p>
 <div class="row" id="tl" role="group" aria-label="Línea" style="margin-top:24px"></div>
 <div id="tdet" class="card" aria-live="polite"></div>
 <div id="trows"></div>
@@ -147,7 +149,7 @@
 <section class="band top" id="resb" hidden><div class="in" id="resu"></div></section>
 <section class="band top"><div class="in">
 <nav class="subn" aria-label="Review"><a href="#review" aria-current="page">Partidas</a><a href="#partidas">El equipo</a></nav>
-<div class="head"><div><p class="eye">Historial</p><h2 id="hiT">Partidas recientes</h2><p class="lead">Lo último que jugó cada uno en todas las colas. Toquen una partida para ver a los diez jugadores.</p></div><button type="button" id="hiGo" class="main">Buscar partidas nuevas</button></div>
+<div class="head"><div><p class="eye">Historial</p><h2 id="hiT">Partidas recientes</h2><p class="lead">Lo último que jugó cada uno en todas las colas. Toquen una partida para ver a los diez jugadores.</p><p class="qs"><button type="button" class="qb" data-qe="nota">¿Qué es la nota?</button><button type="button" class="qb" data-qe="cs">¿Qué es el CS?</button><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button></p></div><button type="button" id="hiGo" class="main">Buscar partidas nuevas</button></div>
 <p id="hiM" role="status"></p>
 <div class="row" id="hiP" role="group" aria-label="De quién"></div>
 <div class="row" id="hiQ" role="group" aria-label="Cola y cantidad"></div>
@@ -166,7 +168,7 @@
 
 <main id="v-jugadores" hidden>
 <section class="band top"><div class="in">
-<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:34px"></div>
+<div class="row" id="pick" role="group" aria-label="Jugador" style="margin-bottom:14px"></div><p class="qs" style="margin-bottom:30px"><button type="button" class="qb" data-qe="kda">¿Qué es el KDA?</button><button type="button" class="qb" data-qe="lp">¿Qué son los LP?</button></p>
 <div id="panel"></div>
 <p class="note">«Línea» es el puntaje de fase de líneas de OP.GG: 50 es parejo. Los récords de campeones y rivales cubren toda la temporada de SoloQ; los errores y roles, solo las partidas recientes que OP.GG muestra una por una.</p>
 </div></section>
@@ -194,9 +196,11 @@
 <dialog id="login" aria-labelledby="lt"><form method="dialog" id="lform"><h3 id="lt">Entrar al equipo</h3><p class="note" id="lnote" style="margin:6px 0 14px">Ver la página no pide nada. El código es solo para guardar drafts, listas y baneos para todos.</p>
 <label>¿Quién eres?<select id="l-j"></select></label><label id="lcod" style="margin-top:12px">Código del equipo<input id="l-c" type="password" autocomplete="off" maxlength="40"></label><p id="lerr" role="alert"></p>
 <div class="row"><button class="main" id="lok" value="ok">Entrar</button><button type="button" id="lno">Ahora no</button><button type="button" id="lout" hidden>Salir de la cuenta</button></div></form></dialog>
+<dialog id="busd" aria-label="Buscar"><input id="busq" type="search" autocomplete="off" enterkeyhint="go" placeholder="Campeón, jugador o sección" aria-label="Buscar campeón, jugador o sección"><div id="busr"></div><button type="button" id="busx">Cerrar</button></dialog>
+<dialog id="qed" aria-labelledby="qet"><h3 id="qet"></h3><p id="qep"></p><button type="button" class="main" id="qex">Entendido</button></dialog>
 <datalist id="champs"></datalist>
 <footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://op.gg/lol/summoners/lan/THE%20C%20A%20N%20C%20E%20R-seak">OP.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://drvolibear.github.io/centro-flex-lan/">drvolibear.github.io/centro-flex-lan</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/app.js?v=20261223f"></script>
+<script type="module" src="js/app.js?v=20261223g"></script>
 </body>
 </html>

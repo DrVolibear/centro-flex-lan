@@ -4,6 +4,7 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 
 - `index.html`, `css/`, `js/`: la página, sin compilación.
 - `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
+- `js/celular.js`, `sw.js`, `manifest.webmanifest`: la app para celular (se instala desde el navegador y abre sin internet).
 - `js/encaje.js`: cómo encaja un campeón con cada compañero y contra cada rival, con su motivo. Las parejas se leen de OP.GG al momento.
 - `js/metas.js`: metas por jugador y cómo van cada semana. Las que fija el equipo se guardan con las listas (`pools/meta-<jugador>`).
 - `js/opciones.js`: runas, hechizos, builds y habilidades de cada campeón por rango, cola, servidor y rival. Las lee de OP.GG al momento; `datos/builds.json` es el respaldo y trae los nombres de objetos y runas.
@@ -17,7 +18,7 @@ Página de fans, sin relación con Riot Games. Fotos: Data Dragon.
 Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
-- `app/`: la app para Windows (ventana propia y conexión con LoL). Se arma con `app/armar.ps1`; con `-Zip descargas/Centro-de-Flex-LAN.zip` deja también el archivo que se descarga desde la página.
+- `app/`: la app para Windows (ventana propia y conexión con LoL). Se arma con `app/armar.ps1`; con `-Zip <archivo>` deja también el comprimido para compartir. La descarga pública está quitada mientras Riot revisa el cambio.
 - `servidor/`: servidor del historial en Cloudflare Workers. Se edita `fuente.js` y se arma `worker.js` con `node herramientas/armar-servidor.mjs`. La clave de Riot va solo como secreto `RIOT_API_KEY`, nunca en el repositorio.
 
 ## Autoría
