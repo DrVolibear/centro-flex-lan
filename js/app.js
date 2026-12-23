@@ -1,15 +1,15 @@
-import {conectar} from './base.js?v=20261223b';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223b';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223b';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223b';
+import {conectar} from './base.js?v=20261223c';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223c';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223c';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223c';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261223b';
-import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas} from './opciones.js?v=20261223b';
-import {NUM,pedir,aplicar,linea,PC,poner} from './lol.js?v=20261223b';
-import {SERVIDOR} from './config.js?v=20261223b';
-import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223b';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261223c';
+import {RANGOS,RN,REG,opciones,clave,deCopia,rutas,afin,juego,usadas} from './opciones.js?v=20261223c';
+import {NUM,pedir,aplicar,linea,PC,poner} from './lol.js?v=20261223c';
+import {SERVIDOR} from './config.js?v=20261223c';
+import {CUENTAS,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223c';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -502,7 +502,7 @@ function drawVivo(){
  let h='';if(falta.length){const o=falta.filter(i=>top(i)).map(i=>({i,x:top(i),u:top(i).bruto+Math.min(12,top(i).bruto-(top(i,1)?.bruto??top(i).bruto-12))})).sort((a,b)=>b.u-a.u)[0];if(o)h='Siguiente pick recomendado: '+o.x.c+' para '+P[s.pl[o.i]]+' en '+low(o.i)+'.'}
  else{const o=all.map((l,i)=>{const a=l.find(x=>x.c===s.pick[i]);return a&&l[0]&&{i,d:l[0].bruto-a.bruto,x:l[0]}}).filter(Boolean).sort((a,b)=>b.d-a.d)[0];h=o&&o.d>=8?'El cambio que más ayuda: '+o.x.c+' por '+s.pick[o.i]+' en '+low(o.i)+'.':'Con lo que juegan, este draft ya está bien elegido'+(hay?' contra ese rival.':'.')}
  {const t=turno.filter(i=>!s.pick[i]);if(t.length)h='Les toca elegir '+t.map(low).join(' y ')+'. '+h}$('pkh').textContent=h;$('pkn').textContent=!falta.length?'Nota del draft: '+de(judge(s.pl,s.pick,s.en).n)+' de 10.':hay?'Calculado contra '+hay+' de 5 rivales. Cambia con cada campeón que agreguen.':'Agreguen al rival arriba y las opciones se ajustan solas. Por ahora cuentan sus récords y el parche.';
- $('pkt').innerHTML=R.map((n,i)=>{const c=s.pick[i],a=c?all[i].find(x=>x.c===c):top(i);return '<div>'+btn('id="pt-'+i+'" data-slot="'+i+'"',i===r,pic(a?.c||'',36)+'<span>'+n+'<small>'+(c?esc(c):'Mejor')+(a?': '+a.v:'')+'</small></span>',c?'':'ab')+'<select id="vpl-'+i+'" data-pl="'+i+'" aria-label="Jugador de '+n+'">'+IDS.map(q=>'<option value="'+q+'"'+(q===s.pl[i]?' selected':'')+'>'+P[q]+'</option>').join('')+'</select>'+(c?'<button type="button" class="fx" id="vq-'+i+'" data-sx="'+i+'" aria-label="Quitar '+esc(c)+' de '+low(i)+'">Quitar</button>':'')+'</div>'}).join('');
+ $('pkt').innerHTML=R.map((n,i)=>{const c=s.pick[i],a=c?all[i].find(x=>x.c===c):top(i);return '<div>'+btn('id="pt-'+i+'" data-slot="'+i+'"',i===r,pic(a?.c||'',36)+'<span>'+n+'<small>'+(c?esc(c):'Mejor')+(a?': '+a.v:'')+'</small></span>',c?'':'sinp')+'<select id="vpl-'+i+'" data-pl="'+i+'" aria-label="Jugador de '+n+'">'+IDS.map(q=>'<option value="'+q+'"'+(q===s.pl[i]?' selected':'')+'>'+P[q]+'</option>').join('')+'</select>'+(c?'<button type="button" class="fx" id="vq-'+i+'" data-sx="'+i+'" aria-label="Quitar '+esc(c)+' de '+low(i)+'">Quitar</button>':'')+'</div>'}).join('');
  const cs=consejos(perfil(s.en,TG));$('pkc').innerHTML=cs.map(t=>'<li>'+esc(t)+'</li>').join('');$('pkc').hidden=!cs.length;
  $('pkw').textContent=R[r]+' para '+P[p]+(s.en[r]?', contra '+s.en[r]:'');
  const l=all[r].slice(0,6);if(s.pick[r]&&!l.some(x=>x.c===s.pick[r])){const a=all[r].find(x=>x.c===s.pick[r]);if(a)l[5]=a}
