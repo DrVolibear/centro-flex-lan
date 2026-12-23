@@ -4,6 +4,7 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 
 - `index.html`, `css/`, `js/`: la página, sin compilación.
 - `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
+- `js/metas.js`: metas por jugador y cómo van cada semana. Las que fija el equipo se guardan con las listas (`pools/meta-<jugador>`).
 - `js/opciones.js`: runas, hechizos, builds y habilidades de cada campeón por rango, cola, servidor y rival. Las lee de OP.GG al momento; `datos/builds.json` es el respaldo y trae los nombres de objetos y runas.
 - `datos/datos.json`: números de OP.GG y tier list de U.GG. Se renueva a diario. Los roles de cada campeón salen de ese tier list (más la lista de OP.GG en `js/app.js`).
 - `datos/partidas.json` y `datos/builds.json`: copia de respaldo. Lo más nuevo está en la rama `datos`, que renueva sola `.github/workflows/datos.yml` (partidas cada 15 minutos, builds cada día). Además, la tarea diaria del autor las renueva en `datos/`. Los nombres e íconos los lee la página de Riot cuando sale un parche nuevo (`js/catalogo.js`).
@@ -15,7 +16,7 @@ Página de fans, sin relación con Riot Games. Fotos: Data Dragon.
 Centro de Flex LAN isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
-- `app/`: la app para Windows (ventana propia y conexión con LoL). Se arma con `app/armar.ps1`.
+- `app/`: la app para Windows (ventana propia y conexión con LoL). Se arma con `app/armar.ps1`; con `-Zip descargas/Centro-de-Flex-LAN.zip` deja también el archivo que se descarga desde la página.
 - `servidor/`: servidor del historial en Cloudflare Workers. Se edita `fuente.js` y se arma `worker.js` con `node herramientas/armar-servidor.mjs`. La clave de Riot va solo como secreto `RIOT_API_KEY`, nunca en el repositorio.
 
 ## Autoría

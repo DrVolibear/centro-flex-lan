@@ -43,9 +43,9 @@ async function leer(p) {
 }
 /* lo que ya se leyó se devuelve al instante; si no, se pide y «al» avisa cuando llega. null: en camino; false: no se pudo */
 export function opciones(p, al) {
-  const id = clave(p), g = guarda.get(id); if (g) { if (!('v' in g)) g.al = al; return g.v ?? null; }
-  const x = {al}; guarda.set(id, x); if (guarda.size > 80) guarda.delete(guarda.keys().next().value);
-  leer(p).then(v => x.v = v, () => { x.v = false; setTimeout(() => guarda.delete(id), 20000); }).then(() => x.al?.());
+  const id = clave(p), g = guarda.get(id); if (g) { if (!('v' in g) && al) g.al.add(al); return g.v ?? null; }
+  const x = {al: new Set(al ? [al] : [])}; guarda.set(id, x); if (guarda.size > 80) guarda.delete(guarda.keys().next().value);
+  leer(p).then(v => x.v = v, () => { x.v = false; setTimeout(() => guarda.delete(id), 20000); }).then(() => x.al.forEach(f => f()));
   return null;
 }
 /* si OP.GG no responde: lo que haya en la copia diaria, juntando las runas y builds de todos los rangos guardados */
@@ -107,4 +107,30 @@ export function juego(o, e, base, G) {
   const g = G.find(x => x.id === e.g) || G[0], v = g?.v[e.v] || g?.v[0], p = o.ru[e.ru] || o.ru[0], sk = o.sk[e.sk] || o.sk[0];
   const ult = o.la.filter(x => x[1] >= 20).slice(0, 20).map(x => [[x[0]], x[1], x[2]]);
   return {...base, sp: e.hz?.length === 2 ? [e.hz, 0, 0] : o.sp[e.sp] || o.sp[0] || base.sp, st: o.st[e.st] || o.st[0] || base.st, bo: o.bo[e.bo] || o.bo[0] || base.bo, co: v ? [v.ids, v.n, v.w] : base.co, ru: p ? p.v[e.rv ?? p.m ?? 0] || p.v[0] : base.ru, sk: sk ? sk.o : base.sk, mx: sk ? sk.mx : base.mx, ult, g, v};
+}
+
+/* ---------- favorita: lo que cada quien guardó de un campeón ---------- */
+const iguales = (a, b) => (a || []).join() === (b || []).join(), alFrente = (l, i, nuevo) => i < 0 ? [nuevo, ...l] : [l[i], ...l.slice(0, i), ...l.slice(i + 1)];
+const mismaRuna = (a, b) => !!a && !!b && a[0] === b[0] && a[2] === b[2] && iguales(a[1], b[1]) && iguales(a[3], b[3]) && iguales(a[4], b[4]), parIgual = (a, b) => iguales([...(a || [])].sort(), [...(b || [])].sort());
+/* lo elegido, en pequeño, para guardarlo */
+export const paraGuardar = x => ({ru: x.ru?.slice(0, 5) || null, sp: x.sp?.[0] || null, st: x.st?.[0] || null, bo: x.bo?.[0] || null, sk: x.sk ? [x.mx, x.sk[0]] : null, g: x.g ? [x.g.id, x.g.gr] : null, co: x.co?.[0] || null});
+export const esFavorita = (x, f) => !!f && (!f.ru || mismaRuna(x.ru, f.ru)) && (!f.sp || parIgual(x.sp?.[0], f.sp)) && (!f.bo || iguales(x.bo?.[0], f.bo)) && (!f.st || iguales(x.st?.[0], f.st)) && (!f.co || iguales(x.co?.[0], f.co)) && (!f.sk || f.sk[0] === x.mx);
+/* pone la favorita de primera; si con esos filtros nadie la jugó, sale igual, sin porcentaje (0 partidas) */
+export function conFavorita(o, f) {
+  if (!f || !o) return o; const r = {...o};
+  if (f.ru) {
+    const [a, A, b] = f.ru, i = o.ru.findIndex(x => x.a === a && x.b === b && x.v[0][1][0] === A[0]), x = o.ru[i], nueva = [...f.ru, 0, 0]; let y = {a, b, n: 0, w: 0, v: [nueva], m: 0};
+    if (x) { const k = x.v.findIndex(v => mismaRuna(v, f.ru)); y = {...x, v: k < 0 ? [...x.v, nueva] : x.v, m: k < 0 ? x.v.length : k}; }
+    r.ru = [y, ...o.ru.filter((_, k) => k !== i)];
+  }
+  if (f.sp) r.sp = alFrente(o.sp, o.sp.findIndex(x => parIgual(x[0], f.sp)), [f.sp, 0, 0]);
+  for (const k of ['st', 'bo']) if (f[k]) r[k] = alFrente(o[k], o[k].findIndex(x => iguales(x[0], f[k])), [f[k], 0, 0]);
+  if (f.sk) r.sk = alFrente(o.sk, o.sk.findIndex(x => x.mx === f.sk[0]), {mx: f.sk[0], n: 0, w: 0, o: [f.sk[1], 0, 0]});
+  return r;
+}
+export function rutaFavorita(G, f, O) {
+  if (!f?.g || !f.co || f.co.some(i => !O[i])) return G;
+  const i = G.findIndex(g => g.id === f.g[0]), g = G[i], fin = f.co.filter(k => (O[k]?.[1] || 0) >= 1500).slice(2), v = {ids: f.co, fin, n: 0, w: 0};
+  const y = g ? {...g, fav: 1, v: alFrente(g.v, g.v.findIndex(z => iguales(z.fin, fin)), v)} : {id: f.g[0], gr: f.g[1], v: [v], n: 0, w: 0, pct: 0, est: estilo(f.g[1], O), con: [], fav: 1};
+  return [y, ...G.filter((_, k) => k !== i)];
 }
