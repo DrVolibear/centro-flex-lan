@@ -3,12 +3,14 @@
 //  - Lee la selección de campeones (picks, baneos y turnos).
 //  - Cuando tocan «Poner en LoL», o al fijar campeón si encendieron el modo automático, escribe una página de runas, los hechizos y una lista de objetos.
 //  - Viene al frente al empezar una selección (se puede apagar) y nota cuándo termina la partida.
+//  - Si lo encienden en los ajustes: queda junto al reloj, se abre sola con LoL, se queda encima o cambia el tamaño del texto.
 //  - No elige, no banea, no acepta partidas y no toca el juego. Los nombres y la clave del cliente no salen de esta PC.
 // Se arma con app/armar.ps1, con el compilador que ya trae Windows (C# 5).
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -29,8 +31,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -38,12 +40,12 @@ namespace CentroDeFlex {
   static class Programa {
     public const string Pagina = "https://drvolibear.github.io/centro-flex-lan/";
     public static readonly uint Mostrar = Nativo.RegisterWindowMessage("CentroDeFlexLAN.Mostrar");
-    [STAThread] static void Main() {
+    [STAThread] static void Main(string[] args) {
       bool primera; string marca = "CentroDeFlexLAN" + (Prueba("FLEX_PERFIL") ?? "").GetHashCode();
       using (new Mutex(true, marca, out primera)) {
         if (!primera) { Nativo.PostMessage((IntPtr)0xffff, Mostrar, IntPtr.Zero, IntPtr.Zero); return; }   // ya está abierta: se trae al frente
         Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new Ventana());
+        Application.Run(new Ventana(args.Contains(Ajustes.Callada)));
       }
     }
     // variables solo para pruebas
@@ -62,37 +64,105 @@ namespace CentroDeFlex {
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr v, IntPtr tras, int x, int y, int an, int al, uint f);
   }
 
+  /* lo que la persona enciende en «Ajustes de la app»; todo viene apagado */
+  class Ajustes {
+    public const string Callada = "--con-lol"; const string Clave = @"Software\Microsoft\Windows\CurrentVersion\Run", Nombre = "Quinteto";
+    readonly string nota; public bool Encima, ConLol; public int Zoom = 100;
+    public Ajustes(string carpeta) {
+      nota = Path.Combine(carpeta, "ajustes.txt");
+      try { foreach (var l in File.ReadAllLines(nota)) { var p = l.Split('='); if (p.Length != 2) continue; int z; if (p[0] == "encima") Encima = p[1] == "1"; else if (p[0] == "conlol") ConLol = p[1] == "1"; else if (p[0] == "zoom" && int.TryParse(p[1], out z)) Zoom = Medida(z); } } catch { }
+      if (ConLol) ConWindows(true); // si movieron la carpeta, se corrige la dirección
+    }
+    public static int Medida(int z) { return Math.Max(70, Math.Min(150, z)); }
+    public void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(nota)); File.WriteAllLines(nota, new[] { "encima=" + (Encima ? 1 : 0), "conlol=" + (ConLol ? 1 : 0), "zoom=" + Zoom }); } catch { } }
+    // solo toca su propio renglón en los programas que Windows abre al iniciar
+    public static bool ConWindows(bool si) {
+      if (Programa.Prueba("FLEX_PERFIL") != null) return true;
+      try { using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Clave)) { if (si) k.SetValue(Nombre, "\"" + Application.ExecutablePath + "\" " + Callada); else k.DeleteValue(Nombre, false); } return true; } catch { return false; }
+    }
+  }
+
+  /* pantalla de inicio y de avisos: los cinco rombos se van encendiendo mientras carga */
+  class Espera : Panel {
+    static readonly PointF[] Lugar = { new PointF(150, 62), new PointF(56, 134), new PointF(244, 134), new PointF(92, 228), new PointF(208, 228) };
+    static readonly Color[] Tono = { Color.FromArgb(227, 189, 106), Color.FromArgb(111, 177, 255), Color.FromArgb(111, 177, 255), Color.FromArgb(169, 139, 255), Color.FromArgb(169, 139, 255) };
+    public readonly Button Boton = new Button(); readonly System.Windows.Forms.Timer pulso = new System.Windows.Forms.Timer { Interval = 130 };
+    string titulo = "Quinteto", texto = ""; bool cargando = true; int paso;
+    public Espera() {
+      DoubleBuffered = true; ResizeRedraw = true; Dock = DockStyle.Fill; BackColor = Color.FromArgb(6, 10, 27); AccessibleRole = AccessibleRole.StatusBar;
+      Boton.FlatStyle = FlatStyle.Flat; Boton.FlatAppearance.BorderSize = 0; Boton.BackColor = Color.FromArgb(227, 189, 106); Boton.ForeColor = Color.FromArgb(11, 16, 38); Boton.Font = new Font("Segoe UI", 11f, FontStyle.Bold); Boton.AutoSize = true; Boton.Padding = new Padding(14, 6, 14, 6); Boton.Visible = false; Controls.Add(Boton);
+      pulso.Tick += delegate { paso++; Invalidate(); }; VisibleChanged += delegate { pulso.Enabled = Visible && cargando; };
+    }
+    public void Di(string t, string x, bool carga, string boton) {
+      titulo = t; texto = x; cargando = carga; AccessibleName = t + ". " + x; Boton.Text = boton ?? ""; Boton.Visible = boton != null; pulso.Enabled = Visible && carga; Invalidate();
+    }
+    protected override void OnPaint(PaintEventArgs e) {
+      var g = e.Graphics; float k = g.DpiX / 96f, u = 0.62f * k, cx = Width / 2f, y0 = Math.Max(16 * k, Height / 2f - 200 * k); g.SmoothingMode = SmoothingMode.AntiAlias;
+      for (int i = 0; i < 5; i++) {
+        float x = cx + (Lugar[i].X - 150) * u, y = y0 + Lugar[i].Y * u; bool on = !cargando || paso % 8 > i;
+        var p = new[] { new PointF(x, y - 56 * u), new PointF(x + 46 * u, y), new PointF(x, y + 56 * u), new PointF(x - 46 * u, y) };
+        using (var b = new SolidBrush(Color.FromArgb(cargando ? on ? 90 : 18 : 40, Tono[i]))) g.FillPolygon(b, p); using (var l = new Pen(Color.FromArgb(on ? 255 : 120, Tono[i]), 2 * k)) g.DrawPolygon(l, p);
+      }
+      float y1 = y0 + 200 * k, an = Math.Min(Width - 40 * k, 560 * k); g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+      using (var f = new StringFormat { Alignment = StringAlignment.Center }) using (var g1 = new Font("Segoe UI", 20f, FontStyle.Bold)) using (var g2 = new Font("Segoe UI", 11.5f)) using (var b1 = new SolidBrush(Color.FromArgb(246, 243, 234))) using (var b2 = new SolidBrush(Color.FromArgb(174, 184, 214))) {
+        var h1 = g.MeasureString(titulo, g1, (int)an, f).Height; g.DrawString(titulo, g1, b1, new RectangleF(cx - an / 2, y1, an, h1 + 4), f);
+        var h2 = g.MeasureString(texto, g2, (int)an, f).Height; g.DrawString(texto, g2, b2, new RectangleF(cx - an / 2, y1 + h1 + 6 * k, an, h2 + 4), f);
+        var q = new Point((Width - Boton.Width) / 2, (int)(y1 + h1 + h2 + 26 * k)); if (Boton.Visible && Boton.Location != q) Boton.Location = q;
+      }
+    }
+  }
+
   class Ventana : Form {
     static readonly Color Fondo = Color.FromArgb(6, 10, 27);
     readonly WebView2 web = new WebView2();
-    readonly Panel falla = new Panel();
-    readonly Label dice = new Label();
+    readonly Espera espera = new Espera();
+    readonly NotifyIcon junto = new NotifyIcon();
+    readonly Ajustes aj;
     readonly Lol lol = new Lol();
     readonly string perfil, pagina; readonly Uri origen;
-    bool enSeleccion, frente, mirando; string visto = "";
-    readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 2000 };
+    bool enSeleccion, frente, mirando, escondida, callada, salir, habia, lista, aviseJunto; string visto = ""; int tardo, faltan; Action alTocar;
+    readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 2000 }, cuenta = new System.Windows.Forms.Timer { Interval = 1000 };
 
-    public Ventana() {
+    public Ventana(bool conLol) {
       perfil = Programa.Prueba("FLEX_PERFIL") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Centro de Flex LAN", "app");
       pagina = Programa.Prueba("FLEX_PAGINA") ?? Programa.Pagina; origen = new Uri(pagina);
       Text = "Quinteto"; BackColor = Fondo; MinimumSize = new Size(420, 560); ClientSize = new Size(1320, 880); StartPosition = FormStartPosition.CenterScreen;
       AutoScaleMode = AutoScaleMode.Dpi;
       try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("icono.ico")) if (s != null) Icon = new Icon(s, 256, 256); } catch { }
-      Recordar();
+      Recordar(); aj = new Ajustes(perfil); TopMost = aj.Encima; escondida = conLol && aj.ConLol && !lol.Abierto; habia = lol.Abierto;
       web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = Fondo; Controls.Add(web);
-      dice.ForeColor = Color.FromArgb(246, 243, 234); dice.Font = new Font("Segoe UI", 13f); dice.TextAlign = ContentAlignment.MiddleCenter; dice.Size = new Size(560, 110);
-      var b = new Button { Text = "Reintentar", Size = new Size(150, 44), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(227, 189, 106), ForeColor = Color.FromArgb(11, 16, 38), Font = new Font("Segoe UI", 11f, FontStyle.Bold) };
-      b.FlatAppearance.BorderSize = 0; b.Click += delegate { falla.Visible = false; web.Visible = true; if (web.CoreWebView2 != null) web.CoreWebView2.Navigate(pagina); else Abrir(); };
-      falla.Dock = DockStyle.Fill; falla.BackColor = Fondo; falla.Visible = false; falla.Controls.Add(dice); falla.Controls.Add(b); Controls.Add(falla);
-      falla.Resize += delegate { dice.Location = new Point((falla.Width - dice.Width) / 2, falla.Height / 2 - 110); b.Location = new Point((falla.Width - b.Width) / 2, falla.Height / 2 + 16); };
-      Load += delegate { Abrir(); }; FormClosing += delegate { reloj.Stop(); Guardar(); }; reloj.Tick += delegate { Mirar(); };
+      espera.Di("Quinteto", "Abriendo…", true, null); espera.Boton.Click += delegate { if (alTocar != null) alTocar(); }; Controls.Add(espera); espera.BringToFront();
+      var menu = new ContextMenuStrip(); menu.Items.Add("Abrir Quinteto", null, delegate { Mostrarse(); }); menu.Items.Add("Salir", null, delegate { salir = true; Close(); });
+      junto.Icon = Icon; junto.Text = "Quinteto"; junto.ContextMenuStrip = menu; junto.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Mostrarse(); }; junto.Visible = aj.ConLol;
+      Load += delegate { Abrir(); }; reloj.Tick += delegate { Mirar(); }; cuenta.Tick += delegate { Contar(); };
+      FormClosing += (s, e) => {
+        Guardar(); if (aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; escondida = true; habia = lol.Abierto; Hide(); if (!aviseJunto) { aviseJunto = true; junto.ShowBalloonTip(5000, "Quinteto sigue abierta", "Vuelve sola cuando abran LoL. Para cerrarla del todo, usen el ícono junto al reloj.", ToolTipIcon.None); } return; }
+        reloj.Stop(); cuenta.Stop(); junto.Visible = false;
+      };
+      if (escondida) { var h = Handle; reloj.Start(); }
     }
+    // si Windows la abrió al iniciar, espera sin mostrarse hasta que abran LoL
+    protected override void SetVisibleCore(bool v) { base.SetVisibleCore(v && !escondida); }
+    protected override bool ShowWithoutActivation { get { return callada; } }
+    void Mostrarse() { escondida = false; Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); Nativo.SetForegroundWindow(Handle); }
+    void SinQuitarTeclado() { escondida = false; callada = true; Show(); callada = false; }
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); int si = 1; try { Nativo.DwmSetWindowAttribute(Handle, 20, ref si, 4); int c = 0x1b0a06; Nativo.DwmSetWindowAttribute(Handle, 35, ref c, 4); } catch { } }
     protected override void WndProc(ref Message m) {
-      if (m.Msg == (int)Programa.Mostrar && m.Msg != 0) { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Show(); Activate(); Nativo.SetForegroundWindow(Handle); }
+      if (m.Msg == (int)Programa.Mostrar && m.Msg != 0) { Mostrarse(); }
       base.WndProc(ref m);
     }
-    void Mal(string t) { dice.Text = t; web.Visible = false; falla.Visible = true; falla.BringToFront(); }
+    /* avisos: con reintento solo, o con un botón que hace algo distinto */
+    void Mal(string t, string x, bool reintenta, string boton, Action hace) {
+      lista = false; faltan = reintenta ? 10 : 0; malT = t; malX = x; malB = boton; alTocar = hace; espera.Visible = true; espera.BringToFront(); Pinta(); if (reintenta) cuenta.Start(); else cuenta.Stop();
+    }
+    string malT, malX, malB;
+    void Pinta() { espera.Di(malT, malX + (faltan > 0 ? "\nSe vuelve a intentar en " + faltan + " s." : ""), false, malB); }
+    void Otra() { cuenta.Stop(); faltan = 0; tardo = 0; alTocar = null; espera.Di("Quinteto", "Conectando…", true, null); if (web.CoreWebView2 != null) { web.CoreWebView2.Navigate(Inicio()); cuenta.Start(); } else Abrir(); }
+    void Contar() {
+      if (faltan > 0) { if (--faltan == 0) Otra(); else Pinta(); return; }
+      if (lista) { cuenta.Stop(); return; } if (++tardo == 8) espera.Di("Quinteto", "Está tardando más de lo normal. Revisen que tengan internet.", true, null);
+    }
+    string Inicio() { return pagina + "?app=3#" + (lol.Abierto ? "vivo" : ""); }
 
     /* tamaño y lugar de la ventana de una vez a otra */
     string Nota { get { return Path.Combine(perfil, "ventana.txt"); } }
@@ -110,17 +180,18 @@ namespace CentroDeFlex {
         var o = new CoreWebView2EnvironmentOptions(Programa.Prueba("FLEX_ARGS"), "es");
         var amb = await CoreWebView2Environment.CreateAsync(null, perfil, o);
         await web.EnsureCoreWebView2Async(amb);
-      } catch (WebView2RuntimeNotFoundException) { Mal("Falta un componente de Windows: «Microsoft Edge WebView2».\nInstálenlo desde la página de Microsoft y abran la app otra vez."); return; }
-      catch (Exception x) { Mal("La app no pudo abrir su ventana.\n" + x.Message); return; }
+      } catch (WebView2RuntimeNotFoundException) { Mal("Falta un componente de Windows", "Se llama «Microsoft Edge WebView2» y es gratis. Instálenlo desde la página de Microsoft y abran Quinteto otra vez.", false, "Ir a la página de Microsoft", () => Fuera("https://developer.microsoft.com/microsoft-edge/webview2/")); return; }
+      catch (Exception x) { Mal("No se pudo abrir la ventana", x.Message, false, "Reintentar", Otra); return; }
       var c = web.CoreWebView2; var a = c.Settings;
       a.AreDevToolsEnabled = false; a.IsStatusBarEnabled = false; a.AreBrowserAcceleratorKeysEnabled = true; a.IsPasswordAutosaveEnabled = false; a.IsGeneralAutofillEnabled = false;
       c.WebMessageReceived += Mensaje;
       // la app solo muestra su página: cualquier otro enlace se abre en el navegador de siempre
       c.NavigationStarting += (s, e) => { if (!Propia(e.Uri)) { e.Cancel = true; Fuera(e.Uri); } };
       c.NewWindowRequested += (s, e) => { e.Handled = true; if (Propia(e.Uri)) c.Navigate(e.Uri); else Fuera(e.Uri); };
-      c.NavigationCompleted += (s, e) => { if (!e.IsSuccess && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) Mal("No se pudo cargar Quinteto.\nRevisen su internet y toquen «Reintentar»."); };
-      c.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Mal("La ventana se cerró por dentro. Cierren la app y ábranla otra vez."); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
-      c.Navigate(pagina + "?app=2#" + (lol.Abierto ? "vivo" : "inicio")); reloj.Start();
+      c.NavigationCompleted += (s, e) => { if (e.IsSuccess) { lista = true; cuenta.Stop(); web.ZoomFactor = aj.Zoom / 100.0; espera.Visible = false; } else if (e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) Mal("Sin conexión", "No se pudo cargar Quinteto. Revisen su internet.", true, "Reintentar ahora", Otra); };
+      web.ZoomFactorChanged += delegate { int z = Ajustes.Medida((int)Math.Round(web.ZoomFactor * 100)); if (lista && z != aj.Zoom) { aj.Zoom = z; aj.Guardar(); } };
+      c.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Mal("La ventana dejó de responder", "Cierren Quinteto y ábranla otra vez.", false, "Cerrar", () => { salir = true; Close(); }); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
+      c.Navigate(Inicio()); reloj.Start(); cuenta.Start();
     }
     bool Propia(string u) { Uri x; return Uri.TryCreate(u, UriKind.Absolute, out x) && x.Scheme == origen.Scheme && x.Authority == origen.Authority && x.AbsolutePath.StartsWith(origen.AbsolutePath, StringComparison.Ordinal); }
     static void Fuera(string u) { Uri x; if (Uri.TryCreate(u, UriKind.Absolute, out x) && (x.Scheme == "https" || x.Scheme == "http")) try { System.Diagnostics.Process.Start(x.AbsoluteUri); } catch { } }
@@ -136,14 +207,25 @@ namespace CentroDeFlex {
         else if ((op as string) == "poner") r = await Task.Run(() => lol.Poner(d as Mapa));
         else if ((op as string) == "paginas") r = await Task.Run(() => lol.Paginas());
         else if ((op as string) == "quien") r = await Task.Run(() => lol.Quien());
-        else if ((op as string) == "ajustes") { var aj = d as Mapa; object fr; frente = aj != null && aj.TryGetValue("frente", out fr) && fr as bool? == true; r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
+        else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
         else if ((op as string) == "parpadea") { Parpadear(); r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
         else return;
       } catch { r = new Mapa { { "v", 1 }, { "estado", "error" } }; }
       try { if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(new Mapa { { "id", id }, { "r", r } })); } catch { }
     }
+    /* solo cambia lo que viene en el pedido y contesta cómo quedó todo */
+    Mapa Cambiar(Mapa d) {
+      object v; d = d ?? new Mapa(); bool bien = true;
+      if (d.TryGetValue("frente", out v)) frente = v as bool? == true;
+      if (d.TryGetValue("encima", out v)) TopMost = aj.Encima = v as bool? == true;
+      if (d.TryGetValue("conLol", out v)) { bool si = v as bool? == true; bien = Ajustes.ConWindows(si); if (bien) junto.Visible = aj.ConLol = si; }
+      if (d.TryGetValue("zoom", out v)) { try { aj.Zoom = Ajustes.Medida(Convert.ToInt32(v)); web.ZoomFactor = aj.Zoom / 100.0; } catch { } }
+      if (d.Keys.Any(k => k != "frente")) aj.Guardar();
+      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "version", "3.0" } };
+    }
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {
+      if (escondida) { bool hay = lol.Abierto; if (hay && !habia) { habia = hay; SinQuitarTeclado(); } else habia = hay; }
       if (mirando || IsDisposed || web.CoreWebView2 == null) return; mirando = true;
       try {
         var r = await Task.Run(() => lol.Draft()); if (IsDisposed) return; Avisar(r);
@@ -153,7 +235,7 @@ namespace CentroDeFlex {
     void Parpadear() { if (ActiveForm == this) return; var a = new Nativo.Aviso { v = Handle, f = 2 | 12, n = 6 }; a.t = (uint)Marshal.SizeOf(a); Nativo.FlashWindowEx(ref a); }
     // queda encima de las demás ventanas sin quitarle el teclado a la que estén usando
     void AlFrente() {
-      if (ActiveForm == this) return; if (WindowState == FormWindowState.Minimized) Nativo.ShowWindow(Handle, 4);
+      if (ActiveForm == this) return; if (escondida) SinQuitarTeclado(); if (WindowState == FormWindowState.Minimized) Nativo.ShowWindow(Handle, 4); if (TopMost) return;
       Nativo.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 1 | 2 | 16 | 64); Nativo.SetWindowPos(Handle, (IntPtr)(-2), 0, 0, 0, 0, 1 | 2 | 16 | 64);
     }
     // al empezar una selección viene al frente (en ARAM y si lo apagaron, no) y parpadea en la barra de tareas

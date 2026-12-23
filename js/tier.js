@@ -1,0 +1,50 @@
+// Tier list en vivo de OP.GG por cola, rango y servidor, y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
+import {ALL} from './campeones.js?v=20261223o';
+import {NUM} from './lol.js?v=20261223o';
+const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
+const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
+/* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */
+const parche = v => { const [a, b] = String(v || '').split('.'); return a ? (+a + 10) + '.' + b : ''; };
+/* cada fila: campeón, tier, puesto, cambio de puesto desde el parche anterior, victorias, uso, baneo, partidas y quién le gana */
+export function tabla(j) {
+  const L = [[], [], [], [], []];
+  for (const x of j.data || []) {
+    const c = nom(x.id); if (!c) continue;
+    for (const p of x.positions || []) {
+      const r = POS.indexOf(p.name), s = p.stats, d = s?.tier_data; if (r < 0 || !s?.play || !d?.rank) continue;
+      L[r].push({c, t: LETRA[Math.max(0, Math.min(5, d.tier ?? 5))], k: d.rank, d: d.rank_prev_patch ? d.rank_prev_patch - d.rank : 0, w: s.win_rate * 100, p: s.pick_rate * 100, b: s.ban_rate * 100, n: s.play,
+        q: (p.counters || []).filter(y => y.play && y.win / y.play < .5).map(y => nom(y.champion_id)).filter(Boolean).map(slug)});
+    }
+  }
+  L.forEach(l => l.sort((a, b) => a.k - b.k));
+  return {p: parche(j.meta?.version), at: Date.parse(j.meta?.analyzed_at) || Date.now(), n: Math.round(L.flat().reduce((a, x) => a + x.n, 0) / 10), L};
+}
+/* cuánto puede moverse un porcentaje por la suerte, con 95% de confianza */
+export const margen = (w, n) => 1.96 * Math.sqrt(Math.max(1, w * (100 - w)) / Math.max(1, n));
+/* para equipos de cinco mandan los números de Flex; donde hay pocas partidas se usan los de SoloQ */
+export const POCAS = 600;
+export function mezcla(flex, solo) {
+  if (!flex || !solo) return flex || solo || null;
+  return {...flex, L: flex.L.map((l, r) => { const si = l.filter(x => x.n >= POCAS), ya = new Set(si.map(x => x.c)); return [...si, ...solo.L[r].filter(x => !ya.has(x.c)).map(x => ({...x, sq: 1}))]; })};
+}
+const hecho = {}, viaje = {}, HORAS = 6 * 36e5, llave = id => 'quinteto-tier/' + id;
+const guardado = id => { try { const x = JSON.parse(localStorage.getItem(llave(id))); return x?.v?.L?.length === 5 ? x : null; } catch { return null; } };
+async function bajar(cola, k, reg) {
+  for (let n = 0; ; n++) try {
+    const r = await fetch(`${API}${reg}/champions/${cola}?tier=${k}`, {signal: AbortSignal.timeout(12000), referrerPolicy: 'no-referrer', credentials: 'omit'}); if (!r.ok) throw Error(r.status);
+    const v = tabla(await r.json()); if (v.L.some(l => l.length < 5)) throw Error('incompleto'); return v;
+  } catch (e) { if (n) throw e; }
+}
+function leer(cola, k, reg) { const id = [reg, cola, k].join('/'); return viaje[id] ||= bajar(cola, k, reg).then(v => hecho[id] = v).finally(() => { viaje[id] = null; }); }
+/* undefined: en camino («al» avisa cuando llega); false: no se pudo, y a los 30 segundos se puede volver a pedir */
+export function tier(cola, k, reg, al) {
+  const id = [reg, cola, k].join('/'); if (id in hecho) return hecho[id];
+  leer(cola, k, reg).catch(() => { hecho[id] = false; setTimeout(() => delete hecho[id], 3e4); }).then(al); return undefined;
+}
+/* lo que usan los equipos: Esmeralda o más, todo el mundo. Se guarda seis horas para que la página abra con los números ya puestos */
+export async function deEquipo() {
+  const uno = async cola => { const id = 'global/' + cola + '/emerald_plus', g = guardado(id); if (g && Date.now() - g.t < HORAS) return hecho[id] = g.v;
+    try { const v = await leer(cola, 'emerald_plus', 'global'); try { localStorage.setItem(llave(id), JSON.stringify({t: Date.now(), v})); } catch {} return v; } catch (e) { if (g) return g.v; throw e; } };
+  const [flex, solo] = await Promise.all([uno('flex').catch(() => null), uno('ranked').catch(() => null)]);
+  if (!flex && !solo) throw Error('tier'); return {solo: solo || flex, mix: mezcla(flex, solo), sinFlex: !flex};
+}

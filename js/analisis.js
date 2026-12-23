@@ -134,7 +134,7 @@ export const estilos=c=>Object.keys(ESTILO).filter(k=>ESTILO[k].c.includes(c));
 const EN={T:[0,1,2,4],L:[0,1],D:[0,1,2],A:[0,1,2],R:[2,4],C:[0,1,2,4],P:[2,3,4],H:[3],U:[3],M:[1,3],S:[4],I:[4]};// líneas donde cuenta cada estilo
 export const PTS={'S+':1,S:.75,A:.45,B:.1,C:-.4,D:-.8},adj=(w,l)=>(w+5)/(w+l+10);
 /* tier.actual.r[línea] = "campeón/tier/victorias/uso/baneo/partidas/counter+counter|…" */
-export const lineas=t=>(t?.r||[]).map(r=>L(r).map(x=>{const[c,k,w,p,b,n,q]=x.split('/');return{c,t:k,w:+w,p:+p,b:+b,n:+n,q:(q||'').split('+').filter(Boolean)}}));
+export const lineas=t=>t?.L||(t?.r||[]).map(r=>L(r).map(x=>{const[c,k,w,p,b,n,q]=x.split('/');return{c,t:k,w:+w,p:+p,b:+b,n:+n,q:(q||'').split('+').filter(Boolean)}}));
 /* juega = [{c,w,l}] campeones que usa en esa línea; fila = tier list de la línea; lista = su lista de Flex; muere = muertes por partida */
 export function sugerir({juega,fila,lista,muere,r:linea}){
  const est=c=>estilos(c).filter(k=>EN[k].includes(linea));
