@@ -1,16 +1,16 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261223s';
-import {dia,pieDia} from './portada.js?v=20261223s';
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223s';
-import {abrir,aDetalle} from './partidas.js?v=20261223s';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223s';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223s';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223s';
-import {plDe} from './pl.js?v=20261223s';
-import {listo,cargar} from './builds.js?v=20261223s';
-import {contraRango} from './comparar.js?v=20261223s';
-import {SERVIDOR} from './config.js?v=20261223s';
+import {deEquipo,tier} from './tier.js?v=20261223t';
+import {dia,pieDia} from './portada.js?v=20261223t';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223t';
+import {abrir,aDetalle} from './partidas.js?v=20261223t';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223t';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223t';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223t';
+import {plDe} from './pl.js?v=20261223t';
+import {listo,cargar} from './builds.js?v=20261223t';
+import {contraRango} from './comparar.js?v=20261223t';
+import {SERVIDOR} from './config.js?v=20261223t';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -65,13 +65,15 @@ const lado=(x,e)=>{const b=e===x.nos?x.base:5-x.base;return e.p.map((z,i)=>({z,n
 function tabla(x,reg,noms){const mx=Math.max(1,...[...x.nos.p,...x.riv.p].map(z=>z.dm)),t=(e,n)=>'<table class="gt5"><caption><b class="'+(e.w?'up':'dn')+'">'+n+': '+(e.w?'victoria':'derrota')+'</b> '+e.k+' bajas, '+mil(e.oro)+' de oro, '+cu(e.t,'torre','torres')+', '+cu(e.d,'dragón','dragones')+', '+cu(e.b,'barón','barones')+'</caption><thead><tr><th>Jugador</th><th>KDA</th><th>Daño</th><th>CS</th><th>Oro</th><th>Visión</th><th>Nota</th><th>Objetos</th></tr></thead><tbody>'+lado(x,e).map(({z,n})=>'<tr'+(z.p?' class="mio"':'')+'><td>'+pic(z.c,34)+'<span><b>'+nomL(reg,n,z.c)+'</b><small>'+esc(z.c)+(z.r>=0?', '+R[z.r]:'')+'</small></span></td><td data-l="KDA">'+z.k+'/'+z.d+'/'+z.a+'</td><td data-l="Daño"><span>'+mil(z.dm)+'<i><i style="width:'+z.dm/mx*100+'%"></i></i></span></td><td data-l="CS">'+z.cs+'</td><td data-l="Oro">'+mil(z.g)+'</td><td data-l="Visión">'+z.wa+'</td><td data-l="Nota">'+(z.s?de(z.s):'Sin nota')+'</td><td data-l="Objetos">'+itI(z.it,26)+'</td></tr>').join('')+'</tbody></table>';return'<div class="gd">'+t(x.nos,noms?'Ustedes':'Su equipo')+t(x.riv,'Rival')+'</div>'}
 const marcador=(x,w,pl)=>{const v=!x.r&&x.d>=300;return'<span class="gr"><small>'+(COLAS[x.q]||'Otro modo')+', '+hace(x.id)+'</small>'+pl+'<b>'+(v?w?'Victoria':'Derrota':'Remake')+'</b><small>'+dur(x.d)+' min</small></span>'};
 /* o: {y: a quién se mira, pl: PL ya pintados, reg, ab, ins: destacados, tabla: detalle, k: atributo del botón} */
+/* la página principal corrige la nota de las partidas que ya tienen la de OP.GG y dice cuáles tienen review */
+let notaU=x=>x,revU=()=>'';export const ponNotas=(f,g)=>{notaU=f;revU=g};
 export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=300,id=String(x.id),k=o.k||'ab',ab=o.ab;
  return'<article class="pa '+(v?x.nos.w?'w':'l':'')+'"><div class="pa1">'+marcador(x,x.nos.w,o.pl)
  +'<div class="pc1"><span class="niv">'+pic(y.c,58)+'<i>'+y.nv+'</i></span>'+(n[2]?'<span class="hr">'+hzI(n[2],27)+rnI(n[4],27)+hzI(n[3],27)+rnI(n[5],27)+'</span>':'')+'<span><b>'+esc(y.c)+'</b><small>'+(y.r>=0?R[y.r]:COLAS[x.q]||'')+'</small></span></div>'
- +'<div class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kda(y)+(y.s?', nota '+de(y.s):'')+'</small></div><div class="gs"><small>'+y.cs+' CS, '+de(y.cm)+'/min<br>'+mil(y.dm)+' de daño<br>'+cu(y.wa,'centinela','centinelas')+'</small></div>'+itI(y.it,30)
+ +'<div class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kda(y)+(y.s||x.un?', nota '+de(y.s):'')+'</small></div><div class="gs"><small>'+y.cs+' CS, '+de(y.cm)+'/min<br>'+mil(y.dm)+' de daño<br>'+cu(y.wa,'centinela','centinelas')+'</small></div>'+(o.rev||'')+itI(y.it,30)
  +'<div class="quien">'+[x.nos,x.riv].map(e=>'<ul>'+lado(x,e).map(o2=>'<li'+(o2.z===y?' class="mio"':'')+'>'+pic(o2.z.c,18)+nomL(o.reg,o2.n,o2.z.c)+'</li>').join('')+'</ul>').join('')+'</div>'
  +'<button type="button" class="mas" id="'+k+'-'+id+'" data-'+k+'="'+id+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Cerrar':'Ver')+' la partida completa"><i aria-hidden="true"></i></button></div>'+(l=>l.length?'<p class="ins">'+l.map(([c,t])=>'<span class="'+c+'">'+t+'</span>').join('')+'</p>':'')(insignias(x,y,n))+(ab?o.tabla():'')+'</article>'}
-const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(F.pl,x),reg:F.reg,ab,tabla:()=>tabla(x,F.reg)});
+const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(F.pl,x),reg:F.reg,ab,rev:revU(x),tabla:()=>tabla(x,F.reg)});
 export{marcador,nomL,itI,te,color,gema,kda,hace,dur};
 /* línea con los PL guardados: empieza el día en que se abrió el perfil por primera vez */
 function curva(hl){const q=['SOLORANKED','FLEXRANKED','RANKED'].map(k=>hl.filter(h=>h[1]===k)).sort((a,b)=>b.length-a.length)[0];if(q.length<2)return'<p class="note">'+(q.length?'El historial de PL empieza a guardarse hoy. La línea sale cuando juegue otra clasificatoria.':'Todavía no tiene clasificatorias esta temporada.')+'</p>';
@@ -87,7 +89,7 @@ function rangoH(X,mia){const q=contraRango(X,'Y');if(!q.l.length)return'';const 
  return'<details class="card crg" id="crg"'+((crgA??innerWidth>=760)?' open':'')+'><summary><h2>'+(mia?'Tus números y los de tu rango':'Sus números y los de su rango')+'</h2><span>'+(m===q.l.length?'Por encima en todo.':'Por encima en '+m+' de '+q.l.length+'.')+(w.mejor<0?' Lo que más conviene mejorar: <b>'+w.n[0].toLowerCase()+w.n.slice(1)+'</b>.':'')+'</span></summary><ul><li class="hd" aria-hidden="true"><span></span><b>'+(mia?'Tú':'Jugador')+'</b><i></i><span>Su rango</span></li>'.replace('Su rango',mia?'Tu rango':'Su rango')+q.l.map(x=>'<li><span>'+x.n+'</span><b class="'+(x.mejor>0?'up':x.mejor<0?'dn':'')+'">'+f(x.a,x)+'</b><i title="'+(Math.abs(x.dif)<1?'Igual':de(Math.abs(x.dif),0)+'% '+(x.dif>0?'más':'menos'))+'"><i class="'+(x.v>=0?'w':'l')+'" style="'+(x.v>=0?'left':'right')+':50%;width:'+Math.min(50,Math.abs(x.v))+'%"></i></i><span>'+f(x.b,x)+'</span></li>').join('')+'</ul><p class="note">Promedio de los '+q.n+' rivales de '+(mia?'tu':'su')+' misma línea en estas clasificatorias, que Riot empareja por nivel.</p></details>'}
 let crgA=null;document.addEventListener('toggle',e=>{if(e.target.id==='crg')crgA=e.target.open},true);
 const PF={};let F0=null,cant=20,cola='todas',abN=new Set(),pfT=0,todosC=false;
-function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;const F=S.j,X=S.X,v=X.filter(cabe),w=v.filter(x=>x.nos.w).length,mia=S.mia;
+export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;S.X.forEach(notaU);const F=S.j,X=S.X,v=X.filter(cabe),w=v.filter(x=>x.nos.w).length,mia=S.mia;
  const T=v.map(x=>x.nos.p.find(z=>z.p==='Y')),s=k=>T.reduce((a,y)=>a+y[k],0),C={},J={};
  v.forEach((x,i)=>{const y=T[i],c=C[y.c]??={c:y.c,w:0,l:0,k:0,d:0,a:0,r:[0,0,0,0,0]};if(y.r>=0)c.r[y.r]++;c[x.nos.w?'w':'l']++;c.k+=y.k;c.d+=y.d;c.a+=y.a;for(const{z,n}of lado(x,x.nos))if(z!==y&&n[0]&&n[1]){const j=J[n[0]+'#'+n[1]]??={n,w:0,l:0};j[x.nos.w?'w':'l']++}});
  const cs=Object.values(C).sort((a,b)=>b.w+b.l-a.w-a.l||b.w-a.w),js=Object.values(J).filter(j=>j.w+j.l>1).sort((a,b)=>b.w+b.l-a.w-a.l).slice(0,6);
