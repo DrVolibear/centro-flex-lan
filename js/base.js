@@ -1,5 +1,5 @@
 // Base de datos compartida (Firebase Firestore). Todos leen; para guardar hace falta el código del equipo.
-import {firebaseConfig, emulador} from './config.js?v=20261222d';
+import {firebaseConfig, emulador} from './config.js?v=20261222e';
 const CDN = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const COLECCIONES = ['comps', 'pools', 'config'];
 
@@ -24,9 +24,12 @@ export async function conectar(alCambiar, alError) {
     // el código se comprueba en las reglas de la base, no en esta página
     async entrar(codigo, jugador) {
       const {user} = auth.currentUser ? {user: auth.currentUser} : await U.signInAnonymously(auth);
-      await F.setDoc(F.doc(db, 'miembros', user.uid), {codigo, jugador});
+      const ref = F.doc(db, 'miembros', user.uid);
+      if (!codigo) codigo = (await F.getDoc(ref)).data()?.codigo || ''; // ya es del equipo: solo cambia de jugador
+      await F.setDoc(ref, {codigo, jugador});
       base.jugador = jugador;
     },
+    async salir() { await U.signOut(auth); base.jugador = null; },
     // 'ok' al confirmar el servidor; 'espera' si no hay internet y queda pendiente
     async guardar(col, id, datos) {
       const ref = F.doc(db, col, id), envio = datos ? F.setDoc(ref, datos) : F.deleteDoc(ref);

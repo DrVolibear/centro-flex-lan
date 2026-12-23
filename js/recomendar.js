@@ -70,9 +70,9 @@ export function puntuar(x) {
   return {c, v: Math.max(1, Math.min(99, Math.round(v))), bruto: v, pro: t.filter(b => b.v >= 1).sort((a, b) => b.v - a.v).map(b => b.t), con: t.filter(b => b.v <= -1).sort((a, b) => a.v - b.v).map(b => b.t)};
 }
 /* reparte a los rivales en su línea más probable; los que ya estaban puestos pesan para quedarse */
-export function repartir(en, nuevo, share) {
+export function repartir(en, nuevo, share, fijos = []) {
   const E = en.map((c, r) => ({c, r})).filter(x => x.c); E.push({c: nuevo, r: -1});
   let best = null; const go = (i, used, v, a) => { if (i === E.length) { if (!best || v > best.v) best = {v, a}; return; }
-    for (let r = 0; r < 5; r++) if (!used.includes(r)) go(i + 1, [...used, r], v + Math.log(share(E[i].c, r) + .01) + (E[i].r === r ? .9 : 0), [...a, r]); };
+    for (let r = 0; r < 5; r++) if (!used.includes(r) && !(E[i].r >= 0 && E[i].r !== r && fijos.includes(E[i].c))) go(i + 1, [...used, r], v + Math.log(share(E[i].c, r) + .01) + (E[i].r === r ? .9 : 0), [...a, r]); };
   go(0, [], 0, []); const out = ['', '', '', '', '']; best.a.forEach((r, i) => out[r] = E[i].c); return out;
 }

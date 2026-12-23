@@ -1,0 +1,34 @@
+// Conexión con el cliente de LoL a través del programa «Conectar LoL», que corre en la misma PC. Solo lectura.
+const DIR = 'http://localhost:21337/draft';
+// número de cada campeón en el cliente, en el mismo orden que ALL
+export const NUM = [266,103,84,166,12,799,32,34,1,523,22,136,893,268,432,200,53,63,201,233,51,164,69,31,42,122,131,36,119,245,60,28,81,9,114,105,3,41,86,150,79,104,887,120,74,910,420,39,427,40,59,24,126,202,222,897,145,429,43,30,38,55,10,141,85,121,203,240,96,7,64,89,876,127,805,236,117,99,54,90,57,11,800,902,21,82,25,950,267,75,111,518,76,895,56,20,2,61,516,80,78,555,246,133,497,33,421,526,888,58,107,92,68,13,360,113,235,147,875,35,98,102,27,14,15,72,901,37,16,50,517,134,223,163,91,44,17,412,18,48,23,4,29,77,6,110,67,45,161,711,254,234,112,8,106,19,62,498,101,5,157,777,83,804,350,904,154,238,221,115,26,142,143];
+const POS = {top: 0, jungle: 1, middle: 2, bottom: 3, utility: 4};
+export const linea = p => POS[p] ?? -1;
+
+export async function pedir(espera) {
+  const r = await fetch(DIR, {cache: 'no-store', signal: AbortSignal.timeout(espera)});
+  if (!r.ok) throw Error(r.status);
+  const j = await r.json();
+  if (j?.v !== 1) throw Error('formato');
+  return j;
+}
+/* pasa al draft solo lo que cambió en el cliente desde la última lectura; lo que ustedes movieron a mano se respeta */
+export function aplicar(s, j, nombre, repartir) {
+  const u = s.lolu || {nos: ['', '', '', '', ''], riv: [], bans: []}, nos = ['', '', '', '', ''], sin = [], fuera = c => { s.pick = s.pick.map(x => x === c ? '' : x); };
+  for (const x of j.nos || []) { const c = x.listo && nombre(x.c), r = linea(x.r); if (c) r >= 0 && !nos[r] ? nos[r] = c : sin.push(c); }
+  for (const c of sin) if (!nos.includes(c) && nos.includes('')) nos.splice(0, 5, ...repartir(nos, c));
+  const riv = [...new Set((j.riv || []).map(x => nombre(x.c)).filter(Boolean))].slice(0, 5), bans = (j.bans || []).map(nombre).filter(Boolean), nuevo = [];
+  for (const c of bans) if (!u.bans.includes(c)) { if (!s.out.includes(c)) s.out.push(c); fuera(c); nuevo.push(['ban', c]); }
+  if (riv.join() !== u.riv.join()) {
+    s.en = s.en.map(c => riv.includes(c) ? c : '');
+    for (const c of riv) if (!s.en.includes(c)) {
+      const r = linea((j.riv.find(x => nombre(x.c) === c) || {}).r);
+      if (r >= 0 && !s.en[r]) s.en[r] = c; else s.en = repartir(s.en, c);
+      if (!nos.includes(c)) fuera(c);
+      s.out = s.out.filter(x => x !== c); nuevo.push(['riv', c]);
+    }
+  }
+  nos.forEach((c, r) => { if (c === u.nos[r]) return; if (c) { fuera(c); s.pick[r] = c; nuevo.push(['nos', c, r]); } else if (s.pick[r] === u.nos[r]) s.pick[r] = ''; });
+  s.lolu = {nos, riv, bans};
+  return nuevo;
+}

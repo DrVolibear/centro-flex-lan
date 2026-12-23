@@ -1,0 +1,63 @@
+// Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
+let datos = null, viaje = null;
+export const listo = () => datos;
+export function cargar() {
+  return viaje ||= fetch('datos/builds.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => datos = j).catch(e => { viaje = null; throw e; });
+}
+export const RANGO = {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', all: 'todos los rangos'};
+// objetos que no se pueden tener juntos o que cumplen lo mismo
+const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
+const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));
+const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l.at(-1) : l[0] || '';
+const AGUANTA = [3157, 3026, 6673, 3053, 3156, 3110, 3143];
+
+/* compra final: los tres principales y, para el resto, lo que más gana con el campeón más lo que pide el rival */
+export function armar(set, otro, p) {
+  const B = datos, tag = (i, t) => !!B.obj[i]?.[2].includes(t), por = {}, nuc = set.co?.[0] || [], pronto = nuc.filter(i => (B.obj[i]?.[1] || 0) < 1500).map(i => [i, '']), ruta = nuc.filter(i => (B.obj[i]?.[1] || 0) >= 1500), botas = set.bo?.[0]?.[0] || 0;
+  const cu = p.cura.length > 1, fr = p.frente.length > 1, sal = p.salto.length > 1, fis = p.casiFis || p.fis.length >= 3, mag = p.casiMag || p.mag.length >= 3;
+  const pide = i => {
+    if (cu && tag(i, 'g')) return [.55, 'Corta las curaciones de ' + y(p.cura)];
+    if (fis && fis !== mag && tag(i, 'a')) return [.4, 'Da armadura: el rival pega sobre todo físico'];
+    if (mag && fis !== mag && tag(i, 'm')) return [.4, 'Da resistencia mágica: el rival pega sobre todo mágico'];
+    if (fr && tag(i, 'p')) return [.35, 'Atraviesa las defensas de ' + y(p.frente.slice(0, 2))];
+    // Fauces solo sirve contra daño mágico; Corazón de Hielo y Randuin, contra físico
+    const q = p.salto.filter(c => i === 3156 ? p.mag.includes(c) : i === 3110 || i === 3143 ? p.fis.includes(c) : true);
+    if (sal && q.length > 1 && AGUANTA.includes(i)) return [.35, 'Ayuda a aguantar a ' + y(q.slice(0, 2))];
+    // defensa del tipo que el rival casi no hace: que no desplace a algo útil
+    if (p.casiFis && (tag(i, 'm') && !tag(i, 'a') || i === 3156) || p.casiMag && tag(i, 'a') && !tag(i, 'm')) return [-.4, ''];
+    return [0, ''];
+  };
+  const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500) continue; const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
+  const pasos = [set.i4, set.i5, set.i6], extra = otro ? [otro.i4, otro.i5, otro.i6] : [];
+  const lista = [];
+  pasos.forEach((l, n) => {
+    if (ruta.length > 5) return;
+    for (const k in op) delete op[k];
+    suma(l, 1); suma(extra[n], .5); if (n) suma(pasos[n - 1], .5);
+    const v = Object.entries(op).map(([i, o]) => { i = +i; const [b, t] = pide(i); return {i, t, v: Math.max(o.a ?? -9, o.b ?? -9) + b}; }).filter(o => !choca(o.i, ruta)).sort((a, b) => b.v - a.v);
+    if (!v.length) return; ruta.push(v[0].i); if (v[0].t) por[v[0].i] = v[0].t; lista.push(v.slice(1, 3).map(o => o.i));
+  });
+  // si se curan mucho y nada de la build lo corta, entra uno acorde a lo que ya compra
+  if (cu && !ruta.some(i => tag(i, 'g'))) {
+    const n = t => ruta.filter(i => tag(i, t)).length, clase = n('h') > n('f') ? 'h' : n('c') > 1 ? 'c' : n('f') ? 'f' : 'a';
+    const g = Object.keys(B.obj).map(Number).filter(i => B.obj[i][1] > 1500 && tag(i, 'g') && tag(i, clase) && (clase !== 'f' || !tag(i, 'c')))[0];
+    if (g) { const ya = x => ruta.includes(x); let k = ya(g) ? -1 : ruta.findIndex(x => GRUPOS.some(q => q.includes(g) && q.includes(x))); const cambia = k >= 0; if (!cambia) k = Math.min(3, ruta.length); const v = ruta[k]; delete por[v]; ruta[k] = g; por[g] = 'Corta las curaciones de ' + y(p.cura) + (v ? '. Entra en lugar de ' + B.obj[v][0] : ''); }
+    else { const m = Object.keys(B.obj).map(Number).find(i => B.obj[i][1] <= 1500 && tag(i, 'g') && tag(i, clase === 'c' ? 'f' : clase)); if (m) pronto.push([m, 'Corta las curaciones de ' + y(p.cura) + ' por poco oro']); }
+  }
+  let bota = null;
+  if (botas) { if (fis && !mag && botas !== 3047) bota = [3047, 'El rival pega sobre todo físico']; else if ((mag && !fis || p.inicio.length > 3) && botas !== 3111) bota = [3111, mag && !fis ? 'El rival pega sobre todo mágico' : 'El rival tiene mucho control: ' + y(p.inicio.slice(0, 3))]; }
+  return {ruta, pronto, por, otras: lista, botas, bota};
+}
+/* los 18 niveles: OP.GG da 15; los tres últimos salen de lo que falta subir */
+export function niveles(set) {
+  const a = [...(set.sk?.[0] || '')].filter(k => 'QWER'.includes(k)).slice(0, 18), b = a.includes('R') ? 5 : 6, tope = {Q: b, W: b, E: b, R: b > 5 ? 0 : 3}, // Jayce no sube la R
+    n = k => a.filter(x => x === k).length;
+  if (!a.length) return a;
+  // la evolución de Kha'Zix llega mezclada con los niveles: se rehace con sus tres primeros y su prioridad
+  if ((set.sk[0]).includes('-')) {
+    a.length = 3;
+    while (a.length < 18) { const v = a.length + 1; a.push(v % 5 === 1 ? 'R' : [...set.mx].find(q => n(q) < Math.min(5, Math.ceil(v / 2)))); }
+  }
+  while (a.length < 18) { const k = (a.length >= 15 && n('R') < tope.R ? ['R'] : [...(set.mx || 'QWE')]).find(q => n(q) < tope[q]) || 'QWER'.split('').find(q => n(q) < tope[q]); if (!k) break; a.push(k); }
+  return a;
+}
