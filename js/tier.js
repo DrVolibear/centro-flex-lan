@@ -1,7 +1,7 @@
 // Tier list en vivo de OP.GG por cola, rango y servidor, y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
-import {ALL} from './campeones.js?v=20261223u';
-import {NUM} from './lol.js?v=20261223u';
-import {leerVivo} from './partidas.js?v=20261223u';
+import {ALL} from './campeones.js?v=20261223v';
+import {NUM} from './lol.js?v=20261223v';
+import {leerVivo} from './partidas.js?v=20261223v';
 const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
 const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
 /* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */

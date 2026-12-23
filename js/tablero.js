@@ -1,14 +1,14 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic} from './campeones.js?v=20261223u';
-import {NUM} from './lol.js?v=20261223u';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261223u';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261223u';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261223u';
-import {perfil} from './recomendar.js?v=20261223u';
-import {lineas} from './analisis.js?v=20261223u';
-import {copia} from './tier.js?v=20261223u';
-import {texto} from './partidas.js?v=20261223u';
-import {TG, ordenar, oro, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261223u';
+import {ALL, LI, pic} from './campeones.js?v=20261223v';
+import {NUM} from './lol.js?v=20261223v';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261223v';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261223v';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261223v';
+import {perfil} from './recomendar.js?v=20261223v';
+import {lineas} from './analisis.js?v=20261223v';
+import {copia} from './tier.js?v=20261223v';
+import {texto} from './partidas.js?v=20261223v';
+import {TG, ordenar, oro, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261223v';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 export const PEST = [['j', 'Jugadores', 'Alt + I'], ['b', 'Mi build', 'Alt + O'], ['o', 'Oro y jungla', 'Alt + P']], TECLA = {KeyI: 'j', KeyO: 'b', KeyP: 'o'};

@@ -1,16 +1,16 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261223u';
-import {dia,pieDia} from './portada.js?v=20261223u';
-import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223u';
-import {abrir,aDetalle} from './partidas.js?v=20261223u';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223u';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223u';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223u';
-import {plDe} from './pl.js?v=20261223u';
-import {listo,cargar} from './builds.js?v=20261223u';
-import {contraRango} from './comparar.js?v=20261223u';
-import {SERVIDOR} from './config.js?v=20261223u';
+import {deEquipo,tier} from './tier.js?v=20261223v';
+import {dia,pieDia} from './portada.js?v=20261223v';
+import {ALL,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223v';
+import {abrir,aDetalle} from './partidas.js?v=20261223v';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261223v';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261223v';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261223v';
+import {plDe} from './pl.js?v=20261223v';
+import {listo,cargar} from './builds.js?v=20261223v';
+import {contraRango} from './comparar.js?v=20261223v';
+import {SERVIDOR} from './config.js?v=20261223v';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -70,9 +70,9 @@ let notaU=x=>x,revU=()=>'';export const ponNotas=(f,g)=>{notaU=f;revU=g};
 export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=300,id=String(x.id),k=o.k||'ab',ab=o.ab;
  return'<article class="pa '+(v?x.nos.w?'w':'l':'')+'"><div class="pa1">'+marcador(x,x.nos.w,o.pl)
  +'<div class="pc1"><span class="niv">'+pic(y.c,58)+'<i>'+y.nv+'</i></span>'+(n[2]?'<span class="hr">'+hzI(n[2],27)+rnI(n[4],27)+hzI(n[3],27)+rnI(n[5],27)+'</span>':'')+'<span><b>'+esc(y.c)+'</b><small>'+(y.r>=0?R[y.r]:COLAS[x.q]||'')+'</small></span></div>'
- +'<div class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kda(y)+(y.s||x.un?', nota '+de(y.s):'')+'</small></div><div class="gs"><small>'+y.cs+' CS, '+de(y.cm)+'/min<br>'+mil(y.dm)+' de daño<br>'+cu(y.wa,'centinela','centinelas')+'</small></div>'+(o.rev||'')+itI(y.it,30)
+ +'<div class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kda(y)+(y.s||x.un?', nota '+de(y.s):'')+'</small></div><div class="gs"><small>'+y.cs+' CS, '+de(y.cm)+'/min<br>'+mil(y.dm)+' de daño<br>'+cu(y.wa,'centinela','centinelas')+'</small></div>'+itI(y.it,30)
  +'<div class="quien">'+[x.nos,x.riv].map(e=>'<ul>'+lado(x,e).map(o2=>'<li'+(o2.z===y?' class="mio"':'')+'>'+pic(o2.z.c,18)+nomL(o.reg,o2.n,o2.z.c)+'</li>').join('')+'</ul>').join('')+'</div>'
- +'<button type="button" class="mas" id="'+k+'-'+id+'" data-'+k+'="'+id+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Cerrar':'Ver')+' la partida completa"><i aria-hidden="true"></i></button></div>'+(l=>l.length?'<p class="ins">'+l.map(([c,t])=>'<span class="'+c+'">'+t+'</span>').join('')+'</p>':'')(insignias(x,y,n))+(ab?o.tabla():'')+'</article>'}
+ +'<button type="button" class="mas" id="'+k+'-'+id+'" data-'+k+'="'+id+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Cerrar':'Ver')+' la partida completa"><i aria-hidden="true"></i></button></div>'+(l=>l.length||o.rev?'<div class="paf">'+(l.length?'<p class="ins">'+l.map(([c,t])=>'<span class="'+c+'">'+t+'</span>').join('')+'</p>':'')+(o.rev||'')+'</div>':'')(insignias(x,y,n))+(ab?o.tabla():'')+'</article>'}
 const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(F.pl,x),reg:F.reg,ab,rev:revU(x),tabla:()=>tabla(x,F.reg)});
 export{marcador,nomL,itI,te,color,gema,kda,hace,dur};
 /* línea con los PL guardados: empieza el día en que se abrió el perfil por primera vez */
