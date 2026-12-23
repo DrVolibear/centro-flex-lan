@@ -2,6 +2,7 @@
 // Uso, desde la carpeta del sitio:  node herramientas/leer-builds.mjs
 // Cubre cada campeón en cada línea del tier list guardado en datos/datos.json. Tarda unos minutos.
 import fs from 'node:fs';
+import {catalogo, runasDe, hechizosDe} from '../js/catalogo.js';
 const LIN = ['top', 'jungle', 'mid', 'adc', 'support'], SAL = 'datos/builds.json', DD = 'https://ddragon.leagueoflegends.com/';
 const esp = ms => new Promise(r => setTimeout(r, ms)), I = '{ids[],pick_rate,play,win}';
 const CAMPOS = ['summoner_spells.' + I, 'runes.{primary_page_id,primary_rune_ids[],secondary_page_id,secondary_rune_ids[],stat_mod_ids[],play,win,pick_rate}', 'starter_items.' + I, 'boots.' + I, 'core_items.' + I,
@@ -40,18 +41,6 @@ const corto = (d, k) => ({k, n: d.summary.average_stats.play, w: +(d.summary.ave
 // cuántas partidas hacen falta para fiarse de una build
 const basta = d => d.core_items?.play >= 60 && d.runes?.play >= 100 && d.skills?.order?.length >= 11;
 
-const limpiar = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-/* nombre, oro, marcas y receta de cada objeto de la Grieta que se puede comprar, más los que usen las builds.
-   Marcas: a armadura, m resistencia mágica, g corta curaciones, p penetración, l letalidad, v vida, f daño físico, h poder, c crítico, s velocidad de ataque, b botas */
-export function catalogo(D, usados = new Set()) {
-  const mal = [], obj = {}, corta = i => /Heridas Graves/i.test(limpiar(D[i]?.description || '')) || (D[i]?.from || []).some(corta);
-  for (const [i, x] of Object.entries(D)) if (x.maps?.['11'] && x.gold.purchasable && x.gold.total && +i < 10000 && !x.requiredChampion && !x.requiredAlly) usados.add(+i);
-  for (const i of [...usados]) (D[i]?.from || []).forEach(f => usados.add(+f));
-  for (const i of usados) { const x = D[i]; if (!x) { mal.push('objeto ' + i); continue; } const s = x.stats || {}, t = [], des = limpiar(x.description);
-    if (s.FlatArmorMod) t.push('a'); if (s.FlatSpellBlockMod) t.push('m'); if (corta(i)) t.push('g'); if (/% de Penetración/i.test(des)) t.push('p'); if (/\d de Letalidad/i.test(des)) t.push('l'); if (s.FlatHPPoolMod) t.push('v'); if (s.FlatPhysicalDamageMod) t.push('f'); if (s.FlatMagicDamageMod) t.push('h'); if (s.FlatCritChanceMod) t.push('c'); if (s.PercentAttackSpeedMod) t.push('s'); if (x.tags.includes('Boots')) t.push('b');
-    obj[i] = [x.name, x.gold.total, t.join(''), (x.from || []).map(Number)]; }
-  return {obj, mal};
-}
 // solo rehace el catálogo de objetos de la copia guardada:  node herramientas/leer-builds.mjs --objetos
 async function soloObjetos() {
   const j = JSON.parse(fs.readFileSync(SAL, 'utf8')), D = (await (await fetch(`${DD}cdn/${j.v}/data/es_MX/item.json`)).json()).data, antes = Object.keys(j.obj).length;
@@ -80,11 +69,10 @@ async function todo() {
   // orden de habilidades que falte: el del mismo campeón en otra lectura o línea
   for (const x of b) for (const [c, l] of Object.entries(x)) for (const y of l) if (!y.sk || y.mx.length < 3) { const o = [...l, ...b.flatMap(z => z[c] || [])].find(z => z.sk && z.mx.length > 2); if (o) { y.sk = o.sk; y.mx = o.mx; } }
   const usados = new Set(), todos = b.flatMap(x => Object.values(x)).flat(); todos.forEach(x => [x.st, x.bo, x.co, ...x.i4, ...x.i5, ...x.i6].forEach(y => y?.[0].forEach(i => usados.add(i))));
-  const {obj, mal: sinDatos} = catalogo(items.data, usados), limpio = limpiar; mal.push(...sinDatos);
-  const run = {}; runas.forEach(p => { run[p.id] = [p.name, p.icon]; p.slots.forEach(s => s.runes.forEach(x => run[x.id] = [x.name, x.icon, limpio(x.shortDesc).slice(0, 170)])); });
-  const hz = {}; Object.values(hech.data).forEach(x => hz[x.key] = [x.name, x.image.full]);
-  // hab: Q, W, E y R; pas: pasiva y nombre interno del campeón; arb: las filas de cada árbol de runas
-  const hab = {}, pas = {}, arb = Object.fromEntries(runas.map(p => [p.id, p.slots.map(s => s.runes.map(x => x.id))]));
+  const {obj, mal: sinDatos} = catalogo(items.data, usados); mal.push(...sinDatos);
+  const {run, arb} = runasDe(runas), hz = hechizosDe(hech.data);
+  // hab: Q, W, E y R; pas: pasiva y nombre interno del campeón
+  const hab = {}, pas = {};
   Object.values(ch.data).forEach(x => { const n = C.find(y => y.id === x.id)?.name; if (n) { hab[n] = x.spells.map(y => [y.name, y.image.full]); pas[n] = [x.passive.name, x.passive.image.full, x.id]; } });
   const n = b.reduce((a, x) => a + Object.keys(x).length, 0);
   console.log('builds ' + n + ' de ' + total + ', parche ' + parche + ', Data Dragon ' + v); if (mal.length) console.log('Con problemas: ' + mal.length + '\n' + mal.slice(0, 20).join('\n'));

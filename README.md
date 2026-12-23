@@ -6,7 +6,7 @@ Página de un equipo de Flex de League of Legends: drafts, mejores campeones de 
 - `js/analisis.js`: reglas del review de cada partida y de las sugerencias de campeones.
 - `js/opciones.js`: runas, hechizos, builds y habilidades de cada campeón por rango, cola, servidor y rival. Las lee de OP.GG al momento; `datos/builds.json` es el respaldo y trae los nombres de objetos y runas.
 - `datos/datos.json`: números de OP.GG y tier list de U.GG. Se renueva a diario. Los roles de cada campeón salen de ese tier list (más la lista de OP.GG en `js/app.js`).
-- `datos/partidas.json` y `datos/builds.json`: copia de respaldo. Lo más nuevo está en la rama `datos`, que renueva sola `.github/workflows/datos.yml` (partidas cada 15 minutos, builds cada día).
+- `datos/partidas.json` y `datos/builds.json`: copia de respaldo. Lo más nuevo está en la rama `datos`, que renueva sola `.github/workflows/datos.yml` (partidas cada 15 minutos, builds cada día). Además, la tarea diaria del autor las renueva en `datos/`. Los nombres e íconos los lee la página de Riot cuando sale un parche nuevo (`js/catalogo.js`).
 - `herramientas/`: lectores que se ejecutan en el navegador (`leer-*.js`), receptor local (`recibir.mjs`) y unión de datos (`aplicar.mjs`).
 - `js/config.js`: datos públicos del proyecto de Firebase donde se guardan drafts, listas y baneos.
 

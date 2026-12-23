@@ -1,9 +1,21 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261223a';
+import {leerVivo} from './partidas.js?v=20261223b';
+import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261223b';
 let datos = null, viaje = null;
 export const listo = () => datos;
+const DD = 'https://ddragon.leagueoflegends.com/', riot = async (u, ms) => { const r = await fetch(DD + u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error(r.status); return r.json(); };
+/* si Riot ya sacó un parche más nuevo que el de la copia, los nombres e íconos se leen de Riot; si falla, sirve la copia */
+async function alDia(j, v) {
+  if (!v || v === j.v) return j;
+  try {
+    const [it, ru, he] = await Promise.all(['item', 'runesReforged', 'summoner'].map(x => riot(`cdn/${v}/data/es_MX/${x}.json`, 9000)));
+    const {obj} = catalogo(it.data, new Set()), {run, arb} = runasDe(ru);
+    if (Object.keys(obj).length < 100 || Object.keys(run).length < 40) throw Error('incompleto');
+    return {...j, v, obj: {...j.obj, ...obj}, run: {...j.run, ...run}, arb, hz: {...j.hz, ...hechizosDe(he.data)}};
+  } catch { return j; }
+}
 export function cargar() {
-  return viaje ||= leerVivo('builds.json', j => j?.v && j.b?.length === 5 && Object.keys(j.obj || {}).length > 50).then(j => datos = j).catch(e => { viaje = null; throw e; });
+  return viaje ||= Promise.all([leerVivo('builds.json', j => j?.v && j.b?.length === 5 && Object.keys(j.obj || {}).length > 50), riot('api/versions.json', 3000).then(l => l[0], () => '')]).then(([j, v]) => alDia(j, v)).then(j => datos = j).catch(e => { viaje = null; throw e; });
 }
 // objetos que no se pueden tener juntos o que cumplen lo mismo
 const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
