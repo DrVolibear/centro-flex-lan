@@ -1,5 +1,5 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, marca, marcasDe, pintaEn, TECLA} from './tablero.js?v=20261223v';
+import {crear, marca, marcasDe, pintaEn, TECLA} from './tablero.js?v=20261223w';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), lee = () => { try { return JSON.parse(localStorage.getItem('flex-sobre')) || {}; } catch { return {}; } };
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
 const esperan = new Map(); let turno = 0, S = {pos: {}, chapas: true, ...lee()}, ver = '', tab = false, ajusta = false, mueve = null, z0 = '', m0 = '', K = 1;
