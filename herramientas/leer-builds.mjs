@@ -1,6 +1,6 @@
 // Lee builds de OP.GG (servicio público para asistentes: https://mcp-api.op.gg/mcp) y escribe datos/builds.json.
 // Uso, desde la carpeta del sitio:  node herramientas/leer-builds.mjs
-// Cubre cada campeón en cada línea del tier list guardado en datos/datos.json. Tarda unos minutos.
+// Cubre cada campeón en cada línea del tier list guardado en datos/tier.json (Flex y SoloQ). Tarda unos minutos.
 import fs from 'node:fs';
 import {catalogo, runasDe, hechizosDe} from '../js/catalogo.js';
 const LIN = ['top', 'jungle', 'mid', 'adc', 'support'], SAL = 'datos/builds.json', DD = 'https://ddragon.leagueoflegends.com/';
@@ -47,10 +47,10 @@ async function soloObjetos() {
   j.obj = catalogo(D, new Set(Object.keys(j.obj).map(Number))).obj; fs.writeFileSync(SAL, JSON.stringify(j)); console.log('objetos: ' + antes + ' -> ' + Object.keys(j.obj).length);
 }
 async function todo() {
-  const tier = JSON.parse(fs.readFileSync('datos/datos.json', 'utf8')).tier.actual, dd = async p => (await fetch(DD + p)).json();
+  const tier = JSON.parse(fs.readFileSync('datos/tier.json', 'utf8')), dd = async p => (await fetch(DD + p)).json();
   const v = (await dd('api/versions.json'))[0], [ch, items, runas, hech] = await Promise.all(['championFull', 'item', 'runesReforged', 'summoner'].map(x => dd(`cdn/${v}/data/es_MX/${x}.json`)));
   const C = Object.values((await dd(`cdn/${v}/data/en_US/champion.json`)).data), pend = [];
-  tier.r && Object.entries(tier.r).forEach(([r, t]) => t.split('|').forEach(x => pend.push([+r, x.split('/')[0]])));
+  for (let r = 0; r < 5; r++) for (const c of new Set([...tier.flex.L[r], ...tier.solo.L[r]].map(x => x.c))) pend.push([r, c]);
   const b = [{}, {}, {}, {}, {}], mal = []; let parche = '', hechos = 0; const total = pend.length;
   const uno = async ([r, c]) => { try {
     const key = c.toUpperCase().replace(/ & /g, '_').replace(/[^A-Z]+/g, '_').replace(/_$/, ''), gen = await pedir(key, LIN[r], 'emerald_plus'); parche ||= gen.trends?.win?.version || gen.trends?.win?.[0]?.version || '';
@@ -78,6 +78,6 @@ async function todo() {
   console.log('builds ' + n + ' de ' + total + ', parche ' + parche + ', Data Dragon ' + v); if (mal.length) console.log('Con problemas: ' + mal.length + '\n' + mal.slice(0, 20).join('\n'));
   // si falló demasiado, se queda el archivo anterior
   if (n < total * .9) { console.log('NO se guardó: faltan demasiadas.'); process.exitCode = 1; return; }
-  const txt = JSON.stringify({v, p: tier.p, op: parche, at: Date.now(), b, obj, run, hz, hab, pas, arb}); fs.writeFileSync(SAL, txt); console.log(SAL + ': ' + Math.round(txt.length / 1024) + ' KB');
+  const txt = JSON.stringify({v, p: tier.flex.p, op: parche, at: Date.now(), b, obj, run, hz, hab, pas, arb}); fs.writeFileSync(SAL, txt); console.log(SAL + ': ' + Math.round(txt.length / 1024) + ' KB');
 }
 if (process.argv[1]?.endsWith('leer-builds.mjs')) await (process.argv.includes('--objetos') ? soloObjetos() : todo());
