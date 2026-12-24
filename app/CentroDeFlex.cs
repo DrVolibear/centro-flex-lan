@@ -32,8 +32,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.4.0.0")]
-[assembly: AssemblyFileVersion("4.4.0.0")]
+[assembly: AssemblyVersion("4.5.0.0")]
+[assembly: AssemblyFileVersion("4.5.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -320,8 +320,9 @@ namespace CentroDeFlex {
         dentro = false; if (r.cod == 0) return Est("sin-cliente");
         var fuera = Est("cliente"); var g = Pedir(c, "GET", "/lol-gameflow/v1/gameflow-phase"); fuera["flujo"] = Bien(g) ? g.j as string ?? "" : ""; return fuera;
       }
-      if (!dentro) { dentro = true; vuelta++; mapa = 0; }
-      if (mapa == 0) { var f = Pedir(c, "GET", "/lol-gameflow/v1/session").j; mapa = N(V(V(f, "map"), "id")); if (mapa == 0) mapa = N(V(V(V(f, "gameData"), "queue"), "mapId")); }
+      if (!dentro) { dentro = true; vuelta++; mapa = cola = 0; grupo = null; intento = 0; }
+      if (mapa == 0) { var f = Pedir(c, "GET", "/lol-gameflow/v1/session").j; mapa = N(V(V(f, "map"), "id")); if (mapa == 0) mapa = N(V(V(V(f, "gameData"), "queue"), "mapId")); cola = N(V(V(V(f, "gameData"), "queue"), "id")); }
+      if (grupo == null && intento++ < 6) grupo = Grupo(c);
       var x = r.j; var acc = L(V(x, "actions")).SelectMany(L).ToList();
       var listos = acc.Where(a => T(a, "type") == "pick" && B(a, "completed")).Select(a => N(V(a, "actorCellId"))).ToList();
       var turno = acc.Where(a => B(a, "isInProgress") && !B(a, "completed")).ToList(); var fase = T(V(x, "timer"), "phase"); bool fin = fase == "FINALIZATION" || fase == "GAME_STARTING";
@@ -331,7 +332,15 @@ namespace CentroDeFlex {
       var b = V(x, "bans"); var bans = L(V(b, "myTeamBans")).Concat(L(V(b, "theirTeamBans"))).Concat(acc.Where(a => T(a, "type") == "ban" && B(a, "completed")).Select(a => V(a, "championId"))).Select(N).Where(n => n > 0).Distinct().ToArray();
       return new Mapa { { "v", 1 }, { "estado", "seleccion" }, { "id", sello + "-" + vuelta + "-" + T(x, "gameId") }, { "fase", fin ? "final" : turno.Any(a => T(a, "type") == "ban") ? "baneos" : "picks" },
         { "yo", mios.Where(j => N(V(j, "cellId")) == yo).Select(pos).FirstOrDefault() ?? "" }, { "turno", mios.Where(j => celdas.Contains(N(V(j, "cellId")))).Select(pos).ToArray() },
-        { "mio", mios.Where(j => N(V(j, "cellId")) == yo).Select(fila).FirstOrDefault() }, { "mapa", mapa }, { "banca", B(x, "benchEnabled") }, { "nos", mios.Select(fila).ToArray() }, { "riv", L(V(x, "theirTeam")).Select(fila).ToArray() }, { "bans", bans } };
+        { "mio", mios.Where(j => N(V(j, "cellId")) == yo).Select(fila).FirstOrDefault() }, { "mapa", mapa }, { "cola", cola }, { "grupo", grupo == null ? null : grupo.Select(g => (object)new Mapa { { "n", g[1] }, { "r", mios.Where(j => T(j, "puuid") == g[0]).Select(pos).FirstOrDefault() ?? "" }, { "yo", g[2] == "1" } }).ToArray() }, { "banca", B(x, "benchEnabled") }, { "nos", mios.Select(fila).ToArray() }, { "riv", L(V(x, "theirTeam")).Select(fila).ToArray() }, { "bans", bans } };
+    }
+
+    /* con quién se buscó la partida: solo las personas del propio grupo, que LoL ya enseña en la sala. De los demás no se pide nada, y esto no sale de esta PC */
+    long cola; int intento; List<string[]> grupo;
+    static List<string[]> Grupo(string[] c) {
+      var s = Pedir(c, "GET", "/lol-lobby/v2/lobby"); if (!Bien(s)) return null; var yo = T(V(s.j, "localMember"), "puuid"); var l = new List<string[]>();
+      foreach (var p in L(V(s.j, "members")).Select(m => T(m, "puuid")).Where(p => p.Length > 0 && p.All(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')).Distinct().Take(5)) { var r = Pedir(c, "GET", "/lol-summoner/v2/summoners/puuid/" + p); if (!Bien(r)) return null; l.Add(new[] { p, T(r.j, "gameName") + "#" + T(r.j, "tagLine"), p == yo ? "1" : "" }); }
+      return l.Count > 0 ? l : null;
     }
 
     /* la cuenta que está abierta: la página la usa para saber quién del equipo es, y no sale de esta PC */

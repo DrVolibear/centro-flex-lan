@@ -8,16 +8,16 @@ export const voz = (t, mia) => t.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b) =
 
 /* cada partida con su minuto a minuto (T[hora] de js/riot.js fondo). i y j: su lugar y el de su rival entre los diez */
 export const filas = (O, T) => O.map(o => { const b = o.x.base || 0, t = T?.[o.x.id]; return {...o, t: t || null, i: b + o.nos.p.indexOf(o.y), j: o.e ? 5 - b + o.riv.p.indexOf(o.e) : -1}; });
-const en = (o, c, q) => { const f = o.t?.m[c]; return f && o.j >= 0 ? [f[o.i][q], f[o.j][q]] : null; };
-const lado = i => i < 5 ? 0 : 1, muertes = (o, i) => o.t.k.filter(k => k[2] === i), dos = (o, f) => o.t && o.j >= 0 ? [o.i, o.j].map(i => muertes(o, i).filter(k => f(o, k, i)).length) : null;
-const temprana = (o, k) => k[0] < LINEA;
+export const en = (o, c, q) => { const f = o.t?.m[c]; return f && o.j >= 0 ? [f[o.i][q], f[o.j][q]] : null; };
+export const lado = i => i < 5 ? 0 : 1, muertes = (o, i) => o.t.k.filter(k => k[2] === i), dos = (o, f) => o.t && o.j >= 0 ? [o.i, o.j].map(i => muertes(o, i).filter(k => f(o, k, i)).length) : null;
+export const temprana = (o, k) => k[0] < LINEA;
 /* a solas: nadie más murió 15 segundos antes ni después, así que no fue una pelea */
-const sola = (o, k) => k[0] >= LINEA && k[1] >= 0 && o.t.k.every(z => z === k || Math.abs(z[0] - k[0]) > 15);
+export const sola = (o, k) => k[0] >= LINEA && k[1] >= 0 && o.t.k.every(z => z === k || Math.abs(z[0] - k[0]) > 15);
 /* en el minuto antes de que el otro equipo tomara un dragón, el Heraldo o el Barón */
-const antesObj = (o, k, i) => o.t.o.some(([s, m, l]) => m !== 'g' && l !== lado(i) && s >= k[0] && s - k[0] <= 60);
+export const antesObj = (o, k, i) => o.t.o.some(([s, m, l]) => m !== 'g' && l !== lado(i) && s >= k[0] && s - k[0] <= 60);
 /* el mapa visto siempre desde abajo a la izquierda, sin cambiar las líneas de lugar */
 export const girar = (x, y, i) => i < 5 ? [x, y] : [100 - y, 100 - x];
-const pasaRio = (k, i) => { const [x, y] = girar(k[4], k[5], i); return x + y > 105; };
+export const pasaRio = (k, i) => { const [x, y] = girar(k[4], k[5], i); return x + y > 105; };
 
 const r5 = n => Math.ceil(n / 5) * 5;
 /* f: [lo suyo, lo del rival]; menos: gana quien tiene menos; min: diferencia desde la que importa; imp: cuánto pesa; de cada grupo sale uno solo */

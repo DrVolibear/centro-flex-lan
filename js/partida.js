@@ -1,12 +1,12 @@
 // «En partida»: lo mismo que se ve dentro del juego, en la página de la app, para tenerlo en otro monitor.
-import {crear, pintaEn} from './tablero.js?v=20261224i';
-import {leeS, cual} from './sobreop.js?v=20261224i';
+import {crear, pintaEn} from './tablero.js?v=20261224j';
+import {leeS, cual} from './sobreop.js?v=20261224j';
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({jugador: (n, g) => ej ? import('./ejemplo.js?v=20261224i').then(m => m.jugador(n)) : o.jugador(n, g), cambio: pinta});
+const tab = () => T ||= crear({jugador: (n, g) => ej ? import('./ejemplo.js?v=20261224j').then(m => m.jugador(n)) : o.jugador(n, g), cambio: pinta});
 export const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
 /* va en su propia caja (shadow DOM) para que los estilos de la página no la toquen y se vea igual que dentro del juego */
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261224i"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261224j"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } return caja; };
 /* la pestaña va junta con la ventana de dentro del juego: la que se cambie aquí cambia allá, y al revés */
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -22,7 +22,7 @@ export function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261224i'); if (van) return; ej = Date.now(); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261224j'); if (van) return; ej = Date.now(); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 export function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });

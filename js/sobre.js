@@ -1,6 +1,6 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261224i';
-import {leeS, guardaS, estado, cambia, teclas, cual} from './sobreop.js?v=20261224i';
+import {crear, pintaEn} from './tablero.js?v=20261224j';
+import {leeS, guardaS, estado, cambia, teclas, cual} from './sobreop.js?v=20261224j';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 880, a: 960};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad en %; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -13,7 +13,7 @@ const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
 const T = crear({jugador: (n, t) => app('jugador', {n, t}, 60000), cambio: () => pinta()});
 let pz = null; // la pieza abierta en «Tu build»: null cerrado, 0 la que sigue
-const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)]};
+const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)]};
 /* el tamaño acompaña al alto de la pantalla, para que se lea igual en 1080 y en 1440 */
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) e.style.zoom = mide(e.id.replace('p-', '')); };
 const mide = k => { const q = K * S.z * (S.tam[k] || 1); return k === 'ven' ? Math.min(q, (innerWidth - 16) / (ANCHO[ver] || 1420), (innerHeight - 40) / 640) : q; };
@@ -22,12 +22,12 @@ function lugar(k) {
   const e = $('p-' + k), r = e.getBoundingClientRect(), w = innerWidth, h = innerHeight, p = S.pos[k], o = $('p-oro').getBoundingClientRect(), d = $('p-orden').getBoundingClientRect(), b = $('p-build').getBoundingClientRect();
   const iz = Math.max(o.width ? w * .008 + o.width + 8 : 0, (w - d.width - b.width - 8) / 2);
   // de fábrica: oro y objetivos a la izquierda; tu partida a la derecha; habilidades y build juntas, debajo de la tabla del juego
-  const fab = {oro: [w * .008, h * .05], obj: [w * .008, h * .05 + o.height + 8], orden: [iz, h * .68], build: [iz + d.width + 8, h * .68], ritmo: [w * .992 - r.width, h * .15]}[k], q = p ? [p[0] * w, p[1] * h] : fab;
+  const fab = {oro: [w * .008, h * .05], obj: [w * .008, h * .05 + o.height + 8], orden: [iz, h * .68], build: [iz + d.width + 8, h * .68], ritmo: [w * .992 - r.width, h * .15], una: [(w - r.width) / 2, h * .012]}[k], q = p ? [p[0] * w, p[1] * h] : fab;
   const x = Math.max(0, Math.min(w - r.width, q[0])), y = Math.max(0, Math.min(h - r.height, q[1])); const z = mide(k); e.style.left = x / z + 'px'; e.style.top = y / z + 'px';
 }
 const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el tamaño"></i>`;
 function pinta() {
-  if (!W) return; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => libre && (q => q === 's' || q && tab)(estado(S, k));
+  if (!W) return; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => libre && (k !== 'una' || T.meta()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta;
   if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; v.style.zoom = mide('ven'); }
   for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k); e.classList.toggle('quieto', !tab); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0]}</span><button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button></div>${esq(k)}`)); }
@@ -91,7 +91,7 @@ addEventListener('click', e => {
 });
 addEventListener('input', e => { if (e.target.dataset.op !== 'claro') return; cambia(S, 'claro', +e.target.value); guarda(); relee(); pinta(); });
 addEventListener('resize', () => { escala(); pinta(); });
-addEventListener('storage', e => { if (e.key === 'flex-sobre') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });
+addEventListener('storage', e => { if (e.key === 'flex-sobre' || e.key === 'flex-obj') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });
 const tecla = k => { relee(); if (S.no['v' + k]) return; ajusta = false; ver = ver === k ? '' : k; pasa(); pinta(); };
 /* la pestaña abierta va junta con «En partida» de la app */
 const pasa = () => { if (ver && ver !== 'a') try { localStorage.setItem('flex-pest', ver); } catch {} };

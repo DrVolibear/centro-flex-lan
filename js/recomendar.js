@@ -1,5 +1,5 @@
 // Qué elegir según el draft rival. Lógica pura: recibe datos ya leídos y devuelve puntos con sus motivos.
-import {amenazas} from './adaptar.js?v=20261224i';
+import {amenazas} from './adaptar.js?v=20261224j';
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
 const PROTEGE = L('Lulu|Janna|Milio|Braum|Thresh|Alistar|Poppy|Taric|Renata Glasc|Tahm Kench|Shen|Karma|Morgana');
@@ -42,8 +42,8 @@ export function puntuar(x) {
   if (s) { const v = (adj(...x.solo) - .5) * 70; si(v, s < 3 ? '' : v >= 0 ? 'Le va bien en SoloQ: ' + x.solo.join('-') : 'En SoloQ pierde más: ' + x.solo.join('-')); }
   if (f) { const v = (adj(...x.flex) - .5) * 80; si(v, f < 3 ? '' : v >= 0 ? 'Le va bien en Flex: ' + x.flex.join('-') : 'En Flex pierde más: ' + x.flex.join('-')); }
   if (j > 1) { const v = (adj(...x.jun) - .5) * 30; si(v, 'Jugando con ustedes va ' + x.jun.join('-')); }
-  const tot = s + f; si(tot ? Math.min(tot, 15) / 15 * 13 - 10 : -14, tot ? tot < 5 ? 'Lo ha jugado muy poco esta temporada' : tot >= 20 ? 'Lo domina: ' + tot + ' partidas' : '' : 'No lo ha jugado esta temporada');
-  { const v = deAntes(x.ma, tot); si(v, v >= 1 ? 'Lo conoce de antes: maestría ' + x.ma[0] : ''); }
+  const tot = s + f; if (!x.ajeno) si(tot ? Math.min(tot, 15) / 15 * 13 - 10 : -14, tot ? tot < 5 ? 'Lo ha jugado muy poco esta temporada' : tot >= 20 ? 'Lo domina: ' + tot + ' partidas' : '' : 'No lo ha jugado esta temporada');
+  if (!x.ajeno) { const v = deAntes(x.ma, tot); si(v, v >= 1 ? 'Lo conoce de antes: maestría ' + x.ma[0] : ''); }
   // 2. parche
   if (x.tier) si(x.pts * 7, 'Tier ' + x.tier.t + ' en ' + x.linea + ' este parche');
   // 3. rival directo
