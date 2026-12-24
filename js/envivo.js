@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261224p';
-import {objeto} from './partidas.js?v=20261224p';
-import {perfil, repartir} from './recomendar.js?v=20261224p';
-import {reparto} from './adaptar.js?v=20261224p';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261224q';
+import {objeto} from './partidas.js?v=20261224q';
+import {perfil, repartir} from './recomendar.js?v=20261224q';
+import {reparto} from './adaptar.js?v=20261224q';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');

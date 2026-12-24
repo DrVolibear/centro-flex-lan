@@ -1,22 +1,22 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261224p';
-import {dia,pieDia} from './portada.js?v=20261224p';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224p';
-import {jugandoH} from './jugando.js?v=20261224p';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261224p';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261224p';
-import {TIPOS,valida} from './metas.js?v=20261224p';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261224p';
-import {plDe} from './pl.js?v=20261224p';
-import {listo,cargar} from './builds.js?v=20261224p';
-import {contraRango} from './comparar.js?v=20261224p';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261224p';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261224p';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261224p';
-import {SERVIDOR} from './config.js?v=20261224p';
-import {NUM} from './lol.js?v=20261224p';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261224p';
+import {deEquipo,tier} from './tier.js?v=20261224q';
+import {dia,pieDia} from './portada.js?v=20261224q';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224q';
+import {jugandoH} from './jugando.js?v=20261224q';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261224q';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261224q';
+import {TIPOS,valida} from './metas.js?v=20261224q';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261224q';
+import {plDe} from './pl.js?v=20261224q';
+import {listo,cargar} from './builds.js?v=20261224q';
+import {contraRango} from './comparar.js?v=20261224q';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261224q';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261224q';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261224q';
+import {SERVIDOR} from './config.js?v=20261224q';
+import {NUM} from './lol.js?v=20261224q';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261224q';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
