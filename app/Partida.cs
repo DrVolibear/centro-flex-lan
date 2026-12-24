@@ -85,16 +85,16 @@ namespace CentroDeFlex {
         { "it", Lol.L(Lol.V(p, "items")).Select(i => (object)new[] { Lol.N(Lol.V(i, "itemID")), Math.Max(1, Lol.N(Lol.V(i, "count"))) }).ToArray() },
         { "hz", new[] { Lol.T(Lol.V(sp, "summonerSpellOne"), "rawDisplayName"), Lol.T(Lol.V(sp, "summonerSpellTwo"), "rawDisplayName") } },
         { "ru", new[] { Lol.N(Lol.V(Lol.V(ru, "keystone"), "id")), Lol.N(Lol.V(Lol.V(ru, "primaryRuneTree"), "id")), Lol.N(Lol.V(Lol.V(ru, "secondaryRuneTree"), "id")) } },
-        { "k", Lol.N(Lol.V(m, "kills")) }, { "d", Lol.N(Lol.V(m, "deaths")) }, { "a", Lol.N(Lol.V(m, "assists")) }, { "cs", Lol.N(Lol.V(m, "creepScore")) }, { "vi", Seg(Lol.V(m, "wardScore")) } };
+        { "k", Lol.N(Lol.V(m, "kills")) }, { "d", Lol.N(Lol.V(m, "deaths")) }, { "a", Lol.N(Lol.V(m, "assists")) }, { "cs", Lol.N(Lol.V(m, "creepScore")) }, { "vi", Seg(Lol.V(m, "wardScore")) }, { "rt", Seg(Lol.V(p, "respawnTimer")) } };
     }
-    static readonly string[] Sirven = { "DragonKill", "BaronKill", "HeraldKill", "HordeKill" }, Recientes = { "InhibKilled", "TurretKilled", "ChampionKill" };
+    static readonly string[] Sirven = { "DragonKill", "BaronKill", "HeraldKill", "HordeKill", "GameEnd" }, Recientes = { "InhibKilled", "TurretKilled", "ChampionKill" };
     /* de inhibidores, torres y bajas solo hacen falta los últimos cinco minutos: lo que tarda en volver un inhibidor */
     static object[] Eventos(object j) {
       double ya = Seg(Lol.V(Lol.V(j, "gameData"), "gameTime")); var l = new List<object>();
       foreach (var e in Lol.L(Lol.V(Lol.V(j, "events"), "Events"))) {
         var n = Lol.T(e, "EventName"); var t = Seg(Lol.V(e, "EventTime")); bool re = Recientes.Contains(n); if (!re && !Sirven.Contains(n) || re && ya - t > 300) continue;
         var m = new Mapa { { "n", n }, { "t", t }, { "k", Lol.T(e, "KillerName") }, { "as", Lol.L(Lol.V(e, "Assisters")).Select(a => Convert.ToString(a)).ToArray() } };
-        if (n == "DragonKill") m["dr"] = Lol.T(e, "DragonType"); else if (n == "ChampionKill") m["v"] = Lol.T(e, "VictimName"); else if (n == "InhibKilled") m["q"] = Lol.T(e, "InhibKilled"); else if (n == "TurretKilled") m["q"] = Lol.T(e, "TurretKilled");
+        if (n == "DragonKill") m["dr"] = Lol.T(e, "DragonType"); else if (n == "ChampionKill") m["v"] = Lol.T(e, "VictimName"); else if (n == "InhibKilled") m["q"] = Lol.T(e, "InhibKilled"); else if (n == "TurretKilled") m["q"] = Lol.T(e, "TurretKilled"); else if (n == "GameEnd") m["r"] = Lol.T(e, "Result");
         l.Add(m);
       }
       return l.ToArray();
@@ -173,9 +173,9 @@ namespace CentroDeFlex {
 
   /* la ventana de encima: sin borde, no toma el teclado y se recorta a sus paneles */
   class Sobre : Form {
-    static readonly bool prueba = Programa.Prueba("FLEX_VENTANA") != null; static readonly string[] Letra = { "j", "b", "o" };
-    readonly WebView2 web = new WebView2(); readonly Chapas chapas = new Chapas(); readonly Tarjeta tarjeta = new Tarjeta(); readonly Subir subir = new Subir(); readonly int[] Teclas = { 0x49, 0x4F, 0x50 }; readonly EnJuego dueno; readonly Func<string> ultima; readonly Func<string, bool> propia;
-    bool lista, tab, puestas, hayZonas; readonly bool[] mia = new bool[3], abajo = new bool[3], usa = { true, true, true }; Rectangle donde; readonly DateTime[] vez = new DateTime[3]; bool pasa;
+    static readonly bool prueba = Programa.Prueba("FLEX_VENTANA") != null; static readonly string[] Letra = { "j", "b", "o", "m" }; static readonly int N = Letra.Length;
+    readonly WebView2 web = new WebView2(); readonly Chapas chapas = new Chapas(); readonly Dictionary<string, Lamina> laminas = new Dictionary<string, Lamina> { { "cs", new Lamina("CS") }, { "nivel", new Lamina("habilidad") }, { "aviso", new Lamina("aviso") } }; readonly int[] Teclas = { 0x49, 0x4F, 0x50, 0x4D }; System.Media.SoundPlayer suena; readonly EnJuego dueno; readonly Func<string> ultima; readonly Func<string, bool> propia;
+    bool lista, tab, puestas, hayZonas; readonly bool[] mia = new bool[N], abajo = new bool[N], usa = { true, true, true, false }; Rectangle donde; readonly DateTime[] vez = new DateTime[N]; bool pasa;
     protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80000 | 0x80 | 8; return c; } } // no se activa, no sale en la barra de tareas, siempre encima, y por capas para poder aclararla
     protected override bool ShowWithoutActivation { get { return true; } }
 
@@ -200,15 +200,18 @@ namespace CentroDeFlex {
         var m = Lol.Js().DeserializeObject(e.WebMessageAsJson) as Mapa; if (m == null) return; var op = Lol.T(m, "op"); var d = Lol.V(m, "d");
         if (op == "lista") { lista = true; Manda("{\"ev\":\"partida\",\"d\":" + (ultima() ?? "null") + "}"); }
         else if (op == "zonas") Zonas(d);
-        else if (op == "claro") { var b = (byte)Math.Max(77, Math.Min(255, Lol.N(d) * 255 / 100)); Win.SetLayeredWindowAttributes(Handle, 0, b, 2); chapas.Claro = tarjeta.Claro = subir.Claro = b; }
+        else if (op == "claro") { var b = (byte)Math.Max(77, Math.Min(255, Lol.N(d) * 255 / 100)); Win.SetLayeredWindowAttributes(Handle, 0, b, 2); chapas.Claro = b; foreach (var l in laminas.Values) l.Claro = b; }
         else if (op == "pasa") { bool si = d as bool? == true; if (si != pasa) { pasa = si; int n = Win.GetWindowLong(Handle, -20); Win.SetWindowLong(Handle, -20, si ? n | 0x20 : n & ~0x20); } }
-        else if (op == "teclas") { var q = Lol.L(d).Select(k => Convert.ToString(k)).ToArray(); Atajos(false); for (int i = 0; i < 3; i++) usa[i] = q.Contains(Letra[i]); }
-        else if (op == "atajos") { Atajos(false); for (int i = 0; i < 3; i++) { int k = (int)Lol.N(Lol.V(d, Letra[i])); usa[i] = k >= 0x41 && k <= 0x5A; if (usa[i]) Teclas[i] = k; } }
-        else if (op == "tarjeta") tarjeta.Pon(d as Mapa); else if (op == "sube") subir.Pon(d as Mapa);
+        else if (op == "teclas") { var q = Lol.L(d).Select(k => Convert.ToString(k)).ToArray(); Atajos(false); for (int i = 0; i < N; i++) usa[i] = q.Contains(Letra[i]); }
+        else if (op == "atajos") { Atajos(false); for (int i = 0; i < N; i++) { int k = (int)Lol.N(Lol.V(d, Letra[i])); usa[i] = k >= 0x41 && k <= 0x5A; if (usa[i]) Teclas[i] = k; } }
+        else if (op == "lamina") { Lamina l; if (laminas.TryGetValue(Lol.T(d, "id"), out l)) l.Pon(d as Mapa); }
+        else if (op == "suena") Suena(Convert.ToString(d));
         else if (op == "chapas") chapas.Pon((int)Lol.N(Lol.V(d, "f")), Lol.L(Lol.V(d, "l")).Select(x => Lol.L(x).ToArray()).Where(x => x.Length == 5).ToList());
         else if (op == "jugador") { var r = await dueno.Jugador(d); if (!IsDisposed) Manda(Lol.Js().Serialize(new Mapa { { "id", Lol.V(m, "id") }, { "r", r } })); }
       } catch { }
     }
+    /* un sonido corto que manda la página, solo si lo encendieron */
+    void Suena(string t) { if (t.Length > 200000) return; var a = suena; suena = new System.Media.SoundPlayer(new MemoryStream(Convert.FromBase64String(t))); suena.Play(); if (a != null) a.Dispose(); }
     void Zonas(object d) {
       var g = new Region(new Rectangle(0, 0, 0, 0)); hayZonas = false;
       foreach (var z in Lol.L(d)) { var q = Lol.L(z).Select(n => (int)Lol.N(n)).ToArray(); if (q.Length == 4 && q[2] > 0 && q[3] > 0) { g.Union(new Rectangle(q[0], q[1], q[2], q[3])); hayZonas = true; } }
@@ -221,23 +224,23 @@ namespace CentroDeFlex {
       if (mio && !Win.Baja(1)) Nativo.SetForegroundWindow(juego); // un clic en un panel no debe dejar al juego sin teclado
       Atajos(al); Tab(al && Win.Baja(9) && !Win.Baja(18));
       bool ver = al && lista && hayZonas; if (Visible != ver) Visible = ver;
-      chapas.Ver(al && lista, donde.Location); tarjeta.Ver(al && lista, donde.Location); subir.Ver(al && lista, donde.Location);
+      chapas.Ver(al && lista, donde.Location); foreach (var l in laminas.Values) l.Ver(al && lista, donde.Location);
     }
     void Tab(bool si) { if (si != tab) { tab = si; Manda("{\"ev\":\"tab\",\"d\":" + (si ? "true" : "false") + "}"); } }
     /* Alt + I, O y P (o las letras que elijan) se reservan con el juego al frente, pero LoL puede no dejar pasar ese aviso: por eso siempre se leen también directo, igual que Tab. La que llegue primero vale */
     void Atajos(bool si) {
-      if (si != puestas) { puestas = si; for (int i = 0; i < 3; i++) { if (si) mia[i] = usa[i] && !prueba && Win.RegisterHotKey(Handle, i + 1, 0x4001, (uint)Teclas[i]); else if (mia[i]) { Win.UnregisterHotKey(Handle, i + 1); mia[i] = false; } abajo[i] = true; Win.Estado(Teclas[i]); } if (si) return; } // lo que se escribió fuera del juego no cuenta
+      if (si != puestas) { puestas = si; for (int i = 0; i < N; i++) { if (si) mia[i] = usa[i] && !prueba && Win.RegisterHotKey(Handle, i + 1, 0x4001, (uint)Teclas[i]); else if (mia[i]) { Win.UnregisterHotKey(Handle, i + 1); mia[i] = false; } abajo[i] = true; Win.Estado(Teclas[i]); } if (si) return; } // lo que se escribió fuera del juego no cuenta
       if (!si) return; bool alt = Win.Baja(18);
-      for (int i = 0; i < 3; i++) { int n = Win.Estado(Teclas[i]); bool b = (n & 0x8000) != 0; if (usa[i] && alt && !abajo[i] && (b || (n & 1) != 0)) Tecla(i); abajo[i] = b; }
+      for (int i = 0; i < N; i++) { int n = Win.Estado(Teclas[i]); bool b = (n & 0x8000) != 0; if (usa[i] && alt && !abajo[i] && (b || (n & 1) != 0)) Tecla(i); abajo[i] = b; }
     }
     void Tecla(int i) { var ya = DateTime.UtcNow; if ((ya - vez[i]).TotalMilliseconds < 250) return; vez[i] = ya; Manda("{\"ev\":\"tecla\",\"d\":\"" + Letra[i] + "\"}"); }
     protected override void WndProc(ref Message m) {
-      if (m.Msg == 0x0312) { int i = (int)m.WParam - 1; if (i >= 0 && i < 3) Tecla(i); return; }
+      if (m.Msg == 0x0312) { int i = (int)m.WParam - 1; if (i >= 0 && i < N) Tecla(i); return; }
       if (m.Msg == 0x0021) { m.Result = (IntPtr)3; return; } // clic sin activar la ventana
       if (prueba && m.Msg == 0x8001) { Win.Fingidas[(int)m.WParam & 255] = (int)m.LParam; return; }
       base.WndProc(ref m);
     }
-    public void Cerrar() { Atajos(false); foreach (var c in new Form[] { chapas, tarjeta, subir }) { c.Close(); c.Dispose(); } Close(); Dispose(); }
+    public void Cerrar() { Atajos(false); foreach (var c in new Form[] { chapas }.Concat(laminas.Values)) { c.Close(); c.Dispose(); } Close(); Dispose(); }
   }
 
   /* lo que se dibuja suelto encima del juego. Es una ventana chica por pieza y solo se vuelve a dibujar cuando cambia, para no quitarle cuadros al juego. Los clics pasan de largo */
@@ -250,15 +253,18 @@ namespace CentroDeFlex {
     public void Ver(bool si, Point de) { si = si && Hay; if (si && (cambio || de != origen)) { origen = de; cambio = false; Pinta(); } if (Visible != si) { Visible = si; if (si) Pinta(); } }
     protected static Color Tinta(object c) { try { return ColorTranslator.FromHtml(Convert.ToString(c)); } catch { return Color.White; } }
     protected static StringFormat Al(StringAlignment a) { return new StringFormat(StringFormat.GenericTypographic) { Alignment = a, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip }; }
-    protected static PointF[] Rombo(float x, float y, float r) { return new[] { new PointF(x, y - r), new PointF(x + r, y), new PointF(x, y + r), new PointF(x - r, y) }; }
     /* caja: lugar dentro del juego */
     protected void Dibuja(Rectangle caja, Action<Graphics> hace) {
       using (var b = new Bitmap(caja.Width + 1, caja.Height + 1, PixelFormat.Format32bppPArgb)) {
         using (var g = Graphics.FromImage(b)) { g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; hace(g); }
-        IntPtr pan = Win.GetDC(IntPtr.Zero), d = Win.CreateCompatibleDC(pan), h = b.GetHbitmap(Color.FromArgb(0)), v = Win.SelectObject(d, h);
-        try { var p = new Win.Pun { x = origen.X + caja.X, y = origen.Y + caja.Y }; var t = new Win.Pun { x = b.Width, y = b.Height }; var o = new Win.Pun(); var m = new Win.Mezcla { alfa = claro, forma = 1 }; Win.UpdateLayeredWindow(Handle, pan, ref p, ref t, d, ref o, 0, ref m, 2); }
-        finally { Win.SelectObject(d, v); Win.DeleteObject(h); Win.DeleteDC(d); Win.ReleaseDC(IntPtr.Zero, pan); }
+        Muestra(b, caja.X, caja.Y, 1);
       }
+    }
+    /* la imagen con su transparencia, en ese lugar del juego */
+    protected void Muestra(Bitmap b, int x, int y, float fuerza) {
+        IntPtr pan = Win.GetDC(IntPtr.Zero), d = Win.CreateCompatibleDC(pan), h = b.GetHbitmap(Color.FromArgb(0)), v = Win.SelectObject(d, h);
+        try { var p = new Win.Pun { x = origen.X + x, y = origen.Y + y }; var t = new Win.Pun { x = b.Width, y = b.Height }; var o = new Win.Pun(); var m = new Win.Mezcla { alfa = (byte)(claro * fuerza), forma = 1 }; Win.UpdateLayeredWindow(Handle, pan, ref p, ref t, d, ref o, 0, ref m, 2); }
+        finally { Win.SelectObject(d, v); Win.DeleteObject(h); Win.DeleteDC(d); Win.ReleaseDC(IntPtr.Zero, pan); }
     }
   }
 
@@ -277,49 +283,26 @@ namespace CentroDeFlex {
     }
   }
 
-  /* CS por minuto: lo que llevas, la meta de tu rango a esta altura y cuánto te falta */
-  class Tarjeta : Capa {
-    Mapa d;
-    public Tarjeta() : base("Quinteto, CS") { }
-    public void Pon(Mapa q) { d = q; cambio = true; }
-    protected override bool Hay { get { return d != null; } }
-    protected override void Pinta() {
-      float h = Math.Max(26, Math.Min(140, Lol.N(d["h"]))); string m = Lol.T(d, "m"), v = Lol.T(d, "v"), n = Lol.T(d, "n"), k = Lol.T(d, "k"); var c = Tinta(k == "b" ? "#4fe0b0" : k == "m" ? "#ff8f9b" : k == "n" ? "#ffd58a" : "#f6f3ea");
-      using (var f1 = new Font("Segoe UI", h * .54f, FontStyle.Bold, GraphicsUnit.Pixel)) using (var f2 = new Font("Segoe UI", h * .32f, FontStyle.Bold, GraphicsUnit.Pixel)) using (var f3 = new Font("Segoe UI", h * .235f, FontStyle.Bold, GraphicsUnit.Pixel)) {
-        float a1, a2, a3; using (var b0 = new Bitmap(1, 1)) using (var g0 = Graphics.FromImage(b0)) { a1 = g0.MeasureString(m, f1, 900, StringFormat.GenericTypographic).Width; a2 = v == "" ? 0 : g0.MeasureString("/ " + v, f2, 900, StringFormat.GenericTypographic).Width; a3 = Math.Max(g0.MeasureString("CS/min", f3, 900, StringFormat.GenericTypographic).Width, g0.MeasureString(n, f3, 900, StringFormat.GenericTypographic).Width); }
-        float x1 = h * .24f, x2 = x1 + a1 + h * .1f, x3 = x2 + a2 + (v == "" ? h * .08f : h * .22f), an = x3 + a3 + h * .24f, al = h, me = h * .46f, ba = Math.Max(2, h * .07f);
-        var caja = new Rectangle((int)(Lol.N(d["x"]) - an / 2), (int)(Lol.N(d["y"]) - al / 2), (int)an, (int)al); int w = (int)Math.Max(0, Math.Min(100, Lol.N(d["w"])));
-        Dibuja(caja, g => {
-          using (var fo = new LinearGradientBrush(new RectangleF(0, 0, an, al), Color.FromArgb(236, 34, 26, 74), Color.FromArgb(236, 9, 14, 36), 0f)) g.FillRectangle(fo, 0, 0, an, al);
-          using (var bo = new Pen(Color.FromArgb(150, 227, 189, 106), 1)) g.DrawRectangle(bo, 0, 0, caja.Width - 1, caja.Height - 1);
-          using (var iz = Al(StringAlignment.Near)) using (var t1 = new SolidBrush(c)) using (var t2 = new SolidBrush(Tinta("#e3bd6a"))) using (var t3 = new SolidBrush(Tinta("#aeb8d6"))) using (var t4 = new SolidBrush(Tinta("#f6f3ea"))) {
-            g.DrawString(m, f1, t1, new RectangleF(x1, 0, a1 + 9, me * 2), iz); if (v != "") g.DrawString("/ " + v, f2, t2, new RectangleF(x2, h * .06f, a2 + 9, me * 2), iz);
-            g.DrawString("CS/min", f3, t3, new RectangleF(x3, h * .1f, a3 + 9, h * .36f), iz); g.DrawString(n, f3, t4, new RectangleF(x3, h * .43f, a3 + 9, h * .36f), iz);
-          }
-          if (v != "") using (var f = new SolidBrush(Color.FromArgb(255, 38, 49, 94))) using (var l = new SolidBrush(c)) { g.FillRectangle(f, 1, al - ba - 1, caja.Width - 2, ba); g.FillRectangle(l, 1, al - ba - 1, (caja.Width - 2) * w / 100f, ba); }
-        });
-      }
+  /* un dibujo suelto que manda la página ya hecho, cuadro por cuadro: aviso de nivel, avisos cortos y tarjeta de CS. Se muestra una vez y se queda en el último cuadro; al quitarlo se desvanece */
+  class Lamina : Capa {
+    readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer(); List<Bitmap> q = new List<Bitmap>(); int i, x, y, turno; float fuerza = 1; bool sale;
+    public Lamina(string nombre) : base("Quinteto, " + nombre) { reloj.Tick += delegate { Sigue(); }; }
+    public async void Pon(Mapa d) {
+      int este = ++turno; var l = Lol.L(Lol.V(d, "q")).Select(c => Convert.ToString(c)).Take(90).ToList(); int ms = (int)Lol.N(Lol.V(d, "ms")), nx = (int)Lol.N(Lol.V(d, "x")), ny = (int)Lol.N(Lol.V(d, "y"));
+      if (l.Count == 0) { if (q.Count == 0) return; sale = true; reloj.Interval = 33; reloj.Start(); return; }
+      List<Bitmap> n; try { n = await Task.Run(() => l.Select(Lee).ToList()); } catch { return; }
+      if (este != turno || IsDisposed) { n.ForEach(b => b.Dispose()); return; }
+      reloj.Stop(); Suelta(); q = n; x = nx; y = ny; i = 0; fuerza = 1; sale = false; cambio = true; if (q.Count > 1) { reloj.Interval = Math.Max(15, Math.Min(200, ms)); reloj.Start(); }
     }
-  }
-
-  /* al subir de nivel: la habilidad que toca */
-  class Subir : Capa {
-    Mapa d;
-    public Subir() : base("Quinteto, habilidad") { }
-    public void Pon(Mapa q) { d = q; cambio = true; }
-    protected override bool Hay { get { return d != null; } }
-    protected override void Pinta() {
-      float h = Math.Max(26, Math.Min(140, Lol.N(d["h"]))); var q = Lol.T(d, "q"); var c = Tinta(q == "R" ? "#a98bff" : "#e3bd6a");
-      using (var f1 = new Font("Segoe UI", h * .42f, FontStyle.Bold, GraphicsUnit.Pixel)) using (var f2 = new Font("Segoe UI", h * .31f, FontStyle.Bold, GraphicsUnit.Pixel)) {
-        float a; using (var b0 = new Bitmap(1, 1)) using (var g0 = Graphics.FromImage(b0)) a = g0.MeasureString("Sube", f2, 900, StringFormat.GenericTypographic).Width;
-        float al = h, izq = a + h * .28f, an = izq + h; var caja = new Rectangle((int)(Lol.N(d["x"]) - an / 2), (int)(Lol.N(d["y"]) - al / 2), (int)an, (int)al);
-        Dibuja(caja, g => {
-          using (var fo = new SolidBrush(Color.FromArgb(236, 11, 18, 48))) g.FillRectangle(fo, 0, h * .24f, izq + h * .3f, h * .52f);
-          using (var t = new SolidBrush(Tinta("#f6f3ea"))) using (var iz = Al(StringAlignment.Near)) g.DrawString("Sube", f2, t, new RectangleF(h * .16f, 0, a + 9, al), iz);
-          using (var f = new SolidBrush(Color.FromArgb(255, 11, 16, 38))) g.FillPolygon(f, Rombo(izq + h / 2, h / 2, h * .5f)); using (var f = new SolidBrush(c)) g.FillPolygon(f, Rombo(izq + h / 2, h / 2, h * .43f));
-          using (var t = new SolidBrush(Tinta("#0b1026"))) using (var ce = Al(StringAlignment.Center)) g.DrawString(q, f1, t, new RectangleF(izq, 0, h, al), ce);
-        });
-      }
+    static Bitmap Lee(string t) { using (var m = new MemoryStream(Convert.FromBase64String(t))) using (var a = new Bitmap(m)) { if (a.Width > 1600 || a.Height > 1200) throw new InvalidDataException(); return a.Clone(new Rectangle(0, 0, a.Width, a.Height), PixelFormat.Format32bppPArgb); } }
+    void Sigue() {
+      if (sale) { fuerza -= .2f; if (fuerza <= 0) { reloj.Stop(); Suelta(); sale = false; fuerza = 1; if (Visible) Visible = false; return; } }
+      else if (i < q.Count - 1) { i++; if (i == q.Count - 1) reloj.Stop(); } else { reloj.Stop(); return; }
+      cambio = true; if (Visible) { cambio = false; Pinta(); }
     }
+    void Suelta() { foreach (var b in q) b.Dispose(); q = new List<Bitmap>(); i = 0; }
+    protected override bool Hay { get { return q.Count > 0; } }
+    protected override void Pinta() { if (q.Count > 0) Muestra(q[i], x, y, fuerza); }
+    protected override void Dispose(bool si) { if (si) { turno++; reloj.Dispose(); Suelta(); } base.Dispose(si); }
   }
 }

@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 4.9
+﻿Quinteto, app para Windows. Versión 5.0
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
@@ -13,10 +13,13 @@ Durante la partida
   Alt + O   Tu build, habilidades y runas
   Alt + P   Oro y objetivos
   Tab       Oro, objetivos, habilidades, build y tu partida (CS por minuto) en paneles que se mueven arrastrando su título
+  Alt + M   Modo mínimo: esconde todo menos los avisos. La misma tecla lo devuelve
 Las letras se cambian en «Ajustes de la app», en «Elegir qué se ve en el juego».
 Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada le cambia el tamaño. La opacidad, el tamaño y la meta de CS se cambian sin salir del juego: abran Alt + I y toquen «Ajustes».
 En «Tu build», «Ver piezas» enseña qué lleva cada objeto y qué alcanza con el oro que tienen.
 LoL da los CS de 10 en 10. Los que van en medio se cuentan con el oro que entra, así que pueden fallar por uno o dos.
+Al subir de nivel, una estrella señala con una línea el botón de LoL que toca. Si no cae encima, toquen «Ajustes», «Acomodar minimapa y tarjetas» y arrastren la fila Q W E R hasta los botones.
+Los avisos cortos salen de uno en uno: ya te alcanza un objeto, un rival va muy fuerte, sale un dragón o el Barón, y falta visión. Cada uno se apaga en «Ajustes». El sonido viene apagado.
 La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran «Ajustes» y toquen «Acomodar minimapa y tarjetas».
 El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pantalla completa no se ven.
 La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.

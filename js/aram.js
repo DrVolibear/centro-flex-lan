@@ -1,5 +1,5 @@
 // ARAM y ARAM: Caos en Builds: la lista de campeones con su tier y, en Caos, los aumentos y objetos que lee herramientas/leer-caos.mjs cada día.
-import {leerVivo} from './partidas.js?v=20261224r';
+import {leerVivo} from './partidas.js?v=20261224s';
 const LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'], letra = t => LETRA[Math.max(0, Math.min(5, t ?? 5))];
 const viaje = {}, hecho = {};
 const caos = () => viaje.datos ||= leerVivo('caos.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta).catch(e => { viaje.datos = null; throw e; });
