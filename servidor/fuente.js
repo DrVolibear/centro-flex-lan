@@ -84,18 +84,19 @@ export class Historial {
     await Promise.all(Object.entries(e.quien).map(async ([k, [u, p]]) => { try { const v = partidaViva(await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + u, 'la1'), u), x = v?.p.find(z => z.yo); if (x) l.push({k, p, c: x.c, q: v.q, ini: v.ini, g: v.g}); } catch (x) { if (x.st !== 404) mal++; } }));
     return {v: 1, at: t, l, mal};
   }
-  /* una vez por semana: si Riot entrega las partidas de ARAM: Caos y si vienen con sus aumentos. Se pregunta por el equipo y, de control, por quienes salieron en su último ARAM. Solo se guardan cantidades, nada de quién juega */
+  /* una vez por semana: si Riot entrega las partidas de ARAM: Caos y si vienen con sus aumentos. Se pregunta por el equipo y, de control, por quienes salieron en su último ARAM. Va en pasos de pocas consultas, uno por vuelta, por el tope de Cloudflare. Solo se guardan cantidades, nada de quién juega */
   async caos() {
-    const e = this.e, t = Date.now(); if (t - (e.cp?.at || 0) < 7 * 864e5 && e.cp?.v === 2 || !Object.keys(e.quien).length) return;
-    const ids = (u, q, n = 100) => this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?queue=${q}&start=0&count=${n}`), ult = l => [...l].sort((a, b) => b.split('_')[1] - a.split('_')[1])[0];
+    const e = this.e, t = Date.now(), C = e.cp?.v === 3 ? e.cp : null, mios = Object.values(e.quien).map(x => x[0]); if (!mios.length || C?.fin && t - C.at < 7 * 864e5 || C?.sig > t) return;
+    const c = !C || C.fin ? {v: 3, paso: 0, n: 0, aram: 0} : C, ids = (u, q, n) => this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?queue=${q}&start=0&count=${n}`), ult = l => [...l].sort((a, b) => b.split('_')[1] - a.split('_')[1])[0], ver = i => this.pedir('/lol/match/v5/matches/' + i), otros = async () => (await ver(c.ar)).metadata.participants.filter(u => !mios.includes(u)), acaba = () => { delete c.ar; delete c.ca; delete c.sig; c.fin = 1; c.at = t; };
+    e.cp = c;
     try {
-      const l = new Set(), ar = new Set(), r = {v: 2, at: t}; for (const [u] of Object.values(e.quien)) { for (const i of await ids(u, 2400)) l.add(i); for (const i of await ids(u, 450)) ar.add(i); }
-      r.n = l.size; r.aram = ar.size;
-      if (!l.size && ar.size) { const o = (await this.pedir('/lol/match/v5/matches/' + ult(ar))).metadata.participants.filter(u => !Object.values(e.quien).some(x => x[0] === u)).slice(0, 9); r.otros = o.length; r.con = 0; for (const u of o) { const x = await ids(u, 2400, 20); r.con += +!!x.length; x.forEach(i => l.add(i)); } r.no = l.size;
-        if (!l.size) for (const q of [2401, 2403, 2405, 2450, 3240, 3270, 3280]) for (const u of o.slice(0, 3)) for (const i of await ids(u, q, 5)) { l.add(i); (r.cola ||= {})[q] = (r.cola[q] || 0) + 1; } }
-      if (l.size) { const {info: i} = await this.pedir('/lol/match/v5/matches/' + ult(l)), A = i.participants.map(x => Object.keys(x).filter(k => /^playerAugment\d+$/.test(k)).map(k => x[k]).filter(Boolean)); Object.assign(r, {q: i.queueId, modo: i.gameMode, ver: i.gameVersion, dia: i.gameCreation, j: i.participants.length, au: A.filter(x => x.length).length, ej: A.flat().slice(0, 12)}); }
-      e.cp = r;
-    } catch (x) { if (x.st === 429) throw x; e.cp = {v: 2, at: t - 7 * 864e5 + 18e5, mal: x.st ? x.message : 'sin respuesta'}; console.log('caos: ' + x.message); }
+      if (c.paso === 0) { const l = new Set(); for (const u of mios) for (const i of await ids(u, 2400, 100)) l.add(i); c.n = l.size; if (l.size) c.ca = ult(l); c.paso = l.size ? 4 : 1; }
+      else if (c.paso === 1) { const l = new Set(); for (const u of mios) for (const i of await ids(u, 450, 100)) l.add(i); c.aram = l.size; if (l.size) { c.ar = ult(l); c.paso = 2; } else acaba(); }
+      else if (c.paso === 2) { const o = (await otros()).slice(0, 9), l = new Set(); c.otros = o.length; c.con = 0; for (const u of o) { const x = await ids(u, 2400, 20); c.con += +!!x.length; x.forEach(i => l.add(i)); } if (l.size) { c.ca = ult(l); c.paso = 4; } else c.paso = 3; }
+      else if (c.paso === 3) { const o = (await otros()).slice(0, 2), l = new Set(); for (const q of [2401, 2403, 2405, 2450, 3240, 3270, 3280]) for (const u of o) for (const i of await ids(u, q, 5)) { l.add(i); (c.cola ||= {})[q] = (c.cola[q] || 0) + 1; } if (l.size) { c.ca = ult(l); c.paso = 4; } else acaba(); }
+      else { const {info: i} = await ver(c.ca), A = i.participants.map(x => Object.keys(x).filter(k => /^playerAugment\d+$/.test(k)).map(k => x[k]).filter(Boolean)); Object.assign(c, {q: i.queueId, modo: i.gameMode, ver: i.gameVersion, dia: i.gameCreation, j: i.participants.length, au: A.filter(x => x.length).length, ej: A.flat().slice(0, 12)}); acaba(); }
+      delete c.mal;
+    } catch (x) { if (x.st === 429) throw x; c.sig = t + 6e5; c.mal = String(x.message).slice(0, 80); console.log('caos: ' + x.message); }
   }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
@@ -145,7 +146,7 @@ export class Historial {
     if (new URL(req.url).pathname === '/vivos') { if (!(t - (this.vv?.at || 0) < 9e4)) this.vv = {at: t, r: t < this.e.bloq ? Promise.resolve({v: 1, at: t, l: [], mal: 1}) : this.vivos()}; return Response.json(await this.vv.r); }
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || '', caos: e.cp || null});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || '', caos: e.cp ? {...e.cp, ar: undefined, ca: undefined} : null});
   }
 }
 export default {
@@ -153,7 +154,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224h.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224i.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }
