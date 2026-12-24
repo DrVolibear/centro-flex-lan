@@ -1,5 +1,5 @@
 // Base de datos compartida (Firebase Firestore). Todos leen; para guardar hace falta el código del equipo.
-import {firebaseConfig, emulador} from './config.js?v=20261224c';
+import {firebaseConfig, emulador} from './config.js?v=20261224d';
 const CDN = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const DE_ANTES = ['W', 'T', 'K', 'I', 'R', 'M'];
 const COLECCIONES = ['comps', 'pools', 'config'];

@@ -1,7 +1,8 @@
-// Tier list en vivo de OP.GG por cola, rango y servidor, y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
-import {ALL} from './campeones.js?v=20261224c';
-import {NUM} from './lol.js?v=20261224c';
-import {leerVivo} from './partidas.js?v=20261224c';
+// Tier list por cola, rango y servidor: números en vivo de OP.GG y letras de U.GG (o calculadas a su manera), y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
+import {ALL} from './campeones.js?v=20261224d';
+import {NUM} from './lol.js?v=20261224d';
+import {leerVivo} from './partidas.js?v=20261224d';
+import {UGG} from './ugg.js?v=20261224d';
 const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
 const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
 /* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */
@@ -20,6 +21,23 @@ export function tabla(j) {
   L.forEach(l => l.sort((a, b) => a.k - b.k));
   return {p: parche(j.meta?.version), at: Date.parse(j.meta?.analyzed_at) || Date.now(), n: Math.round(L.flat().reduce((a, x) => a + x.n, 0) / 10), L};
 }
+/* La letra y el puesto. En la vista de U.GG (SoloQ, Esmeralda o más, todo el mundo, su mismo parche) son sus letras. En las demás se calculan:
+   cuánto gana el campeón frente al promedio de su línea, multiplicado por cuánto se juega, y se reparten en la misma proporción que U.GG.
+   Comprobado con sus 263 campeones del parche 26.24: 61% da la misma letra y 97% queda a una como mucho (con las letras de OP.GG eran 22% y 68%).
+   Con pocas partidas el porcentaje baila: se apoya en el de Esmeralda o más, como si fueran APOYO partidas extra. Los porcentajes que se ven no cambian. */
+const CORTE = [.12, .32, .64, .80, .87, 1], APOYO = 5000;
+const medio = l => l.reduce((a, x) => a + x.w * x.n, 0) / Math.max(1, l.reduce((a, x) => a + x.n, 0));
+export function letras(v, base, ugg) {
+  const U = ugg && UGG.p === v.p ? UGG.L : null;
+  return {...v, de: U ? 'ugg' : 'calc', L: v.L.map((l, r) => {
+    const m = medio(l), b = base?.L[r], mb = b && medio(b), B = b && Object.fromEntries(b.map(x => [x.c, x.w - mb]));
+    const o = l.map(x => { const e = B?.[x.c], g = x.w - m; return {x, s: ((e === undefined ? g : (g * x.n + e * APOYO) / (x.n + APOYO)) + .25) * (x.p + .3)}; }).sort((a, z) => z.s - a.s)
+      .map(({x}, i) => ({x, t: U?.[r][x.c] || LETRA[CORTE.findIndex(c => (i + .5) / l.length <= c)]}));
+    o.sort((a, z) => LETRA.indexOf(a.t) - LETRA.indexOf(z.t)); // el orden de cada letra se conserva
+    /* el cambio de puesto es el de OP.GG: si no cabe en este puesto, no se muestra */
+    return o.map(({x, t}, i) => ({...x, t, k: i + 1, d: i + 1 + x.d >= 1 && i + 1 + x.d <= l.length ? x.d : 0}));
+  })};
+}
 /* cuánto puede moverse un porcentaje por la suerte, con 95% de confianza */
 export const margen = (w, n) => 1.96 * Math.sqrt(Math.max(1, w * (100 - w)) / Math.max(1, n));
 /* para equipos de cinco mandan los números de Flex; donde hay pocas partidas se usan los de SoloQ */
@@ -28,7 +46,7 @@ export function mezcla(flex, solo) {
   if (!flex || !solo) return flex || solo || null;
   return {...flex, L: flex.L.map((l, r) => { const si = l.filter(x => x.n >= POCAS), ya = new Set(si.map(x => x.c)); return [...si, ...solo.L[r].filter(x => !ya.has(x.c)).map(x => ({...x, sq: 1}))]; })};
 }
-const hecho = {}, viaje = {}, HORAS = 6 * 36e5, llave = id => 'quinteto-tier/' + id;
+const hecho = {}, viaje = {}, HORAS = 6 * 36e5, llave = id => 'quinteto-tier2/' + id;
 const guardado = id => { try { const x = JSON.parse(localStorage.getItem(llave(id))); return x?.v?.L?.length === 5 ? x : null; } catch { return null; } };
 async function bajar(cola, k, reg) {
   for (let n = 0; ; n++) try {
@@ -36,7 +54,10 @@ async function bajar(cola, k, reg) {
     const v = tabla(await r.json()); if (v.L.some(l => l.length < 5)) throw Error('incompleto'); return v;
   } catch (e) { if (n) throw e; }
 }
-function leer(cola, k, reg) { const id = [reg, cola, k].join('/'); return viaje[id] ||= bajar(cola, k, reg).then(v => hecho[id] = v).finally(() => { viaje[id] = null; }); }
+const esBase = (k, reg) => k === 'emerald_plus' && reg === 'global';
+function leer(cola, k, reg) { const id = [reg, cola, k].join('/');
+  return viaje[id] ||= Promise.all([bajar(cola, k, reg), esBase(k, reg) ? null : hecho['global/' + cola + '/emerald_plus'] || leer(cola, 'emerald_plus', 'global').catch(() => null)])
+    .then(([v, b]) => hecho[id] = letras(v, b, cola === 'ranked' && esBase(k, reg))).finally(() => { viaje[id] = null; }); }
 /* undefined: en camino («al» avisa cuando llega); false: no se pudo, y a los 30 segundos se puede volver a pedir */
 export function tier(cola, k, reg, al) {
   const id = [reg, cola, k].join('/'); if (id in hecho) return hecho[id];
@@ -44,7 +65,7 @@ export function tier(cola, k, reg, al) {
 }
 /* la última copia guardada del tier list de OP.GG (Flex, SoloQ y ARAM), por si no responde: la renueva cada día herramientas/leer-tier.mjs */
 let cop = null;
-export const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).catch(e => { cop = null; throw e; });
+export const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).then(j => ({...j, flex: letras(j.flex), solo: letras(j.solo, null, true)})).catch(e => { cop = null; throw e; });
 /* lo que usan los equipos: Esmeralda o más, todo el mundo. Se guarda seis horas para que la página abra con los números ya puestos */
 export async function deEquipo() {
   const uno = async cola => { const id = 'global/' + cola + '/emerald_plus', g = guardado(id); if (g && Date.now() - g.t < HORAS) return hecho[id] = g.v;

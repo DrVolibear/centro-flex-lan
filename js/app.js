@@ -1,31 +1,31 @@
-import {conectar} from './base.js?v=20261224c';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224c';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224c';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261224c';
+import {conectar} from './base.js?v=20261224d';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224d';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224d';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261224d';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261224c';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224c';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261224c';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224c';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261224c';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261224c';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224c';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224c';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224c';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224c';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224c';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224c';
-import {plDe} from './pl.js?v=20261224c';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224c';
-import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224c';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224c';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224c';
-import {SERVIDOR} from './config.js?v=20261224c';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224c';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224c';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224c';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261224d';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224d';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261224d';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224d';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261224d';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261224d';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224d';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224d';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224d';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224d';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224d';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224d';
+import {plDe} from './pl.js?v=20261224d';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224d';
+import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224d';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224d';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224d';
+import {SERVIDOR} from './config.js?v=20261224d';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224d';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224d';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224d';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -391,7 +391,7 @@ function drawT(){
  if(v===false&&!D.tier.copia)copia().then(c=>{D.tier.copia=c;redT()},()=>{D.tier.copia={};redT()});
  if(v===undefined||v===false&&!D.tier.copia){$('tmeta').textContent='Leyendo las partidas de hoy…';$('tdet').hidden=true;$('trows').innerHTML='<div class="esq" role="status"><span class="vh">Cargando el tier list</span>'+'<i></i>'.repeat(6)+'</div>';return}
  if(!a.length){$('tmeta').textContent='Sin datos';$('tdet').hidden=true;$('trows').innerHTML='<p class="lead">No se pudo cargar el tier list. Revisen su internet y vuelvan a intentar en un momento.</p>';return}
- $('tmeta').textContent=viva?'Parche '+d.p+'. '+mil(d.n)+' partidas de '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+', '+(regB==='global'?'todo el mundo':REG[regB])+'. Leído '+hora(d.at)+'.'+(d.n<20000?' Son pocas partidas: para datos más firmes, elijan más rangos o todo el mundo.':''):'OP.GG no respondió. Esta es la última copia, leída '+hora(d.at)+': parche '+d.p+', Esmeralda o más, todo el mundo.';
+ $('tmeta').textContent=viva?'Parche '+d.p+'. '+mil(d.n)+' partidas de '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+', '+(regB==='global'?'todo el mundo':REG[regB])+'. Leído '+hora(d.at)+'. '+(d.de==='ugg'?'Letras de U.GG; porcentajes de OP.GG.':'Letras calculadas a la manera de U.GG con los números de OP.GG.')+(d.n<20000?' Son pocas partidas: para datos más firmes, elijan más rangos o todo el mundo.':''):'OP.GG no respondió. Esta es la última copia, leída '+hora(d.at)+': parche '+d.p+', Esmeralda o más, todo el mundo.';
  const q=norm(tq),l=a.filter(y=>!q||norm(y.c).includes(q)||(ALIAS[y.c]||'').includes(q)),own=c=>plays(c,tl).some(o=>o.x[0]+o.x[1]>=3&&o.x[0]>o.x[1]);
  if(!l.length){$('tdet').hidden=true;$('trows').innerHTML='<p class="lead">Ningún campeón de '+low(tl)+' coincide con «'+esc(tq)+'».</p>';return}
  const x=l.find(y=>y.c===tc)||l[0];tc=x.c;const cls=t=>t==='S+'?'SS':t;
@@ -786,7 +786,7 @@ const rangoB=n=>menuB(n===1?'brk':'vrk',rgi(rgo)+RN[rgo],RANGOS.map(([t,l])=>'<d
 const ladoB=(n,G,x)=>'<div class="zq"><h3>Builds</h3><div class="seg st" role="group" aria-label="Ordenar">'+[['gana','Más ganan'],['usada','Más usadas']].map(([k,t])=>'<button type="button" id="bw-'+(n===1?'':'v')+k+'" data-bw="'+k+'" data-n="'+n+'" aria-pressed="'+(k===orB)+'">'+t+'</button>').join('')+'</div></div>'+grupB(G,x,n,n===1?8:4)+optBt(n);
 /* tier, victorias, puesto y uso, y cómo le va a cada quien con ese campeón */
 function tiraB(c,r,o,x,A,ma){const L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),pu=L.findIndex(k=>k.c===c)+1,vc=(o.w||x.w).toFixed(1),eq=IDS.map(p=>({p,x:rec(p,c)})).filter(o=>o.x&&o.x[0]+o.x[1]).sort((u,v)=>v.x[0]+v.x[1]-u.x[0]-u.x[1]);
- return'<div class="zs">'+(A||t?D3('Tier',A?ma.t:t.t,'go'):'')+D3('Victorias',de(+vc)+'%',vc>=51?'up':vc<49?'dn':'')+(o.puesto?D3(A?'Puesto en ARAM':'Puesto en '+low(r),o.puesto+(o.tam?' de '+o.tam:'')):t?D3('Puesto en '+low(r),pu+' de '+L.length):'')+(o.uso?D3('Uso',de(o.uso)+'%')+(A?'':D3('Baneo',de(o.ban)+'%')):t?D3('Uso',de(t.p)+'%')+D3('Baneo',de(t.b)+'%'):'')+D3('Partidas',mil(o.n||x.n))+'</div>'
+ return'<div class="zs">'+(A||t?D3('Tier',A?ma.t:t.t,'go'):'')+D3('Victorias',de(+vc)+'%',vc>=51?'up':vc<49?'dn':'')+(t?D3('Puesto en '+low(r),pu+' de '+L.length):o.puesto?D3(A?'Puesto en ARAM':'Puesto en '+low(r),o.puesto+(o.tam?' de '+o.tam:'')):'')+(o.uso?D3('Uso',de(o.uso)+'%')+(A?'':D3('Baneo',de(o.ban)+'%')):t?D3('Uso',de(t.p)+'%')+D3('Baneo',de(t.b)+'%'):'')+D3('Partidas',mil(o.n||x.n))+'</div>'
  +(A?'':'<div class="ze"><b>Ustedes con '+esc(c)+'</b>'+(eq.map(o=>'<span>'+P[o.p]+' <b class="'+(o.x[0]>o.x[1]?'up':o.x[0]<o.x[1]?'dn':'')+'">'+recTxt(o.p,c)+'</b></span>').join('')||'<span>Nadie del equipo lo ha jugado esta temporada.</span>')+'</div>');}
 /* lo que se ve igual en Builds (n: 1) y en «Draft en vivo» (n: 2): botones para LoL, runas, hechizos, habilidades y compra */
 function cuerpoB(n,r,{o,e,x},z){const B=listo(),{hi,ab}=habB(n===1?bs.c:vbN);
@@ -819,7 +819,7 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  /* al llegar por un enlace, la lista se mueve hasta ese campeón */
  if(bs.ver){bs.ver=0;const L=$('blist'),q=L.querySelector('[aria-pressed=true]');if(q)L.scrollTop=q.offsetTop-L.clientHeight/2+q.offsetHeight/2}
  if(bs.m==='caos')return drawC(Mo);
- $('bmeta').textContent='Runas, hechizos y objetos: OP.GG, leídos al momento'+(B.p?', parche '+B.p:'')+'. Tier: OP.GG.';
+ $('bmeta').textContent='Runas, hechizos y objetos: OP.GG, leídos al momento'+(B.p?', parche '+B.p:'')+'. Tier: '+(A?'OP.GG':vistaV()?.de==='ugg'?'U.GG':'cálculo nuestro, a la manera de U.GG')+'.';
  const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),{esp,o,G,x,e,otro,mal,poco}=pedB(bs,c,r,vs,redB),L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),{H,ab}=habB(c),lan=A?[]:lanesB(c);
  /* cabecera */
  let h=cabB(c,H,A?ma.t:t?.t,A?'Builds de ARAM, todos los rangos'+(B.p?'. Parche '+esc(B.p):''):'Builds de '+low(r)+' en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(vs?', contra '+esc(vs):'')+(B.p?'. Parche '+esc(B.p):'')+(t?.d?'. <b class="'+(t.d>0?'up':'dn')+'">'+(t.d>0?'Subió ':'Bajó ')+cu(Math.abs(t.d),'puesto','puestos')+'</b> este parche':''),ab);
@@ -1283,7 +1283,7 @@ function drawYo(){const c=$('yoI');document.documentElement.classList.toggle('so
  +(T.length?'<div><h3>Lo que mejor te va</h3><div class="yot">'+T.map(x=>'<a href="#builds/'+lane(x.c)+'/'+norm(x.c)+'">'+pic(x.c,48)+'<b>'+esc(x.c)+'</b><small>'+x.w+'-'+x.l+'</small></a>').join('')+'</div></div>':'')
  +'<div class="row"><a class="btn main" href="#vivo">Draft en vivo</a><a class="btn" href="#historial">Mis partidas</a><a class="btn" href="#jugadores/'+yo+'">Mi panel</a><button type="button" class="sinapp insb" data-cel="ir">App para celular</button><button type="button" class="qb" data-yo="">Cambiar de jugador</button></div></div>'}
 const drawMas=()=>{$('v-vivo').classList.toggle('sim',!mas);$('masB').textContent=mas?'Ver menos':'Ver más: opciones, sinergias y counters';$('masB').setAttribute('aria-expanded',mas)};
-const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es lo mejor y D lo más flojo. Lo calcula OP.GG con victorias, uso, baneos y otros datos de millones de partidas, según la cola, el rango y el servidor que elijas.'],
+const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es lo mejor y D lo más flojo. En SoloQ, Esmeralda o más, todo el mundo, la letra es la de U.GG de este parche. En los demás rangos, colas y servidores la calculamos a su manera: cuánto gana el campeón frente al promedio de su línea y cuánto se juega. Si hay pocas partidas, se apoya en las de Esmeralda o más. En ARAM la letra es de OP.GG.'],
  cs:['CS','Los súbditos y monstruos que alguien remata; cada uno da oro. En top, mid y ADC, 7 por minuto es buen ritmo. El soporte casi no suma, y es normal.'],
  kda:['KDA','Bajas más asistencias, dividido entre muertes. Con 5 bajas, 7 asistencias y 4 muertes, el KDA es 3. Más alto es mejor, pero no dice si ganaron.'],
  nota:['Nota de la partida','Va de 0 a 10 y resume cuánto aportó cada persona. En el review de una partida se ve qué le sumó y qué le restó puntos.'],
