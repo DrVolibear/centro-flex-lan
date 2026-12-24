@@ -1,21 +1,21 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261224f';
-import {dia,pieDia} from './portada.js?v=20261224f';
-import {ALL,LI,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224f';
-import {jugandoH} from './jugando.js?v=20261224f';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261224f';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261224f';
-import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261224f';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261224f';
-import {plDe} from './pl.js?v=20261224f';
-import {listo,cargar} from './builds.js?v=20261224f';
-import {contraRango} from './comparar.js?v=20261224f';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261224f';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261224f';
-import {SERVIDOR} from './config.js?v=20261224f';
-import {NUM} from './lol.js?v=20261224f';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261224f';
+import {deEquipo,tier} from './tier.js?v=20261224g';
+import {dia,pieDia} from './portada.js?v=20261224g';
+import {ALL,LI,pic,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224g';
+import {jugandoH} from './jugando.js?v=20261224g';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261224g';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261224g';
+import {TIPOS,suyas,sugerida,semanas,valida} from './metas.js?v=20261224g';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261224g';
+import {plDe} from './pl.js?v=20261224g';
+import {listo,cargar} from './builds.js?v=20261224g';
+import {contraRango} from './comparar.js?v=20261224g';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261224g';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261224g';
+import {SERVIDOR} from './config.js?v=20261224g';
+import {NUM} from './lol.js?v=20261224g';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261224g';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);

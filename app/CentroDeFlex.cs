@@ -32,8 +32,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.3.0.0")]
-[assembly: AssemblyFileVersion("4.3.0.0")]
+[assembly: AssemblyVersion("4.4.0.0")]
+[assembly: AssemblyFileVersion("4.4.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -222,13 +222,13 @@ namespace CentroDeFlex {
       try { if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(new Mapa { { "id", id }, { "r", r } })); } catch { }
     }
     bool Ocupada { get { return enSeleccion || juego.Hay; } }
-    /* busca una versión nueva al abrir y cada seis horas, nunca en medio de una partida */
+    /* busca una versión nueva al abrir y cada diez minutos (sin internet, cada dos), nunca en medio de una partida */
     async Task<string> Actualizar() {
-      if (nueva != "") return "lista"; if (buscando || Ocupada || DateTime.UtcNow < otraVez) return "espera"; buscando = true; otraVez = DateTime.UtcNow.AddHours(6);
+      if (nueva != "") return "lista"; if (buscando || Ocupada || DateTime.UtcNow < otraVez) return "espera"; buscando = true; otraVez = DateTime.UtcNow.AddMinutes(10);
       try { nueva = await Task.Run(() => Nueva.Buscar(pagina)); if (nueva == "") return "al-dia"; if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"nueva\",\"d\":\"" + nueva + "\"}"); return "lista"; }
-      catch { return "error"; } finally { buscando = false; }
+      catch { otraVez = DateTime.UtcNow.AddMinutes(2); return "error"; } finally { buscando = false; }
     }
-    void Reiniciar() { try { System.Diagnostics.Process.Start(Application.ExecutablePath, Programa.Reinicio); salir = true; Close(); } catch { } }
+    void Reiniciar() { try { System.Diagnostics.Process.Start(Application.ExecutablePath, Programa.Reinicio + (escondida ? " " + Ajustes.Callada : "")); salir = true; Close(); } catch { } }
     /* solo cambia lo que viene en el pedido y contesta cómo quedó todo */
     Mapa Cambiar(Mapa d) {
       object v; d = d ?? new Mapa(); bool bien = true;
@@ -243,7 +243,8 @@ namespace CentroDeFlex {
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {
       if (escondida) { bool hay = lol.Abierto; if (hay && !habia) { habia = hay; SinQuitarTeclado(); } else habia = hay; }
-      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); if (DateTime.UtcNow >= otraVez) { var sola = Actualizar(); } if (mirando) return; mirando = true;
+      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); if (nueva != "" && escondida && !salir && !Ocupada && !lol.Abierto) { Reiniciar(); return; } // guardada junto al reloj y con LoL cerrado: entra sola
+      if (DateTime.UtcNow >= otraVez) { var sola = Actualizar(); } if (mirando) return; mirando = true;
       try {
         var r = await Task.Run(() => lol.Draft()); if (IsDisposed) return; Avisar(r);
         var t = new JavaScriptSerializer().Serialize(r); if (t != visto) { visto = t; web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"cambio\"}"); }

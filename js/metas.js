@@ -1,5 +1,5 @@
 // Metas por jugador y cómo van semana a semana. Lógica pura.
-import {META, de} from './analisis.js?v=20261224f';
+import {META, de} from './analisis.js?v=20261224g';
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, entre = (v, a, b) => Math.max(a, Math.min(b, v));
 /* de cada tipo: qué se mide en una partida, si se cumplió y los valores que se pueden elegir */
 export const TIPOS = {

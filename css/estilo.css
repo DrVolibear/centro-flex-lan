@@ -21,7 +21,7 @@ label{display:block;font-size:14px;color:var(--soft)}label>*{margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:8px}.q{margin:0 0 10px;font-weight:700}
 #bar{position:sticky;top:0;z-index:5;background:#060a1bf5;border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
 #bar .in{display:flex;align-items:center;gap:8px 28px;min-height:74px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.02em;text-decoration:none;font-size:18px}.logo svg{width:34px;height:40px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.02em;text-decoration:none;font-size:18px}.logo svg{width:34px;height:40px}.lgt{display:grid;gap:3px;line-height:1.1}.lgt small{font-size:12px;font-weight:400;letter-spacing:0;line-height:1.2;color:var(--soft);white-space:nowrap}.lgt small:empty{display:none}
 nav{display:flex;gap:4px 26px;margin:auto}nav a{font-size:14px;font-weight:700;text-decoration:none;color:var(--soft);padding:12px 0;border-bottom:2px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--gold2);border-color:var(--gold)}
 #hero{background:radial-gradient(circle at 78% 42%,#2a2170 0,#14194a 24%,transparent 52%)}
 #hero .in{display:grid;gap:30px;align-items:center}#hero p{font-size:18px;color:var(--soft);margin:24px 0 28px;max-width:48ch}
@@ -390,3 +390,8 @@ main>.band:first-child:not(#hero),#v-historial .band.top:first-child,#v-pf>.band
 .pzi{height:150px;display:grid;grid-template:100%/100%;place-items:center;overflow:hidden;border-radius:4px;background:#1b2f2a;margin-bottom:6px}.pzi img{max-width:94%;max-height:92%;object-fit:contain}.pzi.vj img,.pzi.vb img,.pzi.vo img{max-width:100%;max-height:100%}.pzi.cs img{width:62%}.pzi.nivel img{width:44%}
 .sbg .no .pzi img{filter:grayscale(1);opacity:.4}.sbg h4{margin:0;font-size:16px;line-height:1.35}.sbg p{margin:0 0 8px;color:var(--soft);font-size:14px;line-height:1.4}.sbg .seg{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr)}.sbg .seg button{min-height:40px;padding:8px 4px;font-size:14px}.pzc{margin-top:auto;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}
 .pzc input{appearance:none;flex:none;width:46px;height:26px;border-radius:13px;border:1px solid #46538a;background:#0a1028;position:relative;margin:0;padding:0;cursor:pointer}.pzc input::before{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;background:var(--soft);transform:rotate(45deg) scale(.72);transition:left .15s}.pzc input:checked{background:var(--gold);border-color:var(--gold)}.pzc input:checked::before{left:24px;background:var(--dark)}.pzc input:disabled{opacity:.4;cursor:default}
+/* la barra de arriba siempre en una fila: en partida o en ventanas medianas, el buscador queda en su icono */
+@media(min-width:701px){body:has(#navp:not([hidden])) #busb{min-width:0}body:has(#navp:not([hidden])) #busb :is(span,kbd){display:none}}
+@media(min-width:701px) and (max-width:1020px){#bar .in{column-gap:14px}#bar #nav{column-gap:16px}#bar .logo{gap:8px}#bar .logo svg{width:28px;height:33px}#bar :is(#busb,#team,#lolc){padding-inline:11px}}
+@media(min-width:701px) and (max-width:900px){#bar #lolc{font-size:0;gap:0}}
+@media(min-width:701px) and (max-width:819px){#bar #nav{column-gap:10px}#bar #nav a{font-size:13px}#bar .in{column-gap:10px}}

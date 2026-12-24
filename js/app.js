@@ -1,34 +1,34 @@
-import {conectar} from './base.js?v=20261224f';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224f';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224f';
-import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224f';
+import {conectar} from './base.js?v=20261224g';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224g';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224g';
+import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224g';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261224f';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224f';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224f';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224f';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261224f';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261224f';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224f';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224f';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224f';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224f';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224f';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224f';
-import {plDe} from './pl.js?v=20261224f';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224f';
-import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224f';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224f';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224f';
-import {SERVIDOR} from './config.js?v=20261224f';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224f';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224f';
-import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224f';
-import {guia,cierraGuia} from './guia.js?v=20261224f';
-import {jugandoH} from './jugando.js?v=20261224f';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224f';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261224g';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224g';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224g';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224g';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261224g';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261224g';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224g';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224g';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224g';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224g';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224g';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224g';
+import {plDe} from './pl.js?v=20261224g';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224g';
+import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224g';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224g';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224g';
+import {SERVIDOR} from './config.js?v=20261224g';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224g';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224g';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224g';
+import {guia,cierraGuia} from './guia.js?v=20261224g';
+import {jugandoH} from './jugando.js?v=20261224g';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224g';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -948,7 +948,7 @@ let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,t
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abran el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abran el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
 /* última versión de la app para Windows; con APPZ se ofrece la descarga y sin él se pide a mano */
-const APPU=4.3,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
+const APPU=4.4,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
 /* desde la 4.3 la app baja sola lo nuevo y avisa; entra al reiniciar o la próxima vez que se abra */
 let appN='';const hayApp=v=>{if(!v||v===appN)return;appN=v;$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Quinteto '+esc(v)+' ya está lista.</b> Entra sola la próxima vez que abran la app.';$('apnr').hidden=false;$('apnx').textContent='Después';if(ajA)drawAj()};
@@ -1023,7 +1023,7 @@ const hkH=()=>[4,11].map(i=>'<div class="sw"><span><b>'+HN[i]+'</b><small>'+(i==
 function drawAj(){if(!ajw.isConnected)ajCasa();const e=lolVe||'busca',bien=['cliente','seleccion'].includes(e);$('ajl').className=bien?'si':'';$('ajl').innerHTML='<b>'+(LT[e]||LT.no)[0]+'</b><p>'+(LT[e]||LT.no)[1]+'</p>';
  $('ajo').innerHTML=AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='on'?hkH():'')}).join('')
   +'<div class="sw"><span><b>Tamaño del texto</b><small>También con Ctrl y las teclas + o −</small></span><div class="seg" role="group" aria-label="Tamaño del texto">'+[90,100,110,125].map(z=>btn('id="az-'+z+'" data-az="'+z+'"'+(ajA?'':' disabled'),ajA?.zoom===z,z+'%')).join('')+'</div></div>';
- if(AV<4.3)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.';if(AV>=4.3){$('ajb').hidden=false;if(ajA?.nueva)hayApp(ajA.nueva)}}
+ if(AV<4.3)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.'+(AV>=4.4?' Busca novedades sola cada diez minutos.':'');if(AV>=4.3){$('ajb').hidden=false;if(ajA?.nueva)hayApp(ajA.nueva)}}
 /* los ajustes viven en su ventana y, en Cuenta, dentro de la página: es la misma pieza que cambia de lugar */
 const ajw=$('ajw'),ajCasa=()=>{if(!$('ajd').contains(ajw))$('ajx').before(ajw)};
 PF.ajustes=()=>{ajCasa();const c=$('ajc');if(!c)return;if(PC){c.innerHTML='<h2 class="h0">Ajustes de la app</h2>';c.append(ajw);drawAj();leeAj();return}
@@ -1284,9 +1284,13 @@ document.addEventListener('input',e=>{const i=e.target.id;if(i==='edn')$('f-n').
 /* ---------- versión nueva ---------- */
 /* el navegador puede guardar la página unos minutos: se compara con la publicada y se actualiza sola, salvo que estén usándola. En el draft en vivo, en partida o escribiendo solo avisa */
 const VER=new URL(import.meta.url).searchParams.get('v')||'';let verT=0,toco=false,uso=0;for(const t of['pointerdown','keydown'])addEventListener(t,()=>toco=true,{once:true,capture:true});for(const t of['pointerdown','pointermove','keydown','wheel'])addEventListener(t,()=>uso=Date.now(),{passive:true,capture:true});
-const quieta=()=>!toco||(document.hidden||Date.now()-uso>18e4)&&!/^#(vivo|partida)/.test(location.hash)&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-async function nueva(){if(!VER||Date.now()-verT<1e5)return;verT=Date.now();try{const t=await(await fetch(location.pathname+location.search,{cache:'reload',signal:AbortSignal.timeout(9000)})).text(),v=t.match(/app\.js\?v=(\w+)/)?.[1];if(!v||v===VER)return;
+const NACE=Date.now(),quieta=()=>!toco||(document.hidden||Date.now()-uso>18e4)&&!/^#(vivo|partida)/.test(location.hash)&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+async function nueva(){if(!VER||Date.now()-verT<1e5)return;verT=Date.now();try{const t=await(await fetch(location.pathname+location.search,{cache:'reload',signal:AbortSignal.timeout(9000)})).text(),v=t.match(/app\.js\?v=(\w+)/)?.[1];/* abierta muchas horas: se vuelve a cargar cuando nadie la usa, para traer el tier list y las builds del día */if(v===VER&&Date.now()-NACE>216e5&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!enJuego()&&!$('login').open){location.reload();return}if(!v||v===VER)return;
  let ya='';try{ya=sessionStorage['flex-ver']}catch{}if(ya!==v&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!$('login').open){try{sessionStorage['flex-ver']=v}catch{return}location.reload();return}$('nueva').hidden=false}catch{}}
+/* arriba, junto al nombre: el parche en el que está LoL, según Riot, y la versión de la app (la instalada o, en el navegador, la última) */
+let parR='';const verA=n=>n.toFixed(1),drawVer=()=>{const p=parR||D?.tier?.actual?.p||'',a=PC&&AV?AV:APPU,t=(p?'Parche '+p+', app ':'App ')+verA(a);$('vers').textContent=t;const l=document.querySelector('#bar .logo');l.title=(p?'LoL está en el parche '+p+'. ':'')+(PC&&AV?'Tienes la app '+verA(AV)+(AV<APPU?'; la última es la '+verA(APPU):''):'La última app para Windows es la '+verA(APPU))+'.';l.setAttribute('aria-label','Quinteto, inicio. '+t)};
+async function leeParche(){if(document.hidden)return;try{const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json',{cache:'no-cache',signal:AbortSignal.timeout(8e3)})).json())[0].match(/^(\d+)\.(\d+)\./);if(v)parR=(+v[1]<20?+v[1]+10:v[1])+'.'+v[2].padStart(2,'0')}catch{}drawVer()}
+drawVer();setTimeout(leeParche,800);setInterval(leeParche,18e5);
 setInterval(nueva,PC?12e4:6e5);document.addEventListener('visibilitychange',nueva);setTimeout(nueva,1500);
 /* ---------- quién soy, buscador, ayudas y celular ---------- */
 let yo=load('flex-yo','');if(!IDS.includes(yo))yo='';let mas=load('flex-mas',false);

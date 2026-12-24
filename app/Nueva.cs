@@ -1,7 +1,7 @@
 // Quinteto: actualización de la app. (c) 2026 DrVolibear. Todos los derechos reservados.
 // Mira en la página si hay una versión más nueva, la baja y la deja lista; entra la próxima vez que se abre, o al tocar «Reiniciar».
 //  - Solo acepta archivos que vienen firmados con la llave del autor. Aunque alguien cambiara la página, sin esa firma no se instala nada.
-//  - Nunca se reinicia sola ni baja nada durante una selección o una partida.
+//  - No baja nada ni se reinicia durante una selección o una partida. Sola, solo se reinicia si está escondida junto al reloj y LoL está cerrado.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,7 +19,7 @@ namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
 
   static class Nueva {
-    public const string Version = "4.3"; // un solo punto y una sola cifra detrás: 4.9 y luego 5.0
+    public const string Version = "4.4"; // un solo punto y una sola cifra detrás: 4.9 y luego 5.0
     const string Llave = "@LLAVE@", Vieja = ".anterior", Baja = ".nueva";
     const int Tope = 8 << 20;
     static readonly HashSet<string> Permitidos = new HashSet<string> { "Quinteto.exe", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "LEEME.txt" };

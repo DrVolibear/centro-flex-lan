@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 4.3
+﻿Quinteto, app para Windows. Versión 4.4
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
@@ -6,7 +6,7 @@ Cómo se usa
 3. Abran League of Legends. Arriba a la derecha tiene que decir «LoL conectado».
 
 Se actualiza sola
-  Busca lo nuevo al abrirse y cada seis horas, nunca en una selección o una partida. Entra la próxima vez que la abran, o al tocar «Reiniciar ahora».
+  Busca lo nuevo al abrirse y cada diez minutos, nunca en una selección o una partida. Entra la próxima vez que la abran, o al tocar «Reiniciar ahora».
 
 Durante la partida
   Alt + I   Los diez jugadores, frente a frente

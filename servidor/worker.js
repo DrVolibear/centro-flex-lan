@@ -563,7 +563,7 @@ export class Historial {
       e.nq = [...ids].filter(i => !e.nx[i]).sort((a, b) => b.split('_')[1] - a.split('_')[1]);
       e.cola = [...e.cola, ...[...ids].filter(i => !ya.has(i))].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 150);
       await this.partidas();
-      await this.rangos(); await this.campeones(); await this.maestria();
+      await this.rangos(); await this.campeones(); await this.maestria(); await this.caos();
     });
   }
   /* el rango de cada cuenta, para saber cuántos PL dio cada partida; si falla, el historial sigue igual */
@@ -595,6 +595,15 @@ export class Historial {
     const e = this.e, l = [], t = Date.now(); let mal = 0;
     await Promise.all(Object.entries(e.quien).map(async ([k, [u, p]]) => { try { const v = partidaViva(await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + u, 'la1'), u), x = v?.p.find(z => z.yo); if (x) l.push({k, p, c: x.c, q: v.q, ini: v.ini, g: v.g}); } catch (x) { if (x.st !== 404) mal++; } }));
     return {v: 1, at: t, l, mal};
+  }
+  /* una vez al día: si Riot entrega las partidas de ARAM: Caos y si vienen con sus aumentos. Se cuenta cuántas hay y se mira una; no se guarda nada de quien juega */
+  async caos() {
+    const e = this.e, t = Date.now(); if (t - (e.cp?.at || 0) < 864e5 || !Object.keys(e.quien).length) return;
+    try {
+      const l = new Set(); for (const [u] of Object.values(e.quien)) for (const i of await this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?queue=2400&start=0&count=100`)) l.add(i);
+      const r = {at: t, n: l.size}; if (l.size) { const {info: i} = await this.pedir('/lol/match/v5/matches/' + [...l].sort((a, b) => b.split('_')[1] - a.split('_')[1])[0]), A = i.participants.map(x => Object.keys(x).filter(k => /^playerAugment\d+$/.test(k)).map(k => x[k]).filter(Boolean)); Object.assign(r, {q: i.queueId, modo: i.gameMode, v: i.gameVersion, j: i.participants.length, au: A.filter(x => x.length).length, ej: A.flat().slice(0, 12)}); }
+      e.cp = r;
+    } catch (x) { if (x.st === 429) throw x; e.cp = {at: t - 864e5 + 18e5, mal: x.st ? x.message : 'sin respuesta'}; console.log('caos: ' + x.message); }
   }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
@@ -644,7 +653,7 @@ export class Historial {
     if (new URL(req.url).pathname === '/vivos') { if (!(t - (this.vv?.at || 0) < 9e4)) this.vv = {at: t, r: t < this.e.bloq ? Promise.resolve({v: 1, at: t, l: [], mal: 1}) : this.vivos()}; return Response.json(await this.vv.r); }
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || ''});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || '', caos: e.cp || null});
   }
 }
 export default {
@@ -652,7 +661,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224f.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224g.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }
