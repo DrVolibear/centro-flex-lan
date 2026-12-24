@@ -95,6 +95,22 @@ export function rutas(co, O, orden = 'gana') {
   const ya = {}, nom = new Set(); r.forEach(g => { g.v.sort((a, b) => b.n - a.n); const o = ya[g.est] ||= [], x = g.gr.find(i => !o.includes(i)); g.con = !o.length ? [] : x && !nom.has(g.est + x) ? [x] : g.gr.slice(0, 2); nom.add(g.est + g.con[0]); o.push(...g.gr); });
   return r;
 }
+/* runas clave que no van con cada estilo de build; se usa solo para no mezclar una página de daño mágico con una compra de tanque, o al revés */
+const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
+const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
+/* la primera página que va con la build y que se juega de verdad; si no hay otra, se queda la que estaba */
+export function paginaDe(ru, g, G) {
+  const no = NOVA[g?.est]; if (!no) return 0;
+  // con segundo árbol de Valor, una runa de daño sigue siendo página de tanque; en quien se juega de las dos formas, esa no es la de AP
+  const mixto = G.some(x => x.est === 'Tanque'), va = x => { const k = x.v[0][1][0]; return g.est === 'Tanque' ? !no.includes(k) || x.b === 8400 : !no.includes(k) && !(g.est === 'AP' && mixto && x.b === 8400); };
+  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * .03), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
+  return Math.max(0, i);
+}
+/* las opciones con la página de esa build de primera; la favorita guardada no se toca */
+export function conRuna(o, g, G, f) {
+  if (!o?.ru.length || !g || f?.ru && (g.fav || !f.g)) return o;
+  const i = paginaDe(o.ru, g, G); return i ? {...o, ru: alFrente(o.ru, i)} : o;
+}
 /* cuánto pega un objeto con el estilo de la ruta elegida, para completar los últimos espacios sin mezclar */
 export function afin(ids, O) {
   const g = ids.filter(i => (O[i]?.[1] || 0) >= 1500), c = {}; g.forEach(i => { const k = clase(O[i][2]); c[k] = (c[k] || 0) + 1 / g.length; });
