@@ -20,7 +20,7 @@ $nueva = Join-Path ([IO.Path]::GetTempPath()) 'Quinteto-Nueva.cs'
 [IO.File]::WriteAllText($nueva, [IO.File]::ReadAllText("$PSScriptRoot\Nueva.cs").Replace('@LLAVE@', [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($rsa.ToXmlString($false)))), (New-Object Text.UTF8Encoding $true))
 $net = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warn:4 /codepage:65001 "/out:$Salida\Quinteto.exe" "/win32icon:$PSScriptRoot\icono.ico" "/win32manifest:$PSScriptRoot\app.manifest" "/resource:$PSScriptRoot\icono.ico,icono.ico" `
-  "/reference:$Salida\Microsoft.Web.WebView2.Core.dll" "/reference:$Salida\Microsoft.Web.WebView2.WinForms.dll" /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll "$PSScriptRoot\CentroDeFlex.cs" "$PSScriptRoot\Partida.cs" "$nueva"
+  "/reference:$Salida\Microsoft.Web.WebView2.Core.dll" "/reference:$Salida\Microsoft.Web.WebView2.WinForms.dll" /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll "$PSScriptRoot\CentroDeFlex.cs" "$PSScriptRoot\Partida.cs" "$PSScriptRoot\Registro.cs" "$nueva"
 if ($LASTEXITCODE) { throw 'No compiló' }
 Remove-Item -LiteralPath $nueva
 Copy-Item -LiteralPath "$PSScriptRoot\LEEME.txt" -Destination $Salida -Force

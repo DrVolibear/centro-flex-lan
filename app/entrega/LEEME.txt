@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 4.6
+﻿Quinteto, app para Windows. Versión 4.7
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
@@ -25,6 +25,7 @@ En «Ajustes de la app» se elige qué partes se ven y en qué tecla van Destell
 
 El modo automático viene apagado. Se enciende en «Ajustes de la app», tocando el estado de LoL arriba a la derecha. Ahí también pueden hacer que se abra sola con LoL, que quede encima de otras ventanas y cambiar el tamaño del texto.
 Para actualizarla, cierren la app y reemplacen la carpeta por la nueva.
+Anota en esta PC a qué hora se abrió y por qué se cerró, para encontrar fallos: %LOCALAPPDATA%\Centro de Flex LAN\app\cierres.txt. No se envía a ningún lado.
 Para quitarla, apaguen «Abrir sola con LoL» y borren la carpeta.
 
 La app muestra https://drvolibear.github.io/centro-flex-lan/

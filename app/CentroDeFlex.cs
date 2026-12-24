@@ -5,6 +5,7 @@
 //  - Viene al frente al empezar una selección (se puede apagar) y nota cuándo termina la partida.
 //  - Si lo encienden en los ajustes: queda junto al reloj, se abre sola con LoL, se queda encima o cambia el tamaño del texto.
 //  - Se pone al día sola con lo que publica la página, si viene firmado (app/Nueva.cs).
+//  - Anota en esta PC cuándo y por qué se cerró (app/Registro.cs).
 //  - No elige, no banea, no acepta partidas y no toca el juego. Durante la partida muestra una ventana encima (app/Partida.cs). Los nombres y la clave del cliente no salen de esta PC.
 // Se arma con app/armar.ps1, con el compilador que ya trae Windows (C# 5).
 using System;
@@ -32,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.6.0.0")]
-[assembly: AssemblyFileVersion("4.6.0.0")]
+[assembly: AssemblyVersion("4.7.0.0")]
+[assembly: AssemblyFileVersion("4.7.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -47,12 +48,14 @@ namespace CentroDeFlex {
       // al reiniciarse para cambiar de versión, espera a que la anterior termine de cerrarse
       if (!primera && args.Contains(Reinicio)) try { primera = m.WaitOne(15000); } catch (AbandonedMutexException) { primera = true; }
       using (m) {
-        if (!primera) { Nativo.PostMessage((IntPtr)0xffff, Mostrar, IntPtr.Zero, IntPtr.Zero); return; }   // ya está abierta: se trae al frente
+        if (!primera) { Registro.Di("abrieron otra copia; se trae al frente la que ya estaba"); Nativo.PostMessage((IntPtr)0xffff, Mostrar, IntPtr.Zero, IntPtr.Zero); return; }   // ya está abierta: se trae al frente
         Nueva.Limpiar(); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new Ventana(args.Contains(Ajustes.Callada)));
-        m.ReleaseMutex();
+        Registro.Abre(args); var v = new Ventana(args.Contains(Ajustes.Callada));
+        Application.Run(v);
+        Registro.Fin(v.IsDisposed); m.ReleaseMutex();
       }
     }
+    public static string Carpeta { get { return Prueba("FLEX_PERFIL") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Centro de Flex LAN", "app"); } }
     // variables solo para pruebas
     public static string Prueba(string n) { var v = Environment.GetEnvironmentVariable(n); return string.IsNullOrEmpty(v) ? null : v; }
   }
@@ -129,7 +132,7 @@ namespace CentroDeFlex {
     readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 2000 }, cuenta = new System.Windows.Forms.Timer { Interval = 1000 };
 
     public Ventana(bool conLol) {
-      perfil = Programa.Prueba("FLEX_PERFIL") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Centro de Flex LAN", "app");
+      perfil = Programa.Carpeta;
       pagina = Programa.Prueba("FLEX_PAGINA") ?? Programa.Pagina; origen = new Uri(pagina);
       Text = "Quinteto"; BackColor = Fondo; MinimumSize = new Size(420, 560); ClientSize = new Size(1320, 880); StartPosition = FormStartPosition.CenterScreen;
       AutoScaleMode = AutoScaleMode.Dpi;
@@ -139,9 +142,9 @@ namespace CentroDeFlex {
       espera.Di("Quinteto", "Abriendo…", true, null); espera.Boton.Click += delegate { if (alTocar != null) alTocar(); }; Controls.Add(espera); espera.BringToFront();
       var menu = new ContextMenuStrip(); menu.Items.Add("Abrir Quinteto", null, delegate { Mostrarse(); }); menu.Items.Add("Salir", null, delegate { salir = true; Close(); });
       junto.Icon = Icon; junto.Text = "Quinteto"; junto.ContextMenuStrip = menu; junto.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Mostrarse(); }; junto.Visible = aj.ConLol;
-      Load += delegate { Abrir(); }; Task.Delay(8000).ContinueWith(x => { if (nueva == "" && !buscando) Nueva.Limpiar(); }); reloj.Tick += delegate { Mirar(); }; cuenta.Tick += delegate { Contar(); };
+      Load += delegate { Abrir(); }; Task.Delay(8000).ContinueWith(x => { if (nueva == "" && !buscando) Nueva.Limpiar(); }); reloj.Tick += delegate { Registro.Vive(enSeleccion ? "en selección" : Ocupada ? "en partida" : escondida ? "escondida" : ""); Mirar(); }; cuenta.Tick += delegate { Contar(); };
       FormClosing += (s, e) => {
-        Guardar(); if (aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; escondida = true; habia = lol.Abierto; Hide(); if (!aviseJunto) { aviseJunto = true; junto.ShowBalloonTip(5000, "Quinteto sigue abierta", "Vuelve sola cuando abran LoL. Para cerrarla del todo, usen el ícono junto al reloj.", ToolTipIcon.None); } return; }
+        Registro.Cierra(e.CloseReason, salir, aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing); Guardar(); if (aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; escondida = true; habia = lol.Abierto; Hide(); if (!aviseJunto) { aviseJunto = true; junto.ShowBalloonTip(5000, "Quinteto sigue abierta", "Vuelve sola cuando abran LoL. Para cerrarla del todo, usen el ícono junto al reloj.", ToolTipIcon.None); } return; }
         reloj.Stop(); cuenta.Stop(); juego.Fin(); junto.Visible = false;
       };
       if (escondida) { var h = Handle; reloj.Start(); }
@@ -153,7 +156,7 @@ namespace CentroDeFlex {
     void SinQuitarTeclado() { escondida = false; callada = true; Show(); callada = false; }
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); int si = 1; try { Nativo.DwmSetWindowAttribute(Handle, 20, ref si, 4); int c = 0x1b0a06; Nativo.DwmSetWindowAttribute(Handle, 35, ref c, 4); } catch { } }
     protected override void WndProc(ref Message m) {
-      if (m.Msg == (int)Programa.Mostrar && m.Msg != 0) { Mostrarse(); }
+      Registro.Mensaje(ref m); if (m.Msg == (int)Programa.Mostrar && m.Msg != 0) { Mostrarse(); }
       base.WndProc(ref m);
     }
     /* avisos: con reintento solo, o con un botón que hace algo distinto */
@@ -195,7 +198,7 @@ namespace CentroDeFlex {
       c.NewWindowRequested += (s, e) => { e.Handled = true; if (Propia(e.Uri)) c.Navigate(e.Uri); else Fuera(e.Uri); };
       c.NavigationCompleted += (s, e) => { if (e.IsSuccess) { lista = true; cuenta.Stop(); web.ZoomFactor = aj.Zoom / 100.0; espera.Visible = false; } else if (e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) Mal("Sin conexión", "No se pudo cargar Quinteto. Revisen su internet.", true, "Reintentar ahora", Otra); };
       web.ZoomFactorChanged += delegate { int z = Ajustes.Medida((int)Math.Round(web.ZoomFactor * 100)); if (lista && z != aj.Zoom) { aj.Zoom = z; aj.Guardar(); } };
-      c.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Mal("La ventana dejó de responder", "Cierren Quinteto y ábranla otra vez.", false, "Cerrar", () => { salir = true; Close(); }); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
+      c.ProcessFailed += (s, e) => { Registro.Di("falló la parte web: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Mal("La ventana dejó de responder", "Cierren Quinteto y ábranla otra vez.", false, "Cerrar", () => { salir = true; Close(); }); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
       c.Navigate(Inicio()); reloj.Start(); cuenta.Start();
     }
     bool Propia(string u) { Uri x; return Uri.TryCreate(u, UriKind.Absolute, out x) && x.Scheme == origen.Scheme && x.Authority == origen.Authority && x.AbsolutePath.StartsWith(origen.AbsolutePath, StringComparison.Ordinal); }

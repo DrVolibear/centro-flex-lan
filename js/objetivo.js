@@ -1,8 +1,8 @@
 // Una meta por partida: sale de su error principal, se sigue mientras juega y se revisa al terminar. Lógica pura.
-import {de, mil} from './analisis.js?v=20261224l';
-import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261224l';
-import {lunes, sugerida, valida} from './metas.js?v=20261224l';
-import {porMin, metaYa} from './envivo.js?v=20261224l';
+import {de, mil} from './analisis.js?v=20261224m';
+import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261224m';
+import {lunes, sugerida, valida} from './metas.js?v=20261224m';
+import {porMin, metaYa} from './envivo.js?v=20261224m';
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), una = (n, a, b) => n === 1 ? 'Una ' + a : n + ' ' + b;
 const cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
 /* t: la meta en palabras; va: lo que hizo en una partida (null: no se puede saber o no aplica); menos: se cumple con ese número o menos; q: lo que hizo, dicho corto; e: ejercicio de la semana */
