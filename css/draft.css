@@ -72,10 +72,8 @@ body:has(#v-draft:not([hidden]),#v-vivo:not([hidden])) :is(#bar,#sub) .in{max-wi
 .lib{margin-top:34px;max-width:560px;border-top:1px solid var(--line)}.lib h2{margin:22px 0 8px;font-size:17px}.lib a{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.lib a:hover b{color:var(--gold2)}.lib small{color:var(--soft);font-size:15px}@media(max-width:520px){.lib a{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.lin select{font-size:16px}}
 /* perfil */
-.pvs{display:none!important}
-@media(max-width:619px){.pvs.pvs{display:grid!important;grid-template-columns:1fr 1fr;margin:14px 0 4px}.pfg:not(.vc) aside section:not(:first-child),.pfg.vc>div{display:none!important}}
 body:has(#pfb) .in{max-width:1440px}
-@media(min-width:1400px){.qx .pfg{grid-template-columns:300px minmax(0,1fr);gap:26px 44px}.qx .pa1{grid-template-columns:120px 230px minmax(130px,1fr) auto minmax(300px,1.2fr) 44px}}
+@media(min-width:1400px){.qx .pfg{grid-template-columns:300px minmax(0,1fr);gap:26px 44px}.qx .pa1{grid-template-columns:120px 230px minmax(124px,1fr) 112px minmax(230px,1.2fr) 44px}}
 /* en vivo, en el celular: filas más bajas y las opciones antes que el rival */
 @media(max-width:759px){.sel{grid-template-areas:"t" "u" "m" "v" "r" "b"}.lin.riv,.lin.riv>button:not(.sx){min-height:56px}#vfoes{gap:6px}}
 /* comparar dos composiciones */
