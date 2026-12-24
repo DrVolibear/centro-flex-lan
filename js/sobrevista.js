@@ -1,8 +1,8 @@
 // «Elegir qué se ve en el juego»: una pantalla de ejemplo con las piezas reales del overlay en su lugar, y una tarjeta con imagen para cada una. Lógica pura.
-import {SOB, VERP, AVI, estado} from './sobreop.js?v=20261224v';
+import {SOB, VERP, AVI, estado} from './sobreop.js?v=20261224w';
 const W = 1920, H = 1080, img = k => 'img/sobre/' + k + '.webp';
 /* ancho y alto de cada pieza en una pantalla de 1920 por 1080. Las imágenes salen del propio overlay, con la partida de ejemplo */
-export const TAMP = {oro: [421, 563], obj: [421, 274], orden: [579, 218], build: [585, 325], ritmo: [369, 380], una: [358, 137], vj: [1536, 880], vb: [1536, 880], vo: [1365, 584], cs: [193, 55], nivel: [476, 251], mapa: [148, 108], pv: [205, 205], mu: [358, 248], fin: [412, 322], ao: [299, 106], ar: [585, 106], ad: [395, 106], av: [435, 106], ap: [432, 106], as: [472, 106], ai: [527, 106], ab: [524, 106], ac: [344, 106], vm: [488, 106]};
+export const TAMP = {oro: [421, 563], obj: [421, 274], orden: [579, 218], build: [585, 325], ritmo: [369, 380], una: [358, 137], vj: [1536, 880], vb: [1536, 880], vo: [1365, 584], cs: [193, 55], nivel: [476, 251], mapa: [148, 108], pv: [205, 205], mu: [358, 248], fin: [412, 322], ao: [299, 106], ar: [585, 106], ad: [395, 106], av: [435, 106], ap: [432, 106], al: [555, 106], as: [472, 106], ai: [527, 106], ab: [524, 106], ac: [344, 106], vm: [488, 106]};
 /* el mismo lugar que les da js/sobre.js, o el que la persona les haya puesto */
 export function lugares(q) {
   const z = q.z || 1, t = k => TAMP[k].map(v => v * (/^(mapa|pv|cs|nivel|vm|a[a-z])$/.test(k) ? k === 'mapa' || k === 'pv' ? 1 : z : z * (q.tam?.[k[0] === 'v' ? 'ven' : k] || 1))), hay = k => estado(q, k), P = {};
@@ -14,7 +14,7 @@ export function lugares(q) {
   return P;
 }
 /* lo que no está siempre: se enseña solo al mirar su tarjeta */
-const RATO = /^(v.|mu|fin|a[a-z])$/, CUANDO = {mu: 'sale al morir y se quita al volver', fin: 'sale al terminar la partida', ao: 'sale unos segundos, una vez por objeto', ar: 'sale unos segundos, una vez por rival', ap: 'sale 1:20 antes de cada objetivo', ad: 'sale 30 segundos antes de cada objetivo', as: 'sale una vez, cuando alguien junta tres dragones', ai: 'sale 30 segundos antes de que vuelva', av: 'sale otra vez mientras sigas sin visión', ab: 'sale una vez cada que juntas mucho oro', ac: 'sale en los minutos 5, 10 y 15', vm: 'se enciende y se apaga con su tecla'};
+const RATO = /^(v.|mu|fin|a[a-z])$/, CUANDO = {mu: 'sale al morir y se quita al volver', fin: 'sale al terminar la partida', ao: 'sale unos segundos, una vez por objeto', ar: 'sale unos segundos, una vez por rival', al: 'sale una vez, al empezar', ap: 'sale 1:20 antes de cada objetivo', ad: 'sale 30 segundos antes de cada objetivo', as: 'sale una vez, cuando alguien junta tres dragones', ai: 'sale 30 segundos antes de que vuelva', av: 'sale otra vez mientras sigas sin visión', ab: 'sale una vez cada que juntas mucho oro', ac: 'sale en los minutos 5, 10 y 15', vm: 'se enciende y se apaga con su tecla'};
 const nom = Object.fromEntries(SOB.map(x => [x[0], x[1]]));
 /* ve: la pieza que se está mirando; las que se abren con tecla solo salen así */
 export function pantalla(q, ap, ve) {

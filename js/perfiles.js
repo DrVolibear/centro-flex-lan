@@ -1,24 +1,24 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261224v';
-import {dia,pieDia} from './portada.js?v=20261224v';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224v';
-import {jugandoH} from './jugando.js?v=20261224v';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261224v';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261224v';
-import {TIPOS,valida} from './metas.js?v=20261224v';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261224v';
-import {plDe} from './pl.js?v=20261224v';
-import {listo,cargar} from './builds.js?v=20261224v';
-import {contraRango} from './comparar.js?v=20261224v';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261224v';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261224v';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261224v';
-import {SERVIDOR} from './config.js?v=20261224v';
-import {NUM} from './lol.js?v=20261224v';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261224v';
+import {deEquipo,tier} from './tier.js?v=20261224w';
+import {dia,pieDia} from './portada.js?v=20261224w';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224w';
+import {jugandoH} from './jugando.js?v=20261224w';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261224w';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261224w';
+import {TIPOS,valida} from './metas.js?v=20261224w';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261224w';
+import {plDe,camino} from './pl.js?v=20261224w';
+import {listo,cargar} from './builds.js?v=20261224w';
+import {contraRango} from './comparar.js?v=20261224w';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261224w';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261224w';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261224w';
+import {SERVIDOR} from './config.js?v=20261224w';
+import {NUM} from './lol.js?v=20261224w';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261224w';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
-export const C={app:false,ajustes:()=>{},entra:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
+export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
 const R=['Top','Jungla','Mid','ADC','Soporte'],REG={la1:['LAN','Latinoamérica Norte'],la2:['LAS','Latinoamérica Sur'],na1:['NA','Norteamérica'],br1:['BR','Brasil'],euw1:['EUW','Europa Oeste'],eun1:['EUNE','Europa Nórdica y Este'],kr:['KR','Corea'],jp1:['JP','Japón'],tr1:['TR','Turquía'],ru:['RU','Rusia'],me1:['ME','Medio Oriente'],oc1:['OCE','Oceanía'],sg2:['SEA','Sudeste Asiático'],tw2:['TW','Taiwán'],vn2:['VN','Vietnam']};
 export const COLAS={SOLORANKED:'SoloQ',FLEXRANKED:'Flex',RANKED:'5 contra 5',RECLUTA:'Reclutamiento',NORMAL:'Normal',ARAM:'ARAM',CAOS:'ARAM: Caos',OTRA:'Otro modo'},MODOS={todas:'Todas',solo:'SoloQ',flex:'Flex',recluta:'Reclutamiento',caos:'ARAM: Caos',aram:'ARAM normal',cinco:'5 contra 5'};
@@ -61,8 +61,10 @@ function insignias(x,y,n){const mio=x.nos.p,todos=[...mio,...x.riv.p],max=(l,k)=
  if(n[6]>=3)l.push(['oro',{3:'Triple',4:'Cuádruple',5:'Penta'}[Math.min(5,n[6])]]);
  if(!y.d&&y.k+y.a>=5)l.push(['oro','Sin morir']);if(y.dm===max(todos,'dm'))l.push(['vio','Más daño']);if(n[7])l.push(['vio','Primera sangre']);
  if(y.kp>=75)l.push(['azul','En casi todas las peleas']);if(y.g===max(todos,'g'))l.push(['azul','Más oro']);if(y.wa>=15&&y.wa===max(todos,'wa'))l.push(['azul','Más visión']);return l.slice(0,4)}
-/* PL que dio la partida, con flecha. Si jugó varias seguidas antes de la lectura, es el total de todas */
-export const plT=y=>y?'<span class="plb '+(y.d>0?'up':y.d<0?'dn':'')+'" title="Quedó en '+esc(te(y.tx))+', '+y.lp+' PL"><i aria-hidden="true">'+(y.d>0?'▲':y.d<0?'▼':'')+'</i><span class="vh">'+(y.d>0?'Ganó ':y.d<0?'Perdió ':'')+'</span>'+Math.abs(y.d)+' PL'+(y.n>1?'<small>en '+y.n+' partidas</small>':'')+'</span>':'';
+/* PL que dio la partida, con flecha. Si jugó varias seguidas antes de la lectura solo se sabe el total: se dice una vez, en la última, y sin flecha para que no parezca de esa partida */
+export const plT=y=>y&&y.n>1?y.ult?'<span class="plb tot" title="Riot no publica los PL de cada partida. Quedó en '+esc(te(y.tx))+', '+y.lp+' PL">'+(y.d>0?'+':y.d<0?'−':'')+Math.abs(y.d)+' PL entre '+y.n+' partidas</span>':'':y?'<span class="plb '+(y.d>0?'up':y.d<0?'dn':'')+'" title="Quedó en '+esc(te(y.tx))+', '+y.lp+' PL"><i aria-hidden="true">'+(y.d>0?'▲':y.d<0?'▼':'')+'</i><span class="vh">'+(y.d>0?'Ganó ':y.d<0?'Perdió ':'')+'</span>'+Math.abs(y.d)+' PL</span>':'';
+/* las cuentas del equipo tienen además la lectura del equipo, que se hace partida por partida */
+const plF=F=>{const q=F.reg==='la1'&&dueno(F.n,F.t);return q?[...C.pl().filter(y=>y[1]===q).map(y=>[y[0],'Y',...y.slice(2)]),...(F.pl||[])]:F.pl||[]};
 const plB=(P,x,p='Y')=>plT(plDe(P||[],x,p));
 const nomL=(reg,n,c)=>n[0]&&n[1]?'<a href="'+aPerfil(reg,n[0],n[1])+'" title="'+esc(n[0]+'#'+n[1])+'">'+esc(n[0])+'</a>':'<span>'+esc(n[0]||c||'Oculto')+'</span>';
 const lado=(x,e)=>{const b=e===x.nos?x.base:5-x.base;return e.p.map((z,i)=>({z,n:x.nom[b+i]}))};
@@ -80,7 +82,7 @@ export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&
 /* una partida del historial, por dentro: qué salió bien, qué falló y qué hacer la próxima */
 function deUna(x,mia){if(!cabe(x)||[...x.nos.p,...x.riv.p].some((z,i)=>z.r!==i%5))return'';const i=x.nos.p.findIndex(z=>z.p==='Y'),r=i>=0&&revisar(leer(x.id,aDetalle(x)),{}).jug[i];if(!r)return'';const tu=mia?tuteo:z=>z,l=(q,c)=>q.length?'<ul class="'+c+'">'+q.slice(0,3).map(z=>'<li>'+esc(tu(z))+'</li>').join('')+'</ul>':'<p class="note">Nada que destacar.</p>';
  return'<div class="una"><section><h3>Lo que falló</h3>'+l(r.con,'mal2')+'</section><section><h3>Lo que salió bien</h3>'+l(r.pro,'bien2')+'</section><section><h3>La próxima vez</h3>'+r.pasos.slice(0,2).map(p=>'<p><b>'+esc(tu(p.t))+'.</b> '+esc(tu(p.c))+'</p>').join('')+'</section></div>'}
-const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(F.pl,x),reg:F.reg,ab,rev:revU(x),tabla:()=>deUna(x,F0?.mia)+muerH(x,F0?.mia)+tabla(x,F.reg)});
+const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(plF(F),x),reg:F.reg,ab,rev:revU(x),tabla:()=>deUna(x,F0?.mia)+muerH(x,F0?.mia)+tabla(x,F.reg)});
 /* cada muerte de la partida en el mapa, con su base siempre abajo a la izquierda */
 function muerH(x,mia){if(sinL()||!cabe(x))return'';const o=filas(misP([x],-1),TM)[0];if(!o)return'';if(!o.t)return F0?.mn?.falta?'<div class="mrt"><p class="note" role="status">Leyendo las muertes de esta partida…</p></div>':'';
  const q=repaso(o);if(!q)return'';if(!q.l.length)return'<div class="mrt"><h3>'+(mia?'No moriste':'No murió')+' en esta partida</h3></div>';
@@ -116,7 +118,7 @@ const poco=S=>S.falta||S.cargando?'<p class="note">Leyendo sus partidas…</p>':
 function pfHist(S,O){const F=S.j,X=lin<0?S.X:S.X.filter(x=>x.nos.p.some(z=>z.p==='Y'&&z.r===lin)),t=cuenta(O),J={};
  O.forEach(({x,y})=>{for(const{z,n}of lado(x,x.nos))if(z!==y&&n[0]&&n[1]){const j=J[n[0]+'#'+n[1]]??={n,w:0,l:0};j[x.nos.w?'w':'l']++}});const js=Object.values(J).filter(j=>j.w+j.l>1).sort((a,b)=>b.w+b.l-a.w-a.l).slice(0,5);
  return'<div class="card rsm"><section><div class="rsg"><div><b class="'+(t.w>t.l?'up':t.w<t.l?'dn':'')+'">'+(t.n?t.pct+'%':'Sin datos')+'</b><small>'+t.w+'-'+t.l+' en '+cu(t.n,'partida','partidas')+'</small></div><div><b>'+(t.n?kda(t):'0')+'</b><small>KDA</small></div><div><b>'+de(t.cm)+'</b><small>CS por min</small></div></div>'+tira(O.map(({x,y,w})=>[w,(w?'Victoria':'Derrota')+' con '+y.c+', '+hace(x.id)]))
- +(t.n?'<div class="tre">'+campeones(O).slice(0,3).map(c=>'<div>'+pic(c.c,42)+'<span>'+rec(c)+'<small>'+c.w+'-'+c.l+'</small></span></div>').join('')+'</div>':'')+'</section><section>'+curva(F.hl)+'</section></div>'
+ +(t.n?'<div class="tre">'+campeones(O).slice(0,3).map(c=>'<div>'+pic(c.c,42)+'<span>'+rec(c)+'<small>'+c.w+'-'+c.l+'</small></span></div>').join('')+'</div>':'')+'</section><section>'+curva(camino(F.hl,plF(F),S.X))+'</section></div>'
  +'<div class="pfg"><aside><section>'+rango(F,'SOLORANKED',1)+'<div class="rk2">'+rango(F,'FLEXRANKED')+rango(F,'RANKED')+'</div></section>'
  +(js.length?'<section class="jun"><h2>Juega seguido con</h2><ul class="cam sin">'+js.map(j=>'<li>'+ico(S.ic?.[j.n[0]+'#'+j.n[1]],36)+'<span><b>'+nomL(F.reg,j.n)+'</b><small>'+(j.w+j.l)+' partidas juntos</small></span><span class="fin">'+rec(j)+'<small>'+j.w+'-'+j.l+'</small></span></li>').join('')+'</ul></section>':'')+maeH(S)+'</aside><div>'
  +(X.map(x=>fila(x,F,abN.has(String(x.id)))).join('')||poco(S)||'<p class="note">No hay partidas recientes'+(lin<0?' en este modo.':' de '+R[lin]+' en este modo.')+'</p>')+(S.X.length&&S.falta?'<p class="note">Faltan '+cu(S.falta,'partida','partidas')+' por leer.</p>':masB(S))+'</div></div>'}
@@ -203,12 +205,14 @@ export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;S.X.forEach(not
  +'<div class="modos"><div class="row" role="group" aria-label="Modo de juego">'+Object.entries(MODOS).map(([k,t])=>'<button type="button" id="mo-'+k+'" data-mo="'+k+'" aria-pressed="'+(k===cola)+'">'+t+'</button>').join('')+'</div>'
  +(['caos','aram'].includes(cola)?'':'<div class="seg lns" role="group" aria-label="Línea">'+['Todas',...R].map((n,i)=>'<button type="button" id="ln-'+i+'" data-lin="'+(i-1)+'" aria-pressed="'+(i-1===lin)+'" aria-label="'+(i?n:'Todas las líneas')+'" title="'+(i?n:'Todas las líneas')+'">'+(i?LI[i-1]:'Todas')+'</button>').join('')+'</div>')+'</div>'
  +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')+({h:pfHist,e:pfEst,c:pfCam})[vistaP](S,O);if(vistaP!=='h'||S.mia||abN.size)traeMin(S)}
+/* al terminar una partida se lee el rango enseguida: así los PL salen de esa partida y no de varias juntas. Riot tarda un poco en actualizarlo, por eso se pregunta dos veces */
+export function trasPartida(){if(!llave)return;for(const s of[50,240])setTimeout(()=>pide('perfil',{cola:'todas',n:20}).then(()=>{if(F0?.mia&&$('pfb')?.offsetParent)verPerfil(...dePerfil(),true)},()=>{}),s*1000)}
 document.addEventListener('error',e=>{if(e.target.dataset?.foto)e.target.remove()},true);
 async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pfT);const kk=k+'/'+cola,S=PF[kk];
  if(S){F0=S;pintaPerfil();if(!fuerza&&!S.falta&&S.cant>=ct&&Date.now()-S.t<9e4)return}
  try{const j=await pide('perfil',{...d,cola,n:ct});if(mi!==vuelta||ct!==cant||kk!==k+'/'+cola)return;
   const X=j.g.map(m=>abre(m,i=>i===m.yo?'Y':'')),fal=j.faltan&&cola!=='todas'?ya().filter(x=>!X.some(y=>y.id===x.id)):[];F0=PF[kk]={j:j.j,ma:j.ma||[],ic:{...F0?.ic,...j.ic},X:[...X,...fal].sort((a,b)=>b.id-a.id),falta:j.faltan,cant:ct,t:Date.now(),mia:k==='yo',av:j.aviso?(j.aviso.c==='espera'?'Riot pide esperar unos segundos. Las partidas que faltan llegan solas.':ERR[j.aviso.c]||ERR.riot):''};
-  if(k!=='yo')recuerda(j.j);pintaPerfil();traeVivo(d,k);if(j.faltan&&n<7)pfT=setTimeout(()=>mi===vuelta&&verPerfil(d,k,true,n+1),j.aviso?Math.min(90,j.aviso.seg||30)*1000:300)}
+  if(k!=='yo')recuerda(j.j);if(j.j.reg==='la1'&&dueno(j.j.n,j.j.t))C.traePl();pintaPerfil();traeVivo(d,k);if(j.faltan&&n<7)pfT=setTimeout(()=>mi===vuelta&&verPerfil(d,k,true,n+1),j.aviso?Math.min(90,j.aviso.seg||30)*1000:300)}
  catch(x){if(mi!==vuelta)return;if(!x.t)console.error(x);if(F0&&S)di(x.t||ERR.servidor);else if($('pfb'))$('pfb').innerHTML='<h1>No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><div class="row"><a class="btn" href="#buscar">Buscar otra cuenta</a></div>'}}
 /* ---------- inicio, búsqueda y cuenta ---------- */
 const forma=(inv,eq,mio='')=>'<form id="ent" class="card"><h2>'+(eq?'Únete a '+esc(eq.nom):'Entra con tu Riot ID')+'</h2><p class="note">'+(eq?'Tienen '+cu(eq.n,'jugador','jugadores')+'. Pon tu cuenta de League y entras directo al equipo.':'Sin correo ni contraseña. Se hace una sola vez. Por ahora entran los seis del equipo Flex LAN y quien tenga la invitación de un equipo.')+'</p><label>Región<select id="enR">'+regs('la1')+'</select></label><label>Riot ID<input id="enI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nombre#LAN" maxlength="25" required value="'+esc(mio)+'"></label><input type="hidden" id="enV" value="'+esc(inv||'')+'"><p class="note">Al entrar aceptas los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">política de privacidad</a>.</p><p class="mal" id="enE" role="alert"></p><button class="main">'+(eq?'Unirme al equipo':'Entrar')+'</button></form>';

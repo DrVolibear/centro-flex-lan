@@ -183,7 +183,7 @@ function girar(t, g, h) {
 
 return {COLA, convertir, tiempo, CORTES, fondo, ordenar, girar};
 })();
-const {COLAPL, escala, anotar, unir, plDe} = (() => {
+const {COLAPL, escala, anotar, unir, plDe, valor, camino} = (() => {
 // PL que da o quita cada partida. Riot no los publica: se compara el rango de antes y de después. Lógica pura: la usan la página y el servidor.
 const TIER = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'], DIV = {IV: 0, III: 1, II: 2, I: 3};
 const COLAPL = {RANKED_SOLO_5x5: 'SOLORANKED', RANKED_FLEX_SR: 'FLEXRANKED', RANKED_PREMADE_5x5: 'RANKED', RANKED_TEAM_5x5: 'RANKED'};
@@ -212,13 +212,21 @@ function unir(est, jugadas, t) {
   }
   est.pp = queda; est.pl = est.pl.sort((a, b) => b[0] - a[0]).slice(0, 400); return hubo;
 }
-/* para la página: el cambio de esa persona en esa partida (OP.GG y Riot no le ponen la misma hora exacta) */
+/* para la página: el cambio de esa persona en esa partida (OP.GG y Riot no le ponen la misma hora exacta). Manda la lectura de esa sola partida.
+   Con n > 1 el número es el total de varias seguidas, no el de esta: ult dice cuál es la última, la única donde se enseña */
 function plDe(lista, x, p) {
-  const c = lista.filter(y => y[1] === p && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN).sort((a, b) => Math.abs(a[0] - x.id) - Math.abs(b[0] - x.id))[0];
-  return c ? {d: c[3], tx: c[4], lp: c[5], n: c[6]} : null;
+  const c = lista.filter(y => y[1] === p && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN).sort((a, b) => (a[6] > 1) - (b[6] > 1) || Math.abs(a[0] - x.id) - Math.abs(b[0] - x.id))[0];
+  return c ? {d: c[3], tx: c[4], lp: c[5], n: c[6], ult: c[6] < 2 || !lista.some(y => y[0] > c[0] && y[0] - c[0] < 7 * 864e5 && [1, 2, 3, 4, 5, 6].every(i => y[i] === c[i]))} : null;
+}
+/* «Emerald 4» y sus PL, en la misma cuenta que escala() */
+const valor = (tx, lp) => { const [t, d] = String(tx).split(' '); return escala(t.toUpperCase(), Object.keys(DIV)[4 - d], lp); };
+/* los puntos de la gráfica: lo que se guardó al abrir el perfil más cómo quedó en cada partida suya. X = sus partidas; así no se mezclan dos cuentas de la misma persona */
+function camino(hl, lista, X) {
+  const l = [...hl]; for (const x of X) { const c = lista.find(y => y[6] === 1 && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN), v = c && valor(c[4], c[5]); if (Number.isFinite(v)) l.push([x.id + x.d * 1000 + MIN, x.q, v, c[4], c[5]]); }
+  const u = {}; return l.sort((a, b) => a[0] - b[0]).filter(h => u[h[1]] === h[2] ? false : (u[h[1]] = h[2], true));
 }
 
-return {COLAPL, escala, anotar, unir, plDe};
+return {COLAPL, escala, anotar, unir, plDe, valor, camino};
 })();
 const {TOPES_P, DE_FABRICA, mismaC, cuentaDe, lee, escribe, letra, falta, cuentas, trae, perfilOP, pidePerfil} = (() => {
 // El plantel del equipo: quiénes juegan, sus roles y sus cuentas de LoL. Se guarda en la base compartida como pools/plantel. Lógica pura: la usan la página y el servidor.
@@ -666,7 +674,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224v.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224w.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }

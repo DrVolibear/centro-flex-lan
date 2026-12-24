@@ -2,7 +2,7 @@
 const API = 'https://lol-api-champion.op.gg/api/global/champions/ranked/', LIN = ['top', 'jungle', 'mid', 'adc', 'support'], POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'];
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
-const PROTEGE = L('Lulu|Janna|Milio|Braum|Thresh|Alistar|Poppy|Taric|Renata Glasc|Tahm Kench|Shen|Karma|Morgana');
+export const PROTEGE = L('Lulu|Janna|Milio|Braum|Thresh|Alistar|Poppy|Taric|Renata Glasc|Tahm Kench|Shen|Karma|Morgana');
 const CORTA = L('Janna|Gragas|Poppy|Milio|Xayah|Morgana|Anivia|Vex|Cassiopeia|Taliyah');
 const LEVANTA = L("Malphite|Gragas|Alistar|Rakan|Nautilus|Wukong|Zac|Ornn|Jarvan IV|Vi|Cho'Gath|Janna|Gnar|Poppy|Sion|Rell|K'Sante|Orianna");
 const ARMADURA = L('Malphite|Rammus|Shen|Jax'), MAGICA = L('Galio|Kassadin|Dr. Mundo');

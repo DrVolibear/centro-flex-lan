@@ -26,8 +26,16 @@ export function unir(est, jugadas, t) {
   }
   est.pp = queda; est.pl = est.pl.sort((a, b) => b[0] - a[0]).slice(0, 400); return hubo;
 }
-/* para la página: el cambio de esa persona en esa partida (OP.GG y Riot no le ponen la misma hora exacta) */
+/* para la página: el cambio de esa persona en esa partida (OP.GG y Riot no le ponen la misma hora exacta). Manda la lectura de esa sola partida.
+   Con n > 1 el número es el total de varias seguidas, no el de esta: ult dice cuál es la última, la única donde se enseña */
 export function plDe(lista, x, p) {
-  const c = lista.filter(y => y[1] === p && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN).sort((a, b) => Math.abs(a[0] - x.id) - Math.abs(b[0] - x.id))[0];
-  return c ? {d: c[3], tx: c[4], lp: c[5], n: c[6]} : null;
+  const c = lista.filter(y => y[1] === p && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN).sort((a, b) => (a[6] > 1) - (b[6] > 1) || Math.abs(a[0] - x.id) - Math.abs(b[0] - x.id))[0];
+  return c ? {d: c[3], tx: c[4], lp: c[5], n: c[6], ult: c[6] < 2 || !lista.some(y => y[0] > c[0] && y[0] - c[0] < 7 * 864e5 && [1, 2, 3, 4, 5, 6].every(i => y[i] === c[i]))} : null;
+}
+/* «Emerald 4» y sus PL, en la misma cuenta que escala() */
+export const valor = (tx, lp) => { const [t, d] = String(tx).split(' '); return escala(t.toUpperCase(), Object.keys(DIV)[4 - d], lp); };
+/* los puntos de la gráfica: lo que se guardó al abrir el perfil más cómo quedó en cada partida suya. X = sus partidas; así no se mezclan dos cuentas de la misma persona */
+export function camino(hl, lista, X) {
+  const l = [...hl]; for (const x of X) { const c = lista.find(y => y[6] === 1 && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN), v = c && valor(c[4], c[5]); if (Number.isFinite(v)) l.push([x.id + x.d * 1000 + MIN, x.q, v, c[4], c[5]]); }
+  const u = {}; return l.sort((a, b) => a[0] - b[0]).filter(h => u[h[1]] === h[2] ? false : (u[h[1]] = h[2], true));
 }
