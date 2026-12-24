@@ -1,42 +1,42 @@
-import {conectar} from './base.js?v=20261224u';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224u';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224u';
-import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224u';
+import {conectar} from './base.js?v=20261224v';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224v';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224v';
+import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224v';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261224u';
-import {deBuild} from './opcionales.js?v=20261224u';
-import {fe,pulir,piezaRuna} from './confianza.js?v=20261224u';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna} from './opciones.js?v=20261224u';
-import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261224u';
-import {filas} from './mejorar.js?v=20261224u';
-import {suyas as misP} from './resumen.js?v=20261224u';
-import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261224u';
-import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224u';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224u';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261224u';
-import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261224u';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261224u';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224u';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224u';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224u';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224u';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224u';
-import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224u';
-import {plDe} from './pl.js?v=20261224u';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224u';
-import {sonido} from './laminas.js?v=20261224u';
-import {SOB,DE5,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224u';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224u';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224u';
-import {SERVIDOR} from './config.js?v=20261224u';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224u';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224u';
-import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224u';
-import {guia,cierraGuia} from './guia.js?v=20261224u';
-import {jugandoH} from './jugando.js?v=20261224u';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224u';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261224v';
+import {deBuild} from './opcionales.js?v=20261224v';
+import {fe,pulir,piezaRuna} from './confianza.js?v=20261224v';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna} from './opciones.js?v=20261224v';
+import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261224v';
+import {filas} from './mejorar.js?v=20261224v';
+import {suyas as misP} from './resumen.js?v=20261224v';
+import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261224v';
+import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224v';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224v';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261224v';
+import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261224v';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261224v';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224v';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224v';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224v';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224v';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224v';
+import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224v';
+import {plDe} from './pl.js?v=20261224v';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224v';
+import {sonido} from './laminas.js?v=20261224v';
+import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224v';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224v';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224v';
+import {SERVIDOR} from './config.js?v=20261224v';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224v';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224v';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224v';
+import {guia,cierraGuia} from './guia.js?v=20261224v';
+import {jugandoH} from './jugando.js?v=20261224v';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224v';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -994,7 +994,7 @@ let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,t
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abran el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abran el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
 /* última versión de la app para Windows; con APPZ se ofrece la descarga y sin él se pide a mano */
-const APPU=5,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
+const APPU=5.1,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
 /* desde la 4.3 la app baja sola lo nuevo y avisa; entra al reiniciar o la próxima vez que se abra */
 let appN='';const hayApp=v=>{if(!v||v===appN)return;appN=v;$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Quinteto '+esc(v)+' ya está lista.</b> Entra sola la próxima vez que abran la app.';$('apnr').hidden=false;$('apnx').textContent='Después';if(ajA)drawAj()};
@@ -1069,13 +1069,13 @@ let ajA=null;const AJO=[['on','Automático','Pone runas, hechizos y objetos al f
 const sbL=leeS,oye=k=>{oye.a?.pause();oye.a=new Audio('data:audio/wav;base64,'+sonido(k,sbL().vol));oye.a.play().catch(()=>{})};let sbA=false,teE='';
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||k==='cse'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true})}
 /* las teclas se pueden cambiar desde la versión 4.2; antes son fijas */
-const no5=k=>AV<5&&DE5.test(k);
+const no5=k=>AV<desde(k);
 const sbT=(q,k)=>'<button type="button" class="tcl'+(teE===k?' on':'')+'" id="sb-tec'+k+'" data-tec="'+k+'"'+(AV<(k==='m'?5:4.2)?' disabled':'')+' aria-label="Cambiar la tecla: Alt + '+teclas(q)[k]+'">'+(teE===k?'Alt + …':'Alt + '+teclas(q)[k])+'</button>';
 /* al pasar por una tarjeta (o tocar su imagen) esa pieza se resalta en la pantalla */
 let sbVe='';const sbMira=k=>{if(k===sbVe||!$('sbP'))return;sbVe=k;const q=sbL(),ap=!ajA?.sobre;$('sbP').classList.toggle('ve',!!k);$('sbP').querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('aqui',e.dataset.p===k));$('sbT').textContent=pieP(q,ap,k)};
 for(const ev of['pointerover','focusin'])document.addEventListener(ev,e=>{const z=e.target.closest?.('#ajw');if(z)sbMira(e.target.closest('[data-pz]')?.dataset.pz||'')});
-const sbH=no=>{const q=sbL(),on=SOB.filter(([k])=>estado(q,k)&&!no5(k)).length,ap=no||!ajA?.sobre;return'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+SOB.filter(([k])=>!no5(k)).length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e&&!no5(k)?' checked':'')+(ap||no5(k)?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap?' disabled':''),e===v,t)).join('')+'</div>'})
- +(AV<5?'<p class="note">Los avisos, el cierre de partida, el sonido y el modo mínimo piden la versión 5.0 de la app.</p>':'')+sbS('Repetir el aviso de centinelas','Mientras sigas sin visión puesta','cada',CADAS,q.cada,ap||AV<5)+sbS('Sonidos','Uno distinto para cada aviso y cada objetivo','son',[['','No'],['s','Sí']],q.son??'s',ap||AV<5)+((q.son??'s')?sbS('Volumen de los sonidos','','vol',VOLS,q.vol,ap||AV<5)+'<div class="snd">'+SONIDOS.map(([k,n])=>'<div><button type="button" data-oye="'+k+'" aria-label="Escuchar: '+n+'"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></button><label><span>'+n+'</span><input type="checkbox" role="switch" id="sb-mudo'+k+'" data-sb="mudo'+k+'"'+(suenaS(q,k)?' checked':'')+(ap||AV<5?' disabled':'')+'></label></div>').join('')+'</div>':'')+sbS('Animaciones','Cortas, al abrir y al avisar','anim',[['x','No'],['','Sí']],q.anim||'',ap)+sbS('Abrir al empezar','La ventana que sale sola al entrar a la partida','abre',ABRE,q.abre||'',ap)+sbS('Opacidad','Más baja, se ve el juego por detrás. En el juego está en la pestaña Ajustes','claro',CLAROS.map(v=>[v,v+'%']),q.claro,ap)+sbS('Tamaño','Cada panel también se estira desde su esquina','z',TAMS,q.z,ap)+sbS('Texto del minimapa','','letra',LETRAS,q.letra,ap)
+const sbH=no=>{const q=sbL(),on=SOB.filter(([k])=>estado(q,k)&&!no5(k)).length,ap=no||!ajA?.sobre;return'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+SOB.filter(([k])=>!no5(k)).length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e&&!no5(k)?' checked':'')+(ap||no5(k)?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap||no5(k)?' disabled':''),e===v,t)).join('')+'</div>'})
+ +(AV<5?'<p class="note">Los avisos, el cierre de partida, el sonido y el modo mínimo piden la versión 5.0 de la app.</p>':AV<5.1?'<p class="note">Los puntos de visión piden la versión 5.1 de la app. Se instala sola al reiniciarla.</p>':'')+sbS('Repetir el aviso de centinelas','Mientras sigas sin visión puesta','cada',CADAS,q.cada,ap||AV<5)+sbS('Sonidos','Uno distinto para cada aviso y cada objetivo','son',[['','No'],['s','Sí']],q.son??'s',ap||AV<5)+((q.son??'s')?sbS('Volumen de los sonidos','','vol',VOLS,q.vol,ap||AV<5)+'<div class="snd">'+SONIDOS.map(([k,n])=>'<div><button type="button" data-oye="'+k+'" aria-label="Escuchar: '+n+'"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></button><label><span>'+n+'</span><input type="checkbox" role="switch" id="sb-mudo'+k+'" data-sb="mudo'+k+'"'+(suenaS(q,k)?' checked':'')+(ap||AV<5?' disabled':'')+'></label></div>').join('')+'</div>':'')+sbS('Animaciones','Cortas, al abrir y al avisar','anim',[['x','No'],['','Sí']],q.anim||'',ap)+sbS('Abrir al empezar','La ventana que sale sola al entrar a la partida','abre',ABRE,q.abre||'',ap)+sbS('Opacidad','Más baja, se ve el juego por detrás. En el juego está en la pestaña Ajustes','claro',CLAROS.map(v=>[v,v+'%']),q.claro,ap)+sbS('Tamaño','Cada panel también se estira desde su esquina','z',TAMS,q.z,ap)+sbS('Texto del minimapa','','letra',LETRAS,q.letra,ap)
  +'<div class="sw"><span><b>Meta de CS por minuto</b><small>Lo normal en partidas de ese rango y tu línea</small></span><select id="sb-meta" data-sb="meta" aria-label="Meta de CS por minuto">'+[['','La de mi rango'],...Object.entries(RCS)].map(([v,t])=>'<option value="'+v+'"'+((q.meta||'')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
  +'<div class="sw"><span><b>Conteo de CS</b><small>LoL solo entrega el número cada 10. De 1 en 1 calcula lo de en medio con tu oro</small></span><select id="sb-cse" data-sb="cse" aria-label="Conteo de CS">'+CSE.map(([v,t])=>'<option value="'+v+'"'+((q.cse||'')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
  +'<div class="sw"><span><b>Líneas con tarjeta de CS</b><small>En las demás no sale</small></span><div class="seg" role="group" aria-label="Líneas con tarjeta de CS">'+LINEAS.map((n,i)=>btn('id="sb-lin'+i+'" data-sbl="'+i+'" aria-label="'+n+'" title="'+n+'"'+(ap?' disabled':''),!q.lin[i],LI[i])).join('')+'</div></div></div></details>'};

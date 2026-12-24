@@ -1,17 +1,17 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261224u';
+import {RCS} from './envivo.js?v=20261224v';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
 export const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'tecla'], ['vo', 'Oro y objetivos', '', 'tecla'],
   ['cs', 'CS por minuto', 'La tarjeta con tu meta', 'panel'], ['una', 'Meta de la partida', 'Al empezar, cuando cambia y con Tab', 'panel'], ['ritmo', 'Tu partida', 'CS contra tu rival, KDA y visión', 'panel'], ['oro', 'Oro de cada jugador', '', 'panel'], ['obj', 'Objetivos', 'Dragón, Barón e inhibidores', 'panel'], ['orden', 'Orden de habilidades', '', 'panel'], ['build', 'Tu build', 'Con sus piezas', 'panel'],
-  ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
+  ['pv', 'Puntos de visión', 'Dónde poner centinelas, según tu línea y el objetivo que viene. En dorado, las Luxfeéricas de LoL', 'panel'],  ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
   ['mu', 'Mientras vuelves', 'Al morir: qué te alcanza y qué objetivo sigue', 'si'], ['fin', 'Cierre de partida', 'Tu KDA, tus CS y si cumpliste la meta', 'si'],
   ['ap', 'Prepárate', '1 minuto y 20 segundos antes de cada objetivo', 'si'], ['ad', 'Objetivo por salir', '30 segundos antes: dragón, larvas, Heraldo y Barón', 'si'], ['as', 'Punto de alma', 'Cuando el próximo dragón decide el alma', 'si'], ['ai', 'Inhibidor', '30 segundos antes de que vuelva', 'si'],
   ['av', 'Centinelas', 'Cuando llevas rato sin visión puesta', 'si'], ['ab', 'Volver a base', 'Llevas más de 1.500 de oro sin gastar', 'si'], ['ao', 'Ya te alcanza', 'Cuando tu oro alcanza para el objeto que sigue', 'si'], ['ar', 'Rival muy fuerte', 'Qué objeto te sirve contra esa persona. Es opcional', 'si'], ['ac', 'Tus CS', 'Cómo vas con tu meta en los minutos 5, 10 y 15', 'si'],
   ['vm', 'Modo mínimo', 'Esconde todo menos los avisos, hasta que la aprieten otra vez', 'tecla']];
 /* lo que dibuja la app desde la versión 5.0 */
-export const DE5 = /^(fin|a[a-z]|vm|son)$/, AVI = /^a[a-z]$/;
+export const DE5 = /^(fin|a[a-z]|vm|son)$/, desde = k => k === 'pv' ? 5.1 : DE5.test(k) ? 5 : 0, AVI = /^a[a-z]$/;
 /* cada aviso tiene su sonido, y cada objetivo el suyo */
 export const SONIDOS = [['dr', 'Dragón'], ['la', 'Larvas'], ['he', 'Heraldo'], ['ba', 'Barón'], ['an', 'Dragón Anciano'], ['as', 'Punto de alma'], ['ai', 'Inhibidor'], ['av', 'Centinelas'], ['ab', 'Volver a base'], ['ao', 'Ya te alcanza'], ['ar', 'Rival muy fuerte'], ['ac', 'Tus CS'], ['n', 'Subir de nivel']];
 export const VOLS = [[1, 'Bajo'], [2, 'Medio'], [3, 'Alto']], CADAS = [[2, '2 min'], [3, '3 min'], [5, '5 min']];

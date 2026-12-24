@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 5.0
+﻿Quinteto, app para Windows. Versión 5.1
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
@@ -19,11 +19,13 @@ Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada
 En «Tu build», «Ver piezas» enseña qué lleva cada objeto y qué alcanza con el oro que tienen.
 LoL da los CS de 10 en 10. Los que van en medio se cuentan con el oro que entra, así que pueden fallar por uno o dos.
 Al subir de nivel, una estrella señala con una línea el botón de LoL que toca. Si no cae encima, toquen «Ajustes», «Acomodar minimapa y tarjetas» y arrastren la fila Q W E R hasta los botones.
-Los avisos cortos salen de uno en uno: ya te alcanza un objeto, un rival va muy fuerte, sale un dragón o el Barón, y falta visión. Cada uno se apaga en «Ajustes». El sonido viene apagado.
+Los avisos cortos salen de uno en uno: ya te alcanza un objeto, un rival va muy fuerte, prepararse 1:20 antes de un objetivo, un objetivo por salir, punto de alma, inhibidor que vuelve, centinelas y volver a base. Cada uno se apaga en «Ajustes». Cada aviso y cada objetivo tiene su sonido; se apagan de uno en uno o todos en «Ajustes de la app».
+Con Tab, el minimapa enseña dónde poner centinelas según su línea, su lado y el objetivo que viene. Estrella dorada: Luxfeérica de LoL, que agranda la visión. Rombo claro: buen punto de control. Son lugares fijos del mapa, no dicen dónde está el otro equipo.
 La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran «Ajustes» y toquen «Acomodar minimapa y tarjetas».
 El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pantalla completa no se ven.
 La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.
 El oro es una estimación: lo que cuestan los objetos de cada jugador.
+El Draft es uno solo: reconoce SoloQ, Flex, reclutamiento, personalizadas, ARAM y ARAM: Caos. En ARAM ordena su campeón y la banca.
 En «Ajustes de la app» se elige qué partes se ven y en qué tecla van Destello y Castigo.
 
 Listas de objetos: en «Ajustes de la app» pueden borrar todas las de LoL y dejar que Quinteto cree la de cada partida al fijar campeón. Antes de borrar se guarda una copia en esta PC, y «Devolver las que borré» las pone otra vez.

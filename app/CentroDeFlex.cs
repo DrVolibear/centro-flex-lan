@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.0.0.0")]
-[assembly: AssemblyFileVersion("5.0.0.0")]
+[assembly: AssemblyVersion("5.1.0.0")]
+[assembly: AssemblyFileVersion("5.1.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -334,9 +334,12 @@ namespace CentroDeFlex {
       Func<object, string> pos = j => T(j, "assignedPosition").ToLowerInvariant();
       Func<object, object> fila = j => new Mapa { { "r", pos(j) }, { "c", N(V(j, "championId")) }, { "listo", fin || listos.Contains(N(V(j, "cellId"))) } };
       var b = V(x, "bans"); var bans = L(V(b, "myTeamBans")).Concat(L(V(b, "theirTeamBans"))).Concat(acc.Where(a => T(a, "type") == "ban" && B(a, "completed")).Select(a => V(a, "championId"))).Select(N).Where(n => n > 0).Distinct().ToArray();
+      // ARAM: la banca del equipo y, en Caos, las cartas propias para escoger. Es lo mismo que LoL ya enseña en la selección
+      var banco = L(V(x, "benchChampions")).Select(j => N(V(j, "championId"))).Where(n => n > 0).ToArray(); var cartas = new long[0];
+      if (B(x, "allowSubsetChampionPicks") || B(x, "benchEnabled")) { var q = Pedir(c, "GET", "/lol-champ-select/v1/subset-champion-list"); if (Bien(q) && !(q.j is string)) cartas = L(q.j).Select(N).Where(n => n > 0).Take(10).ToArray(); }
       return new Mapa { { "v", 1 }, { "estado", "seleccion" }, { "id", sello + "-" + vuelta + "-" + T(x, "gameId") }, { "fase", fin ? "final" : turno.Any(a => T(a, "type") == "ban") ? "baneos" : "picks" },
         { "yo", mios.Where(j => N(V(j, "cellId")) == yo).Select(pos).FirstOrDefault() ?? "" }, { "turno", mios.Where(j => celdas.Contains(N(V(j, "cellId")))).Select(pos).ToArray() },
-        { "mio", mios.Where(j => N(V(j, "cellId")) == yo).Select(fila).FirstOrDefault() }, { "mapa", mapa }, { "cola", cola }, { "grupo", grupo == null ? null : grupo.Select(g => (object)new Mapa { { "n", g[1] }, { "r", mios.Where(j => T(j, "puuid") == g[0]).Select(pos).FirstOrDefault() ?? "" }, { "yo", g[2] == "1" } }).ToArray() }, { "banca", B(x, "benchEnabled") }, { "nos", mios.Select(fila).ToArray() }, { "riv", L(V(x, "theirTeam")).Select(fila).ToArray() }, { "bans", bans } };
+        { "mio", mios.Where(j => N(V(j, "cellId")) == yo).Select(fila).FirstOrDefault() }, { "mapa", mapa }, { "cola", cola }, { "grupo", grupo == null ? null : grupo.Select(g => (object)new Mapa { { "n", g[1] }, { "r", mios.Where(j => T(j, "puuid") == g[0]).Select(pos).FirstOrDefault() ?? "" }, { "yo", g[2] == "1" } }).ToArray() }, { "banca", B(x, "benchEnabled") }, { "banco", banco }, { "cartas", cartas }, { "propia", B(x, "isCustomGame") }, { "nos", mios.Select(fila).ToArray() }, { "riv", L(V(x, "theirTeam")).Select(fila).ToArray() }, { "bans", bans } };
     }
 
     /* con quién se buscó la partida: solo las personas del propio grupo, que LoL ya enseña en la sala. De los demás no se pide nada, y esto no sale de esta PC */

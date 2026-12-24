@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261224u';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS} from './sobreop.js?v=20261224u';
-import {revisa} from './avisos.js?v=20261224u';
-import {nivel, aviso, tarjeta, sonido} from './laminas.js?v=20261224u';
+import {crear, pintaEn} from './tablero.js?v=20261224v';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS} from './sobreop.js?v=20261224v';
+import {revisa} from './avisos.js?v=20261224v';
+import {nivel, aviso, tarjeta, vision, sonido} from './laminas.js?v=20261224v';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad en %; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -78,6 +78,7 @@ function chapas() {
     const zp = z * p; lamina('cs', c && [c.m, c.v, c.n, c.k, Math.round(c.w * 60), a, b, zp].join(), () => tarjeta({d: c, c: [a * p, b * p], z: zp}));
     const h = barra(), h5 = {x: h.x * p, y: h.y * p, p: h.p * p}; const kn = q + T.E()?.yo?.nv, nuevo = kn !== nivYa;
     if (lamina('nivel', q && [q, h.x, h.y, h.p, zp].join(), () => nivel({q, ...T.habil(q), b: h5, z: zp, anima: nuevo && S.anim !== 'x'})) && q) { if (nuevo && T.x().t > 20) suena('n'); nivYa = kn; }
+    if (AV >= 5.1) { const v = estado(S, 'pv'), u = hay && (v === 's' || v && tab) ? T.vision(S.chapas !== false, Math.max(11, s * .05) / (s * .05) * (S.letra || 1)) : [], g = [n(x), n(y), n(s)]; lamina('vision', u.length && [...u.map(q => q.id + q.f), ...g].join(), () => vision({l: u, x: g[0], y: g[1], s: g[2]})); }
     avisos(viva);
   } else { manda('tarjeta', c && {x: n(a), y: n(b), h: n(50 * z), ...c, w: Math.round(c.w * 100)}); manda('sube', q && {x: n(f), y: n(g), h: n(46 * z), q}); }
   manda('chapas', d);

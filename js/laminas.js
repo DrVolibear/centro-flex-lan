@@ -66,6 +66,19 @@ export async function tarjeta({d, c, z}) {
   return {x: Math.round(c[0] - w / 2), y: Math.round(c[1] - h / 2), ms: 0, q: l};
 }
 
+/* los puntos para centinelas sobre el minimapa, que mide s y empieza en x, y. Estrella dorada: Luxfeérica. Rombo claro: buen punto de control */
+export async function vision({l, x, y, s}) {
+  const u = s / 100, q = await cuadros(s, s, 0, false, g => {
+    g.lineJoin = 'round';
+    for (const p of l) {
+      const a = p.x * s, b = p.y * s; g.save(); g.shadowColor = p.f ? ORO : '#b9a8ff'; g.shadowBlur = 2.4 * u;
+      if (p.f) { g.beginPath(); for (let i = 0; i < 8; i++) { const n = i * Math.PI / 4 - Math.PI / 2, r = (i % 2 ? 1.7 : 4.2) * u; g.lineTo(a + Math.cos(n) * r, b + Math.sin(n) * r); } g.closePath(); } else rombo(g, a, b, 2.5 * u);
+      g.strokeStyle = '#0b0a2a'; g.lineWidth = 1.5 * u; g.stroke(); g.fillStyle = p.f ? '#ffdc86' : '#f1ecff'; g.fill(); g.restore();
+    }
+  });
+  return {x, y, ms: 0, q};
+}
+
 /* los sonidos se hacen aquí mismo, nota por nota: no salen de LoL ni de ningún otro lado. Cada nota: [tono, cuándo empieza, cuánto dura, voz, fuerza]
    s = suave, c = campana, u = cuerno, z = zumbido */
 const NOTAS = {

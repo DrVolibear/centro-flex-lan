@@ -174,7 +174,7 @@ namespace CentroDeFlex {
   /* la ventana de encima: sin borde, no toma el teclado y se recorta a sus paneles */
   class Sobre : Form {
     static readonly bool prueba = Programa.Prueba("FLEX_VENTANA") != null; static readonly string[] Letra = { "j", "b", "o", "m" }; static readonly int N = Letra.Length;
-    readonly WebView2 web = new WebView2(); readonly Chapas chapas = new Chapas(); readonly Dictionary<string, Lamina> laminas = new Dictionary<string, Lamina> { { "cs", new Lamina("CS") }, { "nivel", new Lamina("habilidad") }, { "aviso", new Lamina("aviso") } }; readonly int[] Teclas = { 0x49, 0x4F, 0x50, 0x4D }; System.Media.SoundPlayer suena; readonly EnJuego dueno; readonly Func<string> ultima; readonly Func<string, bool> propia;
+    readonly WebView2 web = new WebView2(); readonly Chapas chapas = new Chapas(); readonly Dictionary<string, Lamina> laminas = new Dictionary<string, Lamina> { { "cs", new Lamina("CS") }, { "nivel", new Lamina("habilidad") }, { "vision", new Lamina("visión") }, { "aviso", new Lamina("aviso") } }; readonly int[] Teclas = { 0x49, 0x4F, 0x50, 0x4D }; System.Media.SoundPlayer suena; readonly EnJuego dueno; readonly Func<string> ultima; readonly Func<string, bool> propia;
     bool lista, tab, puestas, hayZonas; readonly bool[] mia = new bool[N], abajo = new bool[N], usa = { true, true, true, false }; Rectangle donde; readonly DateTime[] vez = new DateTime[N]; bool pasa;
     protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80000 | 0x80 | 8; return c; } } // no se activa, no sale en la barra de tareas, siempre encima, y por capas para poder aclararla
     protected override bool ShowWithoutActivation { get { return true; } }

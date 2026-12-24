@@ -1,7 +1,7 @@
 // El review de equipo contado sin gráficas: marcador, línea por línea y los momentos que decidieron la partida.
-import {pic, LI} from './campeones.js?v=20261224u';
-import {arte} from './portada.js?v=20261224u';
-import {de, mil} from './analisis.js?v=20261224u';
+import {pic, LI} from './campeones.js?v=20261224v';
+import {arte} from './portada.js?v=20261224v';
+import {de, mil} from './analisis.js?v=20261224v';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const LIN = ['Top', 'Jungla', 'Mid', 'ADC', 'Soporte'], yy = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (/^h?i/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1);
 const PESO = {e: 3500, b: 3000, i: 1200, h: 900, d: 700, g: 400, t: 350};
