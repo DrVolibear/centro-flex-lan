@@ -56,6 +56,20 @@ export class Quinteto {
     if (j.est.pp.length) { const L = M.filter(m => !m.g.r).map(m => { const i = m.u.indexOf(pu); return {at: m.at, q: m.g.q, k: 'y', w: m.g.o[i < 5 ? 0 : 1][0] === '1' ? 1 : 0}; }), n = await this.s.get('j:' + u); if (n) { unir(n.est, L, t); await this.s.put('j:' + u, n); j = n; } }
     return {j: this.ficha(j), g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
   }
+  /* minuto a minuto de sus últimas partidas con líneas, para decir qué mejorar: una consulta más a Riot por partida, y se guarda una sola vez para los diez. Ocho por visita; la página vuelve a pedir lo que falte */
+  minutos(u, cola, n) { const k = 't' + u + cola + n; return this.va[k] ??= this.minutos1(u, cola, n).finally(() => delete this.va[k]); }
+  async minutos1(u, cola, cant) {
+    const j = await this.s.get('j:' + u), t = Date.now(); if (!j) throw new Aviso('noexiste', 404); const l = (j.ids[cola]?.l || []).slice(0, cant); let aviso = null; if (!l.length) return {t: {}, faltan: 0, de: 0, aviso};
+    const M = await this.s.get(l.map(i => 'm:' + i)), sirve = l.filter(i => { const m = M.get('m:' + i); return m && !m.x && !m.g.r && m.g.d >= 300 && m.g.p.every(p => p.split('|')[2] !== ''); }).slice(0, 40);
+    const H = sirve.length ? await this.s.get(sirve.map(i => 't:' + i)) : new Map(); for (const [k, v] of H) if (v.x && t - v.x > DIA) H.delete(k); // sin datos: se prueba otra vez al día siguiente
+    const faltan = sirve.filter(i => !H.has('t:' + i)), lote = faltan.slice(0, 8);
+    for (let i = 0; i < lote.length && !aviso; i += 4) await Promise.all(lote.slice(i, i + 4).map(async id => {
+      const m = M.get('m:' + id), pon = async v => { await this.s.put('t:' + id, v); H.set('t:' + id, v); };
+      let d; try { d = await this.pedir(REGIONES[j.reg], `/lol/match/v5/matches/${id}/timeline`); } catch (x) { if (x.message === 'noexiste') return pon({at: m.at, x: t}); aviso ??= {c: x instanceof Aviso ? x.message : 'riot', seg: x.mas?.seg || 0}; return; }
+      try { d = fondo(d, m.u); } catch (x) { console.log(id + ' sin minuto a minuto: ' + x.message); d = {x: t}; } await pon({at: m.at, ...d}); }));
+    const r = {}; for (const i of sirve) { const v = H.get('t:' + i); if (v && !v.x) { const {at, ...y} = v; r[at] = y; } }
+    return {t: r, sin: [...H.values()].filter(v => v.x).length, de: sirve.length, faltan: sirve.filter(i => !H.has('t:' + i)).length, aviso};
+  }
   /* ícono de con quién juega seguido: sale de lo ya leído y, si falta, se le pregunta a Riot (seis por visita) */
   async iconos(reg, pu, M, pide) {
     const V = {}; for (const m of M) { const i = m.u.indexOf(pu); if (i < 0) continue; const b = i < 5 ? 0 : 5; for (let k = b; k < b + 5; k++) { const [n, e] = m.n[k] || []; if (k !== i && n && e) (V[n + '#' + e] ??= {n, e, u: m.u[k], v: 0}).v++; } }
@@ -158,7 +172,7 @@ export class Quinteto {
     if (op === 'yo') return this.cuenta(c);
     if (op === 'sugerir') return this.sugerir(d);
     if (op === 'borrarme') return this.borrarme(c);
-    if (op === 'perfil') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); return this.leer(u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
+    if (op === 'perfil' || op === 'minutos') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); return this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
     if (op === 'crear') return this.crear(c, d);
     if (op === 'unirse') { const e = await this.porCodigo(d.inv); await this.sumar(e, c); return this.ver(c, e); }
@@ -183,7 +197,7 @@ export class Quinteto {
     for (const [k, j] of await this.s.list({prefix: 'j:'})) if (!con.has(k.slice(2)) && t - Math.max(0, ...Object.values(j.ids).map(x => x.at)) > 7 * DIA) fuera.push(k);
     for (const [k, r] of await this.s.list({prefix: 'r:'})) if (t - r[1] > 7 * DIA) fuera.push(k);
     for (let ini; ;) { const l = await this.s.list({prefix: 'n:', limit: 1000, ...(ini ? {startAfter: ini} : {})}); for (const [k, x] of l) { ini = k; if (t - x[4] > 60 * DIA) fuera.push(k); } if (l.size < 1000) break; }
-    let ini; for (;;) { const l = await this.s.list({prefix: 'm:', limit: 400, ...(ini ? {startAfter: ini} : {})}); for (const [k, m] of l) { ini = k; if (t - m.at > 45 * DIA) fuera.push(k); } if (l.size < 400) break; }
+    for (const prefix of ['m:', 't:']) for (let ini; ;) { const l = await this.s.list({prefix, limit: 400, ...(ini ? {startAfter: ini} : {})}); for (const [k, m] of l) { ini = k; if (t - m.at > 45 * DIA) fuera.push(k); } if (l.size < 400) break; }
     for (let i = 0; i < fuera.length; i += 120) await this.s.delete(fuera.slice(i, i + 120));
     await this.s.setAlarm(t + DIA);
   }

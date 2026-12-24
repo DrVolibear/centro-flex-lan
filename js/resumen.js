@@ -72,5 +72,5 @@ const FRASES = {
 };
 export function frase(D, buena, i = 0) {
   const l = D.l.flatMap(g => g.f).filter(x => buena ? x.v >= 50 : x.v < 50).sort((a, b) => buena ? b.v - a.v : a.v - b.v).slice(0, 5); if (!l.length) return '';
-  const x = l[i % l.length]; return {n: x.n, v: x.v, t: FRASES[x.k][buena ? 0 : 1]};
+  const x = l[i % l.length]; return {k: x.k, n: x.n, v: x.v, t: FRASES[x.k][buena ? 0 : 1]};
 }

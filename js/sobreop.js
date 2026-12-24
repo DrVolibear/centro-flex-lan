@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261224b';
+import {RCS} from './envivo.js?v=20261224c';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -16,6 +16,8 @@ export function cambia(q, k, v) {
   return q;
 }
 /* Alt + una letra. Las que LoL ya usa con Alt no se ofrecen */
+/* LoL entrega los CS de 10 en 10. 'x': solo ese dato, sin calcular lo de en medio */
+export const CSE = [['', 'De 1 en 1'], ['x', 'De 10 en 10']];
 export const VALE = /^Key[ACG-PSTU-Z]$/, teclas = q => ({j: q.tec?.j || 'I', b: q.tec?.b || 'O', o: q.tec?.o || 'P'});
 export const cual = (q, e) => { if (!e.altKey || e.ctrlKey) return ''; const T = teclas(q); return Object.keys(T).find(k => e.code === 'Key' + T[k] && !q.no['v' + k]) || ''; };
 export const CLAROS = [40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']];

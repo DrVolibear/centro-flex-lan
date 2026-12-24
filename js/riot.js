@@ -1,5 +1,5 @@
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
-import {calcular} from './notas.js?v=20261224b';
+import {calcular} from './notas.js?v=20261224c';
 const LIN = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 export const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'RECLUTA', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 710: 'RANKED'};
 const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || n + 1})).sort((a, b) => a.x.teamId - b.x.teamId || (LIN[a.x.teamPosition] ?? 9) - (LIN[b.x.teamPosition] ?? 9));
@@ -31,6 +31,24 @@ export function tiempo(t, m) {
     else if (e.type === 'BUILDING_KILL') ev.push([min, e.buildingType === 'INHIBITOR_BUILDING' ? 'i' : 't', q(e.killerId, e.teamId === equipo ? 'b' : 'a'), '']);
   }
   return {c: c.join(), ev: ev.map(x => x.join()).join(';')};
+}
+
+/* lo que un perfil necesita del minuto a minuto, para los diez jugadores en el orden u (los mismos de la partida guardada):
+   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató], t = [segundo, lado que tumbó la torre]. x, y: de 0 a 100 del mapa */
+export const CORTES = [5, 10, 15, 20, 25, 30, 35];
+export function fondo(t, u) {
+  const F = t.info.frames, quien = t.info.participants?.length ? t.info.participants : t.metadata.participants.map((puuid, i) => ({puuid, participantId: i + 1})), pos = {}; for (const x of quien) pos[x.participantId] = u.indexOf(x.puuid);
+  if (Object.values(pos).filter(i => i >= 0).length !== 10) throw Error('minuto a minuto de otra partida');
+  const m = {}, k = [], o = [], tr = [], q = id => pos[id] ?? -1, pc = (v, tope) => Math.max(0, Math.min(100, Math.round((v || 0) / tope * 100)));
+  for (const c of CORTES) { const f = F.find(f => Math.abs(f.timestamp - c * 6e4) < 5e3); if (!f?.participantFrames) continue; const l = Array(10).fill(null); for (const [id, x] of Object.entries(f.participantFrames)) if (q(id) >= 0) l[q(id)] = [x.totalGold || 0, x.xp || 0, (x.minionsKilled || 0) + (x.jungleMinionsKilled || 0)]; if (l.every(Boolean)) m[c] = l; }
+  const MON = {BARON_NASHOR: 'b', RIFTHERALD: 'h', HORDE: 'g', DRAGON: 'd'};
+  for (const e of F.flatMap(f => f.events || [])) {
+    const s = Math.round(e.timestamp / 1000);
+    if (e.type === 'CHAMPION_KILL' && q(e.victimId) >= 0) k.push([s, q(e.killerId), q(e.victimId), (e.assistingParticipantIds || []).map(q).filter(i => i >= 0), pc(e.position?.x, 14870), pc(e.position?.y, 14980)]);
+    else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) o.push([s, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], e.killerTeamId === 200 ? 1 : 0]);
+    else if (e.type === 'BUILDING_KILL' && e.buildingType !== 'INHIBITOR_BUILDING') tr.push([s, e.teamId === 200 ? 0 : 1]);
+  }
+  return {m, k, o, t: tr};
 }
 
 /* OP.GG puede tener los equipos o las líneas en otro orden: se emparejan por campeón y línea */
