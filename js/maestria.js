@@ -13,5 +13,5 @@ export function lineasDe(l, parte) {
   let best = null; const go = (i, a, v) => { if (i === 5) { if (!best || v > best.v) best = {v, a}; return; } for (let r = 0; r < 5; r++) if (!a.includes(r)) go(i + 1, [...a, r], v + Math.log(parte(l[i].c, r) + .01) + (r === 1 ? l[i].h.includes(11) ? 4 : -4 : 0)); };
   go(0, [], 0); return best.a;
 }
-export const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 700: 'Clash'};
+export const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash'};
 export const puntos = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n);

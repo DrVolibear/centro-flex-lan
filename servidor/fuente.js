@@ -84,14 +84,18 @@ export class Historial {
     await Promise.all(Object.entries(e.quien).map(async ([k, [u, p]]) => { try { const v = partidaViva(await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + u, 'la1'), u), x = v?.p.find(z => z.yo); if (x) l.push({k, p, c: x.c, q: v.q, ini: v.ini, g: v.g}); } catch (x) { if (x.st !== 404) mal++; } }));
     return {v: 1, at: t, l, mal};
   }
-  /* una vez al día: si Riot entrega las partidas de ARAM: Caos y si vienen con sus aumentos. Se cuenta cuántas hay y se mira una; no se guarda nada de quien juega */
+  /* una vez por semana: si Riot entrega las partidas de ARAM: Caos y si vienen con sus aumentos. Se pregunta por el equipo y, de control, por quienes salieron en su último ARAM. Solo se guardan cantidades, nada de quién juega */
   async caos() {
-    const e = this.e, t = Date.now(); if (t - (e.cp?.at || 0) < 864e5 || !Object.keys(e.quien).length) return;
+    const e = this.e, t = Date.now(); if (t - (e.cp?.at || 0) < 7 * 864e5 && e.cp?.v === 2 || !Object.keys(e.quien).length) return;
+    const ids = (u, q, n = 100) => this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?queue=${q}&start=0&count=${n}`), ult = l => [...l].sort((a, b) => b.split('_')[1] - a.split('_')[1])[0];
     try {
-      const l = new Set(); for (const [u] of Object.values(e.quien)) for (const i of await this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?queue=2400&start=0&count=100`)) l.add(i);
-      const r = {at: t, n: l.size}; if (l.size) { const {info: i} = await this.pedir('/lol/match/v5/matches/' + [...l].sort((a, b) => b.split('_')[1] - a.split('_')[1])[0]), A = i.participants.map(x => Object.keys(x).filter(k => /^playerAugment\d+$/.test(k)).map(k => x[k]).filter(Boolean)); Object.assign(r, {q: i.queueId, modo: i.gameMode, v: i.gameVersion, j: i.participants.length, au: A.filter(x => x.length).length, ej: A.flat().slice(0, 12)}); }
+      const l = new Set(), ar = new Set(), r = {v: 2, at: t}; for (const [u] of Object.values(e.quien)) { for (const i of await ids(u, 2400)) l.add(i); for (const i of await ids(u, 450)) ar.add(i); }
+      r.n = l.size; r.aram = ar.size;
+      if (!l.size && ar.size) { const o = (await this.pedir('/lol/match/v5/matches/' + ult(ar))).metadata.participants.filter(u => !Object.values(e.quien).some(x => x[0] === u)).slice(0, 9); r.otros = o.length; r.con = 0; for (const u of o) { const x = await ids(u, 2400, 20); r.con += +!!x.length; x.forEach(i => l.add(i)); } r.no = l.size;
+        if (!l.size) for (const q of [2401, 2403, 2405, 2450, 3240, 3270, 3280]) for (const u of o.slice(0, 3)) for (const i of await ids(u, q, 5)) { l.add(i); (r.cola ||= {})[q] = (r.cola[q] || 0) + 1; } }
+      if (l.size) { const {info: i} = await this.pedir('/lol/match/v5/matches/' + ult(l)), A = i.participants.map(x => Object.keys(x).filter(k => /^playerAugment\d+$/.test(k)).map(k => x[k]).filter(Boolean)); Object.assign(r, {q: i.queueId, modo: i.gameMode, ver: i.gameVersion, dia: i.gameCreation, j: i.participants.length, au: A.filter(x => x.length).length, ej: A.flat().slice(0, 12)}); }
       e.cp = r;
-    } catch (x) { if (x.st === 429) throw x; e.cp = {at: t - 864e5 + 18e5, mal: x.st ? x.message : 'sin respuesta'}; console.log('caos: ' + x.message); }
+    } catch (x) { if (x.st === 429) throw x; e.cp = {v: 2, at: t - 7 * 864e5 + 18e5, mal: x.st ? x.message : 'sin respuesta'}; console.log('caos: ' + x.message); }
   }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
@@ -149,7 +153,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224g.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224h.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }
