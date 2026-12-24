@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 4.1
+﻿Quinteto, app para Windows. Versión 4.2
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
@@ -8,11 +8,13 @@ Cómo se usa
 Durante la partida
   Alt + I   Los diez jugadores, frente a frente
   Alt + O   Tu build, habilidades y runas
-  Alt + P   Oro y tiempos de jungla
-  Tab       Oro, jungla, habilidades, build y tu partida (CS por minuto) en paneles que se mueven arrastrando su título
-Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada le cambia el tamaño. La opacidad se elige en «Ajustes de la app».
-Los CS por minuto son aproximados: LoL los da de 10 en 10.
-La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran Alt + P y toquen «Acomodar el minimapa y el contador».
+  Alt + P   Oro y objetivos
+  Tab       Oro, objetivos, habilidades, build y tu partida (CS por minuto) en paneles que se mueven arrastrando su título
+Las letras se cambian en «Ajustes de la app», en «Elegir qué se ve en el juego».
+Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada le cambia el tamaño. La opacidad, el tamaño y la meta de CS se cambian sin salir del juego: abran Alt + I y toquen «Ajustes».
+En «Tu build», «Ver piezas» enseña qué lleva cada objeto y qué alcanza con el oro que tienen.
+LoL da los CS de 10 en 10. Los que van en medio se cuentan con el oro que entra, así que pueden fallar por uno o dos.
+La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran «Ajustes» y toquen «Acomodar minimapa y tarjetas».
 El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pantalla completa no se ven.
 La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.
 El oro es una estimación: lo que cuestan los objetos de cada jugador.

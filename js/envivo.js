@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261224a';
-import {objeto} from './partidas.js?v=20261224a';
-import {perfil, repartir} from './recomendar.js?v=20261224a';
-import {reparto} from './adaptar.js?v=20261224a';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261224b';
+import {objeto} from './partidas.js?v=20261224b';
+import {perfil, repartir} from './recomendar.js?v=20261224b';
+import {reparto} from './adaptar.js?v=20261224b';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -42,31 +42,56 @@ export function parejas(E) {
   const A = E.nos.filter(p => !ya.has(p)), B = E.riv.filter(p => !ya.has(p)); for (let i = 0; i < Math.max(A.length, B.length); i++) F.push([A[i] || null, B[i] || null, -1]);
   const l = f => f[2] >= 0 ? f[2] : f[0]?.r ?? f[1].r; return F.sort((x, y) => l(x) - l(y));
 }
-/* el juego da los CS de 10 en 10. Cuando la decena cambia, ese es el número justo; entre un cambio y otro se sigue al mismo paso, sin pasar de 9 más. M = memoria de la partida */
-export function cuentaCS(M, p, t) {
-  const k = p.eq + p.i, n = p.cs || 0, m = M[k]; if (!m) M[k] = {n, t: t < 30 ? t : 0}; else if (n !== m.n) M[k] = {n, t};
-  const q = M[k]; return !n ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
+/* el juego da los CS de 10 en 10. Cuando la decena cambia, ese es el número justo. Entre un cambio y otro, los tuyos se cuentan con el oro que entra (cada súbdito paga)
+   y los de los demás siguen al mismo paso; nunca pasan de 9 más. M = memoria de la partida; oro = el tuyo, o nada si es otra persona */
+const PASIVO = 2.04, PAGA = d => d < 12 ? 0 : d < 28 ? 1 : d < 45 ? 2 : d < 53 ? 3 : d < 73 ? 1 : Math.round(d / 20);
+export function cuentaCS(M, p, t, oro) {
+  const k = p.eq + p.i, n = p.cs || 0, ko = (p.k || 0) + (p.a || 0); let q = M[k];
+  if (!q || n !== q.n) q = M[k] = {n, t: q || t < 30 ? t : 0, mas: 0, oro, ko, ut: t, si: !!q || t < 30};
+  else if (oro !== undefined) {
+    const dt = t - q.ut, sube = oro - q.oro - PASIVO * dt; // una baja o una asistencia también paga: ese segundo no se cuenta
+    if (dt > 0) { if (dt < 4 && ko === q.ko && oro >= q.oro) q.mas = Math.min(9, q.mas + PAGA(sube)); q.oro = oro; q.ko = ko; q.ut = t; }
+    if (q.si) return n + q.mas;
+  }
+  return !n && !q.mas ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
 }
 /* CS por minuto; antes de los dos minutos todavía no dice nada */
 export const porMin = (p, t) => p && t >= 120 && p.cs !== undefined ? (p.ce ?? p.cs) / (t / 60) : null;
-/* cómo vas tú: contra tu rival y contra lo tuyo de siempre, que sale de tus partidas públicas */
-/* CS por minuto que se lleva en cada rango: top, jungla, mid y ADC. Promedio de 377 clasificatorias de LAN según OP.GG, 23 de diciembre de 2026 */
-export const CSR = {IRON: [5.3, 5.6, 5.1, 5.3], BRONZE: [5.5, 5.7, 5.2, 5.5], SILVER: [6.1, 6.1, 5.9, 6.2], GOLD: [6.4, 6.3, 5.9, 6.7], PLATINUM: [6.6, 6.7, 6.5, 6.9], EMERALD: [6.6, 6.9, 6.5, 6.9], DIAMOND: [7.0, 7.0, 7.0, 7.2], MASTER: [7.1, 7.3, 7.2, 7.7]};
-/* la meta sale del rango que elija la persona o, si no eligió, del suyo. El soporte no lleva meta de CS */
-export function metaCS(p, f, cola, el) {
-  const pf = f?.pf, g = pf && (cola === 440 ? pf.flex || pf.solo : pf.solo || pf.flex), k0 = el || g?.k, k = /GRAND|CHALL/.test(k0) ? 'MASTER' : k0, r = (p.hz || []).some(q => /Smite/i.test(q)) ? 1 : p.r, v = CSR[k]?.[r];
-  return v ? {v, n: TI[k], mio: !el} : null;
+/* CS por minuto que se lleva en cada rango: top, jungla, mid y ADC. Promedio de 972 clasificatorias de LAN de 15 minutos o más, según OP.GG, 23 de diciembre de 2026 */
+export const CSR = {IRON: [5.5, 5.7, 5.1, 5.2], BRONZE: [6.0, 6.0, 5.1, 5.7], SILVER: [6.0, 6.1, 5.9, 6.4], GOLD: [6.2, 6.1, 6.0, 6.4], PLATINUM: [6.5, 6.5, 6.3, 6.8], EMERALD: [6.8, 6.8, 6.7, 7.2], DIAMOND: [6.9, 7.0, 6.8, 7.6], MASTER: [7.2, 7.1, 7.2, 7.8], GRANDMASTER: [7.5, 7.3, 7.4, 8.0]};
+/* esos promedios son de partidas enteras (28 minutos), y el primer minuto no hay súbditos: temprano la meta tiene que ser más baja */
+export const metaYa = (v, t) => t >= 1680 ? v : Math.max(0, v * 28 / 27 * (t - 60) / t);
+export function metaCS(p, f, cola, el, t = 1680) {
+  const pf = f?.pf, g = pf && (cola === 440 ? pf.flex || pf.solo : pf.solo || pf.flex), k0 = el || g?.k, k = k0 === 'CHALLENGER' ? 'GRANDMASTER' : k0, r = (p.hz || []).some(q => /Smite/i.test(q)) ? 1 : p.r, v = CSR[k]?.[r];
+  return v ? {v: metaYa(v, t), fin: v, n: RCS[k], k, mio: !el} : null;
 }
+/* cómo vas tú: contra tu rival y contra lo tuyo de siempre. Con menos de 5 partidas de este campeón se mira tu línea en tus últimas partidas; nunca se mezclan líneas */
 export function ritmo(E, f, cola, el) {
-  const p = E.yo; if (!p) return null; const riv = parejas(E).find(q => q[0] === p)?.[1] || null, K = E.nos.reduce((a, q) => a + (q.k || 0), 0), l = f?.pf?.ch || [], c = l.find(y => y.c === p.c && y.n >= 5), g = c || promedio(l);
-  return {p, riv, me: E.clasica ? metaCS(p, f, cola, el) : null, m: porMin(p, E.t), mr: porMin(riv, E.t), mio: g && g.n >= 5 && g.min ? g.cs / g.min : null, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
+  const p = E.yo; if (!p) return null; const riv = parejas(E).find(q => q[0] === p)?.[1] || null, K = E.nos.reduce((a, q) => a + (q.k || 0), 0), c = (f?.pf?.ch || []).find(y => y.c === p.c && y.n >= 5 && y.min);
+  const L = E.grieta && !c ? (f?.ul || []).filter(g => g.r === p.r && g.min >= 15) : [], m = L.reduce((a, g) => a + g.min, 0), s = c ? c.cs / c.min : L.length > 2 ? L.reduce((a, g) => a + g.cs, 0) / m : null;
+  return {p, riv, me: E.clasica ? metaCS(p, f, cola, el, E.t) : null, m: porMin(p, E.t), mr: porMin(riv, E.t), mio: s && E.clasica ? metaYa(s, E.t) : s, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
 }
 /* puntos de habilidad que ya se gastaron. Elise, Jayce, Karma y Nidalee empiezan con la R puesta, y esa no cuenta */
 const RGRATIS = ['Elise', 'Jayce', 'Karma', 'Nidalee'];
 export function gastados(x, p) { const h = x.hab || {}, n = p.nv || x.nivel || 1, v = ['Q', 'W', 'E', 'R'].map(k => h[k]); if (v.some(y => y === undefined)) return n; const s = v.reduce((a, y) => a + y, 0) - (RGRATIS.includes(p.c) && h.R > 0 ? 1 : 0); return Math.max(0, Math.min(18, s)); }
+/* cuál toca subir: el primer punto del orden que todavía no se ha puesto, aunque la persona se haya salido del plan. ya = casillas puestas; hay = le queda un punto por gastar */
+export function toca(x, p, nivs) {
+  const h = {...x.hab}, ya = nivs.map(() => false), n = gastados(x, p); if (['Q', 'W', 'E', 'R'].some(k => h[k] === undefined)) return {v: n, q: nivs[n] || '', ya: nivs.map((_, v) => v < n), hay: false};
+  if (RGRATIS.includes(p.c) && h.R > 0) h.R--; let v = -1; nivs.forEach((q, i) => { if (h[q] > 0) { h[q]--; ya[i] = true; } else if (v < 0) v = i; });
+  return {v, q: nivs[v] || '', ya, hay: v >= 0 && (p.nv || x.nivel || 1) > n && !(nivs[v] === 'R' && (p.nv || 1) < 6)};
+}
 
-/* ---------- objetivos y campamentos ---------- */
-export const CAMPOS = [['azul', 'Azul', 300, 55, .262, .468], ['lobos', 'Lobos', 135, 55, .262, .565], ['sapo', 'Sapo', 135, 67, .145, .435], ['picos', 'Picuchillos', 135, 55, .47, .63], ['rojo', 'Rojo', 300, 55, .525, .73], ['krugs', 'Krugs', 135, 67, .565, .82]];
+/* ---------- piezas de un objeto ---------- */
+/* it = lo que lleva encima [[id, cantidad]]. Cada pieza: {i, ya, falta (oro que falta, descontando lo que ya tiene), h: piezas} */
+export function piezas(i, it, O) {
+  const hay = new Map(); for (const [k, n] of it || []) hay.set(k, (hay.get(k) || 0) + (n || 1));
+  const nodo = k => { if (hay.get(k) > 0) { hay.set(k, hay.get(k) - 1); return {i: k, ya: true, falta: 0, h: []}; } const h = (O[k]?.[3] || []).map(nodo), p = O[k]?.[1] || 0; return {i: k, ya: false, h, falta: Math.max(0, p - h.reduce((a, y) => a + (O[y.i]?.[1] || 0), 0)) + h.reduce((a, y) => a + y.falta, 0)}; };
+  return nodo(i);
+}
+/* lo más completo que alcanza con el oro que tiene */
+export function alcanza(n, oro) { const l = []; (function ve(y) { if (y.ya) return; if (y.falta <= oro) { l.push(y); return; } y.h.forEach(ve); })(n); return l.sort((a, b) => b.falta - a.falta)[0] || null; }
+
+/* ---------- objetivos ---------- */
 /* de qué equipo es quien mató: el juego da solo el nombre */
 const equipoDe = (x, e) => { const q = n => (x.j || []).find(p => p.n === n || p.n + '#' + p.t === n)?.eq; return q(e.k) || (e.as || []).map(q).find(Boolean) || ''; };
 /* faltan: segundos para que salga; 0 = ya está; null = no vuelve o no se sabe */
@@ -81,18 +106,31 @@ export function objetivos(x) {
 }
 /* lo que toca en la fosa de arriba: larvas, después heraldo y después barón */
 export const arriba = o => !o ? null : o.larvas.en > 0 ? o.larvas : o.heraldo.en !== null && o.larvas.en === null ? o.heraldo : o.larvas.en === 0 ? o.larvas : o.baron;
-/* marcas = {"o-azul": segundo en que la persona lo marcó}. Riot no da los campamentos: antes de salir se cuenta el tiempo fijo y después, solo lo marcado */
-export function campamentos(x, marcas = {}) {
-  if (!normal(x)) return [];
-  return ['o', 'c'].flatMap(eq => CAMPOS.map(([k, n, vuelve, primero, px, py]) => {
-    const id = eq + '-' + k, m = marcas[id], t = x.t || 0, en = t < primero ? primero - t : m !== undefined && m <= t + 1 && m + vuelve > t ? m + vuelve - t : null;
-    return {id, k, n, eq, en, marcado: t >= primero && en !== null, x: eq === 'o' ? px : 1 - px, y: eq === 'o' ? py : 1 - py};
-  }));
+/* lo que lleva cada equipo: Barón 3 minutos y Dragón Anciano 2:30. Se pierde al morir: van = cuántos siguen con vida desde entonces */
+export function mejoras(x, muertos = {}) {
+  if (!normal(x)) return []; const t = x.t || 0, ev = x.ev || [], es = (p, n) => p.n === n || p.n + '#' + p.t === n, sabe = ev.some(e => e.n === 'ChampionKill') || (x.j || []).some(p => p.mu !== undefined);
+  return [['BaronKill', 'Barón', 180, 'ba'], ['DragonKill', 'Dragón Anciano', 150, 'dr']].flatMap(([n, nom, dura, k]) => { const e = ev.filter(e => e.n === n && (n === 'BaronKill' || /elder/i.test(e.dr || ''))).at(-1); if (!e || t - e.t >= dura) return []; const eq = equipoDe(x, e); if (!eq) return [];
+    const van = !sabe ? null : (x.j || []).filter(p => p.eq === eq && !p.mu && !(muertos[n + e.t] || []).includes(p.n + p.raw) && !ev.some(m => m.n === 'ChampionKill' && m.t >= e.t && es(p, m.v))).length; return van === 0 ? [] : [{n: nom, eq, en: e.t + dura - t, van, k}]; });
+}
+/* quién estaba muerto cuando cayó el Barón o el Anciano: hay que anotarlo en ese momento */
+export function anota(M, x) { for (const e of x.ev || []) if ((e.n === 'BaronKill' || e.n === 'DragonKill') && x.t - e.t < 5) M[e.n + e.t] ??= (x.j || []).filter(p => p.mu).map(p => p.n + p.raw); }
+/* inhibidores (5 minutos) y torres del nexo (3 minutos) que van a volver. l = línea: L arriba, C medio, R abajo */
+const LUGAR = {ORDER: {L: [.076, .76], C: [.216, .785], R: [.233, .917]}, CHAOS: {L: [.76, .081], C: [.783, .216], R: [.918, .24]}}, TORRE = {ORDER: [[.118, .847], [.147, .879]], CHAOS: [[.851, .121], [.881, .152]]};
+export function vuelven(x) {
+  if (!normal(x)) return []; const t = x.t || 0, l = new Map();
+  for (const e of x.ev || []) {
+    const m = /T(1|2|Order|Chaos)_([LCR])/i.exec(e.q || ''); if (!m) continue; const eq = /1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS', ln = m[2].toUpperCase();
+    if (e.n === 'InhibKilled') l.set(eq + ln, {n: 'Inhibidor de ' + {L: 'top', C: 'mid', R: 'bot'}[ln], eq, en: e.t + 300 - t, p: LUGAR[eq][ln]});
+    else if (e.n === 'TurretKilled') { const k = /_C_0?([12])(_|$)/.exec(e.q); if (k) l.set(eq + 'T' + k[1], {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][k[1] - 1]}); }
+  }
+  return [...l.values()].filter(q => q.en > 0).sort((a, b) => a.en - b.en);
 }
 export const reloj = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 /* ---------- cada jugador, con sus partidas públicas en OP.GG ---------- */
 export const TI = {IRON: 'Hierro', BRONZE: 'Bronce', SILVER: 'Plata', GOLD: 'Oro', PLATINUM: 'Platino', EMERALD: 'Esmeralda', DIAMOND: 'Diamante', MASTER: 'Maestro', GRANDMASTER: 'Gran Maestro', CHALLENGER: 'Retador'};
+/* los rangos que se pueden elegir como meta */
+export const RCS = {...TI, GRANDMASTER: 'Gran Maestro o Retador'}; delete RCS.CHALLENGER;
 const LIN = {TOP: 0, JUNGLE: 1, MID: 2, ADC: 3, SUPPORT: 4}, n0 = v => +v || 0;
 export function leerPerfil(t) {
   const s = objeto(t).data.summoner, L = s.league_stats || [], liga = k => { const q = L.find(y => y.game_type === k), i = q?.tier_info; return i?.tier ? {t: TI[i.tier] || i.tier, k: i.tier, d: /MASTER|CHALL/.test(i.tier) ? '' : i.division, lp: n0(i.lp), w: n0(q.win), l: n0(q.lose)} : null; };
@@ -100,7 +138,7 @@ export function leerPerfil(t) {
 }
 export function leerUltimas(t, nombre, tag) {
   const G = objeto(t).data.game_history || [], q = plano2(nombre + '#' + tag);
-  return G.map(g => { const p = (g.participants || []).find(y => plano2(y.summoner?.game_name + '#' + y.summoner?.tagline) === q); return p && /^(WIN|LOSE)$/.test(p.stats?.result) ? {at: Date.parse(g.created_at), w: p.stats.result === 'WIN', c: p.champion_name, r: g.game_map === 'SUMMONERS_RIFT' ? LIN[p.position] ?? -1 : -1} : null; }).filter(Boolean);
+  return G.map(g => { const p = (g.participants || []).find(y => plano2(y.summoner?.game_name + '#' + y.summoner?.tagline) === q); return p && /^(WIN|LOSE)$/.test(p.stats?.result) ? {at: Date.parse(g.created_at), w: p.stats.result === 'WIN', c: p.champion_name, cs: n0(p.stats.minion_kill) + n0(p.stats.neutral_minion_kill), min: n0(g.game_length_second) / 60, r: g.game_map === 'SUMMONERS_RIFT' ? LIN[p.position] ?? -1 : -1} : null; }).filter(Boolean);
 }
 const plano2 = t => String(t).normalize('NFC').toLowerCase().replace(/\s/g, '');
 /* junta lo de sus campeones para tener una idea cuando juega poco el de hoy */

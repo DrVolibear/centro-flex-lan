@@ -31,8 +31,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.1.0.0")]
-[assembly: AssemblyFileVersion("4.1.0.0")]
+[assembly: AssemblyVersion("4.2.0.0")]
+[assembly: AssemblyFileVersion("4.2.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -162,7 +162,7 @@ namespace CentroDeFlex {
       if (faltan > 0) { if (--faltan == 0) Otra(); else Pinta(); return; }
       if (lista) { cuenta.Stop(); return; } if (++tardo == 8) espera.Di("Quinteto", "Está tardando más de lo normal. Revisen que tengan internet.", true, null);
     }
-    string Inicio() { return pagina + "?app=4.1#" + (lol.Abierto ? "vivo" : ""); }
+    string Inicio() { return pagina + "?app=4.2#" + (lol.Abierto ? "vivo" : ""); }
 
     /* tamaño y lugar de la ventana de una vez a otra */
     string Nota { get { return Path.Combine(perfil, "ventana.txt"); } }
@@ -223,7 +223,7 @@ namespace CentroDeFlex {
       if (d.TryGetValue("sobre", out v)) aj.Sobre = v as bool? == true;
       if (d.TryGetValue("zoom", out v)) { try { aj.Zoom = Ajustes.Medida(Convert.ToInt32(v)); web.ZoomFactor = aj.Zoom / 100.0; } catch { } }
       if (d.Keys.Any(k => k != "frente")) aj.Guardar();
-      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", "4.1" } };
+      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", "4.2" } };
     }
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {

@@ -1,17 +1,17 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic} from './campeones.js?v=20261224a';
-import {NUM} from './lol.js?v=20261224a';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261224a';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224a';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261224a';
-import {perfil} from './recomendar.js?v=20261224a';
-import {lineas} from './analisis.js?v=20261224a';
-import {copia} from './tier.js?v=20261224a';
-import {texto} from './partidas.js?v=20261224a';
-import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, gastados, objetivos, arriba, campamentos, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224a';
+import {ALL, LI, pic} from './campeones.js?v=20261224b';
+import {NUM} from './lol.js?v=20261224b';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261224b';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224b';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261224b';
+import {perfil} from './recomendar.js?v=20261224b';
+import {lineas} from './analisis.js?v=20261224b';
+import {copia} from './tier.js?v=20261224b';
+import {texto} from './partidas.js?v=20261224b';
+import {SOB, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, leeS, estado, teclas} from './sobreop.js?v=20261224b';
+import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224b';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
-export const PEST = [['j', 'Jugadores', 'Alt + I'], ['b', 'Mi build', 'Alt + O'], ['o', 'Oro y jungla', 'Alt + P']], TECLA = {KeyI: 'j', KeyO: 'b', KeyP: 'o'};
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
 const dd = (t, f) => 'https://ddragon.leagueoflegends.com/cdn/' + (t === 'img' ? 'img/' : listo().v + '/img/' + t + '/') + f;
 const im = (u, s, n, k = '') => `<img src="${esc(u)}" width="${s}" height="${s}" alt="${esc(n)}" title="${esc(n)}"${k ? ` class="${k}"` : ''}>`;
@@ -36,12 +36,12 @@ function iguala(a, b) {
 }
 /* jugador(n, t) lo da la app: pregunta a OP.GG desde esta PC. cambio() avisa que llegó algo y hay que pintar otra vez */
 export function crear({jugador, cambio}) {
-  let x = null, E = null, U = null, ses = '', F = {}, CM = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
+  let x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
-    x = d; if (!d) { E = null; F = {}; CM = {}; ses = ''; return; }
-    base(); const id = (d.j || []).map(p => p.n + p.raw).join(); if (id !== ses) { ses = id; F = {}; CM = {}; }
-    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0);
+    x = d; if (!d) { E = null; F = {}; CM = {}; MU = {}; ses = ''; return; }
+    base(); const id = (d.j || []).map(p => p.n + p.raw).join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; }
+    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0, p.yo ? d.oro : undefined); anota(MU, d);
     for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
       const f = F[p.id] = {st: 'va', veces: 0}, ir = () => jugador(p.n, p.t).then(r => { if (F[p.id] !== f) return; if (r?.estado !== 'ok') { if (r?.estado === 'nohay') f.st = 'no'; else if (f.veces++ < 2) { setTimeout(ir, 6000 * f.veces); return; } else f.st = 'mal'; } else if (r.pf) Object.assign(f, {st: 'ok', pf: r.pf, ul: r.ul}); else { try { f.pf = leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } try { f.ul = leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } } cambio(); }, () => { f.st = 'mal'; cambio(); });
       ir();
@@ -89,10 +89,19 @@ export function crear({jugador, cambio}) {
     mia.id = id; return mia.v = {p, r, s, z, tres, fin: [...fin, ...otras], pct, nivs: niveles(s), g: s.v?.n ? Math.round(s.v.w / s.v.n * 100) : 0, n: o.n, k, copia: o.copia};
   }
   const tengo = i => E.yo.it.some(y => y[0] === i), botasYa = () => E.yo.it.some(([i]) => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
-  const orden = (M, s = 30) => { const n = gastados(x, E.yo), H = listo().hab[M.p.c] || []; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q === k ? k === 'R' ? 'on r' : 'on' : ''}${v < n ? ' ya' : ''}${v === n ? ' sg' : ''}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
+  const orden = (M, s = 30) => { const n = toca(x, E.yo, M.nivs), H = listo().hab[M.p.c] || []; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q !== k ? '' : (k === 'R' ? 'on r' : 'on') + (n.ya[v] ? ' ya' : '') + (v === n.v ? ' sg' : '')}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
+  /* al subir de nivel: qué habilidad toca, mientras quede un punto por gastar */
+  const sube = () => { const M = E?.yo && mia(); if (!M || M.esp || !M.nivs.length) return ''; const n = toca(x, E.yo, M.nivs); return n.hay ? n.q : ''; };
   const fuente = M => M.copia ? 'Copia de hoy de OP.GG' : 'OP.GG, ' + (M.k === 'all' ? 'todos los rangos' : RN[M.k] || '') + (M.n ? ', ' + mil(M.n) + ' partidas' : '');
   const espera = t => `<p class="nt cg gr">${t}</p>`, sinB = M => M?.esp || !listo() ? espera('Buscando tu build…') : espera(E.yo ? 'Todavía no hay builds de este campeón.' : 'Estás de espectador: aquí sale la build de quien juega.');
   const prim = M => { const a = []; for (const q of M.nivs) if (!a.includes(q)) a.push(q); return a.filter(q => q !== 'R').slice(0, 3); };
+  /* el objeto que sigue y sus piezas, con lo que ya tiene y lo que le alcanza */
+  const lista = M => [...M.tres, ...M.fin.slice(0, 2)], sigue = M => lista(M).find(i => !tengo(i));
+  function arbol(i, cual) {
+    if (!i) return '<p class="sv">Ya tienes la build completa.</p>'; const O = listo().obj, n = piezas(i, E.yo.it, O), g = Math.floor(x.oro || 0), a = alcanza(n, g);
+    const fi = (y, s) => `<div class="pz${y.ya ? ' ya' : y === a ? ' sg' : ''}">${it(y.i, s)}<span><b>${esc(onom(y.i))}</b><small>${y.ya ? 'Lo tienes' : y.falta <= g ? mil(y.falta) + ', te alcanza' : mil(y.falta)}</small></span></div>`;
+    return `<div class="arb"><p>${n.ya ? `<b>${esc(onom(i))}</b> ya está.` : a === n ? `Ya te alcanza <b>${esc(onom(i))}</b>.` : `${cual ? 'Sigue' : 'Para'} <b>${esc(onom(i))}</b>: te ${n.falta - g === 1 ? 'falta' : 'faltan'} ${mil(n.falta - g)} de oro.${a ? ` Ahora te alcanza <b>${esc(onom(a.i))}</b>.` : ''}`}</p>${n.ya || !n.h.length ? '' : `<div class="pzs">${n.h.map(y => `<div>${fi(y, 38)}${y.h.length ? `<div class="sub">${y.h.map(q => fi(q, 26)).join('')}</div>` : ''}</div>`).join('')}</div>`}</div>`;
+  }
   function build() {
     const M = mia(); if (!M || M.esp) return sinB(M);
     const {s, z, p} = M, R0 = s.ru, riv = E.grieta ? E.riv.find(q => q.r === p.r) : null, q = cruza(p, riv), [a, b] = eqs();
@@ -100,53 +109,57 @@ export function crear({jugador, cambio}) {
     const barra = (n, u, v, t) => u === null || v === null ? '' : `<div class="br"><div><b class="${u >= v ? 'g' : ''}">${t(u)}</b><span>${n}</span><b class="${v >= u ? 'h' : ''}">${t(v)}</b></div><div class="bb"><i style="width:${Math.max(4, u / (u + v) * 100 || 50)}%"></i><u></u></div></div>`, por = v => v.toFixed(1).replace('.', ',') + '%', ent = v => String(v), mg = v => v + '%';
     const bo = z.bota?.[0] || z.botas;
     return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3><div class="ff"><div><h4>Para empezar</h4><div class="fi">${(s.st?.[0] || []).map(i => it(i, 44)).join('')}</div></div>${bo ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
-<h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div>${M.fin.length ? `<h4>Para cerrar</h4><div class="ru">${M.fin.slice(0, 4).map(i => { const v = M.pct(i); return ob(i, v ? v + '%' : '', cp(v)); }).join('')}</div>` : ''}${Object.values(z.por).slice(0, 2).map(t => `<p class="sv">${esc(t)}.</p>`).join('')}<p class="sv">${fuente(M)}</p></section>
+<h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}${M.fin.length ? `<h4>Para cerrar</h4><div class="ru">${M.fin.slice(0, 4).map(i => { const v = M.pct(i); return ob(i, v ? v + '%' : '', cp(v)); }).join('')}</div>` : ''}${Object.values(z.por).slice(0, 2).map(t => `<p class="sv">${esc(t)}.</p>`).join('')}<p class="sv">${fuente(M)}</p></section>
 <div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}</div>
 <div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div></section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div></div>`;
   }
 
-  /* ---------- Alt + P: oro y jungla ---------- */
+  /* ---------- Alt + P: oro y objetivos ---------- */
   const pico = (iz, n) => `<svg class="pi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">${[...Array(n).keys()].map(k => `<path d="M${iz ? 17 - k * 8 : 3 + k * 8} 2l${iz ? -7 : 7} 8 ${iz ? 7 : -7} 8" fill="none" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`;
   const cara = p => p ? pic(p.c, 42) : vacia(42), suyo = (p, k) => { const m = p && porMin(p, x.t); return `<span class="${k}">${p ? mil(p.oro) : ''}<small>${m === null || !p ? '' : uno(m) + '/min'}</small></span>`; };
   function escalera(mango = '') {
     const G = oro(E), d = G.d, s = G.a + G.b;
     return `<div class="or">${mango}<div class="ot"><div><b class="a">${mil(G.a)}</b><span>Oro global</span><b class="r">${mil(G.b)}</b></div><div class="ob2"><i style="flex:${G.a || 1}"></i><u style="flex:${G.b || 1}"></u></div><strong>${!s ? 'Todavía no hay compras' : Math.abs(d) < 150 ? 'Van parejos' : d > 0 ? 'Van ganando por ' + mil(d) : 'Van perdiendo por ' + mil(-d)}</strong></div><div class="es">${G.filas.map(([a, b]) => { const v = (a?.oro || 0) - (b?.oro || 0), n = Math.abs(v) >= 400 ? 2 : Math.abs(v) >= 100 ? 1 : 0; return `<div>${cara(a)}${suyo(a, 'ad')}<em class="a">${pico(1, v > 0 ? n : 0)}</em><span class="rg2 ${v > 0 ? 'a' : v < 0 ? 'r' : ''}"><b>${mil(Math.abs(v))}</b></span><em class="r">${pico(0, v < 0 ? n : 0)}</em>${suyo(b, '')}${cara(b)}</div>`; }).join('')}</div><p class="sv pd">Oro: lo que cuestan los objetos que lleva cada quien.</p></div>`;
   }
-  function jungla(marcas, mango = '') {
-    const o = objetivos(x); if (!o) return `<div class="jg">${mango}<p class="nt">Los tiempos de jungla salen en la Grieta del Invocador, en partidas normales y clasificatorias.</p></div>`;
-    const r = arriba(o), g = (q, k) => `<div class="gr ${k}"><span>${q.n}</span><b>${q.en === null ? 'No vuelve' : q.en <= 0 ? 'Vivo' : reloj(q.en)}</b></div>`, L = campamentos(x, marcas), mi = E.azul ? 'o' : 'c';
-    const col = eq => `<div><b class="${eq === mi ? 'a' : 'r'}">${eq === mi ? 'Nuestra' : 'Suya'}</b>${L.filter(c => c.eq === eq).map(c => `<button type="button" data-camp="${c.id}" class="${c.en !== null ? 'on' : ''}" aria-label="${c.n}, ${eq === mi ? 'nuestra jungla' : 'su jungla'}: ${c.en !== null ? 'sale en ' + reloj(c.en) + (c.marcado ? '. Tocar para borrar' : '') : 'sin marcar. Tocar cuando lo limpien'}"><i class="${c.k}"></i><span>${c.n}</span><b>${c.en !== null ? reloj(c.en) : 'Marcar'}</b></button>`).join('')}</div>`;
-    return `<div class="jg">${mango}<div class="gs">${g(o.dragon, 'dr')}${g(r, 'ba')}</div><div class="cs">${col(mi)}${col(mi === 'o' ? 'c' : 'o')}</div><p class="sv">Toca un campamento cuando lo veas caer y empieza la cuenta.</p></div>`;
+  function objs(mango = '') {
+    const o = objetivos(x); if (!o) return `<div class="jg">${mango}<p class="nt">Los tiempos salen en la Grieta del Invocador, en partidas normales y clasificatorias.</p></div>`;
+    const mio = E.azul ? 'ORDER' : 'CHAOS', g = (q, k) => `<div class="gr ${k}${q.en !== null && q.en <= 0 ? ' vivo' : ''}"><span>${q.n}</span><b>${q.en === null ? 'No vuelve' : q.en <= 0 ? 'Vivo' : reloj(q.en)}</b></div>`, B = mejoras(x, MU), V = vuelven(x);
+    return `<div class="jg">${mango}<div class="gs">${g(o.dragon, 'dr')}${g(arriba(o), 'ba')}</div><p class="dg"><span>Dragones</span><b class="a">${o.drag[mio]}</b><i></i><b class="r">${o.drag[mio === 'ORDER' ? 'CHAOS' : 'ORDER']}</b></p>${B.map(b => `<div class="mj ${b.eq === mio ? 'a' : 'r'}"><span>${b.n} ${b.eq === mio ? 'nuestro' : 'de ellos'}<small>${b.van === null ? 'Se pierde al morir' : b.van === 1 ? 'Lo lleva 1' : 'Lo llevan ' + b.van}</small></span><b>${reloj(b.en)}</b></div>`).join('')}${V.map(v => `<div class="vv"><span>${v.n}, ${v.eq === mio ? 'nuestro lado' : 'su lado'}</span><b>${reloj(v.en)}</b></div>`).join('')}</div>`;
   }
   /* tu partida: súbditos por minuto contra tu rival y contra lo tuyo de siempre */
-  function pRitmo(mango = '') {
-    const R = E && ritmo(E, F[E.yo?.id], x.cola, lee('flex-sobre', {})?.meta); if (!R) return `<div class="rt">${mango}<p class="nt">Estás de espectador.</p></div>`;
-    const top = Math.max(R.me?.v || 0, R.m || 0, R.mr || 0, R.mio || 0, 1), b = (n, v, k) => v === null ? '' : `<div class="rl ${k}"><span>${n}</span><i style="--w:${Math.round(v / top * 100)}%"></i><b>${uno(v)}</b></div>`, de = R.me ? R.me.v : R.mio, dif = R.m !== null && de !== null ? R.m - de : null;
-    return `<div class="rt">${mango}<div class="rg3"><b>${R.m === null ? '–' : uno(R.m)}</b><span>CS por minuto<small>LoL los da de 10 en 10</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a')}${R.riv ? b(esc(R.riv.c), R.mr, 'r') : ''}${R.me ? b('Meta de ' + R.me.n, R.me.v, 'g') : ''}${b(R.conEl ? 'Tu promedio con ' + esc(R.p.c) : 'Tu promedio', R.mio, 'p')}</div>${dif === null ? '' : `<p class="${dif >= .3 ? 'b' : dif <= -.3 ? 'm' : 'sv'}">${Math.abs(dif) < .3 ? (R.me ? 'Vas justo en la meta' : 'Vas como siempre') : `Vas ${uno(Math.abs(dif))} por ${dif > 0 ? 'encima' : 'debajo'} de ${R.me ? 'la meta' : 'tu promedio'}`}</p>`}`}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
+  const nota = (m, v) => m === null || !v ? '' : m >= v - .15 ? 'b' : m >= v * .85 ? 'n' : 'm';
+  function pRitmo(mango = '', cambiar = false) {
+    const R = E && ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!R) return `<div class="rt">${mango}<p class="nt">Estás de espectador.</p></div>`;
+    const top = Math.max(R.me?.v || 0, R.m || 0, R.mr || 0, R.mio || 0, 1), b = (n, v, k) => v === null ? '' : `<div class="rl ${k}"><span>${n}</span><i style="--w:${Math.round(v / top * 100)}%"></i><b>${uno(v)}</b></div>`;
+    return `<div class="rt">${mango}<div class="rg3"><b class="${nota(R.m, R.me?.v)}">${R.m === null ? '–' : uno(R.m)}</b>${R.me ? `<em>/ ${uno(R.me.v)}</em>` : ''}<span>CS por minuto<small>${Math.round(R.p.ce)} CS${R.me ? ', meta de este minuto' : ''}</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a')}${R.riv ? b(esc(R.riv.c), R.mr, 'r') : ''}${R.me ? b(esc(R.me.n), R.me.v, 'g') : ''}${b(R.conEl ? 'Tú, con ' + esc(R.p.c) : 'Tú, en esta línea', R.mio, 'p')}</div>`}${R.me ? `<p class="mt"><span>Meta: ${esc(R.me.n)}, ${uno(R.me.fin)} al terminar</span>${cambiar ? '<button type="button" data-pest="a">Cambiar</button>' : ''}</p>` : ''}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
   }
-  /* el contador que se ve siempre */
-  const contador = () => { const p = E?.yo, m = porMin(p, x?.t || 0); if (m === null) return ''; const g = E.clasica && metaCS(p, F[p.id], x.cola, lee('flex-sobre', {})?.meta); return uno(m) + ' CS/min' + (g ? '  meta ' + uno(g.v) : ''); };
+  /* la tarjeta de CS: {m, v, n, k}. Solo en la Grieta y en las líneas elegidas */
+  const contador = () => { const p = E?.yo, S = leeS(), m = E?.grieta ? porMin(p, x?.t || 0) : null; if (m === null || p.lin && (p.r > 3 || S.lin[p.r])) return null; const g = E.clasica && metaCS(p, F[p.id], x.cola, S.meta, x.t); return {m: uno(m), v: g ? uno(g.v) : '', n: Math.round(p.ce) + ' CS', k: nota(m, g?.v), w: g ? Math.min(1, m / g.v) : 1}; };
   /* lo que va sobre el minimapa: [x, y, texto, fondo, tinta], con x e y de 0 a 1 */
-  function chapas(marcas) {
-    const o = x && objetivos(x); if (!o) return []; const l = [], q = arriba(o);
+  function chapas() {
+    const o = x && objetivos(x); if (!o) return []; const l = [], q = arriba(o), mio = E?.azul ? 'ORDER' : 'CHAOS';
     if (o.dragon.en > 0) l.push([.665, .70, reloj(o.dragon.en), '#ffb36b', '#0b1026']); if (q.en > 0) l.push([.335, .295, reloj(q.en), '#c9a2ff', '#0b1026']);
-    for (const c of campamentos(x, marcas)) if (c.en !== null) l.push([c.x, c.y, reloj(c.en), '#060a16', {azul: '#6fb1ff', rojo: '#ff7d6b'}[c.k] || '#e8e2c8']);
+    for (const v of vuelven(x)) l.push([...v.p, reloj(v.en), '#060a16', v.eq === mio ? '#8fc4ff' : '#ff9aa5']);
     return l;
   }
 
   /* ---------- con Tab: build y habilidades, cada una en su panel ---------- */
-  function pBuild(mango = '') {
-    const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = [...M.tres, ...M.fin.slice(0, 2)], sig = l.find(i => !tengo(i)), bo = M.z.bota?.[0] || M.z.botas;
-    return `<div class="pb1">${mango}<div class="ru">${l.map((i, n) => { const ya = tengo(i), v = M.pct(i); return (n && n < 4 ? FL : '') + `<div class="ob">${it(i, 46, ya ? 'ya' : i === sig ? 'sg' : '')}<b class="${ya ? 'b' : i === sig ? 'n' : 'sv'}">${ya ? 'Listo' : i === sig ? 'Sigue' : v ? v + '%' : '·'}</b></div>`; }).join('')}</div><div class="fi">${bo ? it(bo, 30) + `<span>${botasYa() ? 'Botas listas' : esc(onom(bo))}</span>` : ''}${M.s.ru ? ru(M.s.ru[1][0], 32) + `<span>${esc(listo().run[M.s.ru[1][0]]?.[0] || '')}</span>` : ''}</div></div>`;
+  function pBuild(mango = '', ab = null) {
+    const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
+    const ob = (i, s) => { const ya = tengo(i); return `<button type="button" class="ob${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}">${it(i, s, ya ? 'ya' : i === sig ? 'sg' : '')}<b class="${ya ? 'b' : i === sig ? 'n' : 'sv'}">${ya ? 'Listo' : i === sig ? 'Sigue' : M.pct(i) ? M.pct(i) + '%' : '·'}</b></button>`; };
+    return `<div class="pb1">${mango}<div class="ru">${l.map((i, n) => (n && n < 4 ? FL : '') + ob(i, 46)).join('')}</div>${ab === null ? '' : arbol(v, v === sig)}<div class="fi">${bo ? `<button type="button" class="bt" data-pieza="${bo}">${it(bo, 30, botasYa() ? 'ya' : '')}<span>${botasYa() ? 'Botas listas' : esc(onom(bo))}</span></button>` : ''}<button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div></div>`;
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
-  const cuerpo = (t, marcas) => !E ? '' : t === 'j' ? jugadores() : t === 'b' ? build() : `<div class="dos">${escalera()}<div class="col">${E.yo ? pRitmo('<h3>Tu partida</h3>') : ''}${jungla(marcas)}</div></div>`;
-  const cabeza = (t, cierra, no = {}) => `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${PEST.filter(([k]) => !no['v' + k]).map(([k, n, q]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>${q}</kbd></button>`).join('')}<span class="hu">${cierra ? 'La misma tecla la oculta' : ''}</span>${cierra ? '<button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>' : ''}</div>`;
-  return {pon, cuerpo, cabeza, escalera, jungla, chapas, pRitmo, contador, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
+  /* ---------- las opciones, sin salir de la partida ---------- */
+  function ajustes() {
+    const S = leeS(), seg = (k, l, v, n) => `<div class="sgm" role="group" aria-label="${n}">${l.map(([i, y]) => `<button type="button" data-op="${k}" data-v="${i}" aria-pressed="${String(v) === String(i)}">${y}</button>`).join('')}</div>`, f = (n, d, c) => `<div class="fa"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${c}</div>`, K = teclas(S), si = (k, v) => seg(k, [['', 'No'], ['s', 'Sí']], v, k);
+    return `<div class="ajg"><section><h3>Aspecto</h3><label class="opa"><span><b>Opacidad</b><output>${S.claro}%</output></span><input type="range" min="30" max="100" step="5" value="${S.claro}" data-op="claro" style="--p:${(S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
+<h3>Meta de CS por minuto</h3><div class="rks" role="group" aria-label="Rango de la meta">${[['', 'La de mi rango'], ...Object.entries(RCS)].map(([k, n]) => `<button type="button" data-op="meta" data-v="${k}" aria-pressed="${(S.meta || '') === k}" style="--c:${CR[k] || '#f6f3ea'}">${n}</button>`).join('')}</div>${f('Líneas con tarjeta', '', `<div class="sgm" role="group" aria-label="Líneas">${LINEAS.map((n, i) => `<button type="button" data-op="lin${i}" data-v="${S.lin[i] ? 's' : ''}" aria-pressed="${!S.lin[i]}" aria-label="${n}" title="${n}">${LI[i]}</button>`).join('')}</div>`)}</section>
+<section><h3>Qué se ve</h3>${SOB.filter(y => y[3] === 'panel').map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${SOB.filter(y => y[3] === 'si').map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">Acomodar minimapa y tarjetas</button><button type="button" id="aLugar">Todo a su lugar</button></div></section></div>`;
+  }
+
+  const cuerpo = t => !E ? '' : t === 'a' ? ajustes() : t === 'j' ? jugadores() : t === 'b' ? build() : `<div class="dos">${escalera()}<div class="col">${E.yo ? pRitmo('<h3>Tu partida</h3>') : ''}${objs('<h3>Objetivos</h3>')}</div></div>`;
+  const cabeza = (t, cierra) => { const S = leeS(), K = teclas(S); return `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${TABS.filter(([k]) => !cierra || !S.no['v' + k]).map(([k, n]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>Alt + ${K[k]}</kbd></button>`).join('')}<span class="hu"></span>${cierra ? `<button type="button" data-pest="a" aria-pressed="${t === 'a'}">Ajustes</button><button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>` : ''}</div>`; };
+  return {pon, cuerpo, cabeza, escalera, objs, chapas, pRitmo, contador, sube, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
 }
-/* los campamentos que se marcaron, compartidos entre la ventana del juego y la app; se olvidan con la partida */
-export const marcasDe = x => { const m = lee('flex-marcas', null); return m && m.g === sello(x) ? m.m : {}; };
-const sello = x => { let h = 7; for (const c of (x?.j || []).map(p => p.n + p.raw).join()) h = (h * 31 + c.codePointAt()) >>> 0; return h; }; // un número, para no guardar nombres
-export function marca(x, id) { const m = {...marcasDe(x)}, c = campamentos(x, m).find(q => q.id === id); if (!c || c.en !== null && !c.marcado) return; if (c.marcado) delete m[id]; else m[id] = Math.floor(x.t); try { localStorage.setItem('flex-marcas', JSON.stringify({g: sello(x), m})); } catch {} }
-export const olvida = () => { try { localStorage.removeItem('flex-marcas'); } catch {} };
