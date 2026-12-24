@@ -26,6 +26,7 @@ Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions 
 
 Al cambiar código, suban la versión `?v=` en `index.html` y en los `import` de `js/` (la misma en todos) para que nadie vea archivos viejos en caché.
 - `app/`: la app para Windows (ventana propia y conexión con LoL). Se arma con `app/armar.ps1`; con `-Zip <archivo>` deja también el comprimido para compartir. La descarga pública está quitada mientras Riot revisa el cambio.
+- `app/entrega/`: lo que bajan solas las apps ya instaladas (desde la 4.3). Se genera con `app/armar.ps1 -Salida <carpeta> -Entrega`, que firma la lista de archivos con una llave que vive solo en la PC del autor. Para sacar una versión nueva hay que subir el número en `app/Nueva.cs`, en `app/CentroDeFlex.cs` y en `app/LEEME.txt`.
 - `servidor/`: servidor del historial en Cloudflare Workers. Se edita `fuente.js` y se arma `worker.js` con `node herramientas/armar-servidor.mjs`. La clave de Riot va solo como secreto `RIOT_API_KEY`, nunca en el repositorio.
 
 ## Autoría

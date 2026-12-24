@@ -4,6 +4,7 @@
 //  - Cuando tocan «Poner en LoL», o al fijar campeón si encendieron el modo automático, escribe una página de runas, los hechizos y una lista de objetos.
 //  - Viene al frente al empezar una selección (se puede apagar) y nota cuándo termina la partida.
 //  - Si lo encienden en los ajustes: queda junto al reloj, se abre sola con LoL, se queda encima o cambia el tamaño del texto.
+//  - Se pone al día sola con lo que publica la página, si viene firmado (app/Nueva.cs).
 //  - No elige, no banea, no acepta partidas y no toca el juego. Durante la partida muestra una ventana encima (app/Partida.cs). Los nombres y la clave del cliente no salen de esta PC.
 // Se arma con app/armar.ps1, con el compilador que ya trae Windows (C# 5).
 using System;
@@ -31,21 +32,25 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.2.0.0")]
-[assembly: AssemblyFileVersion("4.2.0.0")]
+[assembly: AssemblyVersion("4.3.0.0")]
+[assembly: AssemblyFileVersion("4.3.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
 
   static class Programa {
-    public const string Pagina = "https://drvolibear.github.io/centro-flex-lan/";
+    public const string Reinicio = "--reinicio", Pagina = "https://drvolibear.github.io/centro-flex-lan/";
     public static readonly uint Mostrar = Nativo.RegisterWindowMessage("CentroDeFlexLAN.Mostrar");
     [STAThread] static void Main(string[] args) {
       bool primera; string marca = "CentroDeFlexLAN" + (Prueba("FLEX_PERFIL") ?? "").GetHashCode();
-      using (new Mutex(true, marca, out primera)) {
+      var m = new Mutex(true, marca, out primera);
+      // al reiniciarse para cambiar de versión, espera a que la anterior termine de cerrarse
+      if (!primera && args.Contains(Reinicio)) try { primera = m.WaitOne(15000); } catch (AbandonedMutexException) { primera = true; }
+      using (m) {
         if (!primera) { Nativo.PostMessage((IntPtr)0xffff, Mostrar, IntPtr.Zero, IntPtr.Zero); return; }   // ya está abierta: se trae al frente
-        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+        Nueva.Limpiar(); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new Ventana(args.Contains(Ajustes.Callada)));
+        m.ReleaseMutex();
       }
     }
     // variables solo para pruebas
@@ -120,7 +125,7 @@ namespace CentroDeFlex {
     readonly Ajustes aj;
     readonly Lol lol = new Lol(); readonly EnJuego juego;
     readonly string perfil, pagina; readonly Uri origen;
-    bool enSeleccion, frente, mirando, escondida, callada, salir, habia, lista, aviseJunto; string visto = ""; int tardo, faltan; Action alTocar;
+    bool enSeleccion, frente, mirando, escondida, callada, salir, habia, lista, aviseJunto; string visto = "", nueva = ""; bool buscando; DateTime otraVez = DateTime.UtcNow.AddSeconds(20); int tardo, faltan; Action alTocar;
     readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 2000 }, cuenta = new System.Windows.Forms.Timer { Interval = 1000 };
 
     public Ventana(bool conLol) {
@@ -134,7 +139,7 @@ namespace CentroDeFlex {
       espera.Di("Quinteto", "Abriendo…", true, null); espera.Boton.Click += delegate { if (alTocar != null) alTocar(); }; Controls.Add(espera); espera.BringToFront();
       var menu = new ContextMenuStrip(); menu.Items.Add("Abrir Quinteto", null, delegate { Mostrarse(); }); menu.Items.Add("Salir", null, delegate { salir = true; Close(); });
       junto.Icon = Icon; junto.Text = "Quinteto"; junto.ContextMenuStrip = menu; junto.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Mostrarse(); }; junto.Visible = aj.ConLol;
-      Load += delegate { Abrir(); }; reloj.Tick += delegate { Mirar(); }; cuenta.Tick += delegate { Contar(); };
+      Load += delegate { Abrir(); }; Task.Delay(8000).ContinueWith(x => { if (nueva == "" && !buscando) Nueva.Limpiar(); }); reloj.Tick += delegate { Mirar(); }; cuenta.Tick += delegate { Contar(); };
       FormClosing += (s, e) => {
         Guardar(); if (aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; escondida = true; habia = lol.Abierto; Hide(); if (!aviseJunto) { aviseJunto = true; junto.ShowBalloonTip(5000, "Quinteto sigue abierta", "Vuelve sola cuando abran LoL. Para cerrarla del todo, usen el ícono junto al reloj.", ToolTipIcon.None); } return; }
         reloj.Stop(); cuenta.Stop(); juego.Fin(); junto.Visible = false;
@@ -162,7 +167,7 @@ namespace CentroDeFlex {
       if (faltan > 0) { if (--faltan == 0) Otra(); else Pinta(); return; }
       if (lista) { cuenta.Stop(); return; } if (++tardo == 8) espera.Di("Quinteto", "Está tardando más de lo normal. Revisen que tengan internet.", true, null);
     }
-    string Inicio() { return pagina + "?app=4.2#" + (lol.Abierto ? "vivo" : ""); }
+    string Inicio() { return pagina + "?app=" + Nueva.Version + "#" + (lol.Abierto ? "vivo" : ""); }
 
     /* tamaño y lugar de la ventana de una vez a otra */
     string Nota { get { return Path.Combine(perfil, "ventana.txt"); } }
@@ -210,10 +215,20 @@ namespace CentroDeFlex {
         else if ((op as string) == "jugador") r = await juego.Jugador(d);
         else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
         else if ((op as string) == "parpadea") { Parpadear(); r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
+        else if ((op as string) == "actualiza") { otraVez = DateTime.MinValue; r = new Mapa { { "v", 1 }, { "estado", await Actualizar() }, { "nueva", nueva } }; }
+        else if ((op as string) == "reinicia") { if (nueva != "" && !Ocupada) BeginInvoke((Action)Reiniciar); r = new Mapa { { "v", 1 }, { "estado", nueva == "" ? "nada" : Ocupada ? "jugando" : "ok" } }; }
         else return;
       } catch { r = new Mapa { { "v", 1 }, { "estado", "error" } }; }
       try { if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(new Mapa { { "id", id }, { "r", r } })); } catch { }
     }
+    bool Ocupada { get { return enSeleccion || juego.Hay; } }
+    /* busca una versión nueva al abrir y cada seis horas, nunca en medio de una partida */
+    async Task<string> Actualizar() {
+      if (nueva != "") return "lista"; if (buscando || Ocupada || DateTime.UtcNow < otraVez) return "espera"; buscando = true; otraVez = DateTime.UtcNow.AddHours(6);
+      try { nueva = await Task.Run(() => Nueva.Buscar(pagina)); if (nueva == "") return "al-dia"; if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"nueva\",\"d\":\"" + nueva + "\"}"); return "lista"; }
+      catch { return "error"; } finally { buscando = false; }
+    }
+    void Reiniciar() { try { System.Diagnostics.Process.Start(Application.ExecutablePath, Programa.Reinicio); salir = true; Close(); } catch { } }
     /* solo cambia lo que viene en el pedido y contesta cómo quedó todo */
     Mapa Cambiar(Mapa d) {
       object v; d = d ?? new Mapa(); bool bien = true;
@@ -223,12 +238,12 @@ namespace CentroDeFlex {
       if (d.TryGetValue("sobre", out v)) aj.Sobre = v as bool? == true;
       if (d.TryGetValue("zoom", out v)) { try { aj.Zoom = Ajustes.Medida(Convert.ToInt32(v)); web.ZoomFactor = aj.Zoom / 100.0; } catch { } }
       if (d.Keys.Any(k => k != "frente")) aj.Guardar();
-      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", "4.2" } };
+      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", Nueva.Version }, { "nueva", nueva } };
     }
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {
       if (escondida) { bool hay = lol.Abierto; if (hay && !habia) { habia = hay; SinQuitarTeclado(); } else habia = hay; }
-      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); if (mirando) return; mirando = true;
+      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); if (DateTime.UtcNow >= otraVez) { var sola = Actualizar(); } if (mirando) return; mirando = true;
       try {
         var r = await Task.Run(() => lol.Draft()); if (IsDisposed) return; Avisar(r);
         var t = new JavaScriptSerializer().Serialize(r); if (t != visto) { visto = t; web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"cambio\"}"); }

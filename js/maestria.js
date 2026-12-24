@@ -5,7 +5,7 @@ export const maestrias = l => (Array.isArray(l) ? l : []).filter(x => x.champion
 export function partidaViva(j, pu) {
   const P = j?.participants || []; if (!P.length || !P.some(x => x.puuid === pu)) return null;
   const nom = x => { const [n = '', e = ''] = x.puuid && !x.bot ? String(x.riotId || '').split('#') : []; return n && e ? [n.slice(0, 16), e.slice(0, 5)] : ['', '']; };
-  return {q: j.gameQueueConfigId || 0, mapa: j.mapId || 0, ini: j.gameStartTime || 0, p: P.map(x => ({c: x.championId, e: x.teamId === 200 ? 1 : 0, n: nom(x), h: [x.spell1Id || 0, x.spell2Id || 0], ru: [x.perks?.perkIds?.[0] || 0, x.perks?.perkSubStyle || 0], ...(x.puuid === pu ? {yo: 1} : {})}))};
+  return {g: j.gameId || 0, q: j.gameQueueConfigId || 0, mapa: j.mapId || 0, ini: j.gameStartTime || 0, p: P.map(x => ({c: x.championId, e: x.teamId === 200 ? 1 : 0, n: nom(x), h: [x.spell1Id || 0, x.spell2Id || 0], ru: [x.perks?.perkIds?.[0] || 0, x.perks?.perkSubStyle || 0], ...(x.puuid === pu ? {yo: 1} : {})}))};
 }
 /* Riot no dice la línea de cada uno: se deduce de dónde se juega cada campeón y de quién lleva Aplastar (11). parte(campeón, línea) va de 0 a 1 */
 export function lineasDe(l, parte) {

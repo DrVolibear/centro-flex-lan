@@ -1,31 +1,34 @@
-import {conectar} from './base.js?v=20261224e';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224e';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224e';
-import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224e';
+import {conectar} from './base.js?v=20261224f';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224f';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224f';
+import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224f';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261224e';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224e';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261224e';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224e';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261224e';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261224e';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224e';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224e';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224e';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224e';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224e';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224e';
-import {plDe} from './pl.js?v=20261224e';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224e';
-import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224e';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224e';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224e';
-import {SERVIDOR} from './config.js?v=20261224e';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224e';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224e';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224e';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261224f';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224f';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224f';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224f';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261224f';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261224f';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224f';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224f';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224f';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224f';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224f';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224f';
+import {plDe} from './pl.js?v=20261224f';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224f';
+import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224f';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224f';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224f';
+import {SERVIDOR} from './config.js?v=20261224f';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224f';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224f';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224f';
+import {guia,cierraGuia} from './guia.js?v=20261224f';
+import {jugandoH} from './jugando.js?v=20261224f';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224f';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -412,8 +415,10 @@ const auSrc=f=>'https://opgg-static.akamaized.net/meta/images/lol/latest/aram-au
 let auR=0,auQ='',auS=0,auT=load('flex-aumentos',false);
 /* de un campeón (con el tier que tiene cada aumento en él) o, sin campeón, los de todos */
 const auDe=(M,x)=>x?(x.ta||[]).flatMap((l,t)=>l.filter(i=>M.au[i]).map(i=>[i,t])):Object.entries(M.au).filter(([,a])=>RAREZA[a[2]]).map(([i,a])=>[+i,Math.max(0,Math.min(5,a[4]??5))]).sort((a,b)=>a[1]-b[1]);
+/* en el celular los tiers bajos vienen cerrados: se abren con un toque. Al buscar o filtrar se ve todo */
+const abT=new Set(),cerr=(k,t,n,q)=>{if(t<3||q)return['',''];const on=abT.has(k);return[on?' abi':' cer','<button type="button" class="abt" id="abt-'+k+'" data-abt="'+k+'" aria-expanded="'+on+'">'+(on?'Cerrar':'Ver '+n+' más')+'</button>']};
 const auBar=z=>'<div class="filt aub"><div class="seg" role="group" aria-label="Tipo de aumento">'+[[0,'Todos'],[8,'Prismáticos'],[4,'Oro'],[1,'Plata']].map(([k,n])=>btn('id="ar'+z+k+'" data-ar="'+k+'"',k===auR,n)).join('')+'</div>'+(z==='t'?'':'<label class="cre"><span class="vh">Buscar aumento</span><input id="auq" type="search" autocomplete="off" placeholder="Buscar aumento" value="'+esc(auQ)+'"></label>')+'</div>';
-const auRows=(M,L,z,q0)=>{const q=norm(q0),l=L.filter(([i])=>(!auR||M.au[i][2]===auR)&&(!q||norm(M.au[i][0]).includes(q)));return[0,1,2,3,4,5,6].map(t=>[t,l.filter(x=>x[1]===t)]).filter(g=>g[1].length).map(([t,g])=>'<div class="tr"><div class="tk t'+auCl(t)+'">'+auN(t)+'</div><div class="tc tau">'+(t===6?'<p class="note">Casi nadie los ha usado con este campeón: todavía no se sabe qué tan buenos son.</p>':'')+g.map(([i])=>'<button type="button" id="ai'+z+i+'" data-ai="'+i+'" class="r'+M.au[i][2]+'" aria-pressed="'+(i===auS)+'"><img src="'+auSrc(M.au[i][1])+'" width="52" height="52" alt="" loading="lazy"><span>'+esc(M.au[i][0])+'</span></button>').join('')+'</div></div>').join('')||'<p class="lead">Ningún aumento coincide.</p>'};
+const auRows=(M,L,z,q0)=>{const q=norm(q0),l=L.filter(([i])=>(!auR||M.au[i][2]===auR)&&(!q||norm(M.au[i][0]).includes(q)));return[0,1,2,3,4,5,6].map(t=>[t,l.filter(x=>x[1]===t)]).filter(g=>g[1].length).map(([t,g])=>{const[k,b]=cerr('a'+z+t,t,g.length,auR||q);return'<div class="tr'+k+'"><div class="tk t'+auCl(t)+'">'+auN(t)+'</div>'+b+'<div class="tc tau">'+(t===6?'<p class="note">Casi nadie los ha usado con este campeón: todavía no se sabe qué tan buenos son.</p>':'')+g.map(([i])=>'<button type="button" id="ai'+z+i+'" data-ai="'+i+'" class="r'+M.au[i][2]+'" aria-pressed="'+(i===auS)+'"><img src="'+auSrc(M.au[i][1])+'" width="52" height="52" alt="" loading="lazy"><span>'+esc(M.au[i][0])+'</span></button>').join('')+'</div></div>'}).join('')||'<p class="lead">Ningún aumento coincide.</p>'};
 const auDet=(M,i,t)=>{const a=M.au[i];return'<div class="th r'+a[2]+'"><img src="'+auSrc(a[1])+'" width="72" height="72" alt=""><div><h3>'+esc(a[0])+' '+(t===6?'':tb(auN(t)))+'</h3><small>'+RAREZA[a[2]]+'</small></div></div>'+(a[3]?'<p class="aud">'+esc(a[3])+'</p>':'')};
 function drawTM(){
  const M=modo(mt,redT),caos=mt==='caos',nom=caos?'ARAM: Caos':'ARAM';
@@ -431,7 +436,7 @@ function drawTM(){
  const x=l.find(y=>y.c===tc)||l[0];tc=x.c;
  if(tv==='tabla'&&!caos){const O={k:'n',c:'c',w:'w',p:'p',n:'j'},s=(O[to]?ORD[to]:ORD.k)[0],f=O[to]||'n',o=[...l].sort((m,n)=>f==='c'?m.c.localeCompare(n.c):(m[f]-n[f])*s);
   $('trows').innerHTML='<table class="tt"><thead><tr>'+['k','c','w','p','n'].map(k=>'<th class="h-'+k+'" aria-sort="'+(k===(O[to]?to:'k')?s>0?'ascending':'descending':'none')+'"><button type="button" id="to-'+k+'" data-to2="'+k+'">'+ORD[k][1]+'</button></th>').join('')+'</tr></thead><tbody>'+o.map(y=>'<tr class="'+(y.c===x.c?'on':'')+'"><td class="h-k">'+y.n+'</td><td class="h-c"><button type="button" id="tc-'+ALL.indexOf(y.c)+'" data-tc="'+esc(y.c)+'">'+pic(y.c,40)+'<b>'+esc(y.c)+'</b>'+tb(y.t)+'</button></td><td class="h-w"><b class="'+(y.w>=51?'up':y.w<49?'dn':'')+'">'+pc(y.w)+'</b></td><td class="h-p">'+pc(y.p)+'</td><td class="h-n">'+mil(y.j)+'</td></tr>').join('')+'</tbody></table>'}
- else $('trows').innerHTML=TT.map((t,i)=>[t,i,l.filter(y=>y.t===t)]).filter(g=>g[2].length).map(([t,i,g])=>'<div class="tr"><div class="tk t'+auCl(i)+'">'+t+'</div><div class="tc">'+g.map(y=>'<button type="button" id="tc-'+ALL.indexOf(y.c)+'" data-tc="'+esc(y.c)+'" aria-pressed="'+(y===x)+'">'+pic(y.c,56)+'<span>'+esc(y.c)+'</span><small>'+(caos?'N.º '+y.n:pc(y.w)+fle(y.d,5))+'</small></button>').join('')+'</div></div>').join('');
+ else $('trows').innerHTML=TT.map((t,i)=>[t,i,l.filter(y=>y.t===t)]).filter(g=>g[2].length).map(([t,i,g])=>{const[k,b]=cerr(mt+i,i,g.length,q);return'<div class="tr'+k+'"><div class="tk t'+auCl(i)+'">'+t+'</div>'+b+'<div class="tc">'+g.map(y=>'<button type="button" id="tc-'+ALL.indexOf(y.c)+'" data-tc="'+esc(y.c)+'" aria-pressed="'+(y===x)+'">'+pic(y.c,56)+'<span>'+esc(y.c)+'</span><small>'+(caos?'N.º '+y.n:pc(y.w)+fle(y.d,5))+'</small></button>').join('')+'</div></div>'}).join('');
  if(!q&&!caos)$('trows').insertAdjacentHTML('afterbegin',cambiosT(l));
  const best=caos?[8,4,1].map(r=>auDe(M,x).find(([i,t])=>t<6&&M.au[i][2]===r)).filter(Boolean):[];
  $('tdet').hidden=false;$('tdet').innerHTML='<div class="th">'+pic(x.c,72)+'<div><h3>'+esc(x.c)+' '+tb(x.t)+'</h3><small>'+nom+', puesto '+x.n+' de '+T.length+'</small></div></div>'+(caos?'<div><small>Su mejor aumento de cada tipo</small><ul class="aul">'+best.map(([i,t])=>'<li class="r'+M.au[i][2]+'"><img src="'+auSrc(M.au[i][1])+'" width="40" height="40" alt=""><span><b>'+esc(M.au[i][0])+'</b><small>'+RAREZA[M.au[i][2]]+'</small></span>'+tb(auN(t))+'</li>').join('')+'</ul></div>':'<div class="kv"><div><span>Victorias</span><span>'+pc(x.w)+'</span></div><div><span>Uso</span><span>'+pc(x.p)+'</span></div><div><span>Partidas</span><span>'+mil(x.j)+'</span></div></div>')+'<div class="row"><a class="btn main" href="#builds/'+mt+'/'+norm(x.c)+'">'+(caos?'Ver todos sus aumentos':'Ver su build')+'</a></div>'}
@@ -548,6 +553,8 @@ const esR=x=>['SOLORANKED','FLEXRANKED','RANKED'].includes(x.q)&&vale(x);
 function plN(l){const r=l.filter(esR);if(!r.length)return'';const p=hi.p,S={};let vis=new Set();if(p)r.forEach(x=>{const y=plDe(PLS,x,p);if(!y)return;const k=x.q+y.tx+y.lp+y.d;if(vis.has(k)&&y.n>1)return;vis.add(k);S[x.q]=(S[x.q]||0)+y.d});
  const t=Object.entries(S).map(([q,d])=>cola(q)+' <b class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':d<0?'−':'')+Math.abs(d)+' PL</b>').join(', '),falta=r.some(x=>p?!plDe(PLS,x,p):!x.nos.p.some(y=>y.p&&plDe(PLS,x,y.p)));
  return(t?'<p class="plt">En estas partidas: '+t+'.</p>':'')+(falta?'<p class="note">'+(plDesde?'Los PL de cada partida se cuentan desde el '+fdia.format(plDesde)+'. Riot no publica los de antes.':'Los PL de cada partida salen a partir de la próxima clasificatoria.')+'</p>':'')}
+/* quién del equipo está en partida: se pregunta al servidor al abrir el resumen y cada minuto y medio mientras se mira */
+let evT=0,evA=0;async function verEV(){clearTimeout(evT);if(!SERVIDOR||$('v-inicio').hidden)return;evT=setTimeout(verEV,9e4);if(document.hidden||Date.now()-evA<8e4)return;evA=Date.now();try{const r=await fetch(SERVIDOR+'/vivos',{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)return;const h=jugandoH((await r.json()).l.map(x=>({...x,n:P[x.p]||x.k.split('#')[0]})),(n,s)=>pic(ALL[NUM.indexOf(n)],s)),e=$('evv');e.firstElementChild.innerHTML=h;e.hidden=!h}catch{}}
 async function cargaSrv(){if(!SERVIDOR)return false;try{const r=await fetch(SERVIDOR+'/partidas?rev='+srvRev,{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)throw Error(r.status);const j=await r.json();srvMal=j.aviso||'';if(!j.igual){PLS=j.pl||[];plDesde=j.pld||0;NX=j.nx||[];CT=j.ct||CT;if(JSON.stringify(j.ma||{})!==JSON.stringify(MA)){MA=j.ma||{};MAP={};setTimeout(redo)}{const n=JSON.stringify(j.cam||{});if(n!==JSON.stringify(CAM)){CAM=JSON.parse(n);SC={};RC={};setTimeout(redo)}}ponPG(j.g);srvRev=j.rev}if(!srvMal)hiDe='riot';return true}catch(e){srvMal='servidor';console.warn('servidor del historial',e);return false}}
 async function cargaPG(){let mal;await cargaPub().catch(e=>{mal=e});const s=await cargaSrv();if(mal&&!s)throw mal}
 /* un enlace a una partida baja hasta su review, también si el historial carga después */
@@ -610,7 +617,7 @@ let hiUlt=Date.now();
 function buscaPG(){if(document.hidden||!hiCarga||hiVa||Date.now()-hiUlt<(SERVIDOR&&!($('v-review').hidden&&$('v-historial').hidden)?5e4:24e4))return;hiUlt=Date.now();llegan(++hiVez%5&&SERVIDOR?cargaSrv:cargaPG)}
 let hiVez=0;
 function llegan(f){const n=new Set(Object.keys(PG)),c=()=>PX.filter(x=>x.c).length+'/'+NX.length+'/'+PLS.length+'/'+(PLS[0]?.[0]||0)+'/'+!!plDesde,a=c();return f().then(()=>{const k=Object.keys(PG).filter(x=>!n.has(x)).length;if(!k&&c()===a)return;pintaPG();if(!$('v-inicio').hidden)drawHome();if(k)$('hiM').textContent=k===1?'Llegó 1 partida nueva.':'Llegaron '+k+' partidas nuevas.'},()=>{})}
-setInterval(buscaPG,6e4);document.addEventListener('visibilitychange',buscaPG);window.addEventListener('hashchange',buscaPG);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verEV()});setInterval(buscaPG,6e4);document.addEventListener('visibilitychange',buscaPG);window.addEventListener('hashchange',buscaPG);
 
 /* ---------- composiciones que ya ganaron y drafts posibles ---------- */
 let cjD=[];
@@ -941,8 +948,12 @@ let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,t
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abran el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abran el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
 /* última versión de la app para Windows; con APPZ se ofrece la descarga y sin él se pide a mano */
-const APPU=4.2,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
-if(PC&&AV<APPU&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT}
+const APPU=4.3,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
+if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
+/* desde la 4.3 la app baja sola lo nuevo y avisa; entra al reiniciar o la próxima vez que se abra */
+let appN='';const hayApp=v=>{if(!v||v===appN)return;appN=v;$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Quinteto '+esc(v)+' ya está lista.</b> Entra sola la próxima vez que abran la app.';$('apnr').hidden=false;$('apnx').textContent='Después';if(ajA)drawAj()};
+async function reApp(b){b.disabled=true;let r=null;try{r=await reinicia()}catch{}b.disabled=false;if(r?.estado!=='ok')$('apn').firstElementChild.textContent=r?.estado==='jugando'?'Están en una partida. La versión nueva entra cuando cierren la app.':'No se pudo reiniciar. Cierren la app y ábranla otra vez.'}
+async function buApp(b){b.disabled=true;b.textContent='Buscando…';let r=null;try{r=await actualiza()}catch{}if(r?.nueva)hayApp(r.nueva);const t={'al-dia':'Ya tienen la última versión.',lista:'Quinteto '+esc(appN)+' ya está lista.',espera:'No se busca durante una selección o una partida.'}[r?.estado]||'No se pudo buscar. Revisen su internet y prueben otra vez.';b.disabled=false;b.textContent='Buscar versión nueva';$('ajv').textContent=t}
 let lolVe='',ultJ=null,otraV=false;
 /* ---------- app de PC: automático, aviso y resumen (piden la versión 2 de la app) ---------- */
 const AUT={on:false,frente:true,fin:true,par:true,pag:0,...load('flex-auto',{})},autG=()=>keep('flex-auto',AUT);
@@ -989,7 +1000,7 @@ function drawResu(){const x=resu&&PX.find(x=>x.id===resu);$('resb').hidden=!x;if
 /* lo que la app avisa al arrancar y cada vez que algo cambia en el cliente */
 /* con la partida empezada se abre «En partida»; al terminar vuelve a donde estaba y sigue el resumen */
 let parDe='';conPartida({jugador,av:AV,entra:()=>{$('navp').hidden=false;if(AUT.par&&!$('login').open){parDe=location.hash||'#inicio';location.hash='#partida'}},sale:()=>{$('navp').hidden=location.hash!=='#partida';if(location.hash==='#partida'&&parDe){location.hash=/^#vivo/.test(parDe)?'#inicio':parDe}parDe=''}});
-if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):lolGo());ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(async()=>{await quienSoy();if(AUT.on)pidePag()},2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
+if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='nueva'?hayApp(d):lolGo());ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(async()=>{await quienSoy();if(AUT.on)pidePag()},2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
 
 function verLol(e){if(!PC||e===lolVe)return;lolVe=e;const k=$('lolc');k.hidden=false;k.className=['cliente','seleccion'].includes(e)?'si':'';k.firstChild.textContent=e==='seleccion'?'En selección':e==='cliente'?'LoL conectado':e==='error'?'LoL sin leer':'LoL cerrado';if($('ajd').open||$('ajc')?.contains(ajw))drawAj()}
 /* ajustes de la app de Windows: lo que depende de la ventana lo guarda la propia app (versión 3) */
@@ -999,7 +1010,10 @@ const sbL=leeS;let sbA=false,teE='';
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||k==='cse'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true})}
 /* las teclas se pueden cambiar desde la versión 4.2; antes son fijas */
 const sbT=(q,k)=>'<button type="button" class="tcl'+(teE===k?' on':'')+'" id="sb-tec'+k+'" data-tec="'+k+'"'+(AV<4.2?' disabled':'')+' aria-label="Cambiar la tecla: Alt + '+teclas(q)[k]+'">'+(teE===k?'Alt + …':'Alt + '+teclas(q)[k])+'</button>';
-const sbH=no=>{const q=sbL(),on=SOB.filter(([k])=>estado(q,k)).length,ap=no||!ajA?.sobre;return'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+SOB.length)+'</small></summary><div>'+SOB.map(([k,n,x,t])=>t==='panel'?sbS(n,x,k,VERP,estado(q,k),ap):'<div class="sw"><span><b>'+n+'</b><small>'+(t==='tecla'?teE===k[1]?'Aprieten Alt y la letra nueva':'Se abre y se cierra con su tecla':x)+'</small></span>'+(t==='tecla'?sbT(q,k[1]):'')+'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(estado(q,k)?' checked':'')+(ap?' disabled':'')+'></div>').join('')
+/* al pasar por una tarjeta (o tocar su imagen) esa pieza se resalta en la pantalla */
+let sbVe='';const sbMira=k=>{if(k===sbVe||!$('sbP'))return;sbVe=k;const q=sbL(),ap=!ajA?.sobre;$('sbP').classList.toggle('ve',!!k);$('sbP').querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('aqui',e.dataset.p===k));$('sbT').textContent=pieP(q,ap,k)};
+for(const ev of['pointerover','focusin'])document.addEventListener(ev,e=>{const z=e.target.closest?.('#ajw');if(z)sbMira(e.target.closest('[data-pz]')?.dataset.pz||'')});
+const sbH=no=>{const q=sbL(),on=SOB.filter(([k])=>estado(q,k)).length,ap=no||!ajA?.sobre;return'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+SOB.length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e?' checked':'')+(ap?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap?' disabled':''),e===v,t)).join('')+'</div>'})
  +sbS('Abrir al empezar','La ventana que sale sola al entrar a la partida','abre',ABRE,q.abre||'',ap)+sbS('Opacidad','Más baja, se ve el juego por detrás. En el juego está en la pestaña Ajustes','claro',CLAROS.map(v=>[v,v+'%']),q.claro,ap)+sbS('Tamaño','Cada panel también se estira desde su esquina','z',TAMS,q.z,ap)+sbS('Texto del minimapa','','letra',LETRAS,q.letra,ap)
  +'<div class="sw"><span><b>Meta de CS por minuto</b><small>Lo normal en partidas de ese rango y tu línea</small></span><select id="sb-meta" data-sb="meta" aria-label="Meta de CS por minuto">'+[['','La de mi rango'],...Object.entries(RCS)].map(([v,t])=>'<option value="'+v+'"'+((q.meta||'')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
  +'<div class="sw"><span><b>Conteo de CS</b><small>LoL solo entrega el número cada 10. De 1 en 1 calcula lo de en medio con tu oro</small></span><select id="sb-cse" data-sb="cse" aria-label="Conteo de CS">'+CSE.map(([v,t])=>'<option value="'+v+'"'+((q.cse||'')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
@@ -1009,7 +1023,7 @@ const hkH=()=>[4,11].map(i=>'<div class="sw"><span><b>'+HN[i]+'</b><small>'+(i==
 function drawAj(){if(!ajw.isConnected)ajCasa();const e=lolVe||'busca',bien=['cliente','seleccion'].includes(e);$('ajl').className=bien?'si':'';$('ajl').innerHTML='<b>'+(LT[e]||LT.no)[0]+'</b><p>'+(LT[e]||LT.no)[1]+'</p>';
  $('ajo').innerHTML=AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='on'?hkH():'')}).join('')
   +'<div class="sw"><span><b>Tamaño del texto</b><small>También con Ctrl y las teclas + o −</small></span><div class="seg" role="group" aria-label="Tamaño del texto">'+[90,100,110,125].map(z=>btn('id="az-'+z+'" data-az="'+z+'"'+(ajA?'':' disabled'),ajA?.zoom===z,z+'%')).join('')+'</div></div>';
- if(AV<APPU)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.'}
+ if(AV<4.3)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.';if(AV>=4.3){$('ajb').hidden=false;if(ajA?.nueva)hayApp(ajA.nueva)}}
 /* los ajustes viven en su ventana y, en Cuenta, dentro de la página: es la misma pieza que cambia de lugar */
 const ajw=$('ajw'),ajCasa=()=>{if(!$('ajd').contains(ajw))$('ajx').before(ajw)};
 PF.ajustes=()=>{ajCasa();const c=$('ajc');if(!c)return;if(PC){c.innerHTML='<h2 class="h0">Ajustes de la app</h2>';c.append(ajw);drawAj();leeAj();return}
@@ -1115,7 +1129,7 @@ PF.app=true;PF.bus=()=>abreBus();PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+
 const SHARE='#draft/';
 function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.length<4)return;cambiar(false);const by=t=>{const q=t.split('-').map(x=>ALL.find(c=>norm(c)===x)||'');return q.length===5?q:null},pk=by(a[2]),en=by(a[3]);
  if(pk&&en&&okPl(a[1])){const vis=new Set(),uno=c=>c&&!vis.has(c)?(vis.add(c),c):'';s={pl:a[1],pick:pk.map(uno),out:[],en:en.map(uno),id:'',txt:['Draft compartido','Abierto desde un enlace. Si les gusta, guárdenlo.','','','']};mode='pick';act=0;fields();draw()}history.replaceState(null,'','#draft')}
-function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}if(v==='pf')irPf();else salPf();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==1;$('team').classList.toggle('no',m!==1);$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===1)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==1;$('team').classList.toggle('no',m!==1);$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===1)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled||b.closest('#v-pf,#elige,#v-partida')&&!b.closest('#ajw'))return;const d=b.dataset,id=b.id;
@@ -1134,7 +1148,7 @@ document.addEventListener('click',async e=>{
  if(id==='busb'){abreBus();return}
  if(d.opt){optT=!optT;keep('flex-opciones',optT);if(d.opt==='2')drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
  if(id==='masB'){mas=!mas;keep('flex-mas',mas);drawMas();if(mas)drawEnc();return}
- if(id==='apnx'){keep('flex-apn',APPU);$('apn').hidden=true;return}
+ if(id==='apnr'){reApp($(id));return}if(id==='guix'){cierraGuia($('gui'));return}if(d.abt){abT.has(d.abt)?abT.delete(d.abt):abT.add(d.abt);drawT();$(id)?.focus({preventScroll:true});return}if(id==='ajbu'){buApp($(id));return}if(id==='apnx'){if(appN){$('apn').hidden=true;return}keep('flex-apn',APPU);$('apn').hidden=true;return}
  if(id==='nuevaB'){location.reload();return}
  if(id==='finv'){verFin();return}
  if(id==='finx'){finM('');return}
@@ -1240,7 +1254,7 @@ document.addEventListener('click',async e=>{
  draw();if(id)$(id)?.focus({preventScroll:true})});
 /* cambiar una tecla: se aprieta Alt con la letra nueva (o la letra sola); Esc lo deja como estaba */
 $('ajo').addEventListener('keydown',e=>{if(!teE||['Tab','Alt','Shift','Control'].includes(e.key))return;e.preventDefault();e.stopPropagation();const k=teE,fin=x=>{teE='';drawAj();$('ajm').textContent=x;$('sb-tec'+k)?.focus({preventScroll:true})};if(e.key==='Escape')return fin('Se queda como estaba.');const l=e.code[3];if(!VALE.test(e.code)){$('ajm').textContent='Esa ya la usa LoL con Alt. Prueben con otra letra.';return}if(Object.entries(teclas(sbL())).some(([q,y])=>q!==k&&y===l)){$('ajm').textContent='Alt + '+l+' ya abre otra ventana.';return}guardaS(cambia(sbL(),'tec'+k,l));fin('Ahora se abre con Alt + '+l+'.')});
-$('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD')sbA=e.target.open},true);
+$('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD'&&sbA!==e.target.open){sbA=e.target.open;if(sbA)e.target.scrollIntoView({block:'start'})}},true);
 $('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'){AUT.par=v;autG();$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',frente:'auF',fin:'auR'}[k],v)}});
 $('tq').addEventListener('input',e=>{tq=e.target.value;drawT()});
 document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});

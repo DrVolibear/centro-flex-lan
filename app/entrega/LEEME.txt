@@ -1,0 +1,46 @@
+﻿Quinteto, app para Windows. Versión 4.3
+
+Cómo se usa
+1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
+2. Abran «Quinteto».
+3. Abran League of Legends. Arriba a la derecha tiene que decir «LoL conectado».
+
+Se actualiza sola
+  Busca lo nuevo al abrirse y cada seis horas, nunca en una selección o una partida. Entra la próxima vez que la abran, o al tocar «Reiniciar ahora».
+
+Durante la partida
+  Alt + I   Los diez jugadores, frente a frente
+  Alt + O   Tu build, habilidades y runas
+  Alt + P   Oro y objetivos
+  Tab       Oro, objetivos, habilidades, build y tu partida (CS por minuto) en paneles que se mueven arrastrando su título
+Las letras se cambian en «Ajustes de la app», en «Elegir qué se ve en el juego».
+Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada le cambia el tamaño. La opacidad, el tamaño y la meta de CS se cambian sin salir del juego: abran Alt + I y toquen «Ajustes».
+En «Tu build», «Ver piezas» enseña qué lleva cada objeto y qué alcanza con el oro que tienen.
+LoL da los CS de 10 en 10. Los que van en medio se cuentan con el oro que entra, así que pueden fallar por uno o dos.
+La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran «Ajustes» y toquen «Acomodar minimapa y tarjetas».
+El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pantalla completa no se ven.
+La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.
+El oro es una estimación: lo que cuestan los objetos de cada jugador.
+En «Ajustes de la app» se elige qué partes se ven y en qué tecla van Destello y Castigo.
+
+El modo automático viene apagado. Se enciende en «Ajustes de la app», tocando el estado de LoL arriba a la derecha. Ahí también pueden hacer que se abra sola con LoL, que quede encima de otras ventanas y cambiar el tamaño del texto.
+Para actualizarla, cierren la app y reemplacen la carpeta por la nueva.
+Para quitarla, apaguen «Abrir sola con LoL» y borren la carpeta.
+
+La app muestra https://drvolibear.github.io/centro-flex-lan/
+© 2026 DrVolibear. Todos los derechos reservados. Se puede descargar y usar; no copiar, modificar ni volver a publicar.
+
+Página de fans, sin relación con Riot Games. Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+---------------------------------------------------------------
+Microsoft Edge WebView2 (Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll, WebView2Loader.dll)
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+   * Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+   * The name of Microsoft Corporation, or the names of its contributors may not be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

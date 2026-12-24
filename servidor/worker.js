@@ -274,7 +274,7 @@ const maestrias = l => (Array.isArray(l) ? l : []).filter(x => x.championPoints 
 function partidaViva(j, pu) {
   const P = j?.participants || []; if (!P.length || !P.some(x => x.puuid === pu)) return null;
   const nom = x => { const [n = '', e = ''] = x.puuid && !x.bot ? String(x.riotId || '').split('#') : []; return n && e ? [n.slice(0, 16), e.slice(0, 5)] : ['', '']; };
-  return {q: j.gameQueueConfigId || 0, mapa: j.mapId || 0, ini: j.gameStartTime || 0, p: P.map(x => ({c: x.championId, e: x.teamId === 200 ? 1 : 0, n: nom(x), h: [x.spell1Id || 0, x.spell2Id || 0], ru: [x.perks?.perkIds?.[0] || 0, x.perks?.perkSubStyle || 0], ...(x.puuid === pu ? {yo: 1} : {})}))};
+  return {g: j.gameId || 0, q: j.gameQueueConfigId || 0, mapa: j.mapId || 0, ini: j.gameStartTime || 0, p: P.map(x => ({c: x.championId, e: x.teamId === 200 ? 1 : 0, n: nom(x), h: [x.spell1Id || 0, x.spell2Id || 0], ru: [x.perks?.perkIds?.[0] || 0, x.perks?.perkSubStyle || 0], ...(x.puuid === pu ? {yo: 1} : {})}))};
 }
 /* Riot no dice la línea de cada uno: se deduce de dónde se juega cada campeón y de quién lleva Aplastar (11). parte(campeón, línea) va de 0 a 1 */
 function lineasDe(l, parte) {
@@ -475,6 +475,7 @@ export class Quinteto {
     if (op === 'equipo') return this.ver(c, await this.mio(c, d.eq));
     if (op === 'salir') { const e = await this.salir(c, d.eq, recto(d.quien, 10) || c.id); return e && e.mi.includes(c.id) ? this.ver(c, e) : {ok: 1}; }
     if (op === 'codigo') { const e = await this.mio(c, d.eq); this.dueno(c, e); await this.s.delete('i:' + e.cod); e.cod = alAzar(12); await this.s.put({['i:' + e.cod]: e.id, ['e:' + e.id]: e}); return {cod: e.cod}; }
+    if (op === 'vivos') { const e = await this.mio(c, d.eq), l = await Promise.all(e.mi.map(async id => { const m = await this.s.get('c:' + id); try { const v = m && (await this.vivo(m.u)).v, x = v?.p.find(z => z.yo); return x ? {id, c: x.c, q: v.q, ini: v.ini, g: v.g} : null; } catch { return null; } })); return {l: l.filter(Boolean)}; }
     if (op === 'nombre') { const e = await this.mio(c, d.eq), n = recto(d.nom, 24); this.dueno(c, e); if (n.length < 3) throw new Aviso('nombre'); e.nom = n; await this.s.put('e:' + e.id, e); return {nom: n}; }
     if (op === 'draft') return this.draft(c, d);
     if (op === 'bans') return this.bans(c, d);
@@ -589,6 +590,12 @@ export class Historial {
       catch (x) { if (x.st === 429) return; e.ma[k] = {...e.ma[k], at: t - 864e5 + 18e5}; e.maMal = x.st ? x.message : 'sin respuesta'; console.log('maestría: ' + x.message); }
     if (Q.length && !(t - (e.sp?.[0] || 0) < 864e5)) try { await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + Q[0][1][0], 'la1'); e.sp = [t, 'sí']; } catch (x) { if (x.st !== 429) e.sp = [t, x.st === 404 ? 'sí' : x.st ? x.message : 'sin respuesta']; }
   }
+  /* cuáles cuentas del equipo están en partida ahora. No se guarda: queda en memoria un minuto y medio para todas las visitas */
+  async vivos() {
+    const e = this.e, l = [], t = Date.now(); let mal = 0;
+    await Promise.all(Object.entries(e.quien).map(async ([k, [u, p]]) => { try { const v = partidaViva(await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + u, 'la1'), u), x = v?.p.find(z => z.yo); if (x) l.push({k, p, c: x.c, q: v.q, ini: v.ini, g: v.g}); } catch (x) { if (x.st !== 404) mal++; } }));
+    return {v: 1, at: t, l, mal};
+  }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
     return unir(e, l, Date.now());
@@ -634,6 +641,7 @@ export class Historial {
   }
   async fetch(req) {
     const t = Date.now();
+    if (new URL(req.url).pathname === '/vivos') { if (!(t - (this.vv?.at || 0) < 9e4)) this.vv = {at: t, r: t < this.e.bloq ? Promise.resolve({v: 1, at: t, l: [], mal: 1}) : this.vivos()}; return Response.json(await this.vv.r); }
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
     return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || ''});
@@ -644,8 +652,8 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224e.', {headers: h});
-    if (u.pathname !== '/partidas') return new Response(null, {status: 404, headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224f.', {headers: h});
+    if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }
   },

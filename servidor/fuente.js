@@ -78,6 +78,12 @@ export class Historial {
       catch (x) { if (x.st === 429) return; e.ma[k] = {...e.ma[k], at: t - 864e5 + 18e5}; e.maMal = x.st ? x.message : 'sin respuesta'; console.log('maestría: ' + x.message); }
     if (Q.length && !(t - (e.sp?.[0] || 0) < 864e5)) try { await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + Q[0][1][0], 'la1'); e.sp = [t, 'sí']; } catch (x) { if (x.st !== 429) e.sp = [t, x.st === 404 ? 'sí' : x.st ? x.message : 'sin respuesta']; }
   }
+  /* cuáles cuentas del equipo están en partida ahora. No se guarda: queda en memoria un minuto y medio para todas las visitas */
+  async vivos() {
+    const e = this.e, l = [], t = Date.now(); let mal = 0;
+    await Promise.all(Object.entries(e.quien).map(async ([k, [u, p]]) => { try { const v = partidaViva(await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + u, 'la1'), u), x = v?.p.find(z => z.yo); if (x) l.push({k, p, c: x.c, q: v.q, ini: v.ini, g: v.g}); } catch (x) { if (x.st !== 404) mal++; } }));
+    return {v: 1, at: t, l, mal};
+  }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
     return unir(e, l, Date.now());
@@ -123,6 +129,7 @@ export class Historial {
   }
   async fetch(req) {
     const t = Date.now();
+    if (new URL(req.url).pathname === '/vivos') { if (!(t - (this.vv?.at || 0) < 9e4)) this.vv = {at: t, r: t < this.e.bloq ? Promise.resolve({v: 1, at: t, l: [], mal: 1}) : this.vivos()}; return Response.json(await this.vv.r); }
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
     return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || ''});
@@ -133,8 +140,8 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224e.', {headers: h});
-    if (u.pathname !== '/partidas') return new Response(null, {status: 404, headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224f.', {headers: h});
+    if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }
   },

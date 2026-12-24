@@ -147,7 +147,8 @@ namespace CentroDeFlex {
   class EnJuego {
     readonly Partida datos = new Partida(); readonly Action<string> avisa; readonly Func<bool> encima; readonly Func<string, bool> propia; readonly string url; public CoreWebView2Environment Amb;
     readonly System.Windows.Forms.Timer rapido = new System.Windows.Forms.Timer { Interval = 30 }; IntPtr v; Sobre sobre; bool leyendo; DateTime prox; int fallos; string ultima;
-    public EnJuego(string pagina, Func<string, bool> esPropia, Action<string> aLaPagina, Func<bool> conVentana) { url = pagina + "overlay.html?app=4.2"; propia = esPropia; avisa = aLaPagina; encima = conVentana; rapido.Tick += delegate { Paso(); }; }
+    public EnJuego(string pagina, Func<string, bool> esPropia, Action<string> aLaPagina, Func<bool> conVentana) { url = pagina + "overlay.html?app=" + Nueva.Version; propia = esPropia; avisa = aLaPagina; encima = conVentana; rapido.Tick += delegate { Paso(); }; }
+    public bool Hay { get { return v != IntPtr.Zero; } }
     public Task<Mapa> Jugador(object d) { return datos.Jugador(Lol.T(d, "n"), Lol.T(d, "t")); }
     /* se llama cada 2 segundos: fuera de una partida no hace nada más */
     public void Buscar() { if (v != IntPtr.Zero) return; v = Win.Juego(); if (v != IntPtr.Zero) { fallos = 0; prox = DateTime.MinValue; rapido.Start(); } }
