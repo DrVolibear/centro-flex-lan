@@ -1,5 +1,6 @@
 // Cómo cambian runas, hechizos, botas y objetos según los cinco rivales, no solo el de la línea. Lógica pura.
 // Las opciones salen siempre de partidas reales; aquí solo se decide cuál conviene más contra este rival y por qué.
+import {ordenar, seguro, claro} from './confianza.js?v=20261224p';
 const L = t => t.split('|');
 export const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),
@@ -94,15 +95,15 @@ export function adaptar(o, p, yo, en, gana = true) {
   if (!o || !p.n) return o;
   const W = pesos(p, yo, en), val = (g, i) => W[g][i]?.v || 0, mot = (g, i) => W[g][i]?.v >= .6 && W[g][i].t || '';
   const lista = (l, g, min) => {
-    const max = Math.max(...l.map(x => x[1]), 1), k = Math.max(20, Math.min(300, max * .1)), b = x => tope(x[0].reduce((a, i) => a + val(g, i), 0), 2.5), raro = x => x[1] < Math.max(5, max * min) ? 1 : 0;
+    const max = Math.max(...l.map(x => x[1]), 1), b = x => tope(x[0].reduce((a, i) => a + val(g, i), 0), 2.5);
     const r = l.map(x => { const i = [...x[0]].sort((a, c) => val(g, c) - val(g, a))[0], t = mot(g, i); return [x[0], x[1], x[2], t ? [i, t] : null]; });
-    return gana || g === 'bo' ? r.sort((a, c) => raro(a) - raro(c) || suave(c[2], c[1], k) + b(c) - suave(a[2], a[1], k) - b(a)) : r;
+    return gana || g === 'bo' ? ordenar(r, x => x[1], x => x[2], Math.max(5, max * min), b) : r;
   };
   // runas: primero la página entera, después el cambio más usado y, si hace falta, una runa por otra de la misma fila
   const bru = v => tope([...v[1], ...v[3]].reduce((a, i) => a + val('ru', i), 0) + val('fr', v[4][2]), 3);
   let ru = o.ru.map(x => {
-    const v = x.v.map(q => [...q]), max = Math.max(...v.map(q => q[5]), 1), k = Math.max(20, Math.min(300, max * .1)), pt = (q, i) => i && q[5] < Math.max(40, max * .05) ? -99 : suave(q[6], q[5], k) + bru(q);
-    let m = x.m ?? 0; if (gana) v.forEach((q, i) => { if (pt(q, i) > pt(v[m], m) + .3) m = i; });
+    const v = x.v.map(q => [...q]), max = Math.max(...v.map(q => q[5]), 1), pt = (q, i) => i && q[5] < Math.max(40, max * .05) ? -99 : seguro(q[6], q[5]) + bru(q);
+    let m = x.m ?? 0; if (gana) v.forEach((q, i) => { if (pt(q, i) > pt(v[m], m) + .3 && (bru(q) > bru(v[m]) || claro([q[5], q[6]], [v[m][5], v[m][6]]))) m = i; });
     let q = v[m], A = [...q[1]], C = [...q[3]], S = [...q[4]], toca = false;
     for (const [a, b] of [[8473, 8444], [8444, 8473], [8014, 8017], [8017, 8014]]) for (const l of [A, C]) { const i = l.indexOf(a); if (i >= 0 && !toca && val('ru', b) - val('ru', a) >= 1) { l[i] = b; toca = true; } }
     if (S[2] !== 5013 && val('fr', 5013) >= 1.8) { S[2] = 5013; toca = true; }
@@ -110,7 +111,7 @@ export function adaptar(o, p, yo, en, gana = true) {
     v.forEach(z => { z[7] = [...z[1], ...z[3]].map(i => [i, mot('ru', i)]).concat([[z[4][2], mot('fr', z[4][2])]]).filter(z => z[1]); });
     return {...x, v, m, b: x.b, pt: bru(v[m])};
   });
-  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), k = Math.max(20, Math.min(300, max * .1)), min = Math.max(max * .04, Math.min(60, max * .12)), raro = x => x.n < min ? 1 : 0; ru.sort((a, c) => raro(a) - raro(c) || suave(c.w, c.n, k) + c.pt - suave(a.w, a.n, k) - a.pt); }
+  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * .04, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
   const pocas = Math.max(8, Math.max(...o.st.map(x => x[1]), 1) * .02);
   let st = lista(o.st, 'st', .02); if (st.length && !W.st[1054]) st = o.st; else st = [...st].sort((a, c) => (c[3] ? 1 : 0) * (c[1] >= pocas) - (a[3] ? 1 : 0) * (a[1] >= pocas) || c[1] - a[1]);
   return {...o, ad: 1, ru, sp: lista(o.sp, 'sp', .03), bo: lista(o.bo, 'bo', .04), st};
@@ -121,8 +122,8 @@ export function adaptarRutas(G, tag, p, gana = true) {
   const pt = l => l.reduce((a, i) => a + pide(i, tag, p)[0], 0);
   const r = G.map(g => { const top = Math.max(...g.v.map(v => v.n), 1), s = v => (v.n < Math.max(5, top * .08) ? -99 : 0) + 2 * Math.log(v.n / top) + (suave(v.w, v.n, 60) - 50) * .2 + pt(v.fin) * 10; return {...g, v: g.v.length > 1 ? [...g.v].sort((a, b) => s(b) - s(a)) : g.v}; });
   if (!gana) return r;
-  const max = Math.max(...r.map(g => g.n), 1), k = Math.max(20, Math.min(300, max * .1)), raro = g => g.n < Math.max(max * .04, Math.min(60, max * .12)) ? 1 : 0, s = g => suave(g.w, g.n, k) + tope(pt(g.gr.slice(0, 2)) * 6, 3);
-  return r.sort((a, b) => raro(a) - raro(b) || s(b) - s(a));
+  const max = Math.max(...r.map(g => g.n), 1), bono = new Map(r.map(g => [g, tope(pt(g.gr.slice(0, 2)) * 6, 3)]));
+  return ordenar(r, g => g.n, g => g.w, Math.max(max * .04, Math.min(60, max * .12)), g => bono.get(g));
 }
 
 /* ---------- lo que la persona eligió a mano se conserva aunque cambie el orden ---------- */

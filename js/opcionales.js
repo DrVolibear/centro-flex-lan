@@ -1,11 +1,16 @@
 // Objetos opcionales de una partida: qué comprar si algo del rival se complica, y en lugar de qué. Lógica pura.
 // Solo propone objetos que ese campeón ya compra en partidas reales; aquí se decide cuál sirve contra estos cinco y por qué.
-import {choca} from './builds.js?v=20261224o';
-import {pide} from './adaptar.js?v=20261224o';
+import {choca} from './builds.js?v=20261224p';
+import {pide} from './adaptar.js?v=20261224p';
 const SOPORTE = 'Leona|Nautilus|Alistar|Braum|Rell|Taric|Thresh|Blitzcrank|Rakan|Janna|Lulu|Milio|Soraka|Yuumi|Sona|Nami|Renata Glasc|Bard|Tahm Kench'.split('|');
 const AGUANTA = [3157, 3026, 6673, 3053, 3156], PORVIDA = [3153, 6653, 3302];
 const une = (l, c) => l.length > 1 ? l.slice(0, -1).join(', ') + (c === 'o' ? (/^h?o/i.test(l.at(-1)) ? ' u ' : ' o ') : /^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '';
 
+/* lo mismo, desde lo que ya leyó la página: o = opciones del campeón, x = lo elegido, z = la compra armada */
+export function deBuild(O, o, x, z, p, tope = 3) {
+  const fin = [...z.ruta]; fin.splice(1, 0, z.bota?.[0] || z.botas || 0);
+  return opcionales({O, la: [...(o.lo || o.la), ...(x.i4 || []), ...(x.i5 || []), ...(x.i6 || [])].filter(Boolean).map(y => [[y[0]].flat()[0], y[1], y[2]]), bo: o.bo, fin: fin.filter(Boolean), p, af: x.af}, tope);
+}
 /* q = {O: objetos, la: [[id, partidas, ganadas]], bo: botas, fin: la compra final, p: perfil del rival, af: cuánto pega con la build} */
 export function opcionales({O, la, bo, fin, p, af}, tope = 3) {
   const tag = (i, t) => !!O[i]?.[2].includes(t), M = new Map(), hay = p.n > 0, dos = l => l.slice(0, 2), v = (l, uno, mas) => l.length > 1 ? mas : uno;

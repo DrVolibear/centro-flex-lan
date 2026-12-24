@@ -1,4 +1,5 @@
 // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
+import {ordenar, mezcla} from './confianza.js?v=20261224p';
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
 /* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
 export const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
@@ -25,9 +26,11 @@ async function bajar(reg, cola, c, r, k, vs) {
 }
 /* lo pedido y, si a una parte le faltan partidas, esa parte se toma de un grupo más grande y se avisa en «de» */
 async function leer(p) {
-  const d = await bajar(p.reg, p.cola, p.c, p.r, p.k, p.vs), de = {}, P = Object.keys(CAMPO), falta = () => P.filter(k => !basta(de[k]?.d || d, k));
-  const pasos = p.cola === 'aram' ? [] : [p.vs && [p.reg, p.cola, p.k, 'todos sus rivales'], p.cola === 'flex' && [p.reg, 'ranked', p.k, 'SoloQ'], p.reg !== 'global' && ['global', 'ranked', p.k, 'todo el mundo'], SUBE[p.k] && ['global', 'ranked', SUBE[p.k], RN[SUBE[p.k]]], p.k !== 'all' && ['global', 'ranked', 'all', RN.all]].filter(Boolean);
-  const hecho = new Set([[p.reg, p.cola, p.k, p.vs || 0].join()]);
+  // contra un rival se leen las dos cosas: el cruce y lo general; el cruce mueve los números según cuántas partidas tenga
+  const [cr, ge] = await Promise.all([bajar(p.reg, p.cola, p.c, p.r, p.k, p.vs).catch(e => { if (!p.vs) throw e; return null; }), p.vs ? bajar(p.reg, p.cola, p.c, p.r, p.k).catch(() => null) : null]);
+  if (!cr && !ge) throw Error('sin datos'); const d = p.vs && ge ? mezcla(cr, ge) : cr, de = {}, P = Object.keys(CAMPO), falta = () => P.filter(k => !basta(de[k]?.d || d, k));
+  const pasos = p.cola === 'aram' ? [] : [p.cola === 'flex' && [p.reg, 'ranked', p.k, 'SoloQ'], p.reg !== 'global' && ['global', 'ranked', p.k, 'todo el mundo'], SUBE[p.k] && ['global', 'ranked', SUBE[p.k], RN[SUBE[p.k]]], p.k !== 'all' && ['global', 'ranked', 'all', RN.all]].filter(Boolean);
+  const hecho = new Set([[p.reg, p.cola, p.k, 0].join()]);
   for (const [reg, cola, k, t] of pasos) {
     if (!falta().length) break;
     const id = [reg, cola, k, 0].join(); if (hecho.has(id)) continue; hecho.add(id);
@@ -35,7 +38,7 @@ async function leer(p) {
     for (const q of falta()) if (basta(e, q) || suma(e[CAMPO[q]]) > suma((de[q]?.d || d)[CAMPO[q]])) de[q] = {d: e, t};
   }
   const v = (k, piso) => porVictorias((de[k]?.d || d)[CAMPO[k]] || [], x => x.play, x => x.win, piso), uso = k => (de[k]?.d || d)[CAMPO[k]] || [], s = d.summary?.positions?.find(x => x.name === LIN[p.r].toUpperCase())?.stats || (p.cola === 'aram' ? d.summary?.average_stats : null);
-  return {de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
+  return {cruce: d.cruce || null, de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
     ru: v('ru').map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
       return {a: x.primary_page_id, b: x.secondary_page_id, n: x.play, w: x.win, v: l, m: l.indexOf(porVictorias(l.filter((y, i) => !i || y[5] >= 50), y => y[5], y => y[6], .08)[0])}; }).filter(x => x.v.length),
     sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: uso('st').map(x => [x.ids, x.play, x.win]), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
@@ -70,11 +73,10 @@ export function estilo(ids, O) {
   if (n(t => /[amv]/.test(t)) >= m) return 'Peleador';
   return q('h') ? 'Mixta' : 'Daño físico';
 }
-/* gana más primero, pero contando partidas: 8 de 10 no le gana a 560 de 1000. Lo que casi nadie usa va después */
-const suave = (w, n, k) => (w + k * .5) / (n + k);
+/* primero lo que gana más como mínimo; lo que casi nadie usa va después */
 export function porVictorias(l, n, w, piso = .03) {
-  const max = Math.max(...l.map(n), 1), k = Math.max(20, Math.min(300, max * .1)), min = Math.max(max * piso, Math.min(100, max * .15)), raro = x => n(x) < min ? 1 : 0;
-  return [...l].sort((a, b) => raro(a) - raro(b) || suave(w(b), n(b), k) - suave(w(a), n(a), k));
+  const max = Math.max(...l.map(n), 1), min = Math.max(max * piso, Math.min(100, max * .15));
+  return ordenar(l, n, w, min);
 }
 /* las rutas que empiezan con los mismos dos objetos grandes son la misma build con otro tercero */
 export function rutas(co, O, orden = 'gana') {
