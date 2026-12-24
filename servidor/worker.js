@@ -266,6 +266,27 @@ const pidePerfil = (n, t) => ['lol_get_summoner_profile', {game_name: n, tag_lin
 
 return {TOPES_P, DE_FABRICA, mismaC, cuentaDe, lee, escribe, letra, falta, cuentas, trae, perfilOP, pidePerfil};
 })();
+const {maestrias, partidaViva, lineasDe, COLAVIVA, puntos} = (() => {
+// Maestría de campeones y partida en vivo (Champion-Mastery y Spectator de Riot). Lógica pura; la usan el servidor y la página.
+/* [número del campeón, nivel, puntos], de más a menos puntos */
+const maestrias = l => (Array.isArray(l) ? l : []).filter(x => x.championPoints > 0).sort((a, b) => b.championPoints - a.championPoints).slice(0, 180).map(x => [x.championId, x.championLevel || 0, x.championPoints]);
+/* la partida de ahora: cola, mapa, inicio y los diez. Riot no da el identificador de quien esconde su nombre: aquí tampoco se muestra */
+function partidaViva(j, pu) {
+  const P = j?.participants || []; if (!P.length || !P.some(x => x.puuid === pu)) return null;
+  const nom = x => { const [n = '', e = ''] = x.puuid && !x.bot ? String(x.riotId || '').split('#') : []; return n && e ? [n.slice(0, 16), e.slice(0, 5)] : ['', '']; };
+  return {q: j.gameQueueConfigId || 0, mapa: j.mapId || 0, ini: j.gameStartTime || 0, p: P.map(x => ({c: x.championId, e: x.teamId === 200 ? 1 : 0, n: nom(x), h: [x.spell1Id || 0, x.spell2Id || 0], ru: [x.perks?.perkIds?.[0] || 0, x.perks?.perkSubStyle || 0], ...(x.puuid === pu ? {yo: 1} : {})}))};
+}
+/* Riot no dice la línea de cada uno: se deduce de dónde se juega cada campeón y de quién lleva Aplastar (11). parte(campeón, línea) va de 0 a 1 */
+function lineasDe(l, parte) {
+  if (l.length !== 5) return l.map((_, i) => i);
+  let best = null; const go = (i, a, v) => { if (i === 5) { if (!best || v > best.v) best = {v, a}; return; } for (let r = 0; r < 5; r++) if (!a.includes(r)) go(i + 1, [...a, r], v + Math.log(parte(l[i].c, r) + .01) + (r === 1 ? l[i].h.includes(11) ? 4 : -4 : 0)); };
+  go(0, [], 0); return best.a;
+}
+const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 700: 'Clash'};
+const puntos = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n);
+
+return {maestrias, partidaViva, lineasDe, COLAVIVA, puntos};
+})();
 const NOMBRES = {"aatrox":"Aatrox","ahri":"Ahri","akali":"Akali","akshan":"Akshan","alistar":"Alistar","ambessa":"Ambessa","amumu":"Amumu","anivia":"Anivia","annie":"Annie","aphelios":"Aphelios","ashe":"Ashe","aurelionsol":"Aurelion Sol","aurora":"Aurora","azir":"Azir","bard":"Bard","belveth":"Bel'Veth","blitzcrank":"Blitzcrank","brand":"Brand","braum":"Braum","briar":"Briar","caitlyn":"Caitlyn","camille":"Camille","cassiopeia":"Cassiopeia","chogath":"Cho'Gath","corki":"Corki","darius":"Darius","diana":"Diana","draven":"Draven","drmundo":"Dr. Mundo","ekko":"Ekko","elise":"Elise","evelynn":"Evelynn","ezreal":"Ezreal","fiddlesticks":"Fiddlesticks","fiora":"Fiora","fizz":"Fizz","galio":"Galio","gangplank":"Gangplank","garen":"Garen","gnar":"Gnar","gragas":"Gragas","graves":"Graves","gwen":"Gwen","hecarim":"Hecarim","heimerdinger":"Heimerdinger","hwei":"Hwei","illaoi":"Illaoi","irelia":"Irelia","ivern":"Ivern","janna":"Janna","jarvaniv":"Jarvan IV","jax":"Jax","jayce":"Jayce","jhin":"Jhin","jinx":"Jinx","kaisa":"Kai'Sa","kalista":"Kalista","karma":"Karma","karthus":"Karthus","kassadin":"Kassadin","katarina":"Katarina","kayle":"Kayle","kayn":"Kayn","kennen":"Kennen","khazix":"Kha'Zix","kindred":"Kindred","kled":"Kled","kogmaw":"Kog'Maw","ksante":"K'Sante","leblanc":"LeBlanc","leesin":"Lee Sin","leona":"Leona","lillia":"Lillia","lissandra":"Lissandra","locke":"Locke","lucian":"Lucian","lulu":"Lulu","lux":"Lux","malphite":"Malphite","malzahar":"Malzahar","maokai":"Maokai","masteryi":"Master Yi","mel":"Mel","milio":"Milio","missfortune":"Miss Fortune","monkeyking":"Wukong","mordekaiser":"Mordekaiser","morgana":"Morgana","naafiri":"Naafiri","nami":"Nami","nasus":"Nasus","nautilus":"Nautilus","neeko":"Neeko","nidalee":"Nidalee","nilah":"Nilah","nocturne":"Nocturne","nunu":"Nunu & Willump","olaf":"Olaf","orianna":"Orianna","ornn":"Ornn","pantheon":"Pantheon","poppy":"Poppy","pyke":"Pyke","qiyana":"Qiyana","quinn":"Quinn","rakan":"Rakan","rammus":"Rammus","reksai":"Rek'Sai","rell":"Rell","renata":"Renata Glasc","renekton":"Renekton","rengar":"Rengar","riven":"Riven","rumble":"Rumble","ryze":"Ryze","samira":"Samira","sejuani":"Sejuani","senna":"Senna","seraphine":"Seraphine","sett":"Sett","shaco":"Shaco","shen":"Shen","shyvana":"Shyvana","singed":"Singed","sion":"Sion","sivir":"Sivir","skarner":"Skarner","smolder":"Smolder","sona":"Sona","soraka":"Soraka","swain":"Swain","sylas":"Sylas","syndra":"Syndra","tahmkench":"Tahm Kench","taliyah":"Taliyah","talon":"Talon","taric":"Taric","teemo":"Teemo","thresh":"Thresh","tristana":"Tristana","trundle":"Trundle","tryndamere":"Tryndamere","twistedfate":"Twisted Fate","twitch":"Twitch","udyr":"Udyr","urgot":"Urgot","varus":"Varus","vayne":"Vayne","veigar":"Veigar","velkoz":"Vel'Koz","vex":"Vex","vi":"Vi","viego":"Viego","viktor":"Viktor","vladimir":"Vladimir","volibear":"Volibear","warwick":"Warwick","xayah":"Xayah","xerath":"Xerath","xinzhao":"Xin Zhao","yasuo":"Yasuo","yone":"Yone","yorick":"Yorick","yunara":"Yunara","yuumi":"Yuumi","zaahen":"Zaahen","zac":"Zac","zed":"Zed","zeri":"Zeri","ziggs":"Ziggs","zilean":"Zilean","zoe":"Zoe","zyra":"Zyra"};
 /* ---------- Quinteto: cuentas, perfiles y equipos (versión de prueba cerrada) ---------- */
 // Se entra con el Riot ID de alguien de CUENTAS o con la invitación de un equipo. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
@@ -283,7 +304,7 @@ const CAMPEONES = new Set(Object.values(NOMBRES)), campeon = c => CAMPEONES.has(
 function riotID(t) { const [n, e = '', ...m] = recto(t, 40).split('#').map(x => x.trim()); if (m.length || n.length < 3 || n.length > 16 || !/^[\p{L}\p{N} ]{3,5}$/u.test(e)) throw new Aviso('riotid'); return [n, e]; }
 
 export class Quinteto {
-  constructor(estado, env) { this.s = estado.storage; this.env = env; this.va = {}; this.uso = {}; this.alto = {}; this.puerta = {}; }
+  constructor(estado, env) { this.s = estado.storage; this.env = env; this.va = {}; this.uso = {}; this.alto = {}; this.puerta = {}; this.viva = {}; }
   /* ---------- Riot ---------- */
   async pedir(casa, ruta) {
     const t = Date.now(), tipo = REGIONES[casa] ? 'plataforma' : 'regional', u = this.uso[casa] = (this.uso[casa] || []).filter(x => t - x < 12e4);
@@ -311,9 +332,10 @@ export class Quinteto {
     const t = Date.now(), reg = REGIONES[j.reg], pu = u.split(':')[1]; let aviso = null; const falla = x => { if (!(x instanceof Aviso)) throw x; if (!j.at && x.message !== 'espera') throw x; aviso ??= {c: x.message, seg: x.mas.seg || 0}; };
     const lis = j.ids[cola];
     if (!lis || t - lis.at > FRESCO || (lis.n || 20) < cant) try {
-      const [ent, inv, ...ids] = await Promise.all([t - (j.at || 0) > FRESCO ? this.pedir(j.reg, '/lol/league/v4/entries/by-puuid/' + pu) : null, t - (j.inv || 0) > DIA ? this.pedir(j.reg, '/lol/summoner/v4/summoners/by-puuid/' + pu).catch(() => null) : null, ...COLASQ[cola].map(q => this.pedir(reg, `/lol/match/v5/matches/by-puuid/${pu}/ids?start=0&count=${cant}${q ? '&queue=' + q : ''}`))]);
+      const [ent, inv, mae, ...ids] = await Promise.all([t - (j.at || 0) > FRESCO ? this.pedir(j.reg, '/lol/league/v4/entries/by-puuid/' + pu) : null, t - (j.inv || 0) > DIA ? this.pedir(j.reg, '/lol/summoner/v4/summoners/by-puuid/' + pu).catch(() => null) : null, t - (j.mat || 0) > DIA ? this.pedir(j.reg, '/lol/champion-mastery/v4/champion-masteries/by-puuid/' + pu).catch(() => 0) : null, ...COLASQ[cola].map(q => this.pedir(reg, `/lol/match/v5/matches/by-puuid/${pu}/ids?start=0&count=${cant}${q ? '&queue=' + q : ''}`))]);
       j = await this.s.get('j:' + u) || j; // otra lectura pudo guardar mientras tanto
       if (inv) { j.ic = inv.profileIconId; j.nv = inv.summonerLevel; j.inv = t; }
+      if (mae) { j.ma = maestrias(mae); j.mat = t; } else if (mae === 0) j.mat = t - DIA + 36e5; // si falla, se prueba en una hora
       if (ent) { anotar(j.est, 'y', 'Y', ent, t); j.rg = {}; for (const x of ent) { const q = COLAPL[x.queueType], r = q && j.est.rk.y?.[q]; if (r) { j.rg[q] = [r.tx, x.leaguePoints, x.wins, x.losses]; const h = j.hl.filter(y => y[1] === q).at(-1); if (!h || h[2] !== r.v) j.hl.push([t, q, r.v, r.tx, x.leaguePoints]); } } j.hl = j.hl.slice(-240); j.at = t; }
       j.ids[cola] = {at: t, l: [...new Set(ids.flat())].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, cant), n: cant};
       await this.s.put('j:' + u, j);
@@ -323,7 +345,12 @@ export class Quinteto {
     const M = l.map(i => hay.get('m:' + i)).filter(m => m && !m.x && m.u.includes(pu));
     if (cola === 'caos') for (const i of l) { const m = hay.get('m:' + i); if (m?.g && m.g.q === 'ARAM') { m.g.q = 'CAOS'; await this.s.put('m:' + i, m); } } // las leídas antes de separar los dos ARAM
     if (j.est.pp.length) { const L = M.filter(m => !m.g.r).map(m => { const i = m.u.indexOf(pu); return {at: m.at, q: m.g.q, k: 'y', w: m.g.o[i < 5 ? 0 : 1][0] === '1' ? 1 : 0}; }), n = await this.s.get('j:' + u); if (n) { unir(n.est, L, t); await this.s.put('j:' + u, n); j = n; } }
-    return {j: this.ficha(j), g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+    return {j: this.ficha(j), ma: j.ma || [], g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+  }
+  /* la partida que está jugando ahora, o nada. No se guarda: queda en memoria menos de un minuto para que varias visitas no pregunten lo mismo */
+  async vivo(u) {
+    const t = Date.now(), pu = u.split(':')[1]; for (const k of Object.keys(this.viva)) if (t - this.viva[k].at > 45e3) delete this.viva[k];
+    return (this.viva[u] ??= {at: t, v: this.pedir(u.split(':')[0], '/lol/spectator/v5/active-games/by-summoner/' + pu).then(j => ({v: partidaViva(j, pu)}), x => { if (x.message === 'noexiste') return {v: null}; delete this.viva[u]; throw x; })}).v;
   }
   /* minuto a minuto de sus últimas partidas con líneas, para decir qué mejorar: una consulta más a Riot por partida, y se guarda una sola vez para los diez. Ocho por visita; la página vuelve a pedir lo que falte */
   minutos(u, cola, n) { const k = 't' + u + cola + n; return this.va[k] ??= this.minutos1(u, cola, n).finally(() => delete this.va[k]); }
@@ -422,7 +449,7 @@ export class Quinteto {
       f.forEach((k, i) => { if (k < 0 || m.g.q === 'ARAM' || m.g.q === 'CAOS' || m.g.q === 'OTRA') return; const [, ch, r, kda] = m.g.p[i].split('|'); if (r === '') return; const [a, d, s] = kda.split('/').map(Number), y = (rec[mi[k].id] ??= {})[ch + '|' + r] ??= [0, 0, 0, 0, 0]; y[m.g.o[i < 5 ? 0 : 1][0] === '1' ? 0 : 1]++; y[2] += a; y[3] += d; y[4] += s; });
       const lado = [f.slice(0, 5), f.slice(5)].map(l => l.filter(k => k >= 0).length); if (Math.max(...lado) >= 2) jun.push({at: m.at, ...this.publica(m), qu: f.map((k, i) => k < 0 || (i < 5) !== (lado[0] >= lado[1]) ? '' : mi[k].id)});
     }
-    return {id: e.id, nom: e.nom, cod: e.cod, due: e.due, yo: c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}}; }), dr: Object.values(e.dr).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
+    return {id: e.id, nom: e.nom, cod: e.cod, due: e.due, yo: c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}, ma: (j?.ma || []).slice(0, 60)}; }), dr: Object.values(e.dr).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
   }
   async draft(c, {eq, d}) {
     const e = await this.mio(c, eq); if (!d || typeof d !== 'object') throw new Aviso('datos'); const nu = !Object.hasOwn(e.dr, String(d.id)), id = nu ? alAzar(8) : d.id;
@@ -441,7 +468,7 @@ export class Quinteto {
     if (op === 'yo') return this.cuenta(c);
     if (op === 'sugerir') return this.sugerir(d);
     if (op === 'borrarme') return this.borrarme(c);
-    if (op === 'perfil' || op === 'minutos') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); return this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
+    if (op === 'perfil' || op === 'minutos' || op === 'vivo') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); if (op === 'vivo') return this.vivo(u); return this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
     if (op === 'crear') return this.crear(c, d);
     if (op === 'unirse') { const e = await this.porCodigo(d.inv); await this.sumar(e, c); return this.ver(c, e); }
@@ -500,7 +527,7 @@ const FABRICA = new Set(DE_FABRICA.flatMap(x => x.c));
 export class Historial {
   constructor(estado, env) {
     this.s = estado.storage; this.env = env; this.va = null;
-    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], cam: {}, no: {}, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
+    estado.blockConcurrencyWhile(async () => { this.e = {rev: 0, ult: 0, bloq: 0, aviso: '', quien: {}, g: {}, vistos: [], cola: [], tl: [], base: 0, rk: {}, pp: [], pl: [], cta: {}, nx: {}, nq: [], cam: {}, no: {}, ma: {}, sp: null, ...await this.s.get('e')}; if (this.e.aviso === 'clave') this.e.bloq = this.e.ult = 0; }); // al cambiar la clave se prueba enseguida
   }
   guardar() { return this.s.put('e', this.e); }
   async pedir(ruta, casa = 'americas') {
@@ -527,7 +554,7 @@ export class Historial {
       // lo ya publicado no se vuelve a pedir
       if (!e.base) try { const j = await (await fetch(this.env.PUBLICADO || PUBLICADO, {signal: AbortSignal.timeout(8e3)})).json(); e.vistos = [...new Set([...e.vistos, ...Object.values(j.g).map(g => g.m).filter(Boolean), ...(j.vistos || [])])]; e.base = 1; } catch (x) { console.log('sin publicado: ' + x.message); }
       await alDiaPlantel(this.env); const hay = new Map(CUENTAS.map(([p, n, t]) => [n + '#' + t, p]));
-      if (plAt) { for (const k of Object.keys(e.quien)) if (!hay.has(k)) { delete e.quien[k]; e.rev++; } else e.quien[k][1] = hay.get(k); for (const m of [e.no, e.cam]) for (const k of Object.keys(m)) if (!hay.has(k)) delete m[k]; }
+      if (plAt) { for (const k of Object.keys(e.quien)) if (!hay.has(k)) { delete e.quien[k]; e.rev++; } else e.quien[k][1] = hay.get(k); for (const m of [e.no, e.cam, e.ma]) for (const k of Object.keys(m)) if (!hay.has(k)) delete m[k]; }
       for (const [p, n, t] of CUENTAS) if (!e.quien[n + '#' + t] && !(Date.now() - e.no[n + '#' + t] < 36e5)) try { e.quien[n + '#' + t] = [(await this.pedir(`/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(n)}/${encodeURIComponent(t)}`)).puuid, p]; delete e.no[n + '#' + t]; e.rev++; } catch (x) { if (x.st !== 404) throw x; e.no[n + '#' + t] = Date.now(); e.rev++; console.log('cuenta no encontrada'); }
       const ids = new Set();
       for (const [k, [u]] of Object.entries(e.quien)) try { for (const i of await this.pedir(`/lol/match/v5/matches/by-puuid/${u}/ids?start=0&count=20`)) ids.add(i); } catch (x) { if (x.st !== 400) throw x; delete e.quien[k]; } // 400: con otra clave cambian los identificadores
@@ -535,7 +562,7 @@ export class Historial {
       e.nq = [...ids].filter(i => !e.nx[i]).sort((a, b) => b.split('_')[1] - a.split('_')[1]);
       e.cola = [...e.cola, ...[...ids].filter(i => !ya.has(i))].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, 150);
       await this.partidas();
-      await this.rangos(); await this.campeones();
+      await this.rangos(); await this.campeones(); await this.maestria();
     });
   }
   /* el rango de cada cuenta, para saber cuántos PL dio cada partida; si falla, el historial sigue igual */
@@ -554,6 +581,13 @@ export class Historial {
       const [name, args] = pidePerfil(...k.split('#')), r = await fetch(this.env.OPGG || 'https://mcp-api.op.gg/mcp', {method: 'POST', signal: AbortSignal.timeout(12e3), headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}})});
       if (!r.ok) throw Error('HTTP ' + r.status); const x = perfilOP(await r.text()); e.cam[k] = {at: Date.now(), ...x}; e.rev++;
     } catch (x) { e.cam[k] = {...e.cam[k], at: Date.now() - (e.cam[k]?.c ? 864e5 - 18e5 : 0)}; console.log('campeones: ' + x.message); }
+  }
+  /* maestría de cada cuenta del equipo: una vez al día, de a dos por vuelta. De paso, una vez al día, si la clave deja ver partidas en vivo (404: sí deja, pero no está jugando) */
+  async maestria() {
+    const e = this.e, t = Date.now(), Q = Object.entries(e.quien);
+    for (const [k, [u]] of Q.filter(([k]) => !(t - (e.ma[k]?.at || 0) < 864e5)).slice(0, 2)) try { const l = maestrias(await this.pedir('/lol/champion-mastery/v4/champion-masteries/by-puuid/' + u, 'la1')).slice(0, 80); if (JSON.stringify(l) !== JSON.stringify(e.ma[k]?.l)) e.rev++; e.ma[k] = {at: t, l}; e.maMal = ''; }
+      catch (x) { if (x.st === 429) return; e.ma[k] = {...e.ma[k], at: t - 864e5 + 18e5}; e.maMal = x.st ? x.message : 'sin respuesta'; console.log('maestría: ' + x.message); }
+    if (Q.length && !(t - (e.sp?.[0] || 0) < 864e5)) try { await this.pedir('/lol/spectator/v5/active-games/by-summoner/' + Q[0][1][0], 'la1'); e.sp = [t, 'sí']; } catch (x) { if (x.st !== 429) e.sp = [t, x.st === 404 ? 'sí' : x.st ? x.message : 'sin respuesta']; }
   }
   unirPL() {
     const e = this.e, l = Object.entries(e.g).flatMap(([at, g]) => g.r || !e.cta[at] ? [] : e.cta[at].map(([k, w]) => ({at: +at, q: g.q, k, w})));
@@ -602,7 +636,7 @@ export class Historial {
     const t = Date.now();
     if (this.va || t - this.e.ult > ESPERA && t > this.e.bloq) await Promise.race([this.va || this.turno(() => this.leer()), dormir(9000)]).catch(x => console.log(x.message));
     const e = this.e, igual = new URL(req.url).searchParams.get('rev') === String(e.rev);
-    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || ''});
+    return Response.json({v: 1, de: 'riot', rev: e.rev, at: e.ult, aviso: e.aviso, causa: e.causa || '', faltan: e.cola.length, ...(igual ? {igual: 1} : {g: e.g, pl: e.pl, pld: e.pld || 0, nx: Object.values(e.nx).filter(x => x.at), cam: e.cam, ma: Object.fromEntries(Object.entries(e.ma).filter(([, x]) => x.l).map(([k, x]) => [k, x.l])), ct: {si: Object.keys(e.quien), no: Object.keys(e.no)}}), plMal: e.plMal || '', maMal: e.maMal || '', enVivo: e.sp?.[1] || ''});
   }
 }
 export default {
@@ -610,7 +644,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224d.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261224e.', {headers: h});
     if (u.pathname !== '/partidas') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }

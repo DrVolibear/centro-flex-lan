@@ -149,7 +149,7 @@ export const PTS={'S+':1,S:.75,A:.45,B:.1,C:-.4,D:-.8},adj=(w,l)=>(w+5)/(w+l+10)
 /* tier.actual.r[línea] = "campeón/tier/victorias/uso/baneo/partidas/counter+counter|…" */
 export const lineas=t=>t?.L||(t?.r||[]).map(r=>L(r).map(x=>{const[c,k,w,p,b,n,q]=x.split('/');return{c,t:k,w:+w,p:+p,b:+b,n:+n,q:(q||'').split('+').filter(Boolean)}}));
 /* juega = [{c,w,l}] campeones que usa en esa línea; fila = tier list de la línea; lista = su lista de Flex; muere = muertes por partida */
-export function sugerir({juega,fila,lista,muere,r:linea}){
+export function sugerir({juega,fila,lista,muere,r:linea,sabe=()=>0}){
  const est=c=>estilos(c).filter(k=>EN[k].includes(linea));
  const tot=juega.reduce((s,x)=>s+x.w+x.l,0),st={};
  juega.forEach(x=>est(x.c).forEach(k=>{const y=st[k]??={k,w:0,l:0,c:[]};y.w+=x.w;y.l+=x.l;y.c.push(x)}));
@@ -159,7 +159,7 @@ export function sugerir({juega,fila,lista,muere,r:linea}){
   if(lista.includes(x.c)||x.p<1||(PTS[x.t]??-1)<.4)continue;const r=R[x.c],n=r?r.w+r.l:0;if(n>=4&&adj(r.w,r.l)<.5)continue;
   const f=est(x.c).map(k=>per.find(y=>y.k===k)).filter(y=>y&&y.n>=6&&adj(y.w,y.l)>=.47&&y.c.some(z=>z.c!==x.c)).map(y=>({y,v:Math.min(1,y.sh*1.4)+(adj(y.w,y.l)-.5)*4})).sort((a,b)=>b.v-a.v)[0];if(!f||f.v<.25)continue;
   const dura=muere>=7&&est(x.c).some(k=>k==='T'||k==='L'),fragil=muere>=7&&!dura&&adj(f.y.w,f.y.l)<.55;
-  nuevos.push({...x,e:f.y,r:n?r:null,dura,v:f.v+PTS[x.t]+(x.w-50)*.1+(n>=4?(adj(r.w,r.l)-.5)*5:0)+(dura?.25:0)-(fragil?.6:0)})}
+  nuevos.push({...x,e:f.y,r:n?r:null,dura,v:f.v+PTS[x.t]+(x.w-50)*.1+(n>=4?(adj(r.w,r.l)-.5)*5:0)+(dura?.25:0)-(fragil?.6:0)+sabe(x.c,n)*.06})}
  nuevos.sort((a,b)=>b.v-a.v);
  const pts=x=>PTS[x.t]??0;
  return{tot,per,mal:tot>=8&&!per.some(y=>y.n>=6&&adj(y.w,y.l)>=.47),nuevos:nuevos.slice(0,4),suyos:lista.map(c=>({c,x:T[c]||null,r:R[c]||null})).sort((a,b)=>(b.x?pts(b.x)+b.x.w/100:-2)-(a.x?pts(a.x)+a.x.w/100:-2))}}

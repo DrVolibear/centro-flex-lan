@@ -1,5 +1,5 @@
 // Qué elegir según el draft rival. Lógica pura: recibe datos ya leídos y devuelve puntos con sus motivos.
-import {amenazas} from './adaptar.js?v=20261224d';
+import {amenazas} from './adaptar.js?v=20261224e';
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
 const PROTEGE = L('Lulu|Janna|Milio|Braum|Thresh|Alistar|Poppy|Taric|Renata Glasc|Tahm Kench|Shen|Karma|Morgana');
@@ -32,7 +32,9 @@ export function consejos(p) {
   if (p.oculto.length > 1) l.push(y(p.oculto) + ' se hacen invisibles: compren Centinelas de Control.');
   return l.slice(0, 5);
 }
-/* x = {c, r, solo, flex, jun, tier, rival, rivalTier, duelo, libres, otros, parejas, p, T, nombre, linea, S} */
+/* cuánto ayuda conocer un campeón de antes: cuenta menos mientras más partidas tenga esta temporada */
+export const deAntes = (ma, tot) => !ma || ma[1] < 2e4 ? 0 : Math.min(10, 2 + Math.log2(ma[1] / 2e4) * 2) * (1 - Math.min(tot, 15) / 15);
+/* x = {c, r, ma: [nivel, puntos] de maestría, solo, flex, jun, tier, rival, rivalTier, duelo, libres, otros, parejas, p, T, nombre, linea, S} */
 export function puntuar(x) {
   const {c, r, p, T, S} = x, m = [], n = a => a ? a[0] + a[1] : 0, si = (v, t) => m.push({v, t});
   const s = n(x.solo), f = n(x.flex), j = n(x.jun);
@@ -41,6 +43,7 @@ export function puntuar(x) {
   if (f) { const v = (adj(...x.flex) - .5) * 80; si(v, f < 3 ? '' : v >= 0 ? 'Le va bien en Flex: ' + x.flex.join('-') : 'En Flex pierde más: ' + x.flex.join('-')); }
   if (j > 1) { const v = (adj(...x.jun) - .5) * 30; si(v, 'Jugando con ustedes va ' + x.jun.join('-')); }
   const tot = s + f; si(tot ? Math.min(tot, 15) / 15 * 13 - 10 : -14, tot ? tot < 5 ? 'Lo ha jugado muy poco esta temporada' : tot >= 20 ? 'Lo domina: ' + tot + ' partidas' : '' : 'No lo ha jugado esta temporada');
+  { const v = deAntes(x.ma, tot); si(v, v >= 1 ? 'Lo conoce de antes: maestría ' + x.ma[0] : ''); }
   // 2. parche
   if (x.tier) si(x.pts * 7, 'Tier ' + x.tier.t + ' en ' + x.linea + ' este parche');
   // 3. rival directo

@@ -70,7 +70,7 @@ h1,h2,h3{text-wrap:balance}
 .tr .tk{place-items:start center;padding:14px 0}.tr .tk::first-line{line-height:1.2}
 body:has(#v-draft:not([hidden]),#v-vivo:not([hidden])) :is(#bar,#sub) .in{max-width:1440px}
 .lib{margin-top:34px;max-width:560px;border-top:1px solid var(--line)}.lib h2{margin:22px 0 8px;font-size:17px}.lib a{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.lib a:hover b{color:var(--gold2)}.lib small{color:var(--soft);font-size:15px}@media(max-width:520px){.lib a{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.lin select{font-size:16px}}
+@media(max-width:760px){.lin select{font-size:16px}.lin.va{grid-column:auto}}
 /* perfil */
 body:has(#pfb) .in{max-width:1440px}
 @media(min-width:1400px){.qx .pfg{grid-template-columns:300px minmax(0,1fr);gap:26px 44px}.qx .pa1{grid-template-columns:120px 230px minmax(124px,1fr) 112px minmax(230px,1.2fr) 44px}}

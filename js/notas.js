@@ -1,5 +1,5 @@
 // De dónde salen los puntos de cada nota. Puro, sin tocar la página.
-import {PESOS} from './pesos.js?v=20261224d';
+import {PESOS} from './pesos.js?v=20261224e';
 export const CLAVES = ['w', 'k', 'a', 'kp', 'd', 'dm', 'g'];
 const ROL = ['un top', 'un jungla', 'un mid', 'un ADC', 'un soporte'], de = (n, d = 1) => Number(n).toFixed(d).replace('.', ','), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
 /* y = jugador con k, d, a, kp (en %), dm; t = {w, mn: minutos, dm: daño del equipo, dg: oro sobre su rival} */

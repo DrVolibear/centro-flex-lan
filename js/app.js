@@ -1,31 +1,31 @@
-import {conectar} from './base.js?v=20261224d';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224d';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224d';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261224d';
+import {conectar} from './base.js?v=20261224e';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224e';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224e';
+import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224e';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261224d';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224d';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261224d';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224d';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261224d';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261224d';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224d';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224d';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224d';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224d';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224d';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224d';
-import {plDe} from './pl.js?v=20261224d';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224d';
-import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224d';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224d';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224d';
-import {SERVIDOR} from './config.js?v=20261224d';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224d';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224d';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224d';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261224e';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261224e';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261224e';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224e';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261224e';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261224e';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224e';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224e';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224e';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224e';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224e';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224e';
+import {plDe} from './pl.js?v=20261224e';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224e';
+import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224e';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224e';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224e';
+import {SERVIDOR} from './config.js?v=20261224e';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224e';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224e';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224e';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -86,6 +86,8 @@ let SC={},RC={};const low=r=>r===3?'ADC':R[r].toLowerCase();
 const de=(n,d=1)=>Number(n).toFixed(d).replace('.',','),two=t=>t.split('-').map(Number),adj=(w,l)=>(w+5)/(w+l+10);
 /* cuentas que agregó el equipo: el servidor trae sus campeones de clasificatoria de OP.GG. {campeón: [ganadas, perdidas, bajas, muertes, asistencias, súbditos, segundos]} */
 let CAM={},CT={si:[],no:[]};
+/* maestría de cada quien, sumando sus cuentas: {campeón: [nivel más alto, puntos]}. Sale de Riot una vez al día */
+let MA={},MAP={};const maDe=p=>MAP[p]??=(()=>{const o={};for(const[k,l]of Object.entries(MA))if(dueno(...k.split('#'))===p)for(const[i,n,v]of l){const c=ALL[NUM.indexOf(i)];if(!c)continue;const y=o[c]??=[0,0];y[0]=Math.max(y[0],n);y[1]+=v}return o})();
 const camDe=p=>{const o={};for(const[k,x]of Object.entries(CAM))if(x.c&&dueno(...k.split('#'))===p)for(const[c,...v]of x.c)if(ALL.includes(c)){const a=o[c]??=[0,0,0,0,0,0,0];v.forEach((y,i)=>a[i]+=y)}return o};
 function solo(p){
  if(SC[p])return SC[p];
@@ -369,10 +371,10 @@ const SLUG={nunu:'Nunu & Willump',renata:'Renata Glasc'};ALL.forEach(c=>SLUG[c.t
 const TL=r=>lineas(D.tier.actual)[r]||[],tb=t=>t?'<b class="tb t'+(t==='S+'?'SS':t)+'">'+t+'</b>':'',pc=(n,d=1)=>de(n,d)+'%';
 const plays=(c,r)=>IDS.map(p=>({p,x:rec(p,c)})).filter(o=>o.x&&(MAIN[o.p].includes(r)||share(o.p,r)>=20)).sort((a,b)=>b.x[0]+b.x[1]-a.x[0]-a.x[1]);
 function sugP(p,r){rec(p,'');const l=poolOf(p,r),juega=Object.keys(RC[p]).filter(c=>{const q=roleOf(p,c);return usual(r,c)&&(l.includes(c)||q<0||q===r)}).map(c=>{const x=rec(p,c);return{c,w:x[0],l:x[1]}});
- const t=XS.flatMap(x=>x.A.filter(y=>y.p===p)),g=t.length>=5?t:[...t,...solo(p).g];return sugerir({juega,fila:TL(r),lista:l,r,muere:g.length?avg(g,'d'):0})}
+ const t=XS.flatMap(x=>x.A.filter(y=>y.p===p)),g=t.length>=5?t:[...t,...solo(p).g];return sugerir({sabe:(c,n)=>deAntes(maDe(p)[c],n),juega,fila:TL(r),lista:l,r,muere:g.length?avg(g,'d'):0})}
 const rolesOf=p=>[...MAIN[p],...[0,1,2,3,4].filter(r=>!MAIN[p].includes(r)&&share(p,r)>=20)];
 const sgCard=(p,r,x,id)=>{const cs=x.e.c.filter(y=>y.c!==x.c).slice(0,2),q=x.q.slice(0,2).map(k=>SLUG[k]).filter(Boolean);
- return '<div class="card">'+pic(x.c,64)+'<div><h4>'+esc(x.c)+' '+tb(x.t)+'</h4><small>'+pc(x.w)+' de victorias en '+low(r)+'</small></div><p>Mismo estilo que '+cs.map(y=>esc(y.c)).join(' y ')+' ('+x.e.n+'): ahí va '+x.e.w+'-'+x.e.l+'. '+(x.r?'Con '+esc(x.c)+' lleva '+x.r.w+'-'+x.r.l+'.':'Todavía no lo juega.')+(x.dura?' Aguanta más, y eso le sirve porque muere mucho.':'')+(q.length?' Le ganan '+q.map(esc).join(' y ')+'.':'')+'</p><button type="button" id="'+id+'" data-ad="'+p+r+'" data-ch="'+esc(x.c)+'">Agregar a su lista</button></div>'};
+ return '<div class="card">'+pic(x.c,64)+'<div><h4>'+esc(x.c)+' '+tb(x.t)+'</h4><small>'+pc(x.w)+' de victorias en '+low(r)+'</small></div><p>Mismo estilo que '+cs.map(y=>esc(y.c)).join(' y ')+' ('+x.e.n+'): ahí va '+x.e.w+'-'+x.e.l+'. '+(x.r?'Con '+esc(x.c)+' lleva '+x.r.w+'-'+x.r.l+'.':maDe(p)[x.c]?.[1]>=2e4?'Ya lo conoce: maestría '+maDe(p)[x.c][0]+'.':'Todavía no lo juega.')+(x.dura?' Aguanta más, y eso le sirve porque muere mucho.':'')+(q.length?' Le ganan '+q.map(esc).join(' y ')+'.':'')+'</p><button type="button" id="'+id+'" data-ad="'+p+r+'" data-ch="'+esc(x.c)+'">Agregar a su lista</button></div>'};
 /* lo que se ve en Tier list y en Builds: la cola, el rango y el servidor que eligieron. null: en camino o no se pudo */
 const redT=()=>{if(!$('v-tier').hidden)drawT();if(!$('v-builds').hidden)drawB()};
 const vistaV=()=>tier(colB,rgo,regB,redT),vistaT=r=>{const v=vistaV();return v?v.L[r]:null};
@@ -546,7 +548,7 @@ const esR=x=>['SOLORANKED','FLEXRANKED','RANKED'].includes(x.q)&&vale(x);
 function plN(l){const r=l.filter(esR);if(!r.length)return'';const p=hi.p,S={};let vis=new Set();if(p)r.forEach(x=>{const y=plDe(PLS,x,p);if(!y)return;const k=x.q+y.tx+y.lp+y.d;if(vis.has(k)&&y.n>1)return;vis.add(k);S[x.q]=(S[x.q]||0)+y.d});
  const t=Object.entries(S).map(([q,d])=>cola(q)+' <b class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':d<0?'−':'')+Math.abs(d)+' PL</b>').join(', '),falta=r.some(x=>p?!plDe(PLS,x,p):!x.nos.p.some(y=>y.p&&plDe(PLS,x,y.p)));
  return(t?'<p class="plt">En estas partidas: '+t+'.</p>':'')+(falta?'<p class="note">'+(plDesde?'Los PL de cada partida se cuentan desde el '+fdia.format(plDesde)+'. Riot no publica los de antes.':'Los PL de cada partida salen a partir de la próxima clasificatoria.')+'</p>':'')}
-async function cargaSrv(){if(!SERVIDOR)return false;try{const r=await fetch(SERVIDOR+'/partidas?rev='+srvRev,{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)throw Error(r.status);const j=await r.json();srvMal=j.aviso||'';if(!j.igual){PLS=j.pl||[];plDesde=j.pld||0;NX=j.nx||[];CT=j.ct||CT;{const n=JSON.stringify(j.cam||{});if(n!==JSON.stringify(CAM)){CAM=JSON.parse(n);SC={};RC={};setTimeout(redo)}}ponPG(j.g);srvRev=j.rev}if(!srvMal)hiDe='riot';return true}catch(e){srvMal='servidor';console.warn('servidor del historial',e);return false}}
+async function cargaSrv(){if(!SERVIDOR)return false;try{const r=await fetch(SERVIDOR+'/partidas?rev='+srvRev,{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)throw Error(r.status);const j=await r.json();srvMal=j.aviso||'';if(!j.igual){PLS=j.pl||[];plDesde=j.pld||0;NX=j.nx||[];CT=j.ct||CT;if(JSON.stringify(j.ma||{})!==JSON.stringify(MA)){MA=j.ma||{};MAP={};setTimeout(redo)}{const n=JSON.stringify(j.cam||{});if(n!==JSON.stringify(CAM)){CAM=JSON.parse(n);SC={};RC={};setTimeout(redo)}}ponPG(j.g);srvRev=j.rev}if(!srvMal)hiDe='riot';return true}catch(e){srvMal='servidor';console.warn('servidor del historial',e);return false}}
 async function cargaPG(){let mal;await cargaPub().catch(e=>{mal=e});const s=await cargaSrv();if(mal&&!s)throw mal}
 /* un enlace a una partida baja hasta su review, también si el historial carga después */
 let rvTap=false,rvVa=false;
@@ -648,11 +650,11 @@ const lineup=pl=>{const g=M.filter(m=>m.t.every((x,r)=>x.p===pl[r]));return g.le
 /* ---------- qué elegir ahora: se recalcula con cada campeón rival, baneo o pick ---------- */
 const TG={FRONT,INIT,HOOK,DIVE,STILL,phys,mag};let ek='foe';
 function picksFor(p,r,otros){rec(p,'');const no=c=>s.out.includes(c)||s.en.includes(c)||s.pick.some((x,i)=>x===c&&i!==r),lista=poolOf(p,r);
- const own=Object.keys(RC[p]).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3&&(prime(r,c)||roleOf(p,c)===r));let l=[...new Set([...lista,...own,...avail(p,r),...(s.pick[r]?[s.pick[r]]:[])])];
+ const own=Object.keys(RC[p]).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3&&(prime(r,c)||roleOf(p,c)===r)),ma=maDe(p),sabe=Object.keys(ma).filter(c=>ma[c][1]>=1e5&&prime(r,c));let l=[...new Set([...lista,...own,...sabe,...avail(p,r),...(s.pick[r]?[s.pick[r]]:[])])];
  if(otros)l=otros;l=l.filter(c=>!no(c));
  const nu=c=>NUM[ALL.indexOf(c)],eo=enVivo&&s.en[r]?opciones({c:nu(s.en[r]),r,k:rgo,cola:'ranked',reg:'global',vs:0},redP):null,cara=c=>{const e=s.en[r],q=eo&&eo.cu.find(q=>q[0]===nu(c));return q?{w:100-q[2]/q[1]*100,n:q[1]}:e&&dueloB(c,r,e,null)||null},Bs=enVivo?s.pick.map((k,i)=>k&&i!==r?parejas(nu(k),i,redP):null):[];
  const pf=perfil(s.en,TG),e=s.en[r],J=juntos(),busy=c=>s.out.includes(c)||s.en.includes(c)||s.pick.includes(c);
- return l.map(c=>{const x=split(p,c),t=TI2(r,c);return{...puntuar({c,r,solo:x.s,flex:x.f,jun:J.c[p+c],tier:t,pts:t?PTS[t.t]:0,rival:e,rivalTier:e&&TI2(r,e),duelo:e&&duel(p,r,e),cara:cara(c),juntos:Bs.map((B,i)=>{const d=B&&dato(nu(s.pick[i]),i,nu(c),r,B,null);return d&&{c:s.pick[i],...d}}).filter(Boolean),libres:e||!t?[]:t.g.filter(k=>!busy(k)&&(TI2(r,k)?.p||0)>=2),
+ return l.map(c=>{const x=split(p,c),t=TI2(r,c);return{...puntuar({c,r,ma:ma[c],solo:x.s,flex:x.f,jun:J.c[p+c],tier:t,pts:t?PTS[t.t]:0,rival:e,rivalTier:e&&TI2(r,e),duelo:e&&duel(p,r,e),cara:cara(c),juntos:Bs.map((B,i)=>{const d=B&&dato(nu(s.pick[i]),i,nu(c),r,B,null);return d&&{c:s.pick[i],...d}}).filter(Boolean),libres:e||!t?[]:t.g.filter(k=>!busy(k)&&(TI2(r,k)?.p||0)>=2),
   otros:s.pick.map((k,i)=>i===r?'':k),parejas:s.pick.filter((k,i)=>{if(!k||i===r)return false;const q=s.pl[i],[a,b]=IDS.indexOf(p)<IDS.indexOf(q)?[[p,c],[q,k]]:[[q,k],[p,c]],y=J.d[[...a,...b].join('|')];return y&&y[0]>=2&&y[0]>y[1]}),p:pf,T:TG,nombre:P[p],linea:low(r)}),t}}).sort((a,b)=>b.bruto-a.bruto)}
 /* cuando llegan los números de un rival o de una pareja se repasa todo una sola vez */
 let redPT=0;const redP=()=>{clearTimeout(redPT);redPT=setTimeout(()=>{if(enVivo)quiet()},120)};
@@ -1113,7 +1115,7 @@ PF.app=true;PF.bus=()=>abreBus();PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+
 const SHARE='#draft/';
 function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.length<4)return;cambiar(false);const by=t=>{const q=t.split('-').map(x=>ALL.find(c=>norm(c)===x)||'');return q.length===5?q:null},pk=by(a[2]),en=by(a[3]);
  if(pk&&en&&okPl(a[1])){const vis=new Set(),uno=c=>c&&!vis.has(c)?(vis.add(c),c):'';s={pl:a[1],pick:pk.map(uno),out:[],en:en.map(uno),id:'',txt:['Draft compartido','Abierto desde un enlace. Si les gusta, guárdenlo.','','','']};mode='pick';act=0;fields();draw()}history.replaceState(null,'','#draft')}
-function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}if(v==='pf')irPf();else salPf();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==1;$('team').classList.toggle('no',m!==1);$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===1)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}if(v==='pf')irPf();else salPf();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==1;$('team').classList.toggle('no',m!==1);$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===1)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled||b.closest('#v-pf,#elige,#v-partida')&&!b.closest('#ajw'))return;const d=b.dataset,id=b.id;

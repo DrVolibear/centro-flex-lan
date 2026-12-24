@@ -14,7 +14,7 @@ const CAMPEONES = new Set(Object.values(NOMBRES)), campeon = c => CAMPEONES.has(
 function riotID(t) { const [n, e = '', ...m] = recto(t, 40).split('#').map(x => x.trim()); if (m.length || n.length < 3 || n.length > 16 || !/^[\p{L}\p{N} ]{3,5}$/u.test(e)) throw new Aviso('riotid'); return [n, e]; }
 
 export class Quinteto {
-  constructor(estado, env) { this.s = estado.storage; this.env = env; this.va = {}; this.uso = {}; this.alto = {}; this.puerta = {}; }
+  constructor(estado, env) { this.s = estado.storage; this.env = env; this.va = {}; this.uso = {}; this.alto = {}; this.puerta = {}; this.viva = {}; }
   /* ---------- Riot ---------- */
   async pedir(casa, ruta) {
     const t = Date.now(), tipo = REGIONES[casa] ? 'plataforma' : 'regional', u = this.uso[casa] = (this.uso[casa] || []).filter(x => t - x < 12e4);
@@ -42,9 +42,10 @@ export class Quinteto {
     const t = Date.now(), reg = REGIONES[j.reg], pu = u.split(':')[1]; let aviso = null; const falla = x => { if (!(x instanceof Aviso)) throw x; if (!j.at && x.message !== 'espera') throw x; aviso ??= {c: x.message, seg: x.mas.seg || 0}; };
     const lis = j.ids[cola];
     if (!lis || t - lis.at > FRESCO || (lis.n || 20) < cant) try {
-      const [ent, inv, ...ids] = await Promise.all([t - (j.at || 0) > FRESCO ? this.pedir(j.reg, '/lol/league/v4/entries/by-puuid/' + pu) : null, t - (j.inv || 0) > DIA ? this.pedir(j.reg, '/lol/summoner/v4/summoners/by-puuid/' + pu).catch(() => null) : null, ...COLASQ[cola].map(q => this.pedir(reg, `/lol/match/v5/matches/by-puuid/${pu}/ids?start=0&count=${cant}${q ? '&queue=' + q : ''}`))]);
+      const [ent, inv, mae, ...ids] = await Promise.all([t - (j.at || 0) > FRESCO ? this.pedir(j.reg, '/lol/league/v4/entries/by-puuid/' + pu) : null, t - (j.inv || 0) > DIA ? this.pedir(j.reg, '/lol/summoner/v4/summoners/by-puuid/' + pu).catch(() => null) : null, t - (j.mat || 0) > DIA ? this.pedir(j.reg, '/lol/champion-mastery/v4/champion-masteries/by-puuid/' + pu).catch(() => 0) : null, ...COLASQ[cola].map(q => this.pedir(reg, `/lol/match/v5/matches/by-puuid/${pu}/ids?start=0&count=${cant}${q ? '&queue=' + q : ''}`))]);
       j = await this.s.get('j:' + u) || j; // otra lectura pudo guardar mientras tanto
       if (inv) { j.ic = inv.profileIconId; j.nv = inv.summonerLevel; j.inv = t; }
+      if (mae) { j.ma = maestrias(mae); j.mat = t; } else if (mae === 0) j.mat = t - DIA + 36e5; // si falla, se prueba en una hora
       if (ent) { anotar(j.est, 'y', 'Y', ent, t); j.rg = {}; for (const x of ent) { const q = COLAPL[x.queueType], r = q && j.est.rk.y?.[q]; if (r) { j.rg[q] = [r.tx, x.leaguePoints, x.wins, x.losses]; const h = j.hl.filter(y => y[1] === q).at(-1); if (!h || h[2] !== r.v) j.hl.push([t, q, r.v, r.tx, x.leaguePoints]); } } j.hl = j.hl.slice(-240); j.at = t; }
       j.ids[cola] = {at: t, l: [...new Set(ids.flat())].sort((a, b) => b.split('_')[1] - a.split('_')[1]).slice(0, cant), n: cant};
       await this.s.put('j:' + u, j);
@@ -54,7 +55,12 @@ export class Quinteto {
     const M = l.map(i => hay.get('m:' + i)).filter(m => m && !m.x && m.u.includes(pu));
     if (cola === 'caos') for (const i of l) { const m = hay.get('m:' + i); if (m?.g && m.g.q === 'ARAM') { m.g.q = 'CAOS'; await this.s.put('m:' + i, m); } } // las leídas antes de separar los dos ARAM
     if (j.est.pp.length) { const L = M.filter(m => !m.g.r).map(m => { const i = m.u.indexOf(pu); return {at: m.at, q: m.g.q, k: 'y', w: m.g.o[i < 5 ? 0 : 1][0] === '1' ? 1 : 0}; }), n = await this.s.get('j:' + u); if (n) { unir(n.est, L, t); await this.s.put('j:' + u, n); j = n; } }
-    return {j: this.ficha(j), g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+    return {j: this.ficha(j), ma: j.ma || [], g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+  }
+  /* la partida que está jugando ahora, o nada. No se guarda: queda en memoria menos de un minuto para que varias visitas no pregunten lo mismo */
+  async vivo(u) {
+    const t = Date.now(), pu = u.split(':')[1]; for (const k of Object.keys(this.viva)) if (t - this.viva[k].at > 45e3) delete this.viva[k];
+    return (this.viva[u] ??= {at: t, v: this.pedir(u.split(':')[0], '/lol/spectator/v5/active-games/by-summoner/' + pu).then(j => ({v: partidaViva(j, pu)}), x => { if (x.message === 'noexiste') return {v: null}; delete this.viva[u]; throw x; })}).v;
   }
   /* minuto a minuto de sus últimas partidas con líneas, para decir qué mejorar: una consulta más a Riot por partida, y se guarda una sola vez para los diez. Ocho por visita; la página vuelve a pedir lo que falte */
   minutos(u, cola, n) { const k = 't' + u + cola + n; return this.va[k] ??= this.minutos1(u, cola, n).finally(() => delete this.va[k]); }
@@ -153,7 +159,7 @@ export class Quinteto {
       f.forEach((k, i) => { if (k < 0 || m.g.q === 'ARAM' || m.g.q === 'CAOS' || m.g.q === 'OTRA') return; const [, ch, r, kda] = m.g.p[i].split('|'); if (r === '') return; const [a, d, s] = kda.split('/').map(Number), y = (rec[mi[k].id] ??= {})[ch + '|' + r] ??= [0, 0, 0, 0, 0]; y[m.g.o[i < 5 ? 0 : 1][0] === '1' ? 0 : 1]++; y[2] += a; y[3] += d; y[4] += s; });
       const lado = [f.slice(0, 5), f.slice(5)].map(l => l.filter(k => k >= 0).length); if (Math.max(...lado) >= 2) jun.push({at: m.at, ...this.publica(m), qu: f.map((k, i) => k < 0 || (i < 5) !== (lado[0] >= lado[1]) ? '' : mi[k].id)});
     }
-    return {id: e.id, nom: e.nom, cod: e.cod, due: e.due, yo: c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}}; }), dr: Object.values(e.dr).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
+    return {id: e.id, nom: e.nom, cod: e.cod, due: e.due, yo: c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}, ma: (j?.ma || []).slice(0, 60)}; }), dr: Object.values(e.dr).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
   }
   async draft(c, {eq, d}) {
     const e = await this.mio(c, eq); if (!d || typeof d !== 'object') throw new Aviso('datos'); const nu = !Object.hasOwn(e.dr, String(d.id)), id = nu ? alAzar(8) : d.id;
@@ -172,7 +178,7 @@ export class Quinteto {
     if (op === 'yo') return this.cuenta(c);
     if (op === 'sugerir') return this.sugerir(d);
     if (op === 'borrarme') return this.borrarme(c);
-    if (op === 'perfil' || op === 'minutos') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); return this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
+    if (op === 'perfil' || op === 'minutos' || op === 'vivo') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); if (op === 'vivo') return this.vivo(u); return this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
     if (op === 'crear') return this.crear(c, d);
     if (op === 'unirse') { const e = await this.porCodigo(d.inv); await this.sumar(e, c); return this.ver(c, e); }
