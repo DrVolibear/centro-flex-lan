@@ -1,30 +1,30 @@
-import {conectar} from './base.js?v=20261223y';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223y';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223y';
-import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223y';
+import {conectar} from './base.js?v=20261223z';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261223z';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261223z';
+import {perfil,consejos,puntuar,repartir} from './recomendar.js?v=20261223z';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261223y';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223y';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261223y';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261223y';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261223y';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261223y';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261223y';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261223y';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261223y';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223y';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223y';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223y';
-import {plDe} from './pl.js?v=20261223y';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261223y';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca} from './perfiles.js?v=20261223y';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223y';
-import {SERVIDOR} from './config.js?v=20261223y';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261223y';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261223y';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223y';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261223z';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita} from './opciones.js?v=20261223z';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador} from './lol.js?v=20261223z';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261223z';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261223z';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261223z';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261223z';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261223z';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261223z';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261223z';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261223z';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261223z';
+import {plDe} from './pl.js?v=20261223z';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261223z';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca} from './perfiles.js?v=20261223z';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261223z';
+import {SERVIDOR} from './config.js?v=20261223z';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261223z';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261223z';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261223z';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -775,6 +775,37 @@ const D3=(n,v,cl='')=>'<div><small>'+n+'</small><b class="'+cl+'">'+v+'</b></div
 const ordenB=(x,hi,ab)=>'<ol class="zm">'+[...x.mx].map((k,i)=>'<li>'+ab(k,44)+'<span><b>'+esc(hi(k)?.[0]||k)+'</b><small>'+(i?i===x.mx.length-1?'Al final':'Después':'Subir primero')+'</small></span></li>').join('')+'</ol><ol class="zn" aria-label="Qué subir en cada nivel">'+niveles(x).map((k,i)=>'<li><small>'+(i+1)+'</small><b class="k'+k+'">'+k+'</b></li>').join('')+'</ol>';
 const pzB=(cls,ic,n,sub,ex='')=>'<li class="'+cls+'"><div class="ic">'+ic+'</div><div class="tx"><b>'+n+'</b><small>'+sub+'</small>'+ex+'</div></li>';
 const tamI=l=>l.length>3?22:l.length>2?28:34;
+/* porcentaje con sus partidas */
+const ganB=y=>y&&y[1]?'<span class="wr"><b>'+(y[1]<20?'Pocas partidas':'Gana el '+de(y[2]/y[1]*100)+'%')+'</b> <small>'+mil(y[1])+' partidas</small></span>':'';
+/* los íconos de las habilidades de un campeón */
+const habB=c=>{const B=listo(),hb=B.hab[c]||[],H=B.pas?.[c],hi=k=>hb['QWER'.indexOf(k)];return{H,hi,ab:(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''}}};
+const menuB=(id,cab,cont)=>'<details class="mn" id="'+id+'"><summary id="'+id+'s">'+cab+'</summary><div role="group">'+cont+'</div></details>';
+const rangoB=n=>menuB(n===1?'brk':'vrk',rgi(rgo)+RN[rgo],RANGOS.map(([t,l])=>'<div><small>'+t+'</small>'+Object.keys(l).map(k=>'<button type="button" id="bk-'+(n===1?'':'v')+k+'" data-bk="'+k+'" data-n="'+n+'" aria-pressed="'+(k===rgo)+'">'+rgi(k)+l[k]+'</button>').join('')+'</div>').join(''));
+/* la columna de builds para elegir */
+const ladoB=(n,G,x)=>'<div class="zq"><h3>Builds</h3><div class="seg st" role="group" aria-label="Ordenar">'+[['gana','Más ganan'],['usada','Más usadas']].map(([k,t])=>'<button type="button" id="bw-'+(n===1?'':'v')+k+'" data-bw="'+k+'" data-n="'+n+'" aria-pressed="'+(k===orB)+'">'+t+'</button>').join('')+'</div></div>'+grupB(G,x,n,n===1?8:4)+optBt(n);
+/* tier, victorias, puesto y uso, y cómo le va a cada quien con ese campeón */
+function tiraB(c,r,o,x,A,ma){const L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),pu=L.findIndex(k=>k.c===c)+1,vc=(o.w||x.w).toFixed(1),eq=IDS.map(p=>({p,x:rec(p,c)})).filter(o=>o.x&&o.x[0]+o.x[1]).sort((u,v)=>v.x[0]+v.x[1]-u.x[0]-u.x[1]);
+ return'<div class="zs">'+(A||t?D3('Tier',A?ma.t:t.t,'go'):'')+D3('Victorias',de(+vc)+'%',vc>=51?'up':vc<49?'dn':'')+(o.puesto?D3(A?'Puesto en ARAM':'Puesto en '+low(r),o.puesto+(o.tam?' de '+o.tam:'')):t?D3('Puesto en '+low(r),pu+' de '+L.length):'')+(o.uso?D3('Uso',de(o.uso)+'%')+(A?'':D3('Baneo',de(o.ban)+'%')):t?D3('Uso',de(t.p)+'%')+D3('Baneo',de(t.b)+'%'):'')+D3('Partidas',mil(o.n||x.n))+'</div>'
+ +(A?'':'<div class="ze"><b>Ustedes con '+esc(c)+'</b>'+(eq.map(o=>'<span>'+P[o.p]+' <b class="'+(o.x[0]>o.x[1]?'up':o.x[0]<o.x[1]?'dn':'')+'">'+recTxt(o.p,c)+'</b></span>').join('')||'<span>Nadie del equipo lo ha jugado esta temporada.</span>')+'</div>');}
+/* lo que se ve igual en Builds (n: 1) y en «Draft en vivo» (n: 2): botones para LoL, runas, hechizos, habilidades y compra */
+function cuerpoB(n,r,{o,e,x},z){const B=listo(),{hi,ab}=habB(n===1?bs.c:vbN);
+ let h=lolB(n,0,x.sp?.[0])+'<div class="z2"><section><div class="zq"><h3>Runas</h3>'+(x.ru?ganB([0,x.ru[5],x.ru[6]]):'')+'</div>'+runB(o,e,n)+(optT||e.rv?varB(o,e,n):'')+(x.ru?arbolB(x)+'<details class="dd" id="dr'+n+'"'+(B.arb?'':' open')+'><summary>Qué hace cada runa</summary><div>'+runasL(x)+'</div></details>':'<p class="note">Sin partidas suficientes.</p>')+'</section>'
+ +'<section><h3>Hechizos</h3>'+hecB(o,e,x,n)+'<div class="zq zo"><h3>Habilidades</h3>'+ganB(x.sk)+'</div>'+(o.sk.length>1&&(optT||e.sk)?'<div class="oc hb" role="group" aria-label="Orden de habilidades">'+o.sk.slice(0,3).map((y,i)=>[y,i]).filter(([y,i])=>!i||y.n>=15).map(([y,i])=>opB(n,'sk',i,(e.sk||0)===i,'<b>'+[...y.mx].join(' › ')+'</b>',y.n,y.w,y.mx.split('').join(', '))).join('')+'</div>':'')+ordenB(x,hi,ab)+'</section></div>';
+ /* la ruta de compra, con el oro que van sumando */
+ let g=0;const fin=finB(z),op=[x.i4,x.i5,x.i6],pz=pzB,pq=q=>q?'<p class="why">'+esc(q)+'.</p>':'';let nu=0;
+ const pasos=[x.st?pz('ini',x.st[0].map(i=>obj(i,tamI(x.st[0]))).join(''),'Al empezar',[...new Set(x.st[0])].map(onom).join(' y ')):'',...z.pronto.map(([i,q])=>pz(q?'ca':'',obj(i,52),onom(i),'Temprano, '+mil(oro(i))+' de oro',pq(q))),...fin.map(i=>{const bo=i===z.botas||i===z.bota?.[0];g+=oro(i);if(!bo)nu++;const q=bo?z.bota?.[1]:z.por[i],al=optT&&!bo&&nu>3?(z.otras[nu-4]||[]).filter(k=>!fin.includes(k)).slice(0,2):[],pr=k=>{const y=op[nu-4]?.find(y=>y?.[0][0]===k);return y&&y[1]>=20?' '+de(y[2]/y[1]*100,0)+'%':''};
+  return pz(q?'ca':'',obj(i,52),onom(i),mil(oro(i))+' de oro','<i class="gs">'+mil(g)+'</i>'+pq(q)+(al.length?'<div class="ob"><small>O bien</small>'+al.map(k=>'<span title="'+onom(k)+'">'+obj(k,28)+'<small>'+(pr(k)||onom(k))+'</small></span>').join('')+'</div>':''))})];
+ const fila=(t,l)=>optT&&l.length>1?'<div class="fi"><h4>'+t+'</h4><div class="oc" role="group" aria-label="'+t+'">'+l.join('')+'</div></div>':'',mx=l=>Math.max(...l.map(y=>y[1]),1),ics=(l,s=32)=>l.map(i=>obj(i,s)).join('');
+ h+='<section class="zc"><div class="zq"><h3>La compra, en orden</h3>'+(x.co?'<span class="wr"><b>'+(x.co[1]<20?'Pocas partidas':'Gana el '+de(x.co[2]/x.co[1]*100)+'%')+'</b> <small>al completar los tres primeros, '+mil(x.co[1])+' partidas</small></span>':'')+'</div><ol class="rt">'+pasos.join('')+'</ol>'
+ +fila('Al empezar',o.st.map((y,i)=>[y,i]).filter(([y],i)=>!i||y[1]>=mx(o.st)*.04&&y[1]>5).slice(0,4).map(([y,i])=>opB(n,'st',i,(e.st||0)===i,ics(y[0],30),y[1],y[2],y[0].map(k=>B.obj[k]?.[0]).join(', '))))
+ +fila('Botas',o.bo.map((y,i)=>[y,i]).filter(([y])=>B.obj[y[0][0]]&&y[1]>=mx(o.bo)*.02).slice(0,5).map(([y,i])=>opB(n,'bo',i,(e.bo||0)===i,ics(y[0]),y[1],y[2],B.obj[y[0][0]][0])))
+ +(x.g?fila('Tercer objeto',x.g.v.map((y,i)=>[y,i]).filter(([y],i)=>y.fin.length&&(!i||y.n>=5)).slice(0,6).map(([y,i])=>opB(n,'v',i,(e.v||0)===i,ics(y.fin),y.n,y.w,y.fin.map(k=>B.obj[k]?.[0]).join(', ')))):'')
+ +(!optT?'':'<p class="note">El número dorado es el oro que llevan gastado en objetos terminados. Quien completa tres objetos suele ir ganando: comparen una build con otra, no con el porcentaje del campeón.'+(r!==3&&fin.length>6?' El séptimo objeto entra al final, en lugar de las botas.':'')+'</p>')+'</section>'+(optT?sitB(o,fin):'');return h}
+/* a quién le gana y quién le cuesta; en Builds se tocan para agregarlos como rival */
+function contraB(c,r,o,n){const S=setsOf(r,c)||[];
+ const cuT=o.cu.reduce((a,y)=>a+y[1],0),cuL=o.cu.filter(y=>y[1]>=Math.max(30,cuT*.006)).map(y=>[ALL[NUM.indexOf(y[0])],y[2]/y[1]*100,y[1]]).filter(y=>y[0]).sort((a,b)=>a[1]-b[1]),cp=S.find(y=>y.si?.length||y.no?.length),no=cuL.length>5?cuL.slice(0,6):cp?.no||[],si=cuL.length>5?cuL.slice(-6).reverse():cp?.si||[];
+ const riv=l=>'<ul>'+l.map(([k,w,j])=>'<li>'+(n===1?'<button type="button" data-bv="'+esc(k)+'" aria-label="'+esc(k)+', '+Math.round(w)+'%. Agregar como rival">':'<div class="bq">')+pic(k,48)+'<b>'+esc(k)+'</b><b class="'+(w>=50?'up':'dn')+'">'+Math.round(w)+'%</b><small>'+mil(j)+' partidas</small>'+(n===1?'</button>':'</div>')+'</li>').join('')+'</ul>';
+ return no.length||si.length?'<section class="zx"><div class="zq"><h3>Contra quién le va mal y bien</h3><span class="wr"><small>Cuánto gana '+esc(c)+'.'+(n===1?' Toquen uno para ver la build contra ese rival.':'')+'</small></span></div><div class="bal"><div><h4 class="dn">Le cuestan</h4>'+riv(no)+'</div><span class="bc">'+pic(c,79)+'</span><div><h4 class="up">Les gana</h4>'+riv(si)+'</div></div></section>':''}
 function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  $('bmod').innerHTML=MODB.map(([k,n])=>btn('id="bz-'+k+'" data-bz="'+k+'"',k===(bs.m||colB),n)).join('');$('bl').hidden=$('bp').hidden=!!bs.m;
  if(!bs.m){$('bl').innerHTML=R.map((n,r)=>btn('id="bl-'+r+'" data-bl="'+r+'" aria-label="'+n+'" title="'+n+'"',r===bs.r,LI[r]+'<span>'+(r===4?'Sop':r===1?'Jg':n)+'</span>')).join('');$('bp').innerHTML='<option value="*">De todos</option>'+IDS.map(p=>'<option value="'+p+'"'+(p===bs.p?' selected':'')+'>De '+P[p]+'</option>').join('')}
@@ -788,45 +819,24 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  if(bs.ver){bs.ver=0;const L=$('blist'),q=L.querySelector('[aria-pressed=true]');if(q)L.scrollTop=q.offsetTop-L.clientHeight/2+q.offsetHeight/2}
  if(bs.m==='caos')return drawC(Mo);
  $('bmeta').textContent='Runas, hechizos y objetos: OP.GG, leídos al momento'+(B.p?', parche '+B.p:'')+'. Tier: OP.GG.';
- const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),{esp,o,G,x,e,otro,mal,poco}=pedB(bs,c,r,vs,redB),L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),hb=B.hab[c]||[],H=B.pas?.[c],pu=L.findIndex(k=>k.c===c)+1,lan=A?[]:lanesB(c);
- const wr=y=>y&&y[1]?'<span class="wr"><b>'+(y[1]<20?'Pocas partidas':'Gana el '+de(y[2]/y[1]*100)+'%')+'</b> <small>'+mil(y[1])+' partidas</small></span>':'',hi=k=>hb['QWER'.indexOf(k)],
-  ab=(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''},
-  eq=IDS.map(p=>({p,x:rec(p,c)})).filter(o=>o.x&&o.x[0]+o.x[1]).sort((u,v)=>v.x[0]+v.x[1]-u.x[0]-u.x[1]);
+ const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),{esp,o,G,x,e,otro,mal,poco}=pedB(bs,c,r,vs,redB),L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),{H,ab}=habB(c),lan=A?[]:lanesB(c);
  /* cabecera */
  let h=cabB(c,H,A?ma.t:t?.t,A?'Builds de ARAM, todos los rangos'+(B.p?'. Parche '+esc(B.p):''):'Builds de '+low(r)+' en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(vs?', contra '+esc(vs):'')+(B.p?'. Parche '+esc(B.p):'')+(t?.d?'. <b class="'+(t.d>0?'up':'dn')+'">'+(t.d>0?'Subió ':'Bajó ')+cu(Math.abs(t.d),'puesto','puestos')+'</b> este parche':''),ab);
  /* filtros */
- const menu=(id,cab,cont)=>'<details class="mn" id="'+id+'"><summary id="'+id+'s">'+cab+'</summary><div role="group">'+cont+'</div></details>';
  if(!A)h+='<div class="zf">'+(lan.length>1?'<div class="seg" role="group" aria-label="Línea de '+esc(c)+'">'+lan.map(k=>'<button type="button" id="bo-'+k+'" data-bl="'+k+'" data-kc="1" aria-pressed="'+(k===r)+'" aria-label="'+R[k]+'" title="'+R[k]+'">'+LI[k]+'</button>').join('')+'</div>':'')
- +menu('brk',rgi(rgo)+RN[rgo],RANGOS.map(([n,l])=>'<div><small>'+n+'</small>'+Object.keys(l).map(k=>'<button type="button" id="bk-'+k+'" data-bk="'+k+'" aria-pressed="'+(k===rgo)+'">'+rgi(k)+l[k]+'</button>').join('')+'</div>').join(''))
- +(!optT&&regB==='global'?'':menu('brg',REG[regB],Object.entries(REG).map(([k,n])=>'<button type="button" id="bg-'+k+'" data-bg="'+k+'" aria-pressed="'+(k===regB)+'">'+n+'</button>').join('')))
+ +rangoB(1)
+ +(!optT&&regB==='global'?'':menuB('brg',REG[regB],Object.entries(REG).map(([k,n])=>'<button type="button" id="bg-'+k+'" data-bg="'+k+'" aria-pressed="'+(k===regB)+'">'+n+'</button>').join('')))
  +'<div class="zv">'+en.map((k,i)=>'<button type="button" id="qr-'+i+'" data-qr="'+esc(k)+'" aria-label="Quitar a '+esc(k)+'">'+pic(k,30)+'<span aria-hidden="true">×</span></button>').join('')+(en.length<5?'<input id="bvq" list="champs" autocomplete="off" placeholder="'+(en.length?'Agregar otro rival':'¿Contra quién juegan?')+'" aria-label="Agregar un campeón rival">':'')+'</div></div>';
  if(!o){$('bdet').innerHTML=h+'<div class="zw" role="status">'+(mal?'OP.GG no respondió. Prueben otra vez en un rato.':'Buscando las mejores opciones de '+esc(c)+'…')+'</div>';lolQ[1]=null;return}
- const vc=(o.w||x.w).toFixed(1),M=modosB(x,otro),md=M.find(m=>(m.k||'0')===bs.s)||(en.length&&M.find(m=>m.k==='riv'))||M[0],z=md.z;
- h+='<div class="'+(esp?'esp':'')+'" aria-busy="'+esp+'"><div class="zs">'+(A||t?D3('Tier',A?ma.t:t.t,'go'):'')+D3('Victorias',de(+vc)+'%',vc>=51?'up':vc<49?'dn':'')+(o.puesto?D3(A?'Puesto en ARAM':'Puesto en '+low(r),o.puesto+(o.tam?' de '+o.tam:'')):t?D3('Puesto en '+low(r),pu+' de '+L.length):'')+(o.uso?D3('Uso',de(o.uso)+'%')+(A?'':D3('Baneo',de(o.ban)+'%')):t?D3('Uso',de(t.p)+'%')+D3('Baneo',de(t.b)+'%'):'')+D3('Partidas',mil(o.n||x.n))+'</div>'
- +(A?'':'<div class="ze"><b>Ustedes con '+esc(c)+'</b>'+(eq.map(o=>'<span>'+P[o.p]+' <b class="'+(o.x[0]>o.x[1]?'up':o.x[0]<o.x[1]?'dn':'')+'">'+recTxt(o.p,c)+'</b></span>').join('')||'<span>Nadie del equipo lo ha jugado esta temporada.</span>')+'</div>');
+ const M=modosB(x,otro),md=M.find(m=>(m.k||'0')===bs.s)||(en.length&&M.find(m=>m.k==='riv'))||M[0],z=md.z;
+ h+='<div class="'+(esp?'esp':'')+'" aria-busy="'+esp+'">'+tiraB(c,r,o,x,A,ma);
  const av=avisoB(o)||(poco?'OP.GG tiene pocas partidas de ARAM con tres objetos completos: las builds van por uso. Las runas y las botas sí tienen muchas más partidas.':'');if(av)h+='<p class="za">'+av+'</p>';
  /* a la izquierda, las builds y los ajustes; a la derecha, lo elegido */
- h+='<div class="zg"><aside><div class="zq"><h3>Builds</h3><div class="seg st" role="group" aria-label="Ordenar">'+[['gana','Más ganan'],['usada','Más usadas']].map(([k,n])=>'<button type="button" id="bw-'+k+'" data-bw="'+k+'" aria-pressed="'+(k===orB)+'">'+n+'</button>').join('')+'</div></div>'+grupB(G,x,1)+optBt(1)
+ h+='<div class="zg"><aside>'+ladoB(1,G,x)
  +(M.length>1&&(optT||en.length||md!==M[0])?'<h3 class="zj">Ajustar a la partida</h3><div class="aj">'+M.map(m=>'<button type="button" id="bs-'+(m.k||'0')+'" data-bs="'+(m.k||'0')+'" aria-pressed="'+(m===md)+'">'+m.n+'<span>'+m.d.slice(0,3).map(i=>obj(i,24)).join('')+'</span></button>').join('')+'</div>':'')+'</aside><div class="zb">';
  const mot=[...z.pronto.filter(y=>y[1]),...Object.entries(z.por).map(([i,q])=>[+i,q]),...(z.bota?[z.bota]:[])],du=en.map(k=>[k,dueloB(c,r,k,o)]);
  if(en.length)h+='<section class="zr"><h3>Contra '+en.map(esc).join(', ').replace(/, ([^,]*)$/,' y $1')+'</h3>'+(du.some(q=>q[1])?'<p>'+du.filter(q=>q[1]).map(([k,m])=>esc(c)+' le gana a '+esc(k)+' el <b class="'+(m.w>=51?'up':m.w<49?'dn':'')+'">'+m.w+'%</b> de las veces ('+mil(m.n)+' partidas)').join('. ')+'.</p>':'')+(vs&&!o.copia?'<p>Las opciones de abajo son de partidas de '+esc(c)+' contra '+esc(vs)+'.</p>':'')+(md.k==='riv'?(mot.length?'':'<p>Aquí sirve la compra normal.</p>'):M.some(m=>m.k==='riv')?'<p>Toquen «Contra su rival» para ver qué objetos cambian.</p>':'')+'</section>';
- favQ[1]={c,r,x};h+=lolB(1,0,x.sp?.[0]);
- h+='<div class="z2"><section><div class="zq"><h3>Runas</h3>'+(x.ru?wr([0,x.ru[5],x.ru[6]]):'')+'</div>'+runB(o,e,1)+(optT||e.rv?varB(o,e):'')+(x.ru?arbolB(x)+'<details class="dd"'+(B.arb?'':' open')+'><summary>Qué hace cada runa</summary><div>'+runasL(x)+'</div></details>':'<p class="note">Sin partidas suficientes.</p>')+'</section>'
- +'<section><h3>Hechizos</h3>'+hecB(o,e,x,1)+'<div class="zq zo"><h3>Habilidades</h3>'+wr(x.sk)+'</div>'+(o.sk.length>1&&(optT||e.sk)?'<div class="oc hb" role="group" aria-label="Orden de habilidades">'+o.sk.slice(0,3).map((y,i)=>[y,i]).filter(([y,i])=>!i||y.n>=15).map(([y,i])=>opB(1,'sk',i,(e.sk||0)===i,'<b>'+[...y.mx].join(' › ')+'</b>',y.n,y.w,y.mx.split('').join(', '))).join('')+'</div>':'')+ordenB(x,hi,ab)+'</section></div>';
- /* la ruta de compra, con el oro que van sumando */
- let g=0;const fin=finB(z),op=[x.i4,x.i5,x.i6],pz=pzB,pq=q=>q?'<p class="why">'+esc(q)+'.</p>':'';let nu=0;
- const pasos=[x.st?pz('ini',x.st[0].map(i=>obj(i,tamI(x.st[0]))).join(''),'Al empezar',[...new Set(x.st[0])].map(onom).join(' y ')):'',...z.pronto.map(([i,q])=>pz(q?'ca':'',obj(i,52),onom(i),'Temprano, '+mil(oro(i))+' de oro',pq(q))),...fin.map(i=>{const bo=i===z.botas||i===z.bota?.[0];g+=oro(i);if(!bo)nu++;const q=bo?z.bota?.[1]:z.por[i],al=optT&&!bo&&nu>3?(z.otras[nu-4]||[]).filter(k=>!fin.includes(k)).slice(0,2):[],pr=k=>{const y=op[nu-4]?.find(y=>y?.[0][0]===k);return y&&y[1]>=20?' '+de(y[2]/y[1]*100,0)+'%':''};
-  return pz(q?'ca':'',obj(i,52),onom(i),mil(oro(i))+' de oro','<i class="gs">'+mil(g)+'</i>'+pq(q)+(al.length?'<div class="ob"><small>O bien</small>'+al.map(k=>'<span title="'+onom(k)+'">'+obj(k,28)+'<small>'+(pr(k)||onom(k))+'</small></span>').join('')+'</div>':''))})];
- const fila=(n,l)=>optT&&l.length>1?'<div class="fi"><h4>'+n+'</h4><div class="oc" role="group" aria-label="'+n+'">'+l.join('')+'</div></div>':'',mx=l=>Math.max(...l.map(y=>y[1]),1),ics=(l,s=32)=>l.map(i=>obj(i,s)).join('');
- h+='<section class="zc"><div class="zq"><h3>La compra, en orden</h3>'+(x.co?'<span class="wr"><b>'+(x.co[1]<20?'Pocas partidas':'Gana el '+de(x.co[2]/x.co[1]*100)+'%')+'</b> <small>al completar los tres primeros, '+mil(x.co[1])+' partidas</small></span>':'')+'</div><ol class="rt">'+pasos.join('')+'</ol>'
- +fila('Al empezar',o.st.map((y,i)=>[y,i]).filter(([y],i)=>!i||y[1]>=mx(o.st)*.04&&y[1]>5).slice(0,4).map(([y,i])=>opB(1,'st',i,(e.st||0)===i,ics(y[0],30),y[1],y[2],y[0].map(k=>B.obj[k]?.[0]).join(', '))))
- +fila('Botas',o.bo.map((y,i)=>[y,i]).filter(([y])=>B.obj[y[0][0]]&&y[1]>=mx(o.bo)*.02).slice(0,5).map(([y,i])=>opB(1,'bo',i,(e.bo||0)===i,ics(y[0]),y[1],y[2],B.obj[y[0][0]][0])))
- +(x.g?fila('Tercer objeto',x.g.v.map((y,i)=>[y,i]).filter(([y],i)=>y.fin.length&&(!i||y.n>=5)).slice(0,6).map(([y,i])=>opB(1,'v',i,(e.v||0)===i,ics(y.fin),y.n,y.w,y.fin.map(k=>B.obj[k]?.[0]).join(', ')))):'')
- +(!optT?'':'<p class="note">El número dorado es el oro que llevan gastado en objetos terminados. Quien completa tres objetos suele ir ganando: comparen una build con otra, no con el porcentaje del campeón.'+(r!==3&&fin.length>6?' El séptimo objeto entra al final, en lugar de las botas.':'')+'</p>')+'</section>'+(optT?sitB(o,fin):'')+'</div></div>';
- /* a quién le gana y quién le cuesta */
- const cuT=o.cu.reduce((a,y)=>a+y[1],0),cuL=o.cu.filter(y=>y[1]>=Math.max(30,cuT*.006)).map(y=>[ALL[NUM.indexOf(y[0])],y[2]/y[1]*100,y[1]]).filter(y=>y[0]).sort((a,b)=>a[1]-b[1]),cp=S.find(y=>y.si?.length||y.no?.length),no=cuL.length>5?cuL.slice(0,6):cp?.no||[],si=cuL.length>5?cuL.slice(-6).reverse():cp?.si||[];
- const riv=(l,cl)=>'<ul>'+l.map(([k,w,n])=>'<li><button type="button" data-bv="'+esc(k)+'" aria-label="'+esc(k)+', '+Math.round(w)+'%. Agregar como rival">'+pic(k,48)+'<b>'+esc(k)+'</b><b class="'+(w>=50?'up':'dn')+'">'+Math.round(w)+'%</b><small>'+mil(n)+' partidas</small></button></li>').join('')+'</ul>';
- h+=(no.length||si.length?'<section class="zx"><div class="zq"><h3>Contra quién le va mal y bien</h3><span class="wr"><small>Cuánto gana '+esc(c)+'. Toquen uno para ver la build contra ese rival.</small></span></div><div class="bal"><div><h4 class="dn">Le cuestan</h4>'+riv(no)+'</div><span class="bc">'+pic(c,79)+'</span><div><h4 class="up">Les gana</h4>'+riv(si)+'</div></div></section>':'')+'</div>';
+ favQ[1]={c,r,x};h+=cuerpoB(1,r,{o,e,x},z)+'</div></div>'+contraB(c,r,o,1)+'</div>';
  lolQ[1]=esp?null:()=>paraLol(c,r,x,M,md);$('bdet').innerHTML=h}
 /* ARAM: Caos: aumentos, hechizos, habilidades y objetos. OP.GG no publica porcentajes de este modo, solo el orden */
 function drawC(M){const B=listo(),c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]||[],H=B.pas?.[c],hi=k=>hb['QWER'.indexOf(k)],ab=(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''},id='caos/'+c;
@@ -841,7 +851,7 @@ function drawC(M){const B=listo(),c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]
  $('bmeta').textContent='Aumentos, hechizos y objetos de ARAM: Caos: OP.GG, leídos el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(M.at)+'. OP.GG no publica porcentajes de victorias de este modo. Fotos: OP.GG y Data Dragon de Riot Games.';
  lolQ[1]=()=>({campeon:NUM[ALL.indexOf(c)],nombre:c+' Caos',runas:null,hechizos:sp||null,bloques:[['Para empezar',ini],['Build completa, en orden',ruta],['Otros objetos',[...new Set([...co.flat(),...bo])].filter(i=>!ruta.includes(i)).slice(0,10)]].filter(b=>b[1].length).map(([t,i])=>({t,i}))});$('bdet').innerHTML=h}
 /* al llegar los datos se vuelve a dibujar sin perder lo que estaban tocando o escribiendo */
-function redB(){if($('v-builds').hidden)return;const a=document.activeElement,i=$('bdet').contains(a)?a.id:'',v=a?.value,ab=document.querySelector('#bdet details.mn[open]')?.id;drawB();if(ab&&$(ab))$(ab).open=true;const q=i&&$(i);if(q){if(i==='bvq')q.value=v;q.focus({preventScroll:true})}}
+function redB(){if($('v-builds').hidden)return;const a=document.activeElement,i=$('bdet').contains(a)?a.id:'',v=a?.value,ab=document.querySelector(':is(#bdet,#vbox) details.mn[open]')?.id;drawB();if(ab&&$(ab))$(ab).open=true;const q=i&&$(i);if(q){if(i==='bvq')q.value=v;q.focus({preventScroll:true})}}
 /* si con esos filtros hay pocas partidas, qué parte viene de un grupo más grande */
 const PAR={ru:'las runas',sp:'los hechizos',co:'los objetos',bo:'las botas',sk:'las habilidades'};
 function avisoB(o){if(o.copia)return'OP.GG no respondió, así que esto es de la copia guardada el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(listo().at)+'. Recarguen en un rato para ver todas las opciones.';
@@ -857,14 +867,14 @@ const perk=(i,s)=>{const o=listo().run[i];return o?im(dd('img',o[1]),s,o[0]):''}
 /* las páginas de runas: la runa clave con su segundo árbol */
 const runB=(o,e,n)=>o.ru.length>1?'<div class="oc ru" role="group" aria-label="Páginas de runas">'+corta(o.ru.map((y,i)=>[y,i]),q=>q[1]===(e.ru||0)).map(([y,i])=>opB(n,'ru',i,(e.ru||0)===i,perk(y.v[0][1][0],38)+perk(y.b,20),y.n,y.w,(listo().run[y.v[0][1][0]]?.[0]||'')+' con '+(listo().run[y.b]?.[0]||''))).join('')+'</div>':'';
 /* la misma página con los cambios que más se usan */
-function varB(o,e){const p=o.ru[e.ru||0],a=p?.v[0],on=e.rv??p?.m??0;if(!a||p.v.length<2)return'';const l=p.v.map((y,i)=>{const ds=[...y[1],...y[3]].filter(k=>![...a[1],...a[3]].includes(k)),fr=y[4].filter((k,q)=>k!==a[4][q]);return i&&(y[5]>=20||on===i)&&(ds.length||fr.length)?opB(1,'rv',i,on===i,ds.map(k=>perk(k,26)).join('')+(ds.length?'':fr.map(k=>shard(k,20)).join('')),y[5],y[6],'Cambia a '+[...ds.map(k=>listo().run[k]?.[0]),...(ds.length?[]:fr.map(k=>SH[k]))].join(' y ')):''}).filter(Boolean);
- return l.length?'<div class="fi"><h4>Con un cambio</h4><div class="oc" role="group" aria-label="Cambios en las runas">'+opB(1,'rv',0,!on,'La más usada',a[5],a[6],'La más usada')+l.join('')+'</div></div>':''}
+function varB(o,e,n){const p=o.ru[e.ru||0],a=p?.v[0],on=e.rv??p?.m??0;if(!a||p.v.length<2)return'';const l=p.v.map((y,i)=>{const ds=[...y[1],...y[3]].filter(k=>![...a[1],...a[3]].includes(k)),fr=y[4].filter((k,q)=>k!==a[4][q]);return i&&(y[5]>=20||on===i)&&(ds.length||fr.length)?opB(n,'rv',i,on===i,ds.map(k=>perk(k,26)).join('')+(ds.length?'':fr.map(k=>shard(k,20)).join('')),y[5],y[6],'Cambia a '+[...ds.map(k=>listo().run[k]?.[0]),...(ds.length?[]:fr.map(k=>SH[k]))].join(' y ')):''}).filter(Boolean);
+ return l.length?'<div class="fi"><h4>Con un cambio</h4><div class="oc" role="group" aria-label="Cambios en las runas">'+opB(n,'rv',0,!on,'La más usada',a[5],a[6],'La más usada')+l.join('')+'</div></div>':''}
 const hz1=(i,s)=>{const h=listo().hz[i];return h?im(dd('spell',h[1]),s,h[0]):''},hzn=i=>listo().hz[i]?.[0]||'';
 /* hechizos: las parejas que más ganan, y elegir otros dos a mano */
 const parH=l=>{const[a,b]=[...l].sort((a,b)=>(b===4)-(a===4)).map(hzn);return a+(/^i/i.test(b||'')?' e ':' y ')+b};
 const HZ=[4,14,12,6,21,3,7,1,11];
 function hecB(o,e,x,n){const mio=e.hz,l=corta(o.sp.map((y,i)=>[y,i]).filter(([y,i])=>!i||y[1]>=5),q=>!mio&&q[1]===(e.sp||0)),ya=mio||x.sp?.[0]||[];
- return'<div class="oc hz" role="group" aria-label="Parejas de hechizos">'+l.map(([y,i])=>opB(n,'sp',i,!mio&&(e.sp||0)===i,y[0].map(k=>hz1(k,36)).join('')+(n===1?'<em>'+esc(parH(y[0]))+'</em>':''),y[1],y[2],parH(y[0]))).join('')+'</div>'+(!optT&&!mio?'':'<details class="dd hx" id="hx'+n+'"'+(mio?' open':'')+'><summary>Elegir otros dos</summary><div><div class="hs" role="group" aria-label="Todos los hechizos">'+HZ.map(k=>'<button type="button" id="oe-'+n+'hz'+k+'" data-oe="hz:'+k+'" data-n="'+n+'" aria-pressed="'+ya.includes(k)+'" aria-label="'+esc(hzn(k))+'" title="'+esc(hzn(k))+'">'+hz1(k,34)+'</button>').join('')+'</div>'+(mio?.length===1?'<p class="note">Falta uno: toquen otro hechizo.</p>':'')+'</div></details>')}
+ return'<div class="oc hz" role="group" aria-label="Parejas de hechizos">'+l.map(([y,i])=>opB(n,'sp',i,!mio&&(e.sp||0)===i,y[0].map(k=>hz1(k,36)).join('')+'<em>'+esc(parH(y[0]))+'</em>',y[1],y[2],parH(y[0]))).join('')+'</div>'+(!optT&&!mio?'':'<details class="dd hx" id="hx'+n+'"'+(mio?' open':'')+'><summary>Elegir otros dos</summary><div><div class="hs" role="group" aria-label="Todos los hechizos">'+HZ.map(k=>'<button type="button" id="oe-'+n+'hz'+k+'" data-oe="hz:'+k+'" data-n="'+n+'" aria-pressed="'+ya.includes(k)+'" aria-label="'+esc(hzn(k))+'" title="'+esc(hzn(k))+'">'+hz1(k,34)+'</button>').join('')+'</div>'+(mio?.length===1?'<p class="note">Falta uno: toquen otro hechizo.</p>':'')+'</div></details>')}
 /* objetos para casos concretos, de los que más ganan con este campeón */
 function sitB(o,fin){const B=listo(),T=(i,t)=>B.obj[i][2].includes(t),ok=o.la.filter(y=>B.obj[y[0]]&&oro(y[0])>=2000&&!T(y[0],'b')&&y[1]>=20&&!fin.includes(y[0])),vis=new Set(),g=(n,f)=>{const l=ok.filter(y=>!vis.has(y[0])&&f(y[0])).slice(0,3);l.forEach(y=>vis.add(y[0]));return l.length?'<div><h4>'+n+'</h4><ul>'+l.map(y=>'<li>'+obj(y[0],36)+'<span><b>'+onom(y[0])+'</b><small>Gana el '+de(y[2]/y[1]*100,0)+'%, '+mil(y[1])+' partidas</small></span></li>').join('')+'</ul></div>':''};
  const h=g('Si se curan mucho',i=>T(i,'g'))+g('Contra tanques',i=>T(i,'p'))+g('Si pegan físico',i=>T(i,'a'))+g('Si pegan mágico',i=>T(i,'m'))+g('Para pegar más',i=>/[fhcl]/.test(B.obj[i][2]));return h?'<section><h3>Otros objetos, según la partida</h3><div class="so">'+h+'</div></section>':''}
@@ -874,17 +884,25 @@ function eligeB(v,n){const t=n===2?bs.vb:bs,e=t.e,i=v.indexOf(':'),k=v.slice(0,i
  else{if(k==='g'){e.g=w;e.v=0;if(n===1)bs.s='0'}else e[k]=+w;if(k==='ru')delete e.rv;if(k==='sp')delete e.hz}}
 /* la build del rol activo, dentro de «Draft en vivo» */
 /* build del elegido en la línea activa; si está vacía, la del último elegido (o la de quien usa el cliente) */
-let vbr=0,vbF=null,vbC='';
+let vbr=0,vbF=null,vbC='',vbN='';
 /* qué cambió en la build con el último campeón rival */
 function camB(c,r,x,z){const B=listo(),k=[c,r,rgo,colB,s.lol].join(),en=s.en.join(),f={k,en,l:[...s.en],a:x.ru?.[0],b:x.ru?.[2],R:x.ru?[...x.ru[1],...x.ru[3],...(x.ru[4][2]===5013?[5013]:[])]:[],h:x.sp?.[0]||[],bo:z.bota?.[0]||z.botas,it:z.ruta},v=vbF;vbF=f;if(!v||v.k!==k)return vbC='';if(v.en===en)return vbC;
  const n=nuevosR(v.l,f.l);if(!n.length)return vbC='';const rn=i=>esc(B.run[i]?.[0]||SH[i]||''),por=(a,b,g)=>{const q=b.filter(i=>!a.includes(i)),w=a.filter(i=>!b.includes(i));return q.length?yy(q.map(g))+(w.length?' por '+yy(w.map(g)):''):''},l=[];
  if(v.R[0]!==f.R[0]||v.a!==f.a||v.b!==f.b)l.push('runas: '+rn(f.R[0])+' con '+rn(f.b));else l.push(por(v.R,f.R,rn));l.push(por(v.h,f.h,i=>esc(hzn(i))),v.bo&&f.bo&&v.bo!==f.bo?por([v.bo],[f.bo],onom):'',por(v.it,f.it,onom));
  const q=l.filter(Boolean);return vbC='<b>Con '+esc(yy(n))+'</b> '+(q.length?'cambió: '+q.join('; '):'la build sigue igual')+'.'+(q.length&&n.includes(s.en[r])?' Cuentan las partidas de '+esc(c)+' contra '+esc(s.en[r])+'.':'')}
+/* al volver a dibujar se quedan abiertos los menús y detalles que ya lo estaban */
 const redV=()=>{if(!enVivo)return;const i=$('vbox').contains(document.activeElement)?document.activeElement.id:'';drawVB();if(i)$(i)?.focus({preventScroll:true})};
-function drawVB(){const B=listo(),r=s.pick[act]?act:s.pick[vbr]?vbr:s.pick.findIndex(Boolean),c=s.pick[r],S=c&&B&&algunaB(r,c);$('vbox').hidden=!S;if(!S)return;const{esp,o,G,x,e,otro}=pedB(bs.vb,c,r,s.en[r]||'',redV,s.en),hayR=s.en.filter(Boolean).length,sel=(id,n,l)=>'<label>'+n+'<select id="'+id+'">'+l+'</select></label>',opt=(k,n,v)=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+n+'</option>',cab='<div class="vc"><h3>Build de '+esc(c)+' para '+P[s.pl[r]]+'</h3>'+sel('vrk','Rango',RANGOS.map(([n,l])=>'<optgroup label="'+n+'">'+Object.keys(l).map(k=>opt(k,l[k],rgo)).join('')+'</optgroup>').join(''))+sel('vco','Cola',opt('ranked','SoloQ',colB)+opt('flex','Flex',colB))+'</div>';
+function drawVB(){const ab=[...$('vbox').querySelectorAll('details[open][id]')].map(d=>d.id);pintaVB();for(const i of ab)if($(i))$(i).open=true}
+function pintaVB(){const B=listo(),r=s.pick[act]?act:s.pick[vbr]?vbr:s.pick.findIndex(Boolean),c=s.pick[r],S=c&&B&&algunaB(r,c);$('vbox').hidden=!S;if(!S)return;vbN=c;
+ const riv=s.en[r]||'',{esp,o,G,x,e,otro}=pedB(bs.vb,c,r,riv,redV,s.en),en=s.en.filter(Boolean),{H,ab}=habB(c),t=(vistaT(r)||TL(r)).find(k=>k.c===c),
+  cab=cabB(c,H,t?.t,'Build de '+low(r)+' para <b>'+P[s.pl[r]]+'</b> en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(B.p?'. Parche '+esc(B.p):''),ab)+'<div class="zf">'+rangoB(2)+'<div class="seg st" role="group" aria-label="Cola">'+[['ranked','SoloQ'],['flex','Flex']].map(([k,n])=>'<button type="button" id="vco-'+k+'" data-vco="'+k+'" aria-pressed="'+(k===colB)+'">'+n+'</button>').join('')+'</div><a class="btn" href="#builds/'+LK[r]+'/'+norm(c)+'">Abrir en Builds</a></div>';
  if(!o){$('vbox').innerHTML=cab+'<p role="status">Buscando las mejores opciones…</p>';lolQ[2]=null;return}
- const z=armar(x,otro,perfil(s.en,TG)),k=B.run[x.ru?.[1][0]],m=[...(x.ru?.[7]||[]).map(([i,t])=>[esc(B.run[i]?.[0]||SH[i]||''),t]),...(x.sp?.[3]?[[esc(hzn(x.sp[3][0])),x.sp[3][1]]]:[]),...(x.st?.[3]?[[onom(x.st[3][0]),x.st[3][1]]]:[]),...(x.bo?.[3]?[[onom(x.bo[3][0]),x.bo[3][1]]]:[]),...[...z.pronto.filter(y=>y[1]),...Object.entries(z.por).map(([i,t])=>[+i,t]),...(z.bota?[z.bota]:[])].map(([i,t])=>[onom(i),t])],cam=esp?vbC:camB(c,r,x,z);
- $('vbox').innerHTML=cab+(cam&&hayR?'<p class="vcam" role="status">'+cam+'</p>':'')+'<p class="vq">'+(orB==='usada'?'Primero, lo más usado':'Primero, lo que más gana')+(s.en[r]&&!o.copia?' contra '+esc(s.en[r]):'')+(regB==='global'?'':', en '+REG[regB])+(hayR?'. Ajustado a '+(hayR>1?'los '+hayR+' rivales que ya se ven':'el rival que ya se ve'):'')+'.</p><div class="vo'+(esp?' esp':'')+'"><div><h4>Runas</h4>'+runB(o,e,2)+'</div><div><h4>Hechizos</h4>'+hecB(o,e,x,2)+'</div><div><h4>Objetos</h4>'+grupB(G,x,2,4)+'</div></div>'+optBt(2)+'<div class="vbl">'+(k?'<div><small>Runas elegidas</small><div>'+im(dd('img',k[1]),40,k[0])+x.ru[1].slice(1).concat(x.ru[3]).map(i=>perk(i,26)).join('')+'</div></div>':'')+'<div><small>Hechizos</small><div>'+(x.sp?.[0]||[]).map(i=>hz1(i,36)).join('')+'</div></div><div><small>Subir primero</small><div><b>'+[...x.mx].slice(0,3).join(', ')+'</b></div></div><div><small>Botas</small><div>'+(z.botas?obj(z.bota?.[0]||z.botas,40):'')+'</div></div><div><small>Compra, en orden</small><div>'+z.ruta.map(i=>obj(i,40)).join('')+'</div></div></div>'+(s.pick.filter(Boolean).length>1?'<p class="note">Toquen otra línea, arriba, para ver la build de su campeón.</p>':'')+(m.length?'<h4 class="vpq">Por qué, contra este rival</h4><ul class="list">'+Object.entries(m.reduce((a,[i,t])=>((a[t]??=[]).push(i),a),{})).map(([t,l])=>'<li class="go"><b>'+yy(l)+':</b> '+esc(t[0].toLowerCase()+t.slice(1))+'.</li>').join('')+'</ul>':'')+(favQ[2]={c,r,x},lolB(2,0,x.sp?.[0]))+'<a class="btn" href="#builds/'+LK[r]+'/'+norm(c)+'">Ver la build completa</a>';
+ /* lo que cambia por el rival y no sale ya en la compra: runas, hechizos, inicio y botas */
+ const z=armar(x,otro,perfil(s.en,TG)),m=[...(x.ru?.[7]||[]).map(([i,t])=>[esc(B.run[i]?.[0]||SH[i]||''),t]),...(x.sp?.[3]?[[esc(hzn(x.sp[3][0])),x.sp[3][1]]]:[]),...(x.st?.[3]?[[onom(x.st[3][0]),x.st[3][1]]]:[]),...(x.bo?.[3]?[[onom(x.bo[3][0]),x.bo[3][1]]]:[])],cam=esp?vbC:camB(c,r,x,z),du=riv&&dueloB(c,r,riv,o),av=avisoB(o);
+ favQ[2]={c,r,x};
+ $('vbox').innerHTML=cab+'<div class="'+(esp?'esp':'')+'" aria-busy="'+esp+'">'+tiraB(c,r,o,x)+(av?'<p class="za">'+av+'</p>':'')+'<div class="zg"><aside>'+ladoB(2,G,x)+'</aside><div class="zb">'
+  +(en.length?'<section class="zr"><h3>Contra '+yy(en.map(esc))+'</h3>'+(cam?'<p class="vcam" role="status">'+cam+'</p>':'')+(du?'<p>'+esc(c)+' le gana a '+esc(riv)+' el <b class="'+(du.w>=51?'up':du.w<49?'dn':'')+'">'+du.w+'%</b> de las veces ('+mil(du.n)+' partidas).</p>':'')+(m.length?'<ul class="list">'+Object.entries(m.reduce((a,[i,t])=>((a[t]??=[]).push(i),a),{})).map(([t,l])=>'<li class="go"><b>'+yy(l)+':</b> '+esc(t[0].toLowerCase()+t.slice(1))+'.</li>').join('')+'</ul>':'')+'<p class="note">La build ya está ajustada a '+(en.length>1?'los '+en.length+' rivales que se ven':'el rival que se ve')+'.</p></section>':'')
+  +cuerpoB(2,r,{o,e,x},z)+'</div></div>'+contraB(c,r,o,2)+(s.pick.filter(Boolean).length>1?'<p class="note">Toquen otra línea, arriba, para ver la build de su campeón.</p>':'')+'</div>';
  lolQ[2]=esp?null:()=>paraLol(c,r,x,[{k:'',z,d:[]}],{k:'',z},otro)}
 /* poner la build en el cliente de LoL (solo desde la app de PC) */
 let lolQ={},favQ={},lolOc=false;
@@ -1122,7 +1140,9 @@ document.addEventListener('click',async e=>{
  if(d.sbs){sbC(d.sbs,['claro','z'].includes(d.sbs)?+d.v:d.v);return}
  if(d.hk){const l=d.l?d.l.split(',').map(Number):null;ponHK(d.hk,d.v,l);au.cla='';if(!d.n){$('ajm').textContent='Guardado.';if(enVivo)redV();drawAj()}else{const n=+d.n;if(n===2)drawVB();else drawB();const h=ordenH(l),m=$('lolm'+n);if(m)m.innerHTML='<p>'+(AV<APPU?'Guardado, pero hace falta la versión nueva de la app para que LoL lo respete.':'Guardado: '+h.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+(HN[d.hk]?', siempre.':', cada vez que lleves esta pareja.'))+'</p>';if(n===2&&ultJ?.estado==='seleccion'&&!dem&&AV>=APPU)ponerLol(2,'hechizos')}$(id)?.focus({preventScroll:true});return}
  if(d.oe){const n=+d.n;eligeB(d.oe,n);if(n===2)drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
- if(d.bw){orB=d.bw;keep('flex-orden',orB);bs.e={};bs.vb.e={};drawB();$(id)?.focus({preventScroll:true});return}
+ if(d.vco){colB=d.vco;keep('flex-cola',colB);drawVB();$(id)?.focus({preventScroll:true});return}
+ if(d.bk&&d.n==='2'){rgo=d.bk;keep('flex-rango',rgo);$('vrk').open=false;drawVB();$('vrks')?.focus({preventScroll:true});return}
+ if(d.bw){orB=d.bw;keep('flex-orden',orB);bs.e={};bs.vb.e={};if(d.n==='2')drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
  if(d.bre){otraVez(d.bre.length>1?d.bre:bs.m);redT();return}
  if(d.pla){editaPlantel();return}
  if(d.tav){ta=d.tav;tq=$('tq').value='';drawT();$(id)?.focus({preventScroll:true});return}
@@ -1216,7 +1236,7 @@ document.addEventListener('click',async e=>{
 $('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD')sbA=e.target.open},true);
 $('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'){AUT.par=v;autG();$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',frente:'auF',fin:'auR'}[k],v)}});
 $('tq').addEventListener('input',e=>{tq=e.target.value;drawT()});
-document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='vrk'||e.target.id==='vco'){if(e.target.id==='vrk')keep('flex-rango',rgo=e.target.value);else keep('flex-cola',colB=e.target.value);const i=e.target.id;drawVB();$(i)?.focus({preventScroll:true});return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});
 $('find').addEventListener('input',()=>{drawGrid();$('grid').scrollTop=0});
 $('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=shown()[0];if(c&&$('find').value){$('g-'+ALL.indexOf(c))?.click();$('find').value='';drawGrid();$('find').focus({preventScroll:true})}});
 $('ea').addEventListener('input',drawEa);for(const[i,k]of[['hiB','c'],['hiD','f'],['hiA1','a'],['hiA2','b']])$(i).addEventListener('change',e=>{hi[k]=e.target.value;hi.ab=0;drawHi()});
@@ -1230,8 +1250,8 @@ $('bq').addEventListener('keydown',e=>{if(e.key!=='Enter'||!listo())return;e.pre
 const addRiv=c=>{const l=enB();if(l.length<5&&!l.includes(c))bs.en=[...l,c];bs.s='riv'},quienB=(t,ex)=>{const q=norm(t);return q&&(ALL.find(x=>norm(x)===q)||!ex&&ALL.find(x=>norm(x).startsWith(q)||(ALIAS[x]||'').startsWith(q)))};
 const rivIn=(e,ex)=>{const c=quienB(e.target.value,ex);if(!c)return;addRiv(c);drawB();($('bvq')||$('qr-0')).focus({preventScroll:true})};
 $('bdet').addEventListener('input',e=>{if(e.target.id==='auq'){auQ=e.target.value;const M=modo('caos',redT);if(M)$('auL').innerHTML=auRows(M,auDe(M,M.ch[NUM[ALL.indexOf(bs.c)]]),'b',auQ);return}if(e.target.id==='bvq'&&(!e.inputType||e.inputType==='insertReplacementText'))rivIn(e,true)});
-$('bdet').addEventListener('keydown',e=>{if(e.target.id==='bvq'&&e.key==='Enter'){e.preventDefault();rivIn(e)}if(e.key==='Escape')document.querySelectorAll('#bdet details.mn[open]').forEach(m=>{m.open=false;m.firstChild.focus()})});
-document.addEventListener('pointerdown',e=>{document.querySelectorAll('#bdet details.mn[open]').forEach(m=>{if(!m.contains(e.target))m.open=false})});
+for(const k of['bdet','vbox'])$(k).addEventListener('keydown',e=>{if(e.target.id==='bvq'&&e.key==='Enter'){e.preventDefault();rivIn(e)}if(e.key==='Escape')document.querySelectorAll(':is(#bdet,#vbox) details.mn[open]').forEach(m=>{m.open=false;m.firstChild.focus()})});
+document.addEventListener('pointerdown',e=>{document.querySelectorAll(':is(#bdet,#vbox) details.mn[open]').forEach(m=>{if(!m.contains(e.target))m.open=false})});
 $('ea').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=eaList().find(x=>!eaOff(x));if(c){addEa(c);draw()}});
 $('login').addEventListener('close',shut);$('login').addEventListener('cancel',e=>{e.preventDefault();shut()});
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const j=$('l-j').value,c=$('l-c').value.trim();if(!c&&!base.jugador){$('lerr').textContent='Escribe el código.';return}
