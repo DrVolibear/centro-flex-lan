@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 4.5
+﻿Quinteto, app para Windows. Versión 4.6
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
