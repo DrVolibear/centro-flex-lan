@@ -1,6 +1,6 @@
 // Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un objetivo, falta visión o conviene volver a base. Lógica pura.
 // Reglas: cada cosa se avisa una vez, solo con datos que LoL ya enseña (lo propio, y del rival el KDA y los objetos), y nunca sobre hechizos o definitivas del rival.
-import {reloj} from './envivo.js?v=20261224w';
+import {reloj} from './envivo.js?v=20261224x';
 export const ANTES = 30, PREPARA = 80, CADA = 180, GUARDA = 1500;
 const SUENA = {'Dragón': 'dr', 'Dragón Anciano': 'an', 'Larvas': 'la', 'Heraldo': 'he', 'Barón': 'ba'};
 /* va muy fuerte: ya sacó ventaja de verdad. Se mira desde el minuto 6 */
