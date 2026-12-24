@@ -1,5 +1,5 @@
 // Gráficas del informe del equipo. Lógica pura: reciben partidas ya leídas y devuelven HTML.
-import {mil, sg} from './analisis.js?v=20261224n';
+import {mil, sg} from './analisis.js?v=20261224o';
 const media = l => l.reduce((a, x) => a + x, 0) / l.length;
 /* ventaja de oro promedio en cada minuto, por separado al ganar y al perder; un minuto cuenta si llegaron a él al menos tres partidas */
 export function curvas(X) {

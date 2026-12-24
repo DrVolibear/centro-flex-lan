@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.8.0.0")]
-[assembly: AssemblyFileVersion("4.8.0.0")]
+[assembly: AssemblyVersion("4.9.0.0")]
+[assembly: AssemblyFileVersion("4.9.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -214,6 +214,7 @@ namespace CentroDeFlex {
         if ((op as string) == "draft") { r = await Task.Run(() => lol.Draft()); Avisar(r as Mapa); }
         else if ((op as string) == "poner") r = await Task.Run(() => lol.Poner(d as Mapa));
         else if ((op as string) == "paginas") r = await Task.Run(() => lol.Paginas());
+        else if ((op as string) == "listas") r = await Task.Run(() => lol.Listas(d as Mapa));
         else if ((op as string) == "quien") r = await Task.Run(() => lol.Quien());
         else if ((op as string) == "jugador") r = await juego.Jugador(d);
         else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
@@ -399,6 +400,39 @@ namespace CentroDeFlex {
       if (!fijo && (f == 4 && h[0] == 4 || d == 4 && h[1] == 4 || f != 4 && d != 4 && (f == h[0] || d == h[1]))) h = new[] { h[1], h[0] };
       if (!Bien(Pedir(c, "PATCH", "/lol-champ-select/v1/session/my-selection", new Mapa { { "spell1Id", h[0] }, { "spell2Id", h[1] } }))) return "error";
       hechizosPuestos = h.OrderBy(n => n).ToArray(); return "ok";
+    }
+    /* contar, borrar todas o devolver las listas de objetos. Solo borra cuando la persona lo confirma en la página, con el número que vio, y después de guardar una copia en esta PC */
+    static readonly object unoListas = new object();
+    static string[] Copias(long sid) { try { return Directory.GetFiles(Programa.Carpeta, "listas-objetos-" + sid + "-*.json").OrderBy(x => x, StringComparer.Ordinal).ToArray(); } catch { return new string[0]; } }
+    static List<object> DeCopia(string f) { try { return L(V(Js().DeserializeObject(File.ReadAllText(f, Encoding.UTF8)), "itemSets")).ToList(); } catch { return new List<object>(); } }
+    /* la que se devuelve: la más nueva que tenga listas hechas por la persona; las que solo tienen de la app no la tapan */
+    static List<object> ParaDevolver(long sid) { var cop = Copias(sid); List<object> ult = null; foreach (var f in cop.Reverse()) { var v = DeCopia(f); if (v.Count == 0) continue; if (v.Any(x => !T(x, "title").StartsWith(Marca, StringComparison.Ordinal))) return v; ult = ult ?? v; } return ult ?? new List<object>(); }
+    public Mapa Listas(Mapa d) { lock (unoListas) return ListasYa(d); }
+    static Mapa ListasYa(Mapa d) {
+      var que = T(d, "que"); var c = Cliente(); if (c == null) return Est("sin-cliente");
+      var y = Pedir(c, "GET", "/lol-summoner/v1/current-summoner"); long sid = N(V(y.j, "summonerId")), aid = N(V(y.j, "accountId")); if (!Bien(y) || sid == 0) return Est(y.cod == 0 ? "sin-cliente" : "error");
+      var ruta = "/lol-item-sets/v1/item-sets/" + sid + "/sets"; var r = Pedir(c, "GET", ruta); var todo = r.j as Mapa; if (!Bien(r) || !(V(todo, "itemSets") is IEnumerable)) return Est("error");
+      var l = L(V(todo, "itemSets")).ToList(); var s = Est("ok"); s["n"] = l.Count; s["mias"] = l.Count(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)); s["copia"] = ParaDevolver(sid).Count;
+      if (que == "ver") return s; List<object> q;
+      if (que == "borrar") {
+        if (l.Count == 0) return s; if (N(V(d, "n")) != l.Count) { s["estado"] = "cambio"; return s; }
+        // primero la copia, y se comprueba que se puede leer; sin copia no se borra nada
+        try { Directory.CreateDirectory(Programa.Carpeta); var f = Path.Combine(Programa.Carpeta, "listas-objetos-" + sid + "-" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".json"); File.WriteAllText(f, Js().Serialize(todo), new UTF8Encoding(false)); if (DeCopia(f).Count != l.Count) return Est("sin-copia"); }
+        catch { return Est("sin-copia"); }
+        q = new List<object>();
+      } else if (que == "devolver") {
+        var v = ParaDevolver(sid); if (v.Count == 0) return Est("sin-copia"); var tiene = new HashSet<string>(v.Select(x => T(x, "uid")));
+        q = l.Where(x => !tiene.Contains(T(x, "uid"))).Concat(v).ToList();
+      } else return Est("error");
+      if (!todo.ContainsKey("accountId")) todo["accountId"] = aid;
+      for (;;) {
+        todo["itemSets"] = q.ToArray(); todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); var w = Pedir(c, "PUT", ruta, todo);
+        var g = Pedir(c, "GET", ruta); int hay = Bien(g) && V(g.j, "itemSets") is IEnumerable ? L(V(g.j, "itemSets")).Count() : -1;
+        if (Bien(w) && hay == q.Count) { s["antes"] = l.Count; s["n"] = q.Count; s["mias"] = q.Count(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)); s["copia"] = ParaDevolver(sid).Count; Registro.Di("listas de objetos: " + que + ", había " + l.Count + " y quedaron " + q.Count); return s; }
+        Registro.Di("listas de objetos: " + que + " no se pudo, respuesta " + w.cod);
+        // al devolver, si no cabe, se dejan fuera las de la app: esas se vuelven a crear solas
+        int i = que == "devolver" ? q.FindIndex(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)) : -1; if (w.cod == 0 || i < 0) return Est("error"); q.RemoveAt(i);
+      }
     }
     /* la lista de objetos se agrega a las que ya tenga la persona; solo se cambia la propia de ese campeón */
     static string Objetos(string[] c, long campeon, string nombre, List<object> bl, out int hay) {

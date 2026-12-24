@@ -19,6 +19,8 @@ const app = (op, d, espera) => new Promise((ok, no) => {
   W.postMessage({id, op, d});
 });
 export const poner = d => app('poner', d, 20000);
+/* que: 'ver', 'borrar' (con n, las que la persona vio) o 'devolver' */
+export const listas = (que, n) => app('listas', {que, n}, 30000);
 export const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), jugador = (n, t) => app('jugador', {n, t}, 60000);
 export async function pedir(espera) {
   if (W) return app('draft', null, Math.min(espera, 8000));

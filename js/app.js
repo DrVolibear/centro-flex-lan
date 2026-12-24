@@ -1,39 +1,39 @@
-import {conectar} from './base.js?v=20261224n';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224n';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224n';
-import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224n';
+import {conectar} from './base.js?v=20261224o';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261224o';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261224o';
+import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261224o';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261224n';
-import {opcionales} from './opcionales.js?v=20261224n';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna} from './opciones.js?v=20261224n';
-import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261224n';
-import {filas} from './mejorar.js?v=20261224n';
-import {suyas as misP} from './resumen.js?v=20261224n';
-import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261224n';
-import {NUM,pedir,aplicar,linea,PC,AV,poner,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224n';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224n';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261224n';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261224n';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224n';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224n';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224n';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224n';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224n';
-import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224n';
-import {plDe} from './pl.js?v=20261224n';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224n';
-import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224n';
-import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224n';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224n';
-import {SERVIDOR} from './config.js?v=20261224n';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224n';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224n';
-import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224n';
-import {guia,cierraGuia} from './guia.js?v=20261224n';
-import {jugandoH} from './jugando.js?v=20261224n';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224n';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261224o';
+import {opcionales} from './opcionales.js?v=20261224o';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna} from './opciones.js?v=20261224o';
+import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261224o';
+import {filas} from './mejorar.js?v=20261224o';
+import {suyas as misP} from './resumen.js?v=20261224o';
+import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261224o';
+import {NUM,pedir,aplicar,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261224o';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261224o';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261224o';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261224o';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261224o';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261224o';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261224o';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261224o';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261224o';
+import {L,ALL,LI,pic,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261224o';
+import {plDe} from './pl.js?v=20261224o';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261224o';
+import {SOB,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas} from './sobreop.js?v=20261224o';
+import {ponNotas,pintaPerfil,C as PF,ir as irPf,sal as salPf,hayYo,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261224o';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261224o';
+import {SERVIDOR} from './config.js?v=20261224o';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261224o';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261224o';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261224o';
+import {guia,cierraGuia} from './guia.js?v=20261224o';
+import {jugandoH} from './jugando.js?v=20261224o';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261224o';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -959,8 +959,23 @@ async function ponerLol(n,que,pag,igual){const m=()=>$('lolm'+n),pon=t=>{if(m())
  const q=que==='todo'?['runas','hechizos','objetos']:[que],d=conTecla(d0);let j=null;try{j=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:pag?+pag:0})}catch{}lolOc=false;
  if(!j||j.estado==='sin-cliente'){pon('<p>'+(j?'Abran el cliente de League of Legends y vuelvan a tocar el botón.':'LoL no respondió. Vuelvan a intentarlo.')+'</p>');return}
  if(['runas','hechizos'].some(k=>j[k]==='ok')&&ultJ)au.mano=ultJ.id+'/'+d.campeon;
- const T={runas:{ok:'Runas puestas: página «'+esc(j.pagina||'')+'».',error:'LoL no aceptó las runas. Vuelvan a intentarlo.'},hechizos:{ok:d.fijo?'Hechizos puestos: '+d.hechizos.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+'.':'Hechizos puestos.',fuera:'Los hechizos solo se pueden poner durante la selección de campeones.',error:'LoL no aceptó los hechizos.'},objetos:{ok:'Objetos guardados. Dentro de la partida: tienda, «Conjuntos de objetos».',lleno:'Tu LoL ya no tiene espacio para otra lista de objetos'+(j.listas?': tienes '+(+j.listas||0):'')+'. Borra las que no uses en LoL, en Colección, Objetos, y toca otra vez.',error:'LoL no aceptó los objetos. Vuelvan a intentarlo.'}};
- pon('<ul>'+q.filter(k=>j[k]).map(k=>'<li class="'+(j[k]==='ok'?'si':'no')+'">'+(k==='runas'&&j[k]==='lleno'?'No queda espacio para otra página de runas. <button type="button" data-ln="'+n+'" data-lol="runas" data-pag="'+(+j.cual?.id||0)+'">Reemplazar «'+esc(j.cual?.n||'')+'»</button>':T[k][j[k]]||T[k].error)+'</li>').join('')+'</ul>')}
+ const T={runas:{ok:'Runas puestas: página «'+esc(j.pagina||'')+'».',error:'LoL no aceptó las runas. Vuelvan a intentarlo.'},hechizos:{ok:d.fijo?'Hechizos puestos: '+d.hechizos.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+'.':'Hechizos puestos.',fuera:'Los hechizos solo se pueden poner durante la selección de campeones.',error:'LoL no aceptó los hechizos.'},objetos:{ok:'Objetos guardados. Dentro de la partida: tienda, «Conjuntos de objetos».',lleno:'Tu LoL ya no tiene espacio para otra lista de objetos'+(j.listas?': tienes '+(+j.listas||0):'')+'. '+(AV>=4.9?'Aquí las puedes borrar todas.':'Borra las que no uses en LoL, en Colección, Objetos, y toca otra vez.'),error:'LoL no aceptó los objetos. Vuelvan a intentarlo.'}};
+ pon('<ul>'+q.filter(k=>j[k]).map(k=>'<li class="'+(j[k]==='ok'?'si':'no')+'">'+(k==='runas'&&j[k]==='lleno'?'No queda espacio para otra página de runas. <button type="button" data-ln="'+n+'" data-lol="runas" data-pag="'+(+j.cual?.id||0)+'">Reemplazar «'+esc(j.cual?.n||'')+'»</button>':T[k][j[k]]||T[k].error)+'</li>').join('')+'</ul>'+(AV>=4.9&&(j.objetos==='lleno'||j.objetos==='ok'&&j.listas>20)?'<div class="lsb" id="ls'+n+'"></div>':''));if($('ls'+n))lsV(n,'ver')}
+/* las listas de objetos que LoL tiene guardadas: contarlas, borrarlas todas (con copia en la PC) o devolverlas. Nunca sin que la persona lo confirme */
+const LS={r:null,paso:'',msg:'',oc:false};
+function lsH(n){if(AV<4.9)return n==='A'?'<p class="note">Para borrar las listas viejas hace falta la versión 4.9 de la app.</p>':'';const r=LS.r,b=(q,t,c='')=>'<button type="button" class="'+c+'" data-ls="'+q+'" data-lsn="'+n+'"'+(LS.oc?' disabled':'')+'>'+t+'</button>',ls=k=>k===1?'1 lista de objetos':mil(k)+' listas de objetos';let h='';
+ if(LS.oc)h='<p>Un momento…</p>';else if(LS.paso==='seguro'&&r)h='<p><b>¿Borrar '+(r.n===1?'la única lista':'las '+mil(r.n)+' listas')+' de objetos de tu LoL?</b> También se van las que hiciste tú. Antes se guarda una copia en esta PC, por si las quieres de vuelta.</p><div class="row">'+b('borrar',r.n===1?'Sí, borrarla':'Sí, borrar las '+mil(r.n),'main')+b('no','No borrar')+'</div>';
+ else if(r?.estado==='sin-cliente'||!r)h=n==='A'?'<p>Abre LoL para ver cuántas listas de objetos tienes guardadas.</p>':'';else if(r.estado!=='ok')h='<p>No se pudieron leer las listas de LoL.</p><div class="row">'+b('ver','Probar otra vez')+'</div>';
+ else h='<p>'+(r.n?'Tienes '+ls(r.n)+' en LoL.':'No tienes listas de objetos en LoL.')+'</p>'+(r.n||r.copia?'<div class="row">'+(r.n?b('seguro',r.n===1?'Borrarla':'Borrar todas'):'')+(r.copia?b('devolver','Devolver las que borré ('+mil(r.copia)+')'):'')+'</div>':'');
+ return(LS.msg&&!LS.oc?'<p role="status"><b>'+LS.msg+'</b></p>':'')+h}
+const lsD=()=>{for(const n of['A',1,2]){const e=$('ls'+n);if(e)e.innerHTML=lsH(n)}};
+async function lsV(n,q){if(LS.oc||AV<4.9)return;if(q==='seguro'||q==='no'){LS.paso=q==='no'?'':q;LS.msg='';lsD();$('ls'+n)?.querySelector('button')?.focus({preventScroll:true});return}
+ LS.oc=true;LS.paso='';if(q!=='ver')LS.msg='';lsD();let r=null;try{r=await listas(q,LS.r?.n||0)}catch{}LS.oc=false;const ok=r?.estado==='ok';
+ if(q==='borrar'&&ok){LS.r=r;AUT.obj=true;autG();Object.assign(au,{f:'',cla:''});LS.msg=(r.antes===1?'Se borró la lista.':'Se borraron las '+mil(r.antes||0)+' listas.')+' Desde ahora se crean solas al fijar campeón.';const d=n!=='A'&&lolQ[n]?.();if(d&&!ajena(d)){const{linea:_,...x}=d;let j=null;try{j=await poner({...x,runas:null,hechizos:null,reemplazar:0})}catch{}if(j?.objetos==='ok'){LS.msg+=' Ya quedó puesta la de '+esc(d.nombre)+'.';LS.r={...r,n:1}}}if($('aj-obj'))$('aj-obj').checked=true;drawAu();autoPasa()}
+ else if(q==='devolver'&&ok){LS.r=r;LS.msg='Listo, tus listas están otra vez en LoL.'}
+ else if(q==='ver')LS.r=r||{estado:'error'};
+ else{LS.msg={cambio:'Cambió la cantidad de listas en LoL, así que no se borró nada. Revisa el número y toca otra vez.','sin-copia':q==='borrar'?'No se pudo guardar la copia, así que no se borró nada.':'No hay una copia guardada en esta PC.','sin-cliente':'Abre LoL y vuelve a tocar el botón.'}[r?.estado]||'LoL no lo aceptó. Prueba otra vez.';if(r?.n>=0)LS.r={...r,estado:'ok'};else{let v=null;try{v=await listas('ver')}catch{}if(v)LS.r=v}}
+ lsD();if(q!=='ver')$('ls'+n)?.querySelector('button')?.focus({preventScroll:true})}
 
 /* ---------- conexión con el cliente de LoL ---------- */
 /* dentro de la app de PC (?app=1) la conexión arranca sola y sigue aunque estén en otra sección */
@@ -969,7 +984,7 @@ let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,t
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abran el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abran el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
 /* última versión de la app para Windows; con APPZ se ofrece la descarga y sin él se pide a mano */
-const APPU=4.8,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
+const APPU=4.9,APPZ='',APPT=(APPZ?'<a href="'+APPZ+'" download>Descárguenla aquí</a>':'Pídanle el archivo a DrVolibear')+', cierren esta, reemplacen la carpeta y ábranla otra vez.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
 /* desde la 4.3 la app baja sola lo nuevo y avisa; entra al reiniciar o la próxima vez que se abra */
 let appN='';const hayApp=v=>{if(!v||v===appN)return;appN=v;$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Quinteto '+esc(v)+' ya está lista.</b> Entra sola la próxima vez que abran la app.';$('apnr').hidden=false;$('apnx').textContent='Después';if(ajA)drawAj()};
@@ -977,30 +992,30 @@ async function reApp(b){b.disabled=true;let r=null;try{r=await reinicia()}catch{
 async function buApp(b){b.disabled=true;b.textContent='Buscando…';let r=null;try{r=await actualiza()}catch{}if(r?.nueva)hayApp(r.nueva);const t={'al-dia':'Ya tienen la última versión.',lista:'Quinteto '+esc(appN)+' ya está lista.',espera:'No se busca durante una selección o una partida.'}[r?.estado]||'No se pudo buscar. Revisen su internet y prueben otra vez.';b.disabled=false;b.textContent='Buscar versión nueva';$('ajv').textContent=t}
 let lolVe='',ultJ=null,otraV=false;
 /* ---------- app de PC: automático, aviso y resumen (piden la versión 2 de la app) ---------- */
-const AUT={on:false,frente:true,fin:true,par:true,pag:0,...load('flex-auto',{})},autG=()=>keep('flex-auto',AUT);
+const AUT={on:false,obj:false,frente:true,fin:true,par:true,pag:0,...load('flex-auto',{})},autG=()=>keep('flex-auto',AUT);
 let au={k:'',cla:'',f:'',msg:'',b:{e:{}},oc:false,mano:'',veces:0,mal:0,pag:null},yoP='';
 function drawAu(){const v=PC;$('autb').hidden=!v;if(!v)return;const viejo=AV<2;for(const[i,k]of[['auS','on'],['auF','frente'],['auR','fin']]){$(i).checked=!viejo&&AUT[k];$(i).disabled=viejo}
- $('auM').innerHTML=viejo?'<p>Esto pide la versión nueva de la app. '+APPT+'</p>':(au.msg?'<p>'+au.msg+'</p>':AUT.on?'<p>Encendido. Al fijar campeón pone su favorita o, si no hay, la que más gana en '+esc(RN[rgo])+'.</p>':'<p>Apagado: la build se pone solo cuando toquen «Poner en LoL».</p>')+(AUT.on&&au.pag?'<div class="row">'+au.pag.map((q,i)=>'<button type="button" id="ap-'+i+'" data-apag="'+(+q.id||0)+'" data-n="'+esc(q.n)+'">Usar «'+esc(q.n)+'»</button>').join('')+'</div>':'')}
+ $('auM').innerHTML=viejo?'<p>Esto pide la versión nueva de la app. '+APPT+'</p>':(au.msg?'<p>'+au.msg+'</p>':AUT.on?'<p>Encendido. Al fijar campeón pone su favorita o, si no hay, la que más gana en '+esc(RN[rgo])+'.</p>':AUT.obj?'<p>Al fijar campeón se crea sola su lista de objetos. Las runas y los hechizos se ponen cuando toquen «Poner en LoL».</p>':'<p>Apagado: la build se pone solo cuando toquen «Poner en LoL».</p>')+(AUT.on&&au.pag?'<div class="row">'+au.pag.map((q,i)=>'<button type="button" id="ap-'+i+'" data-apag="'+(+q.id||0)+'" data-n="'+esc(q.n)+'">Usar «'+esc(q.n)+'»</button>').join('')+'</div>':'')}
 /* sin espacio para otra página de runas, la persona dice cuál se puede reemplazar */
 async function pidePag(){au.pag=null;let j=null;try{j=await paginas()}catch{}if(AUT.on&&j?.estado==='ok'&&!j.mia&&!j.libre&&!j.pag.some(q=>q.id===AUT.pag)){au.pag=j.pag;au.msg='No queda espacio para otra página de runas. ¿Cuál puede reemplazar el automático? Será siempre la misma; las demás no se tocan.'}drawAu()}
-async function autCam(id,v){const k={auS:'on',auF:'frente',auR:'fin'}[id];AUT[k]=v;autG();if(k==='frente')ajustes({frente:v}).catch(()=>{});if(k==='on'){au.msg='';au.pag=null;au.cla='';drawAu();if(v){await pidePag();autoPasa()}}else drawAu()}
+async function autCam(id,v){const k={auS:'on',auL:'obj',auF:'frente',auR:'fin'}[id];AUT[k]=v;autG();if(k==='frente')ajustes({frente:v}).catch(()=>{});if(k==='on'){au.msg='';au.pag=null;au.cla='';drawAu();if(v){await pidePag();autoPasa()}}else if(k==='obj'&&!AUT.on){Object.assign(au,{msg:'',cla:'',k:''});drawAu();if(v)autoPasa()}else drawAu()}
 /* al fijar campeón: su favorita o la que más gana en su rango y contra su rival. Se repasa si aparece el rival directo y al final de la selección */
-function autoPasa(){const j=ultJ;if(AV<2||!AUT.on||au.oc||j?.estado!=='seleccion'||!datosYa())return;const di=t=>{if(au.msg!==t){au.msg=t;drawAu()}},m=j.mio;
+function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=='seleccion'||!datosYa())return;const di=t=>{if(au.msg!==t){au.msg=t;drawAu()}},m=j.mio;
  if(j.banca||j.mapa&&j.mapa!==11){di('Esta partida no es en la Grieta del Invocador: aquí el automático no pone nada.');return}
- const c=m?.listo&&m.c>0?ALL[NUM.indexOf(m.c)]:'';if(!c){di('Encendido. En cuanto fijen campeón, la build se pone sola.');return}
+ const c=m?.listo&&m.c>0?ALL[NUM.indexOf(m.c)]:'';if(!c){di(AUT.on?'Encendido. En cuanto fijen campeón, la build se pone sola.':'En cuanto fijen campeón se crea sola su lista de objetos.');return}
  if(!listo()){cargar().then(autoPasa,()=>di('No se pudieron cargar las builds. Revisen su internet.'));return}
  let r=linea(m.r);if(r<0){const h=roles()[c]?.sh||[];r=h.length?h.indexOf(Math.max(...h)):lanesB(c)[0]??-1}if(r<0||!algunaB(r,c)){di('Todavía no hay builds de '+esc(c)+'.');return}
  const k=j.id+'/'+c+'/'+r;if(au.k!==k)Object.assign(au,{k,cla:'',f:'',txt:'',veces:0,ru:false,mal:0});
  if(au.mano===j.id+'/'+m.c){di('Ya pusieron a mano la build de '+esc(c)+': el automático no la cambia.');return}
  const en=enVivo?s.en:(j.riv||[]).map(x=>ALL[NUM.indexOf(x.c)]).filter(Boolean),vs=enVivo?s.en[r]||'':rivL(r,en),e5=enVivo?s.en:en.reduce((a,x)=>reparte(a,x),['','','','','']),cla=[k,vs,...e5,j.fase==='final'].join();if(au.cla===cla||au.mal>2)return;
  let q=pedB(au.b,c,r,vs,autoPasa,e5);if(!q.esp&&bs.vb.id===au.b.id&&Object.keys(bs.vb.e).length){au.b.e={...bs.vb.e};q=pedB(au.b,c,r,vs,autoPasa,e5)}if(q.esp||!q.o){di('Buscando la mejor build de '+esc(c)+'…');return}
- const z=armar(q.x,q.otro,perfil(e5,TG)),{linea:_l,...d0}=paraLol(c,r,q.x,[{k:'',z,d:[]}],{k:'',z},q.otro,q.o,perfil(e5,TG)),d=conTecla(d0),f=JSON.stringify(d);const cuR=()=>{const n=e5.filter(Boolean).length;return n>1?', ajustada a los '+n+' rivales que ya se ven':''};if(au.f===f){au.cla=cla;if(au.txt)di(au.txt.replace('§',cuR()));return}
+ const z=armar(q.x,q.otro,perfil(e5,TG)),{linea:_l,...d0}=paraLol(c,r,q.x,[{k:'',z,d:[]}],{k:'',z},q.otro,q.o,perfil(e5,TG)),d={...conTecla(d0),...(AUT.on?{}:{runas:null,hechizos:null})},f=JSON.stringify(d);const cuR=()=>{const n=e5.filter(Boolean).length;return n>1?', ajustada a los '+n+' rivales que ya se ven':''};if(au.f===f){au.cla=cla;if(au.txt)di(au.txt.replace('§',cuR()));return}
  au.oc=true;poner({...d,reemplazar:AUT.pag,auto:au.veces?2:1,autoR:au.ru?2:1}).catch(()=>null).then(x=>{au.oc=false;if(!x||x.estado!=='ok'){au.mal++;di('LoL no respondió. Se vuelve a intentar.');setTimeout(autoPasa,3000);return}
   const ok=[['runas','runas'],['hechizos','hechizos'],['objetos','objetos']].filter(([y])=>x[y]==='ok').map(y=>y[1]),su=['runas','hechizos'].filter(y=>x[y]==='suya');
   if(x.runas==='ok'){au.ru=true;AUT.pag=0;autG();au.pag=null}if(ok.length)au.veces++;
   if(x.runas==='lleno'){au.cla=cla;au.f=f;pidePag();return}
   if(Object.values(x).includes('error')&&au.mal++<2){setTimeout(autoPasa,1500);return}
-  au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+' de '+low(r)+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'su favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'», en '+esc(RN[rgo])+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
+  au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+' de '+low(r)+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'su favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'», en '+esc(RN[rgo])+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'')+(x.objetos==='lleno'?' LoL ya no tiene espacio para la lista de objetos: bórrenlas en «Ajustes de la app».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
 /* fin de partida: se busca en Riot hasta que aparezca y se abre su resumen */
 let jg=load('flex-jugando',null),fin=null,finT=0,resu=0;
 const JUGA=['GameStart','InProgress','Reconnect'],finM=(t,b='')=>{$('finb').hidden=!t;$('fint').textContent=t;$('finv').hidden=!b;$('finv').textContent=b||''};
@@ -1033,7 +1048,7 @@ if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='nueva'?hayApp(d):lolGo()
 
 function verLol(e){if(!PC||e===lolVe)return;lolVe=e;const k=$('lolc');k.hidden=false;k.className=['cliente','seleccion'].includes(e)?'si':'';k.firstChild.textContent=e==='seleccion'?'En selección':e==='cliente'?'LoL conectado':e==='error'?'LoL sin leer':'LoL cerrado';if($('ajd').open||$('ajc')?.contains(ajw))drawAj()}
 /* ajustes de la app de Windows: lo que depende de la ventana lo guarda la propia app (versión 3) */
-let ajA=null;const AJO=[['on','Automático','Pone runas, hechizos y objetos al fijar campeón'],['frente','Venir al frente','Cuando empieza la selección de campeones'],['sobre','Ventanas dentro del juego','Todo lo que Quinteto muestra encima de la partida'],['par','Abrir «En partida» sola','Al empezar la partida, para tenerla en otro monitor'],['fin','Resumen al terminar','Notas, pros y contras de cada partida'],['conLol','Abrir sola con LoL','Espera junto al reloj desde que inicia Windows y aparece cuando abren LoL'],['encima','Quedar encima','La ventana no se tapa con otras']];
+let ajA=null;const AJO=[['on','Automático','Pone runas, hechizos y objetos al fijar campeón'],['obj','Crear solas las listas de objetos','Al fijar campeón guarda la de esa partida, con sus opcionales. No toca runas ni hechizos'],['frente','Venir al frente','Cuando empieza la selección de campeones'],['sobre','Ventanas dentro del juego','Todo lo que Quinteto muestra encima de la partida'],['par','Abrir «En partida» sola','Al empezar la partida, para tenerla en otro monitor'],['fin','Resumen al terminar','Notas, pros y contras de cada partida'],['conLol','Abrir sola con LoL','Espera junto al reloj desde que inicia Windows y aparece cuando abren LoL'],['encima','Quedar encima','La ventana no se tapa con otras']];
 /* qué se ve dentro del juego: se guarda en esta PC y la ventana del juego lo lee al momento */
 const sbL=leeS;let sbA=false,teE='';
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||k==='cse'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true})}
@@ -1050,14 +1065,14 @@ const sbH=no=>{const q=sbL(),on=SOB.filter(([k])=>estado(q,k)).length,ap=no||!aj
 const sbS=(n,x,k,l,v,ap)=>'<div class="sw"><span><b>'+n+'</b>'+(x?'<small>'+x+'</small>':'')+'</span><div class="seg" role="group" aria-label="'+n+'">'+l.map(([i,t])=>btn('id="sb-'+k+'-'+i+'" data-sbs="'+k+'" data-v="'+i+'"'+(ap?' disabled':''),v===i,t)).join('')+'</div></div>';
 const hkH=()=>[4,11].map(i=>'<div class="sw"><span><b>'+HN[i]+'</b><small>'+(i===4?'En qué tecla lo pone Quinteto en LoL':'En qué tecla va cuando juegas jungla')+'</small></span><div class="seg" role="group" aria-label="Tecla de '+HN[i]+'">'+[['d','D'],['f','F'],['','Como en LoL']].map(([v,t])=>btn('id="hj-'+i+(v||'n')+'" data-hk="'+i+'" data-v="'+v+'"'+(AV<4.1?' disabled':''),(HK[i]||'')===v,t)).join('')+'</div></div>').join('');
 function drawAj(){if(!ajw.isConnected)ajCasa();const e=lolVe||'busca',bien=['cliente','seleccion'].includes(e);$('ajl').className=bien?'si':'';$('ajl').innerHTML='<b>'+(LT[e]||LT.no)[0]+'</b><p>'+(LT[e]||LT.no)[1]+'</p>';
- $('ajo').innerHTML=AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='on'?hkH():'')}).join('')
+ $('ajo').innerHTML=AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='obj'?'<div class="lsb" id="lsA">'+lsH('A')+'</div>':'')+(k==='on'?hkH():'')}).join('')
   +'<div class="sw"><span><b>Tamaño del texto</b><small>También con Ctrl y las teclas + o −</small></span><div class="seg" role="group" aria-label="Tamaño del texto">'+[90,100,110,125].map(z=>btn('id="az-'+z+'" data-az="'+z+'"'+(ajA?'':' disabled'),ajA?.zoom===z,z+'%')).join('')+'</div></div>';
  if(AV<4.3)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.'+(AV>=4.4?' Busca novedades sola cada diez minutos.':'');if(AV>=4.3){$('ajb').hidden=false;if(ajA?.nueva)hayApp(ajA.nueva)}}
 /* los ajustes viven en su ventana y, en Cuenta, dentro de la página: es la misma pieza que cambia de lugar */
 const ajw=$('ajw'),ajCasa=()=>{if(!$('ajd').contains(ajw))$('ajx').before(ajw)};
 PF.ajustes=()=>{ajCasa();const c=$('ajc');if(!c)return;if(PC){c.innerHTML='<h2 class="h0">Ajustes de la app</h2>';c.append(ajw);drawAj();leeAj();return}
  c.innerHTML='<h2 class="h0">Ajustes de la app de Windows</h2><p class="note">Se cambian aquí mismo cuando abres Quinteto desde la app: '+AJO.map(a=>a[1][0].toLowerCase()+a[1].slice(1)).join(', ')+', en qué tecla van Destello y Castigo, qué se ve dentro del juego y tamaño del texto.</p><p class="note"><a href="#partida">Ver cómo se ve una partida en vivo</a></p><p class="note">'+(APPZ?'<a href="'+APPZ+'" download>Descargar la app</a>':'¿No la tienes? Pídele el archivo a DrVolibear.')+'</p>'};
-const leeAj=async()=>{if(AV>2)try{const r=await ajustes({});if(r?.estado==='ok')ajA=r}catch{}drawAj()};
+const leeAj=async()=>{if(AV>2)try{const r=await ajustes({});if(r?.estado==='ok')ajA=r}catch{}LS.msg='';LS.paso='';drawAj();lsV('A','ver')};
 async function abreAj(){ajCasa();$('ajm').textContent='';drawAj();$('ajd').showModal();await leeAj()}
 async function camAj(d,id){try{const r=await ajustes(d);if(r?.estado==='ok')ajA=r;else throw 0;$('ajm').textContent='Guardado.'}catch{$('ajm').textContent='No se pudo guardar. Prueben otra vez.'}drawAj();$(id)?.focus({preventScroll:true})}
 function drawLol(){const[t,n]=LT[lolOn?lolSt||'busca':'']||LT.error;$('lol').hidden=PC;$('lolt').textContent=t;$('loln').textContent=n;$('lolb').title=n;$('lol').textContent=lolOn?'Desconectar':'Conectar con LoL';$('lolb').className=(lolOn&&['cliente','seleccion'].includes(lolSt)?'si':lolOn&&lolSt==='no'?'no':'')}
@@ -1202,7 +1217,7 @@ document.addEventListener('click',async e=>{
  if(id==='resx'){resu=0;drawResu();return}
  if(d.mt){ponMeta(d.mt);return}
  if(d.lmi){verMia(+d.lmi);return}
- if(d.lol){ponerLol(+d.ln,d.lol,d.pag,d.igual);return}
+ if(d.ls){lsV(d.lsn,d.ls);return}if(d.lol){ponerLol(+d.ln,d.lol,d.pag,d.igual);return}
  if(d.sbs){sbC(d.sbs,['claro','z','letra'].includes(d.sbs)?+d.v:d.v);return}if(d.sbl){sbC('lin'+d.sbl,!!sbL().lin[d.sbl]);return}if(d.tec){teE=teE===d.tec?'':d.tec;drawAj();$('sb-tec'+d.tec)?.focus({preventScroll:true});return}
  if(d.hk){const l=d.l?d.l.split(',').map(Number):null;ponHK(d.hk,d.v,l);au.cla='';if(!d.n){$('ajm').textContent='Guardado.';if(enVivo)redV();drawAj()}else{const n=+d.n;if(n===2)drawVB();else drawB();const h=ordenH(l),m=$('lolm'+n);if(m)m.innerHTML='<p>'+(AV<APPU?'Guardado, pero hace falta la versión nueva de la app para que LoL lo respete.':'Guardado: '+h.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+(HN[d.hk]?', siempre.':', cada vez que lleves esta pareja.'))+'</p>';if(n===2&&ultJ?.estado==='seleccion'&&!dem&&AV>=APPU)ponerLol(2,'hechizos')}$(id)?.focus({preventScroll:true});return}
  if(d.oe){const n=+d.n;eligeB(d.oe,n);if(n===2)drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
@@ -1304,7 +1319,7 @@ document.addEventListener('click',async e=>{
 /* cambiar una tecla: se aprieta Alt con la letra nueva (o la letra sola); Esc lo deja como estaba */
 $('ajo').addEventListener('keydown',e=>{if(!teE||['Tab','Alt','Shift','Control'].includes(e.key))return;e.preventDefault();e.stopPropagation();const k=teE,fin=x=>{teE='';drawAj();$('ajm').textContent=x;$('sb-tec'+k)?.focus({preventScroll:true})};if(e.key==='Escape')return fin('Se queda como estaba.');const l=e.code[3];if(!VALE.test(e.code)){$('ajm').textContent='Esa ya la usa LoL con Alt. Prueben con otra letra.';return}if(Object.entries(teclas(sbL())).some(([q,y])=>q!==k&&y===l)){$('ajm').textContent='Alt + '+l+' ya abre otra ventana.';return}guardaS(cambia(sbL(),'tec'+k,l));fin('Ahora se abre con Alt + '+l+'.')});
 $('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD'&&sbA!==e.target.open){sbA=e.target.open;if(sbA)e.target.scrollIntoView({block:'start'})}},true);
-$('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'){AUT.par=v;autG();$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',frente:'auF',fin:'auR'}[k],v)}});
+$('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'){AUT.par=v;autG();$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',obj:'auL',frente:'auF',fin:'auR'}[k],v)}});
 $('tq').addEventListener('input',e=>{tq=e.target.value;drawT()});
 document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=q===AJENO?-1:s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});
 $('find').addEventListener('input',()=>{drawGrid();$('grid').scrollTop=0});
