@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261224q';
-import {objeto} from './partidas.js?v=20261224q';
-import {perfil, repartir} from './recomendar.js?v=20261224q';
-import {reparto} from './adaptar.js?v=20261224q';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261224r';
+import {objeto} from './partidas.js?v=20261224r';
+import {perfil, repartir} from './recomendar.js?v=20261224r';
+import {reparto} from './adaptar.js?v=20261224r';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -98,11 +98,11 @@ const equipoDe = (x, e) => { const q = n => (x.j || []).find(p => p.n === n || p
 export function objetivos(x) {
   if (!normal(x)) return null;
   const t = x.t || 0, ev = x.ev || [], ult = l => l.length ? l.at(-1).t : null, f = v => v === null ? null : Math.max(0, v - t);
-  const D = ev.filter(e => e.n === 'DragonKill'), n = {ORDER: 0, CHAOS: 0, '': 0}; let anc = false, sale = 300;
-  for (const e of D) { const eq = equipoDe(x, e); if (/elder/i.test(e.dr || '')) { anc = true; sale = e.t + 360; continue; } n[eq]++; anc = n.ORDER > 3 || n.CHAOS > 3; sale = e.t + (anc ? 360 : 300); }
+  const D = ev.filter(e => e.n === 'DragonKill'), n = {ORDER: 0, CHAOS: 0, '': 0}, cual = {ORDER: [], CHAOS: [], '': []}; let anc = false, sale = 300;
+  for (const e of D) { const eq = equipoDe(x, e); if (/elder/i.test(e.dr || '')) { anc = true; sale = e.t + 360; continue; } n[eq]++; cual[eq].push(e.dr || ''); anc = n.ORDER > 3 || n.CHAOS > 3; sale = e.t + (anc ? 360 : 300); }
   const bar = ult(ev.filter(e => e.n === 'BaronKill')), her = ult(ev.filter(e => e.n === 'HeraldKill')), lar = ev.filter(e => e.n === 'HordeKill').length;
   return {dragon: {n: anc ? 'Dragón Anciano' : 'Dragón', en: f(sale)}, baron: {n: 'Barón', en: f(bar === null ? 1200 : bar + 360)},
-    larvas: {n: 'Larvas', en: lar >= 3 || t >= 885 ? null : f(480)}, heraldo: {n: 'Heraldo', en: her !== null || t >= 1185 ? null : f(900)}, drag: n};
+    larvas: {n: 'Larvas', en: lar >= 3 || t >= 885 ? null : f(480)}, heraldo: {n: 'Heraldo', en: her !== null || t >= 1185 ? null : f(900)}, drag: n, cual};
 }
 /* lo que toca en la fosa de arriba: larvas, después heraldo y después barón */
 export const arriba = o => !o ? null : o.larvas.en > 0 ? o.larvas : o.heraldo.en !== null && o.larvas.en === null ? o.heraldo : o.larvas.en === 0 ? o.larvas : o.baron;

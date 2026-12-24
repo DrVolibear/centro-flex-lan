@@ -1,18 +1,18 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261224q';
-import {NUM} from './lol.js?v=20261224q';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261224q';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224q';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261224q';
-import {perfil} from './recomendar.js?v=20261224q';
-import {deBuild} from './opcionales.js?v=20261224q';
-import {pulir} from './confianza.js?v=20261224q';
-import {lineas} from './analisis.js?v=20261224q';
-import {copia} from './tier.js?v=20261224q';
-import {texto} from './partidas.js?v=20261224q';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261224q';
-import {SOB, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, leeS, estado, teclas} from './sobreop.js?v=20261224q';
-import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224q';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261224r';
+import {NUM} from './lol.js?v=20261224r';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261224r';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224r';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261224r';
+import {perfil} from './recomendar.js?v=20261224r';
+import {deBuild} from './opcionales.js?v=20261224r';
+import {pulir} from './confianza.js?v=20261224r';
+import {lineas} from './analisis.js?v=20261224r';
+import {copia} from './tier.js?v=20261224r';
+import {texto} from './partidas.js?v=20261224r';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261224r';
+import {SOB, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, leeS, estado, teclas} from './sobreop.js?v=20261224r';
+import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224r';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -27,6 +27,9 @@ const hzj = (q, s) => { const B = listo(), n = /Smite/i.test(q) ? 'SummonerSmite
 const et = ([t, k]) => `<span class="et ${k}">${k === 'b' ? '+ ' : k === 'm' ? '− ' : ''}${esc(t)}</span>`, ets = l => l.length ? `<div class="ets">${l.map(et).join('')}</div>` : '';
 const rombo = (c, s, k) => `<span class="rb ${k}" style="--t:${s}px" role="img" aria-label="${esc(c)}">${pic(c, s - 8)}</span>`;
 const uno = v => v.toFixed(1).replace('.', ','), cp = v => v >= 54 ? 'b' : v < 48 ? 'm' : 'n';
+/* los íconos del minimapa de LoL, en este orden en objetivos.webp */
+const OBJ = ['Dragón', 'Fire', 'Earth', 'Water', 'Air', 'Hextech', 'Chemtech', 'Dragón Anciano', 'Barón', 'Heraldo', 'Larvas', 'Inhibidor', 'Torre'], ELEM = {Fire: 'infernal', Earth: 'de montaña', Water: 'de océano', Air: 'de nube', Hextech: 'hextech', Chemtech: 'tecnoquímico'};
+const iob = (n, s, t = '') => `<lol-ob${t ? ` role="img" aria-label="${t}" title="${t}"` : ' aria-hidden="true"'} style="--s:${s}px;--x:${Math.max(0, OBJ.findIndex(k => n.startsWith(k) && (k !== 'Dragón' || n !== 'Dragón Anciano')))}"></lol-ob>`;
 const LOGO = '<svg class="lg" aria-hidden="true" viewBox="0 0 34 40"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="3"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#a98bff"/></svg>';
 const FL = '<svg class="fl" aria-hidden="true" width="9" height="14" viewBox="0 0 9 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
@@ -112,13 +115,14 @@ export function crear({jugador, cambio}) {
   function build() {
     const M = mia(); if (!M || M.esp) return sinB(M);
     const {s, z, p} = M, R0 = s.ru, riv = E.grieta ? E.riv.find(q => q.r === p.r) : null, q = cruza(p, riv), [a, b] = eqs();
-    const ob = (i, t = '', k = '') => `<div class="ob">${it(i, 54, tengo(i) ? 'ya' : '')}<span>${esc(onom(i))}</span>${tengo(i) ? '<b class="b">Listo</b>' : t ? `<b class="${k}">${t}</b>` : ''}</div>`;
+    const pq = i => z.por[i] ? `<small>${esc(z.por[i])}</small>` : '', ob = i => `<div class="ob">${it(i, 54, tengo(i) ? 'ya' : i === sigue(M) ? 'sg' : '')}<span>${esc(onom(i))}</span>${tengo(i) ? '<b class="b">Listo</b>' : pq(i)}</div>`;
+    const ci = i => { const v = M.pct(i); return `<div>${it(i, 44, tengo(i) ? 'ya' : i === sigue(M) ? 'sg' : '')}<span><b>${esc(onom(i))}</b>${pq(i)}${tengo(i) ? '<small class="b">Listo</small>' : v ? `<small>Gana el <em class="${cp(v)}">${v}%</em></small>` : ''}</span></div>`; };
     const barra = (n, u, v, t) => u === null || v === null ? '' : `<div class="br"><div><b class="${u >= v ? 'g' : ''}">${t(u)}</b><span>${n}</span><b class="${v >= u ? 'h' : ''}">${t(v)}</b></div><div class="bb"><i style="width:${Math.max(4, u / (u + v) * 100 || 50)}%"></i><u></u></div></div>`, por = v => v.toFixed(1).replace('.', ',') + '%', ent = v => String(v), mg = v => v + '%';
     const bo = z.bota?.[0] || z.botas;
     return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3><div class="ff"><div><h4>Para empezar</h4><div class="fi">${(s.st?.[0] || []).map(i => it(i, 44)).join('')}</div></div>${bo ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
-<h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}${M.fin.length ? `<h4>Para cerrar</h4><div class="ru">${M.fin.slice(0, 4).map(i => { const v = M.pct(i); return ob(i, v ? v + '%' : '', cp(v)); }).join('')}</div>` : ''}${Object.values(z.por).slice(0, 2).map(t => `<p class="sv">${esc(t)}.</p>`).join('')}<p class="sv">${fuente(M)}</p></section>
-<div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}</div>
-<div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div></section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div></div>`;
+<h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}<p class="sv">${fuente(M)}</p></section>
+<div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}</div>
+<div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div></section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
   }
 
   /* ---------- Alt + P: oro y objetivos ---------- */
@@ -130,15 +134,15 @@ export function crear({jugador, cambio}) {
   }
   function objs(mango = '') {
     const o = objetivos(x); if (!o) return `<div class="jg">${mango}<p class="nt">Los tiempos salen en la Grieta del Invocador, en partidas normales y clasificatorias.</p></div>`;
-    const mio = E.azul ? 'ORDER' : 'CHAOS', g = (q, k) => `<div class="gr ${k}${q.en !== null && q.en <= 0 ? ' vivo' : ''}"><span>${q.n}</span><b>${q.en === null ? 'No vuelve' : q.en <= 0 ? 'Vivo' : reloj(q.en)}</b></div>`, B = mejoras(x, MU), V = vuelven(x);
-    return `<div class="jg">${mango}<div class="gs">${g(o.dragon, 'dr')}${g(arriba(o), 'ba')}</div><p class="dg"><span>Dragones</span><b class="a">${o.drag[mio]}</b><i></i><b class="r">${o.drag[mio === 'ORDER' ? 'CHAOS' : 'ORDER']}</b></p>${B.map(b => `<div class="mj ${b.eq === mio ? 'a' : 'r'}"><span>${b.n} ${b.eq === mio ? 'nuestro' : 'de ellos'}<small>${b.van === null ? 'Se pierde al morir' : b.van === 1 ? 'Lo lleva 1' : 'Lo llevan ' + b.van}</small></span><b>${reloj(b.en)}</b></div>`).join('')}${V.map(v => `<div class="vv"><span>${v.n}, ${v.eq === mio ? 'nuestro lado' : 'su lado'}</span><b>${reloj(v.en)}</b></div>`).join('')}</div>`;
+    const mio = E.azul ? 'ORDER' : 'CHAOS', g = (q, k) => `<div class="gr ${k}${q.en === null ? '' : q.en <= 0 ? ' vivo' : q.en <= 60 ? ' ya' : ''}">${iob(q.n, 34)}<span>${q.n}</span><b>${q.en === null ? 'No vuelve' : q.en <= 0 ? 'Vivo' : reloj(q.en)}</b></div>`, B = mejoras(x, MU), V = vuelven(x), su = E.azul ? 'CHAOS' : 'ORDER', tuy = q => o.cual[q].map(d => iob(d || 'Dragón', 24, 'Dragón' + (ELEM[d] ? ' ' + ELEM[d] : ''))).join('') || `<small>Sin dragones</small>`;
+    return `<div class="jg">${mango}<div class="gs">${g(o.dragon, 'dr')}${g(arriba(o), 'ba')}</div><p class="dg"><span class="el">${tuy(mio)}</span><b class="a">${o.drag[mio]}</b><i></i><b class="r">${o.drag[su]}</b><span class="el z">${tuy(su)}</span></p>${B.map(b => `<div class="mj ${b.eq === mio ? 'a' : 'r'}">${iob(b.n, 32)}<span>${b.n} ${b.eq === mio ? 'nuestro' : 'de ellos'}<small>${b.van === null ? 'Se pierde al morir' : b.van === 1 ? 'Lo lleva 1' : 'Lo llevan ' + b.van}</small></span><b>${reloj(b.en)}</b></div>`).join('')}${V.map(v => `<div class="vv">${iob(v.n, 22)}<span>${v.n}, ${v.eq === mio ? 'nuestro lado' : 'su lado'}</span><b>${reloj(v.en)}</b></div>`).join('')}</div>`;
   }
   /* tu partida: súbditos por minuto contra tu rival y contra lo tuyo de siempre */
   const nota = (m, v) => m === null || !v ? '' : m >= v - .15 ? 'b' : m >= v * .85 ? 'n' : 'm';
   function pRitmo(mango = '', cambiar = false) {
     const R = E && ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!R) return `<div class="rt">${mango}<p class="nt">Estás de espectador.</p></div>`;
     const top = Math.max(R.me?.v || 0, R.m || 0, R.mr || 0, R.mio || 0, 1), b = (n, v, k) => v === null ? '' : `<div class="rl ${k}"><span>${n}</span><i style="--w:${Math.round(v / top * 100)}%"></i><b>${uno(v)}</b></div>`;
-    return `<div class="rt">${mango}<div class="rg3"><b class="${nota(R.m, R.me?.v)}">${R.m === null ? '–' : uno(R.m)}</b>${R.me ? `<em>/ ${uno(R.me.v)}</em>` : ''}<span>CS por minuto<small>${leeS().cse === 'x' ? R.p.cs : Math.round(R.p.ce)} CS${R.me ? ', meta de este minuto' : ''}</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a')}${R.riv ? b(esc(R.riv.c), R.mr, 'r') : ''}${R.me ? b(esc(R.me.n), R.me.v, 'g') : ''}${b(R.conEl ? 'Tú, con ' + esc(R.p.c) : 'Tú, en esta línea', R.mio, 'p')}</div>`}${R.me ? `<p class="mt"><span>Meta: ${esc(R.me.n)}, ${uno(R.me.fin)} al terminar</span>${cambiar ? '<button type="button" data-pest="a">Cambiar</button>' : ''}</p>` : ''}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
+    return `<div class="rt">${mango}<div class="rg3"><b class="${nota(R.m, R.me?.v)}">${R.m === null ? '–' : uno(R.m)}</b>${R.me ? `<em>/ ${uno(R.me.v)}</em>` : ''}<span>CS por minuto<small>${leeS().cse === 'x' ? R.p.cs : Math.round(R.p.ce)} CS${R.me ? ', meta de este minuto' : ''}</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a')}${R.riv ? b(esc(R.riv.c), R.mr, 'r') : ''}${R.me ? b(emblema(R.me.k, 26) + esc(R.me.n), R.me.v, 'g') : ''}${b(R.conEl ? 'Tú, con ' + esc(R.p.c) : 'Tú, en esta línea', R.mio, 'p')}</div>`}${R.me ? `<p class="mt"><span>Meta: ${esc(R.me.n)}, ${uno(R.me.fin)} al terminar</span>${cambiar ? '<button type="button" data-pest="a">Cambiar</button>' : ''}</p>` : ''}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
   }
   /* la meta de esta partida: la que guardó la página para esta cuenta. En el ejemplo sale una inventada */
   function meta_() {
@@ -159,10 +163,13 @@ export function crear({jugador, cambio}) {
   }
 
   /* ---------- con Tab: build y habilidades, cada una en su panel ---------- */
+  /* cuánto oro le falta para el objeto que sigue */
+  const falta = i => { const n = piezas(i, E.yo.it, listo().obj).falta - Math.floor(x.oro || 0); return n > 0 ? 'Faltan ' + mil(n) : 'Te alcanza'; };
   function pBuild(mango = '', ab = null) {
     const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
-    const ob = (i, s) => { const ya = tengo(i); return `<button type="button" class="ob${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}">${it(i, s, ya ? 'ya' : i === sig ? 'sg' : '')}<b class="${ya ? 'b' : i === sig ? 'n' : 'sv'}">${ya ? 'Listo' : i === sig ? 'Sigue' : M.pct(i) ? M.pct(i) + '%' : '·'}</b></button>`; };
-    return `<div class="pb1">${mango}<div class="ru">${l.map((i, n) => (n && n < 4 ? FL : '') + ob(i, 46)).join('')}</div>${ab === null ? opcM(M) : arbol(v, v === sig)}<div class="fi">${bo ? `<button type="button" class="bt" data-pieza="${bo}">${it(bo, 30, botasYa() ? 'ya' : '')}<span>${botasYa() ? 'Botas listas' : esc(onom(bo))}</span></button>` : ''}<button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div></div>`;
+    const ob = (i, s) => { const ya = tengo(i); return `<button type="button" class="ob${i === sig ? ' prox' : ''}${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}">${it(i, i === sig ? 56 : s, ya ? 'ya' : i === sig ? 'sg' : '')}<b class="${ya ? 'b' : i === sig ? 'n' : 'sv'}">${ya ? 'Listo' : i === sig ? falta(i) : M.pct(i) ? M.pct(i) + '%' : '·'}</b></button>`; };
+    const bot = bo ? `<button type="button" class="ob bt${ab === bo ? ' ve' : ''}" data-pieza="${bo}" aria-label="Ver las piezas de ${esc(onom(bo))}">${it(bo, 40, botasYa() ? 'ya' : '')}<b class="${botasYa() ? 'b' : 'sv'}">${botasYa() ? 'Listo' : 'Botas'}</b></button>` : '';
+    return `<div class="pb1">${mango}<div class="ru">${l.map(i => ob(i, 46)).join('')}${bot}</div><div class="oph"><h4>${ab === null ? M.opc.length ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? opcM(M) : arbol(v, v === sig)}</div>`;
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
@@ -174,7 +181,7 @@ export function crear({jugador, cambio}) {
 <section><h3>Qué se ve</h3>${SOB.filter(y => y[3] === 'panel').map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${SOB.filter(y => y[3] === 'si').map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">Acomodar minimapa y tarjetas</button><button type="button" id="aLugar">Todo a su lugar</button></div></section></div>`;
   }
 
-  const cuerpo = t => !E ? '' : t === 'a' ? ajustes() : t === 'j' ? jugadores() : t === 'b' ? build() : `<div class="dos">${escalera()}<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${E.yo ? pRitmo('<h3>Tu partida</h3>') : ''}${objs('<h3>Objetivos</h3>')}</div></div>`;
+  const cuerpo = t => !E ? '' : t === 'a' ? ajustes() : t === 'j' ? jugadores() : t === 'b' ? build() : `<div class="dos">${escalera()}${E.yo ? `<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${pRitmo('<h3>Tu partida</h3>')}</div>` : ''}${objs('<h3>Objetivos</h3>')}</div>`;
   const cabeza = (t, cierra) => { const S = leeS(), K = teclas(S); return `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${TABS.filter(([k]) => !cierra || !S.no['v' + k]).map(([k, n]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>Alt + ${K[k]}</kbd></button>`).join('')}<span class="hu"></span>${cierra ? `<button type="button" data-pest="a" aria-pressed="${t === 'a'}">Ajustes</button><button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>` : ''}</div>`; };
   return {pon, cuerpo, cabeza, escalera, objs, chapas, pRitmo, pMeta, meta: () => mt, avisa, contador, sube, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
 }
