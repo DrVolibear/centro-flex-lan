@@ -1,7 +1,7 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo} from './partidas.js?v=20261224m';
-import {pide, reparto} from './adaptar.js?v=20261224m';
-import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261224m';
+import {leerVivo} from './partidas.js?v=20261224n';
+import {pide, reparto} from './adaptar.js?v=20261224n';
+import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261224n';
 let datos = null, viaje = null;
 export const listo = () => datos;
 const DD = 'https://ddragon.leagueoflegends.com/', riot = async (u, ms) => { const r = await fetch(DD + u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error(r.status); return r.json(); };
@@ -20,13 +20,20 @@ export function cargar() {
 }
 // objetos que no se pueden tener juntos o que cumplen lo mismo
 const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
-const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));
+export const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));
 const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l.at(-1) : l[0] || '';
 
 /* compra final: los tres principales y, para el resto, lo que más gana con el campeón más lo que pide el rival */
 export function armar(set, otro, p) {
   const B = datos, tag = (i, t) => !!B.obj[i]?.[2].includes(t), por = {}, nuc = set.co?.[0] || [], pronto = nuc.filter(i => (B.obj[i]?.[1] || 0) < 1500).map(i => [i, '']), ruta = nuc.filter(i => (B.obj[i]?.[1] || 0) >= 1500), botas = set.bo?.[0]?.[0] || 0;
-  const cu = p.cura.length > 1, {fis, mag} = reparto(p), quiere = i => pide(i, tag, p);
+  const cu = p.cura.length > 1, {f, m, fis, mag} = reparto(p), quiere = i => { const [v, t] = pide(i, tag, p), q = parejo(i); return [v + q[0], q[1] || t]; };
+  // si pegan de los dos tipos, un tanque no puede llevar solo armadura o solo resistencia: lo que falta sube
+  const de = l => y(l.filter(c => c !== p.sop && !(p.fis.includes(c) && p.mag.includes(c))).slice(0, 2)), solo = (a, b) => [...ruta, botas].filter(i => tag(i, a) && !tag(i, b)).length;
+  const parejo = i => {
+    if (fis || mag || f < 1 || m < 1) return [0, '']; const d = solo('a', 'm') - solo('m', 'a'), [t, u, l, n] = d > 0 ? ['m', 'a', p.mag, 'resistencia mágica'] : ['a', 'm', p.fis, 'armadura'];
+    if (Math.abs(d) < 2 || ruta.filter(j => tag(j, 'a') || tag(j, 'm')).length < 2) return [0, '']; const k = de(l);
+    return tag(i, t) ? [.25 + .1 * (Math.abs(d) - 2), k && !ruta.includes(i) ? 'Da ' + n + ' contra ' + k : ''] : tag(i, u) ? [-.15, ''] : [0, ''];
+  };
   const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500 || i === 3041) continue; // Robaalmas solo se compra cuando ya van ganando: su porcentaje engaña
       const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
   for (const i of ruta) { const t = quiere(i)[1]; if (t) por[i] = t; }

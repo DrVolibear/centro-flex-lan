@@ -1,16 +1,16 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic} from './campeones.js?v=20261224m';
-import {NUM} from './lol.js?v=20261224m';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261224m';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224m';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261224m';
-import {perfil} from './recomendar.js?v=20261224m';
-import {lineas} from './analisis.js?v=20261224m';
-import {copia} from './tier.js?v=20261224m';
-import {texto} from './partidas.js?v=20261224m';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261224m';
-import {SOB, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, leeS, estado, teclas} from './sobreop.js?v=20261224m';
-import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224m';
+import {ALL, LI, pic} from './campeones.js?v=20261224n';
+import {NUM} from './lol.js?v=20261224n';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261224n';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224n';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261224n';
+import {perfil} from './recomendar.js?v=20261224n';
+import {lineas} from './analisis.js?v=20261224n';
+import {copia} from './tier.js?v=20261224n';
+import {texto} from './partidas.js?v=20261224n';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261224n';
+import {SOB, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, leeS, estado, teclas} from './sobreop.js?v=20261224n';
+import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224n';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};

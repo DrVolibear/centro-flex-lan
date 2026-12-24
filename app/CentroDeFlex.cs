@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("4.7.0.0")]
-[assembly: AssemblyFileVersion("4.7.0.0")]
+[assembly: AssemblyVersion("4.8.0.0")]
+[assembly: AssemblyFileVersion("4.8.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -365,7 +365,7 @@ namespace CentroDeFlex {
       var s = Est("ok"); var nombre = T(d, "nombre"); if (nombre.Length > 30) nombre = nombre.Substring(0, 30);
       if (V(d, "runas") != null) Runas(c, V(d, "runas"), nombre, N(V(d, "reemplazar")), N(V(d, "autoR")) == 2, s);
       if (V(d, "hechizos") != null) s["hechizos"] = Hechizos(c, L(V(d, "hechizos")).Select(N).ToArray(), N(V(d, "auto")) == 2, B(d, "fijo"));
-      if (V(d, "bloques") != null) s["objetos"] = Objetos(c, N(V(d, "campeon")), nombre, L(V(d, "bloques")).ToList());
+      if (V(d, "bloques") != null) { int hay; s["objetos"] = Objetos(c, N(V(d, "campeon")), nombre, L(V(d, "bloques")).ToList(), out hay); s["listas"] = hay; }
       return s;
     }
     /* una sola página de runas propia, que se va cambiando; las de la persona no se tocan sin preguntar */
@@ -401,16 +401,23 @@ namespace CentroDeFlex {
       hechizosPuestos = h.OrderBy(n => n).ToArray(); return "ok";
     }
     /* la lista de objetos se agrega a las que ya tenga la persona; solo se cambia la propia de ese campeón */
-    static string Objetos(string[] c, long campeon, string nombre, List<object> bl) {
+    static string Objetos(string[] c, long campeon, string nombre, List<object> bl, out int hay) {
+      hay = 0;
       var y = Pedir(c, "GET", "/lol-summoner/v1/current-summoner"); long sid = N(V(y.j, "summonerId")), aid = N(V(y.j, "accountId")); if (!Bien(y) || sid == 0 || campeon <= 0) return "error";
       var ruta = "/lol-item-sets/v1/item-sets/" + sid + "/sets"; var r = Pedir(c, "GET", ruta); if (!Bien(r) || !(V(r.j, "itemSets") is IEnumerable)) return "error"; // sin leer lo que hay no se escribe: podría borrarlo
       var titulo = Marca + nombre; var todo = (Mapa)r.j;
       var l = L(V(todo, "itemSets")).Where(x => !(T(x, "title").StartsWith(Marca, StringComparison.Ordinal) && L(V(x, "associatedChampions")).Select(N).Contains(campeon))).ToList(); int antes = l.Count;
       var bloques = bl.Select(b => (object)new Mapa { { "type", T(b, "t") }, { "hideIfSummonerSpell", "" }, { "showIfSummonerSpell", "" }, { "items", L(V(b, "i")).Select(N).GroupBy(n => n).Select(g => (object)new Mapa { { "id", g.Key.ToString() }, { "count", g.Count() } }).ToArray() } }).ToArray();
       l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", Guid.NewGuid().ToString() } });
-      todo["itemSets"] = l.ToArray(); if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-      if (!Bien(Pedir(c, "PUT", ruta, todo))) return "error";
-      var ya = L(V(Pedir(c, "GET", ruta).j, "itemSets")).ToList(); return ya.Count == antes + 1 && ya.Any(x => T(x, "title") == titulo) ? "ok" : "error";
+      if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; hay = antes;
+      // LoL guarda todas las listas juntas y tiene un tope de espacio: si no cabe, se van quitando las más viejas de la app; las de la persona nunca
+      for (;;) {
+        todo["itemSets"] = l.ToArray(); todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); var w = Pedir(c, "PUT", ruta, todo);
+        if (Bien(w)) { var ya = L(V(Pedir(c, "GET", ruta).j, "itemSets")).ToList(); if (ya.Count == l.Count && ya.Any(x => T(x, "title") == titulo)) return "ok"; }
+        int pesa = Encoding.UTF8.GetByteCount(Js().Serialize(todo)); Registro.Di("LoL no guardó los objetos: respuesta " + w.cod + ", " + l.Count + " listas, " + pesa + " letras");
+        if (w.cod == 0 || pesa < 60000) return "error";
+        int vieja = l.FindLastIndex(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)); if (vieja <= 0) return "lleno"; l.RemoveAt(vieja);
+      }
     }
   }
 }
