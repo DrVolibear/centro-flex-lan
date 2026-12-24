@@ -1,7 +1,8 @@
-// Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un dragón o falta visión. Lógica pura.
-// Reglas: cada cosa se avisa una vez, solo con datos que LoL enseña a todos (oro propio, KDA y objetos), y nunca sobre hechizos o definitivas del rival.
-import {reloj} from './envivo.js?v=20261224s';
-export const ANTES = 30, SIN_VISION = 300;
+// Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un objetivo, falta visión o conviene volver a base. Lógica pura.
+// Reglas: cada cosa se avisa una vez, solo con datos que LoL ya enseña (lo propio, y del rival el KDA y los objetos), y nunca sobre hechizos o definitivas del rival.
+import {reloj} from './envivo.js?v=20261224t';
+export const ANTES = 30, PREPARA = 80, CADA = 180, GUARDA = 1500;
+const SUENA = {'Dragón': 'dr', 'Dragón Anciano': 'an', 'Larvas': 'la', 'Heraldo': 'he', 'Barón': 'ba'};
 /* va muy fuerte: ya sacó ventaja de verdad. Se mira desde el minuto 6 */
 export const fuerte = (p, t) => t >= 360 && (p.k || 0) >= 4 && (p.k || 0) - (p.d || 0) >= 3;
 const POR = {mag: 'da resistencia mágica', fis: 'da armadura', cur: 'baja sus curaciones', tan: 'le pega más a quien aguanta', sal: 'te salva si te salta encima', bot: 'aguanta mejor lo que hace', esc: 'rompe sus escudos'};
@@ -12,16 +13,29 @@ export function contra(p, d) {
   if (va) return {i: va, por: POR[mag ? 'mag' : 'fis'], tuyo: true};
   const sirve = opc.filter(q => !tengo(q.i) && !(ya && /^(mag|fis)$/.test(q.k))), o = sirve.find(q => q.c?.includes(c)) || sirve.find(q => q.k === (mag ? 'mag' : fis ? 'fis' : '')); return o ? {i: o.i, por: POR[o.k] || 'le sirve a tu build', tuyo: false} : null;
 }
-/* M = memoria de la partida. d = {t, oro, sig: {i, n, falta}, ob: {dragon, arriba}, drag: [ustedes, ellos], riv, contra(p), nom(i), centinela, llenos, clasica}; on(k) = encendido
-   Devuelve lo nuevo: {k, i | ob, t: título, s: detalle, hasta: segundo en que ya no sirve} */
+const mil = v => Math.floor(v).toLocaleString('es-MX').replace(/,/g, '.'), VAR = n => n === 'Larvas';
+/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, ob: [{n, en}], drag: [ustedes, ellos], inh: [{n, en, mio}], cs: {y, m}, riv, contra(p), nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica}; on(k) = encendido
+   Devuelve lo nuevo: {k, i | ob, so: su sonido, t: título, s: detalle, hasta: segundo en que ya no sirve} */
 export function revisa(M, d, on) {
   const t = d.t || 0, r = []; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
-  M.t = t; M.ya ??= {}; M.vi ??= t; const nuevo = k => M.ya[k] ? false : (M.ya[k] = 1, true);
-  if (d.centinela) M.vi = t;
-  if (d.sig && t >= 90 && d.sig.falta > 0 && d.oro >= d.sig.falta && nuevo('o' + d.sig.i) && on('ao')) r.push({k: 'ao', i: d.sig.i, t: 'Ya te alcanza', s: d.sig.n, hasta: t + 25});
-  if (d.clasica) for (const [q, un] of [[d.ob?.dragon, 'El '], [d.ob?.arriba, '']]) if (q && q.en > 5 && q.en <= ANTES && nuevo('d' + q.n + Math.floor(t + q.en + .013)) && on('ad'))
-    r.push({k: 'ad', ob: q.n, t: (un || (q.n === 'Larvas' ? 'Las ' : 'El ')) + (q.n === 'Larvas' ? 'larvas salen' : q.n + ' sale') + ' en ' + reloj(q.en), s: /^Dragón/.test(q.n) && d.drag ? 'Dragones: ustedes ' + d.drag[0] + ', ellos ' + d.drag[1] : 'Buen momento para acercarse', hasta: t + q.en - 3});
-  for (const p of d.riv || []) if (fuerte(p, t) && !M.ya['r' + p.c] && t - (M.ur ?? -999) >= 180) { const q = d.contra(p); if (!q) continue; nuevo('r' + p.c); M.ur = t; if (on('ar')) r.push({k: 'ar', i: q.i, t: p.c + ' va muy fuerte, ' + [p.k || 0, p.d || 0, p.a || 0].join('/'), s: (q.tuyo ? 'Puedes adelantar ' : 'Opcional: ') + d.nom(q.i) + ', ' + q.por, hasta: t + 30, dura: 5000}); break; }
-  if (d.clasica && t >= 420 && t - M.vi >= SIN_VISION && t - (M.uv ?? -999) >= 360 && d.oro >= 75 && !d.llenos) { M.uv = t; if (on('av')) r.push({k: 'av', i: 2055, t: 'Sin centinela de control', s: 'Llevas ' + Math.floor((t - M.vi) / 60) + ' minutos. Cuesta 75 de oro', hasta: t + 40}); }
+  M.t = t; M.ya ??= {}; const nuevo = k => M.ya[k] ? false : (M.ya[k] = 1, true), di = (k, a) => { if (on(k)) r.push({k, so: k, ...a}); };
+  if (d.sig && t >= 90 && d.sig.falta > 0 && d.oro >= d.sig.falta && nuevo('o' + d.sig.i)) { M.uo = t; di('ao', {i: d.sig.i, t: 'Ya te alcanza', s: d.sig.n, hasta: t + 25}); }
+  for (const p of d.riv || []) if (fuerte(p, t) && !M.ya['r' + p.c] && t - (M.ur ?? -999) >= 180) { const q = d.contra(p); if (!q) continue; nuevo('r' + p.c); M.ur = t; di('ar', {i: q.i, t: p.c + ' va muy fuerte, ' + [p.k || 0, p.d || 0, p.a || 0].join('/'), s: (q.tuyo ? 'Puedes adelantar ' : 'Opcional: ') + d.nom(q.i) + ', ' + q.por, hasta: t + 30, dura: 5000}); break; }
+  if (!d.clasica) return r; // lo que sigue solo existe en la Grieta
+  const [a, b] = d.drag || [0, 0], ob = (d.ob || []).filter(q => q.en > 5), alma = Math.max(a, b) === 3;
+  for (const q of ob) {
+    const v = q.n + Math.floor(t + q.en + .013), dra = /^Dragón/.test(q.n), da = alma && q.n === 'Dragón', x = {ob: q.n, so: SUENA[q.n] || 'dr', hasta: t + q.en - 3};
+    if (q.en <= PREPARA && q.en > ANTES + 8 && nuevo('p' + v)) di('ap', {...x, hasta: t + q.en - ANTES - 5, bajo: 1, t: 'Prepárate: ' + (VAR(q.n) ? 'larvas' : q.n) + ' en ' + reloj(q.en), s: da ? 'Este da el alma. Vuelve a base y compra' : 'Vuelve a base, compra y lleva visión'});
+    if (q.en <= ANTES && nuevo('d' + v)) di('ad', {...x, t: (VAR(q.n) ? 'Las larvas salen' : 'El ' + q.n + ' sale') + ' en ' + reloj(q.en), s: da ? 'Este dragón da el alma' : dra && d.drag ? 'Dragones: ustedes ' + a + ', ellos ' + b : 'Buen momento para acercarse'});
+  }
+  const dr = ob.find(q => q.n === 'Dragón'); if (alma && dr && nuevo('alma' + (a === 3) + (b === 3))) di('as', {ob: 'Dragón', t: 'Punto de alma ' + (a === b ? 'para los dos equipos' : a === 3 ? 'para ustedes' : 'para el rival'), s: 'El próximo dragón la decide. Sale en ' + reloj(dr.en), hasta: t + 40});
+  for (const q of d.inh || []) if (q.en <= ANTES && q.en > 5 && nuevo('i' + q.n + q.mio + Math.round(t + q.en))) di('ai', {ob: 'Inhibidor', t: (q.mio ? 'Vuelve tu i' : 'Vuelve su i') + q.n.slice(1) + ' en ' + reloj(q.en), s: q.mio ? 'Aguanten un poco más en esa línea' : 'Se acaban sus supersúbditos: aprovechen ya', hasta: t + q.en - 3});
+  // mucho oro guardado un buen rato, sin un objetivo a punto de salir
+  if (d.oro < 700) M.ab = 0; if (d.oro < GUARDA || d.muerto) M.go = undefined; else M.go ??= t;
+  if (d.sig && !M.ab && M.go !== undefined && t - M.go >= 45 && t - (M.uo ?? -999) >= 45 && !ob.some(q => q.en < 60)) { M.ab = 1; di('ab', {i: d.sig.i, t: 'Buen momento para volver a base', s: 'Llevas ' + mil(d.oro) + ' de oro sin gastar', hasta: t + 25}); }
+  for (const m of [5, 10, 15]) if (d.cs && t >= m * 60 && t < m * 60 + 20 && nuevo('c' + m)) { const y = Math.round(d.cs.y), w = Math.round(d.cs.m), f = w - y; di('ac', {i: 1083, t: 'Minuto ' + m + ': ' + y + ' CS', s: f > 0 ? 'Te faltan ' + f + ' para tu meta de ' + w : 'Vas bien, tu meta era ' + w, hasta: t + 25}); }
+  // visión: mientras hay un centinela tuyo puesto, tu puntuación de visión sube. Si deja de subir, ya no tienes ninguno
+  const vi = d.vi || 0, ctl = d.ctl || 0; if (M.vi === undefined || vi > M.v0 + .04 || ctl < M.c0) { M.vi = M.vi === undefined ? Math.max(t, 60) : t; M.v0 = vi; } M.v0 = Math.min(M.v0, vi); M.c0 = ctl;
+  const cada = d.cada || CADA, va = t - M.vi; if (!d.muerto && t >= 180 && va >= cada && t - (M.uv ?? -9999) >= cada) { M.uv = t; di('av', {i: ctl ? 2055 : d.lente ? 2055 : 3340, t: 'Pon un centinela', s: Math.floor(va / 60) + ' minutos sin visión. ' + (ctl ? 'Traes uno de control' : d.lente ? 'Compra uno de control' : 'Usa tu amuleto'), hasta: t + 40}); }
   return r;
 }

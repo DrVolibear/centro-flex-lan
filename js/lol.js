@@ -30,8 +30,16 @@ export async function pedir(espera) {
   if (j?.v !== 1) throw Error('formato');
   return j;
 }
+/* en una personalizada LoL no da línea a las personas, solo a los bots. Si a una sola persona le falta y queda una sola libre, esa es la suya */
+export function completa(j) {
+  if (j?.estado !== 'seleccion' || j.banca || !Array.isArray(j.nos) || j.nos.length !== 5) return j; const sin = j.nos.filter(x => linea(x.r) < 0), libre = Object.keys(POS).filter(k => !j.nos.some(x => x.r === k));
+  if (sin.length !== 1 || libre.length !== 1) return j; const r = libre[0], yo = linea(j.yo) < 0;
+  return {...j, nos: j.nos.map(x => x === sin[0] ? {...x, r} : x), ...(yo ? {yo: r, mio: j.mio && {...j.mio, r}, grupo: j.grupo?.map(g => g.yo ? {...g, r} : g)} : {})};
+}
 /* pasa al draft solo lo que cambió en el cliente desde la última lectura; lo que ustedes movieron a mano se respeta */
 export function aplicar(s, j, nombre, repartir) {
+  // al arrancar la partida LoL vacía la selección un momento: lo que quedó elegido se queda en pantalla
+  if (s.lolu?.fin && j.fase !== 'final') return [];
   const u = s.lolu || {nos: ['', '', '', '', ''], riv: [], bans: []}, nos = ['', '', '', '', ''], sin = [], fuera = c => { s.pick = s.pick.map(x => x === c ? '' : x); };
   for (const x of j.nos || []) { const c = x.listo && nombre(x.c), r = linea(x.r); if (c) r >= 0 && !nos[r] ? nos[r] = c : sin.push(c); }
   for (const c of sin) if (!nos.includes(c) && nos.includes('')) nos.splice(0, 5, ...repartir(nos, c));
@@ -47,6 +55,6 @@ export function aplicar(s, j, nombre, repartir) {
     }
   }
   nos.forEach((c, r) => { if (c === u.nos[r]) return; if (c) { fuera(c); s.pick[r] = c; nuevo.push(['nos', c, r]); } else if (s.pick[r] === u.nos[r]) s.pick[r] = ''; });
-  s.lolu = {nos, riv, bans};
+  s.lolu = {nos, riv, bans, ...(j.fase === 'final' && nos.some(Boolean) ? {fin: 1} : {})};
   return nuevo;
 }

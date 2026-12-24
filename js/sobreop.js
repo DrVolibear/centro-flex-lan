@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261224s';
+import {RCS} from './envivo.js?v=20261224t';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -7,16 +7,23 @@ export const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'te
   ['cs', 'CS por minuto', 'La tarjeta con tu meta', 'panel'], ['una', 'Meta de la partida', 'Al empezar, cuando cambia y con Tab', 'panel'], ['ritmo', 'Tu partida', 'CS contra tu rival, KDA y visión', 'panel'], ['oro', 'Oro de cada jugador', '', 'panel'], ['obj', 'Objetivos', 'Dragón, Barón e inhibidores', 'panel'], ['orden', 'Orden de habilidades', '', 'panel'], ['build', 'Tu build', 'Con sus piezas', 'panel'],
   ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
   ['mu', 'Mientras vuelves', 'Al morir: qué te alcanza y qué objetivo sigue', 'si'], ['fin', 'Cierre de partida', 'Tu KDA, tus CS y si cumpliste la meta', 'si'],
-  ['ao', 'Ya te alcanza', 'Cuando tu oro alcanza para el objeto que sigue', 'si'], ['ar', 'Rival muy fuerte', 'Qué objeto te sirve contra esa persona. Es opcional', 'si'], ['ad', 'Dragón y Barón', '30 segundos antes de que salgan', 'si'], ['av', 'Falta visión', 'Tras 5 minutos sin centinela de control', 'si'],
+  ['ap', 'Prepárate', '1 minuto y 20 segundos antes de cada objetivo', 'si'], ['ad', 'Objetivo por salir', '30 segundos antes: dragón, larvas, Heraldo y Barón', 'si'], ['as', 'Punto de alma', 'Cuando el próximo dragón decide el alma', 'si'], ['ai', 'Inhibidor', '30 segundos antes de que vuelva', 'si'],
+  ['av', 'Centinelas', 'Cuando llevas rato sin visión puesta', 'si'], ['ab', 'Volver a base', 'Llevas más de 1.500 de oro sin gastar', 'si'], ['ao', 'Ya te alcanza', 'Cuando tu oro alcanza para el objeto que sigue', 'si'], ['ar', 'Rival muy fuerte', 'Qué objeto te sirve contra esa persona. Es opcional', 'si'], ['ac', 'Tus CS', 'Cómo vas con tu meta en los minutos 5, 10 y 15', 'si'],
   ['vm', 'Modo mínimo', 'Esconde todo menos los avisos, hasta que la aprieten otra vez', 'tecla']];
 /* lo que dibuja la app desde la versión 5.0 */
-export const DE5 = /^(fin|a[ordv]|vm|son)$/;
-export const leeS = () => { let q; try { q = JSON.parse(localStorage.getItem('flex-sobre')); } catch {} q ||= {}; return {claro: 100, z: 1, letra: 1, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; };
+export const DE5 = /^(fin|a[a-z]|vm|son)$/, AVI = /^a[a-z]$/;
+/* cada aviso tiene su sonido, y cada objetivo el suyo */
+export const SONIDOS = [['dr', 'Dragón'], ['la', 'Larvas'], ['he', 'Heraldo'], ['ba', 'Barón'], ['an', 'Dragón Anciano'], ['as', 'Punto de alma'], ['ai', 'Inhibidor'], ['av', 'Centinelas'], ['ab', 'Volver a base'], ['ao', 'Ya te alcanza'], ['ar', 'Rival muy fuerte'], ['ac', 'Tus CS'], ['n', 'Subir de nivel']];
+export const VOLS = [[1, 'Bajo'], [2, 'Medio'], [3, 'Alto']], CADAS = [[2, '2 min'], [3, '3 min'], [5, '5 min']];
+/* encendidos si no se dice otra cosa */
+export const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
+export const leeS = () => { let q; try { q = JSON.parse(localStorage.getItem('flex-sobre')); } catch {} q ||= {}; return {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; };
 export const guardaS = q => { try { localStorage.setItem('flex-sobre', JSON.stringify(q)); } catch {} };
-/* '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
-export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : q.no[k] ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|mu|fin|a[ordv])$/.test(k) || q.fijo[k] ? 's' : 't';
+/* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
+export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|mu|fin|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
 export function cambia(q, k, v) {
-  if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (v) delete q.no[k]; else q.no[k] = 1; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
+  if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac') q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
+  else if (/^mudo/.test(k)) { q.mudo ||= {}; if (v) delete q.mudo[k.slice(4)]; else q.mudo[k.slice(4)] = 1; }
   else if (/^lin\d$/.test(k)) { if (v) delete q.lin[k[3]]; else q.lin[k[3]] = 1; } else if (/^tec[jbom]$/.test(k)) q.tec[k[3]] = v; else q[k] = v;
   return q;
 }

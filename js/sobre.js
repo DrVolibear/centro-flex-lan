@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261224s';
-import {leeS, guardaS, estado, cambia, teclas, cual} from './sobreop.js?v=20261224s';
-import {revisa} from './avisos.js?v=20261224s';
-import {nivel, aviso, tarjeta, sonido} from './laminas.js?v=20261224s';
+import {crear, pintaEn} from './tablero.js?v=20261224t';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS} from './sobreop.js?v=20261224t';
+import {revisa} from './avisos.js?v=20261224t';
+import {nivel, aviso, tarjeta, sonido} from './laminas.js?v=20261224t';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad en %; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -20,7 +20,7 @@ const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)
 /* el tamaño acompaña al alto de la pantalla, para que se lea igual en 1080 y en 1440 */
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) e.style.zoom = mide(e.id.replace('p-', '')); };
 let AJ = 1, sinO = false, cl0 = ''; // cuánto se achican los paneles para no pisarse, y si «Orden de habilidades» deja su lugar a las piezas de la build
-const mide = k => { const q = K * S.z * (S.tam[k] || (k === 'ven' || SOLOS[k] ? 1 : AJ)); return k === 'ven' ? Math.min(q, (innerWidth - 16) / (ANCHO[ver] || 1420), (innerHeight - 40) / 640) : q; };
+const mide = k => { const q = K * S.z * (S.tam[k] || (k === 'ven' || SOLOS[k] ? 1 : AJ)); return k === 'ven' ? Math.min(q, (innerWidth - 16) / (ANCHO[ver] || 1420), (innerHeight - 40) / (ver === 'a' ? 810 : 640)) : q; };
 const pon = pintaEn;
 function lugar(k) {
   const e = $('p-' + k), r = e.getBoundingClientRect(), w = innerWidth, h = innerHeight, p = S.pos[k], o = $('p-oro').getBoundingClientRect(), d = $('p-orden').getBoundingClientRect(), b = $('p-build').getBoundingClientRect();
@@ -84,7 +84,7 @@ function chapas() {
 }
 /* cada lámina es una ventanita que la app muestra encima del juego. Solo se dibuja otra vez si cambió algo */
 const lam = {}, lamina = (id, clave, hace) => { clave ||= ''; if ((lam[id] || '') === clave) return false; lam[id] = clave; if (!clave) W.postMessage({op: 'lamina', d: {id}}); else hace().then(d => { if (lam[id] === clave) W.postMessage({op: 'lamina', d: {id, ...d}}); }, () => { if (lam[id] === clave) lam[id] = ''; }); return true; };
-const suena = k => { if (S.son && AV >= 5) W.postMessage({op: 'suena', d: sonido(k)}); };
+const suena = (k, bajo) => { if (k && suenaS(S, k) && AV >= 5) W.postMessage({op: 'suena', d: sonido(k, S.vol, bajo)}); };
 /* los cuatro botones para subir habilidades: su centro y cuánto hay de uno a otro. LoL no dice dónde están; se calcula con el tamaño de su interfaz y se puede acomodar a mano */
 const claveB = () => { const g = T.x()?.cfg || {}; return [innerWidth, innerHeight, g.gs].join(); };
 function barra() { const w = innerWidth, h = innerHeight; if (S.hud?.k === claveB()) { const [x, y, p] = S.hud.r; return {x: x * w, y: y * h, p: p * h}; } const f = 1 + .5 * (T.x()?.cfg?.gs ?? .5); return {x: w / 2 - .0604 * h * f, y: h - .092 * h * f, p: .0415 * h * f}; }
@@ -95,7 +95,7 @@ function avisos(viva) {
   const d = viva && T.paraAvisos(); if (!d) { cola = []; if (fuera) { fuera = 0; lamina('aviso', ''); } if (!T.hay()) MA = {}; return; }
   if (MA.u !== d.t) { cola.push(...revisa(MA, d, k => !!estado(S, k))); MA.u = d.t; } const ya = Date.now();
   if (fuera && ya >= fuera) { fuera = 0; libreA = ya + 4000; lamina('aviso', ''); }
-  cola = cola.filter(a => a.hasta > d.t); if (fuera || ya < libreA || !cola.length || ver) return; /* con una ventana abierta, esperan */ const a = cola.shift(); saca(a, T.imagen(a)); if (a.k === 'ao') suena('o');
+  cola = cola.filter(a => a.hasta > d.t).sort((a, b) => a.hasta - b.hasta); if (fuera || ya < libreA || !cola.length || ver) return; /* con una ventana abierta, esperan */ const a = cola.shift(); saca(a, T.imagen(a)); suena(a.so, a.bajo);
 }
 let nA = 0; const saca = (a, ico) => { const p = devicePixelRatio || 1, c = sitioA(), n = ++nA, dura = a.dura || 3000; fuera = Date.now() + dura; lamina('aviso', 'a' + n, () => aviso({t: a.t, s: a.s, ico, c: [c[0] * p, c[1] * p], z: K * S.z * p, anima: S.anim !== 'x'})); setTimeout(() => { if (nA === n && fuera) { fuera = 0; libreA = Date.now() + 4000; lamina('aviso', ''); } }, dura); };
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
@@ -125,7 +125,7 @@ addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta)
 addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('pest' in b.dataset) { ver = b.dataset.pest; pasa(); } else if (b.dataset.fija) { const k = b.dataset.fija; cambia(S, k, S.fijo[k] ? 't' : 's'); guarda(); } else if ('pieza' in b.dataset) pz = b.dataset.pieza === '' ? null : pz === +b.dataset.pieza && pz ? 0 : +b.dataset.pieza;
-  else if (b.dataset.op) { const k = b.dataset.op, v = b.dataset.v; cambia(S, k, /^lin/.test(k) ? !v : k === 'z' || k === 'letra' ? +v : v); guarda(); relee(); if (k === 'son' && v) suena('n'); }
+  else if (b.dataset.op) { const k = b.dataset.op, v = b.dataset.v; cambia(S, k, /^lin/.test(k) ? !v : /^(z|letra|vol|cada)$/.test(k) ? +v : v); guarda(); relee(); if (k === 'son' && v || k === 'vol') suena('dr'); }
   else if (b.id === 'aMapa') ajusta = true; else if (b.id === 'mListo') { ponCuadro(cuadro()); ajusta = false; guarda(); } else if (b.id === 'aLugar') { S.pos = {}; S.tam = {}; S.z = 1; delete S.cs; delete S.sub; delete S.hud; delete S.avi; guarda(); escala(); }
   pinta();
 });
