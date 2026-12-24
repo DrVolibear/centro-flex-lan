@@ -277,7 +277,8 @@ main>.band:first-child:not(#hero),#v-historial .band.top:first-child,#v-pf>.band
 #revd .pest,#panel .pest{margin-block:24px}#panel>[data-p]>.tiles:first-child,#panel>[data-p]>.two:first-child,#panel>[data-p]>.card:first-child{margin-top:0!important}
 /* menú del equipo y buscador */
 #sub{padding-inline:max(4vw,16px)}#sub .in{width:100%}#sub .otr{margin-left:auto;color:var(--gold)}
-@media(min-width:701px){#nav a[href="#buscar"]{display:none}}
+/* la lupa de arriba ya busca jugadores: en el celular su lugar lo toma el Draft */
+#bar #nav a[href="#buscar"]{display:none}
 @media(min-width:1060px){#busb{min-width:290px;justify-content:flex-start;font-weight:400;color:var(--soft);background:#0a1028;border-color:var(--line)}#busb kbd{margin-left:auto;width:24px;height:24px;font-size:13px;background:#1b2450;color:var(--soft);box-shadow:none}}
 @media(max-width:1059px){#busb span,#busb kbd{display:none}}
 /* el quinteto del día: cinco rombos con la ilustración de cada campeón */

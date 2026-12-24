@@ -1,5 +1,5 @@
 // «Elegir qué se ve en el juego»: una pantalla de ejemplo con las piezas reales del overlay en su lugar, y una tarjeta con imagen para cada una. Lógica pura.
-import {SOB, VERP, AVI, estado} from './sobreop.js?v=20261224t';
+import {SOB, VERP, AVI, estado} from './sobreop.js?v=20261224u';
 const W = 1920, H = 1080, img = k => 'img/sobre/' + k + '.webp';
 /* ancho y alto de cada pieza en una pantalla de 1920 por 1080. Las imágenes salen del propio overlay, con la partida de ejemplo */
 export const TAMP = {oro: [421, 563], obj: [421, 274], orden: [579, 218], build: [585, 325], ritmo: [369, 380], una: [358, 137], vj: [1536, 880], vb: [1536, 880], vo: [1365, 584], cs: [193, 55], nivel: [476, 251], mapa: [148, 108], mu: [358, 248], fin: [412, 322], ao: [299, 106], ar: [585, 106], ad: [395, 106], av: [435, 106], ap: [432, 106], as: [472, 106], ai: [527, 106], ab: [524, 106], ac: [344, 106], vm: [488, 106]};

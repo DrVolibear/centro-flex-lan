@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261224t';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS} from './sobreop.js?v=20261224t';
-import {revisa} from './avisos.js?v=20261224t';
-import {nivel, aviso, tarjeta, sonido} from './laminas.js?v=20261224t';
+import {crear, pintaEn} from './tablero.js?v=20261224u';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS} from './sobreop.js?v=20261224u';
+import {revisa} from './avisos.js?v=20261224u';
+import {nivel, aviso, tarjeta, sonido} from './laminas.js?v=20261224u';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad en %; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */

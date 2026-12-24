@@ -84,3 +84,10 @@ body:has(#pfb) .in{max-width:1440px}
 .cmu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0 112px}.cmu .note{margin:0}
 @media(max-width:640px){.cmt th:first-child{width:78px;font-size:12px}.cmt td,.cmt th{padding:9px 6px}.cml{flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}.cmt td>em{float:none;line-height:1.4;display:block}.cmt td>small{max-width:100%}.cmu{margin-left:0}}
 #v-vivo .vih .row>button{flex:1 1 auto;min-width:max-content}@media(min-width:761px){#v-vivo .vih .row>button{flex:none}}
+
+/* el mismo Draft en ARAM y Caos: lo que hay a mano, el equipo y la build */
+#v-vivo.esar :is(.sel,#encb,#vbox,#alab,#moeq){display:none!important}
+.arp h3{margin:0;font-size:24px;color:var(--gold2)}.arp>.note{margin:6px 0 14px}#arbox{margin:0 0 14px}#arbox #arq{flex:0 1 300px}
+#arl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}.arc{position:relative}.arc>button:first-child{display:flex;align-items:flex-start;gap:12px;width:100%;height:100%;padding:12px;text-align:left;white-space:normal;background:#0c1333;border-color:var(--line)}.arc.on>button:first-child{border-color:var(--gold);background:#1b1850;color:var(--ink)}
+.arc span{display:grid;gap:4px;min-width:0}.arc b{font-size:17px}.arc small{color:var(--soft);font-weight:400;line-height:1.4}.arc em{font-style:normal;font-weight:400;font-size:13.5px;line-height:1.35;color:#8fd6c4}.arc .sx{position:absolute;right:8px;top:8px}
+#are h3{margin:22px 0 10px;font-size:17px;color:var(--ink,#fff)}.are{display:flex;flex-wrap:wrap;gap:10px 20px}.are span{display:flex;align-items:center;gap:8px}.are b{font-size:14.5px}#are .note{margin:10px 0 0}#arb{margin-top:18px}
