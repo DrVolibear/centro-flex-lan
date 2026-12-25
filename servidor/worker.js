@@ -311,6 +311,7 @@ const CAMPEONES = new Set(Object.values(NOMBRES)), campeon = c => CAMPEONES.has(
 /* Nombre#Etiqueta en dos partes; la etiqueta puede faltar */
 function riotID(t) { const [n, e = '', ...m] = recto(t, 40).split('#').map(x => x.trim()); if (m.length || n.length < 3 || n.length > 16 || !/^[\p{L}\p{N} ]{3,5}$/u.test(e)) throw new Aviso('riotid'); return [n, e]; }
 
+const persona = u => u.slice(u.indexOf(':') + 1); // la cuenta de Riot, sin la región con que se escribió
 const deCasa = (reg, n, e) => reg === 'la1' && CUENTAS.some(([, a, b]) => (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase());
 
 export class Quinteto {
@@ -423,17 +424,18 @@ export class Quinteto {
     const t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 15) throw new Aviso('despacio', 429); v.push(t);
     if (!Object.hasOwn(REGIONES, reg)) throw new Aviso('region');
     await alDiaPlantel(this.env); const [n, e] = riotID(id), pa = inv ? await this.pase(inv) : null, eq = inv && !pa ? await this.porCodigo(inv) : null;
-    if (!eq && !pa && !deCasa(reg, n, e)) throw new Aviso('cerrada', 403); if (eq && eq.mi.length >= TOPES.miembros) throw new Aviso('lleno');
-    await this.cabe(pa); const u = await this.quien(reg, id), sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null}; if (pa) c.pa = pa.cod;
+    if (!eq && !pa && !deCasa(reg, n, e)) throw new Aviso('cerrada', 403); 
+    const u = await this.quien(reg, id); await this.cabe(pa, u); const sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null};
     // de uno en uno y mirando otra vez el lugar: mientras Riot contesta pudo entrar alguien más
-    await this.enFila(async () => { await this.cabe(pa); if (eq) await this.sumar(await this.porCodigo(inv), c); else await this.s.put('c:' + c.id, c); }); await this.programar();
+    await this.enFila(async () => { const ya = await this.cabe(pa, u); if (ya?.pa) c.pa = ya.pa; else if (pa && !ya) c.pa = pa.cod; if (eq) await this.sumar(await this.porCodigo(inv), c); else await this.s.put('c:' + c.id, c); }); await this.programar();
     return {llave: c.id + '.' + sec, cuenta: await this.cuenta(c)};
   }
   /* ---------- enlaces de la beta ---------- */
-  // cada enlace aparta sus lugares: nadie más los ocupa. Los usados se cuentan por las cuentas que entraron con él; si una se borra, su lugar vuelve
+  // cada enlace aparta sus lugares: nadie más los ocupa. Lo que cuenta es el Riot ID, no el dispositivo: la misma cuenta de LoL ocupa un solo lugar aunque entre en muchos. Si sale de todos, su lugar vuelve
   async pase(k) { k = recto(k, 20).toLowerCase(); return /^[a-z0-9]{12}$/.test(k) && await this.s.get('p:' + k) || null; }
-  async lugares() { const C = [...(await this.s.list({prefix: 'c:', limit: 200})).values()], l = [...(await this.s.list({prefix: 'p:', limit: 50})).values()].sort((a, b) => a.at - b.at).map(p => ({cod: p.cod, nom: p.nom, n: p.n, u: C.filter(c => c.pa === p.cod).length})); return {cu: C.length, tope: TOPES.cuentas, libres: Math.max(0, TOPES.cuentas - C.length - l.reduce((a, p) => a + Math.max(0, p.n - p.u), 0)), l}; }
-  async cabe(pa) { const x = await this.lugares(), y = pa && x.l.find(p => p.cod === pa.cod); if (pa && !y) throw new Aviso('invitacion', 404); if (y && y.u >= y.n) throw new Aviso('usado'); if (x.cu >= x.tope || !y && !x.libres) throw new Aviso('cupo'); }
+  async lugares() { const C = [...(await this.s.list({prefix: 'c:'})).values()], gente = f => new Set(C.filter(f).map(c => persona(c.u))).size, cu = gente(() => true), l = [...(await this.s.list({prefix: 'p:', limit: 50})).values()].sort((a, b) => a.at - b.at).map(p => ({cod: p.cod, nom: p.nom, n: p.n, u: gente(c => c.pa === p.cod)})); return {cu, ap: C.length, tope: TOPES.cuentas, libres: Math.max(0, TOPES.cuentas - cu - l.reduce((a, p) => a + Math.max(0, p.n - p.u), 0)), l}; }
+  /* quien ya está dentro con ese Riot ID entra sin gastar lugar: devuelve su cuenta */
+  async cabe(pa, u) { if (u) { const ya = [...(await this.s.list({prefix: 'c:'})).values()].filter(c => persona(c.u) === persona(u)); if (ya.length) return ya.find(c => c.pa) || ya[0]; } const x = await this.lugares(), y = pa && x.l.find(p => p.cod === pa.cod); if (pa && !y) throw new Aviso('invitacion', 404); if (y && y.u >= y.n) throw new Aviso('usado'); if (x.cu >= x.tope || !y && !x.libres) throw new Aviso('cupo'); }
   async pases(c, {nuevo, borra}) {
     const j = await this.s.get('j:' + c.u); await alDiaPlantel(this.env); if (!j || !deCasa(j.reg, j.n, j.t)) throw new Aviso('dueno', 403);
     if (borra) await this.s.delete('p:' + recto(borra, 12));
@@ -442,27 +444,30 @@ export class Quinteto {
   }
   async cuenta(c) {
     const j = await this.s.get('j:' + c.u), E = c.eq.length ? await this.s.get(c.eq.map(i => 'e:' + i)) : new Map();
-    return {id: c.id, me: c.me, j: j && this.ficha(j), eq: [...E.values()].map(e => ({id: e.id, nom: e.nom, n: e.mi.length}))};
+    return {id: c.id, me: c.me, j: j && this.ficha(j), eq: await Promise.all([...E.values()].map(async e => ({id: e.id, nom: e.nom, n: (await this.gente(e)).uno.length})))};
   }
   async borrarme(c) { for (const i of [...c.eq]) await this.salir(c, i, c.id); await this.s.delete('c:' + c.id); return {ok: 1}; }
   /* ---------- equipos ---------- */
   async porCodigo(k) { k = recto(k, 20).toLowerCase(); const i = /^[a-z0-9]{12}$/.test(k) && await this.s.get('i:' + k), e = i && await this.s.get('e:' + i); if (!e) throw new Aviso('invitacion', 404); return e; }
   async mio(c, id) { const e = c.eq.includes(id) && await this.s.get('e:' + id); if (!e || !e.mi.includes(c.id)) throw new Aviso('equipo', 404); return e; }
   dueno(c, e) { if (e.due !== c.id) throw new Aviso('dueno', 403); }
-  async sumar(e, c) { if (!e.mi.includes(c.id)) { if (e.mi.length >= TOPES.miembros) throw new Aviso('lleno'); e.mi.push(c.id); } if (!c.eq.includes(e.id)) { if (c.eq.length >= 5) throw new Aviso('muchos'); c.eq.push(e.id); } await this.s.put({['e:' + e.id]: e, ['c:' + c.id]: c}); }
+  /* cada dispositivo de un miembro apunta a la primera cuenta de esa persona: en el equipo sale una sola vez */
+  async gente(e) { const C = await this.s.get(e.mi.slice(0, 120).map(i => 'c:' + i)), p = new Map(), g = new Map(); for (const i of e.mi) { const c = C.get('c:' + i); if (!c) continue; const k = persona(c.u); if (!p.has(k)) p.set(k, i); g.set(i, p.get(k)); } return {g, C, uno: [...p.values()]}; }
+  async sumar(e, c) { if (!e.mi.includes(c.id)) { const {uno, C} = await this.gente(e); if (e.mi.length >= 100 || uno.length >= TOPES.miembros && !uno.some(i => persona(C.get('c:' + i).u) === persona(c.u))) throw new Aviso('lleno'); e.mi.push(c.id); } if (!c.eq.includes(e.id)) { if (c.eq.length >= 5) throw new Aviso('muchos'); c.eq.push(e.id); } await this.s.put({['e:' + e.id]: e, ['c:' + c.id]: c}); }
   async crear(c, {nom}) {
     nom = recto(nom, 24); if (nom.length < 3) throw new Aviso('nombre'); if (c.eq.length >= 5) throw new Aviso('muchos'); if (await this.cuantos('e:') >= TOPES.equipos) throw new Aviso('cupo');
     const e = {id: alAzar(8), nom, cod: alAzar(12), due: c.id, mi: [], dr: {}, ba: [], at: Date.now()}; await this.s.put('i:' + e.cod, e.id); await this.sumar(e, c); return this.ver(c, e);
   }
   async salir(c, id, quien) {
-    const e = await this.mio(c, id); if (quien !== c.id) this.dueno(c, e); if (!e.mi.includes(quien)) throw new Aviso('equipo', 404);
-    const o = quien === c.id ? c : await this.s.get('c:' + quien); if (o) { o.eq = o.eq.filter(x => x !== id); await this.s.put('c:' + quien, o); }
-    e.mi = e.mi.filter(x => x !== quien); for (const d of Object.values(e.dr)) d.qu = d.qu.map(x => x === quien ? '' : x);
-    if (!e.mi.length) { await this.s.delete(['e:' + id, 'i:' + e.cod]); return null; } if (e.due === quien) e.due = e.mi[0]; await this.s.put('e:' + id, e); return e;
+    const e = await this.mio(c, id), {g} = await this.gente(e); if (g.has(quien) && g.get(quien) === g.get(c.id)) quien = c.id; if (quien !== c.id) this.dueno(c, e); if (!e.mi.includes(quien)) throw new Aviso('equipo', 404);
+    const fuera = quien === c.id ? [quien] : e.mi.filter(i => i === quien || g.has(quien) && g.get(i) === g.get(quien)); // quien sale, sale de este dispositivo; a quien sacan, de todos
+    for (const i of fuera) { const o = i === c.id ? c : await this.s.get('c:' + i); if (o) { o.eq = o.eq.filter(x => x !== id); await this.s.put('c:' + i, o); } }
+    e.mi = e.mi.filter(x => !fuera.includes(x)); const otro = x => fuera.includes(x) ? e.mi.find(i => g.get(i) === g.get(x)) || '' : x; for (const d of Object.values(e.dr)) d.qu = d.qu.map(otro);
+    if (!e.mi.length) { await this.s.delete(['e:' + id, 'i:' + e.cod]); return null; } e.due = otro(e.due) || e.mi[0]; await this.s.put('e:' + id, e); return e;
   }
   /* miembros con lo que jugaron, drafts, baneos y las partidas en que coincidieron dos o más del mismo lado */
   async ver(c, e) {
-    const C = await this.s.get(e.mi.map(i => 'c:' + i)), mi = e.mi.map(i => C.get('c:' + i)).filter(Boolean), J = await this.s.get(mi.map(x => 'j:' + x.u)), ids = new Set();
+    const {g, C, uno} = await this.gente(e), mi = uno.map(i => C.get('c:' + i)), J = await this.s.get(mi.map(x => 'j:' + x.u)), ids = new Set();
     for (const j of J.values()) for (const l of Object.values(j.ids)) l.l.forEach(i => ids.add('m:' + i));
     const M = new Map(), K = [...ids]; for (let i = 0; i < K.length; i += 120) for (const [k, v] of await this.s.get(K.slice(i, i + 120))) if (!v.x) M.set(k, v);
     const rec = {}, us = mi.map(x => x.u.split(':')[1]), jun = [];
@@ -471,7 +476,7 @@ export class Quinteto {
       f.forEach((k, i) => { if (k < 0 || m.g.q === 'ARAM' || m.g.q === 'CAOS' || m.g.q === 'OTRA') return; const [, ch, r, kda] = m.g.p[i].split('|'); if (r === '') return; const [a, d, s] = kda.split('/').map(Number), y = (rec[mi[k].id] ??= {})[ch + '|' + r] ??= [0, 0, 0, 0, 0]; y[m.g.o[i < 5 ? 0 : 1][0] === '1' ? 0 : 1]++; y[2] += a; y[3] += d; y[4] += s; });
       const lado = [f.slice(0, 5), f.slice(5)].map(l => l.filter(k => k >= 0).length); if (Math.max(...lado) >= 2) jun.push({at: m.at, ...this.publica(m), qu: f.map((k, i) => k < 0 || (i < 5) !== (lado[0] >= lado[1]) ? '' : mi[k].id)});
     }
-    return {id: e.id, nom: e.nom, cod: e.cod, due: e.due, yo: c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}, ma: (j?.ma || []).slice(0, 60)}; }), dr: Object.values(e.dr).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
+    return {id: e.id, nom: e.nom, cod: e.cod, due: g.get(e.due) || e.due, yo: g.get(c.id), man: e.due === c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}, ma: (j?.ma || []).slice(0, 60)}; }), dr: Object.values(e.dr).map(d => ({...d, qu: d.qu.map(q => g.get(q) || q)})).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
   }
   async draft(c, {eq, d}) {
     const e = await this.mio(c, eq); if (!d || typeof d !== 'object') throw new Aviso('datos'); const nu = !Object.hasOwn(e.dr, String(d.id)), id = nu ? alAzar(8) : d.id;
@@ -485,7 +490,7 @@ export class Quinteto {
   async hacer(op, d, req) {
     if (op === 'anota' && req.headers.get('x-dentro')) return this.anota(d); // solo lo llama el historial, desde el mismo servidor
     if (op === 'entrar') return this.entrar(d, req.headers.get('x-ip') || '');
-    if (op === 'invitacion') { const ip = 'i' + req.headers.get('x-ip'), t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 60) throw new Aviso('despacio', 429); v.push(t); const pa = await this.pase(d.inv); if (pa) { await this.cabe(pa); return {nom: pa.nom, pase: 1}; } const e = await this.porCodigo(d.inv); return {nom: e.nom, n: e.mi.length}; }
+    if (op === 'invitacion') { const ip = 'i' + req.headers.get('x-ip'), t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 60) throw new Aviso('despacio', 429); v.push(t); const pa = await this.pase(d.inv); if (pa) { let lleno = 0; try { await this.cabe(pa); } catch { lleno = 1; } return {nom: pa.nom, pase: 1, lleno}; } const e = await this.porCodigo(d.inv); return {nom: e.nom, n: (await this.gente(e)).uno.length}; }
     const c = await this.yo(req.headers.get('x-llave'));
     if (op === 'yo') return this.cuenta(c);
     if (op === 'sugerir') return this.sugerir(d);
@@ -498,7 +503,7 @@ export class Quinteto {
     if (op === 'equipo') return this.ver(c, await this.mio(c, d.eq));
     if (op === 'salir') { const e = await this.salir(c, d.eq, recto(d.quien, 10) || c.id); return e && e.mi.includes(c.id) ? this.ver(c, e) : {ok: 1}; }
     if (op === 'codigo') { const e = await this.mio(c, d.eq); this.dueno(c, e); await this.s.delete('i:' + e.cod); e.cod = alAzar(12); await this.s.put({['i:' + e.cod]: e.id, ['e:' + e.id]: e}); return {cod: e.cod}; }
-    if (op === 'vivos') { const e = await this.mio(c, d.eq), l = await Promise.all(e.mi.map(async id => { const m = await this.s.get('c:' + id); try { const v = m && (await this.vivo(m.u)).v, x = v?.p.find(z => z.yo); return x ? {id, c: x.c, q: v.q, ini: v.ini, g: v.g} : null; } catch { return null; } })); return {l: l.filter(Boolean)}; }
+    if (op === 'vivos') { const e = await this.mio(c, d.eq), l = await Promise.all((await this.gente(e)).uno.map(async id => { const m = await this.s.get('c:' + id); try { const v = m && (await this.vivo(m.u)).v, x = v?.p.find(z => z.yo); return x ? {id, c: x.c, q: v.q, ini: v.ini, g: v.g} : null; } catch { return null; } })); return {l: l.filter(Boolean)}; }
     if (op === 'nombre') { const e = await this.mio(c, d.eq), n = recto(d.nom, 24); this.dueno(c, e); if (n.length < 3) throw new Aviso('nombre'); e.nom = n; await this.s.put('e:' + e.id, e); return {nom: n}; }
     if (op === 'draft') return this.draft(c, d);
     if (op === 'bans') return this.bans(c, d);
@@ -689,7 +694,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261225d.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261225e.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }

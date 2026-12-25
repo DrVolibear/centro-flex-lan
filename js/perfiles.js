@@ -1,25 +1,25 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261225d';
-import {deEquipo,tier} from './tier.js?v=20261225d';
-import {dia,pieDia} from './portada.js?v=20261225d';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225d';
-import {jugandoH} from './jugando.js?v=20261225d';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261225d';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225d';
-import {TIPOS,valida} from './metas.js?v=20261225d';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225d';
-import {plDe,camino} from './pl.js?v=20261225d';
-import {racha} from './practica.js?v=20261225d';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225d';
-import {listo,cargar} from './builds.js?v=20261225d';
-import {contraRango} from './comparar.js?v=20261225d';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225d';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225d';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225d';
-import {SERVIDOR} from './config.js?v=20261225d';
-import {NUM} from './lol.js?v=20261225d';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225d';
+import {HAY} from './bajar.js?v=20261225e';
+import {deEquipo,tier} from './tier.js?v=20261225e';
+import {dia,pieDia} from './portada.js?v=20261225e';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225e';
+import {jugandoH} from './jugando.js?v=20261225e';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261225e';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225e';
+import {TIPOS,valida} from './metas.js?v=20261225e';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225e';
+import {plDe,camino} from './pl.js?v=20261225e';
+import {racha} from './practica.js?v=20261225e';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225e';
+import {listo,cargar} from './builds.js?v=20261225e';
+import {contraRango} from './comparar.js?v=20261225e';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225e';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225e';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225e';
+import {SERVIDOR} from './config.js?v=20261225e';
+import {NUM} from './lol.js?v=20261225e';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225e';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -240,7 +240,7 @@ async function vPortada(){$('v').innerHTML='<div class="por"><div><h1>Cinco juga
  try{const t=await deEquipo(),d=$('porD');if(d)d.innerHTML=dia(t.mix)+pieDia(t.mix,t.sinFlex?'SoloQ':'Flex')}catch{}}
 async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitacion',{inv})}catch(x){mal=x.t}
  if(eq?.pase||/^#beta/.test(location.hash)&&yo){if(yo){$('v').innerHTML='<h1 class="t">Ya estás en la beta</h1><p class="lead">Entraste como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. No hace falta otra cuenta.</p><p style="margin-top:18px"><a class="btn main" href="#yo">Ver mi perfil</a></p>';return}
-  $('v').innerHTML='<div class="ini"><div><p class="lead" style="margin:0 0 10px">'+esc(eq.nom)+'</p><h1 class="t">Te invitaron a la beta de Quinteto</h1><p class="lead">Tu rango, tus partidas y qué mejorar, más draft, builds y equipos. Es una prueba cerrada: tu lugar ya está apartado.</p></div>'+forma(inv,eq)+'</div>';return}
+  $('v').innerHTML='<div class="ini"><div><p class="lead" style="margin:0 0 10px">'+esc(eq.nom)+'</p><h1 class="t">Te invitaron a la beta de Quinteto</h1><p class="lead">Tu rango, tus partidas y qué mejorar, más draft, builds y equipos. Es una prueba cerrada'+(eq.lleno?', y este enlace ya no tiene lugares. Si ya habías entrado, escribe el mismo Riot ID y entras otra vez.':': tu lugar ya está apartado.')+'</p></div>'+forma(inv,eq)+'</div>';return}
  if(yo&&eq){$('v').innerHTML='<h1 class="t">Únete a '+esc(eq.nom)+'</h1><p class="lead">Entras como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. El equipo verá tu perfil, tus campeones y las partidas que jueguen juntos.</p><div class="row" style="margin-top:22px"><button type="button" class="main" data-une="'+esc(inv)+'">Unirme al equipo</button><a class="btn" href="#equipos">Ahora no</a></div>';return}
  if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM y ARAM: Caos</small></a><a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de Flex LAN</small></a></div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>'+(location.hash==='#cuenta'?'<div id="ajc" style="margin-top:34px"></div>':'');C.ajustes();if(mal)$('enE').textContent=mal;return}
  $('v').innerHTML='<div class="ini"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Mira tu perfil y el de cualquier jugador, arma el draft con lo que cada uno rinde y revisen juntos qué pasó en cada partida.</p>'+cincoG+'</div>'+forma(eq?inv:'',eq)+'</div>';if(mal)$('enE').textContent=mal}
@@ -266,12 +266,12 @@ document.addEventListener('click',e=>{const li=e.target.closest('#buS li');if(li
 function vCuenta(){const j=yo.j;$('v').innerHTML='<h1 class="t">Tu cuenta</h1><p class="lead">Entraste como '+esc(j?.n)+'#'+esc(j?.t)+', '+REG[j?.reg]?.[1]+'.</p><div class="two"><section class="card"><h2 class="h0">Entrar desde otro dispositivo</h2><p class="note">Este enlace es tu llave: ábrelo en tu celular y entras con tu misma cuenta. No se lo pases a nadie.</p><div class="row" style="margin-top:14px"><button type="button" data-llave="1">Copiar mi enlace privado</button></div></section><section class="card"><h2 class="h0">Salir o borrar</h2><p class="note">Al salir, solo podrás volver con tu enlace privado. Al borrar, se quita tu cuenta y sales de tus equipos. No se puede deshacer. Más detalles en <a href="privacidad/">Privacidad</a>.</p><div class="row" style="margin-top:14px"><button type="button" data-sal="1">Salir en este dispositivo</button><button type="button" class="pel" data-bor="1">Borrar mi cuenta</button></div></section>'+(deCasa()?'<section class="card" id="beta"></section>':'')+'<section class="card" id="ajc"></section></div>';C.ajustes();if(deCasa())pases()}
 /* enlaces de la beta cerrada: solo los ven las cuentas del equipo de la casa, y el servidor lo comprueba otra vez */
 const deCasa=()=>yo?.j?.reg==='la1'&&!!dueno(yo.j.n,yo.j.t),CASAB=/^(localhost|127\.)/.test(location.hostname)?CASA:'https://quinteto.app/';let BP=null;
-function pintaPases(){const e=$('beta'),x=BP;if(!e)return;e.innerHTML='<h2 class="h0">Invitar a la beta</h2>'+(x?'<p class="note">Cuentas: '+x.cu+' de '+x.tope+(x.libres?'. '+(x.libres===1?'Queda 1 lugar':'Quedan '+x.libres+' lugares')+' para apartar.':' y ya no hay lugares para apartar.')+' Quien abra el enlace pone su Riot ID y entra.</p>'+(x.l.length?'<ul class="bpas">'+x.l.map(p=>'<li><span><b>'+esc(p.nom)+'</b><small>'+p.u+' de '+cu(p.n,'lugar usado','lugares usados')+'</small></span><button type="button" data-cop="'+esc(CASAB+'#beta/'+p.cod)+'" data-dic="Enlace copiado. Pásalo por WhatsApp o Discord.">Copiar enlace</button><button type="button" class="pel" data-pan="'+p.cod+'" aria-label="Anular el enlace de '+esc(p.nom)+'">Anular</button></li>').join('')+'</ul>':'')+(x.libres&&x.l.length<5?'<form id="npa"><label>Para quién<input id="npN" maxlength="24" minlength="3" required autocomplete="off" placeholder="Amigos, o Riot"></label><label>Lugares<select id="npL">'+Array.from({length:x.libres},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select></label><button class="main">Crear enlace</button></form>':''):'<p class="note">Leyendo los lugares…</p>')}
+function pintaPases(){const e=$('beta'),x=BP;if(!e)return;e.innerHTML='<h2 class="h0">Invitar a la beta</h2>'+(x?'<p class="note">Riot ID registrados: '+x.cu+' de '+x.tope+', en '+cu(x.ap,'dispositivo','dispositivos')+(x.libres?'. '+(x.libres===1?'Queda 1 lugar':'Quedan '+x.libres+' lugares')+' para apartar.':'. Ya no hay lugares para apartar.')+' La misma cuenta de LoL puede entrar en todos los dispositivos que quiera: cuenta una sola vez.</p>'+(x.l.length?'<ul class="bpas">'+x.l.map(p=>'<li><span><b>'+esc(p.nom)+'</b><small>'+p.u+' de '+cu(p.n,'lugar usado','lugares usados')+'</small></span><button type="button" data-cop="'+esc(CASAB+'#beta/'+p.cod)+'" data-dic="Enlace copiado. Pásalo por WhatsApp o Discord.">Copiar enlace</button><button type="button" class="pel" data-pan="'+p.cod+'" aria-label="Anular el enlace de '+esc(p.nom)+'">Anular</button></li>').join('')+'</ul>':'')+(x.libres&&x.l.length<5?'<form id="npa"><label>Para quién<input id="npN" maxlength="24" minlength="3" required autocomplete="off" placeholder="Amigos, o Riot"></label><label>Lugares<select id="npL">'+Array.from({length:x.libres},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select></label><button class="main">Crear enlace</button></form>':''):'<p class="note">Leyendo los lugares…</p>')}
 async function pases(d={}){pintaPases();try{BP=await pide('pases',d);pintaPases()}catch(x){if(d.nuevo||d.borra)di(x.t||ERR.servidor);else if($('beta'))$('beta').innerHTML='<h2 class="h0">Invitar a la beta</h2><p class="note">'+esc(x.t||ERR.servidor)+'</p>'}}
 /* ---------- equipos ---------- */
 function vEquipos(){$('v').innerHTML='<h1 class="t">Tus equipos</h1><p class="lead">'+(C.app?'El de Flex LAN sigue igual, con todo su historial. Los que crees aparte tienen su propio draft, baneos y review, y solo los ven sus miembros.':'Cada equipo tiene su propio draft, sus baneos y su review. Solo lo ven sus miembros.')+'</p><div class="eqs">'+C.grupo()+yo.eq.map(e=>'<a class="card" href="#equipo/'+e.id+'">'+marca(e.n)+'<b>'+esc(e.nom)+'</b><small>'+cu(e.n,'jugador','jugadores')+'</small></a>').join('')+'<form id="cre" class="card"><h2 class="h0">Crear un equipo</h2><label>Nombre<input id="crN" maxlength="24" minlength="3" required autocomplete="off"></label><button class="main">Crear equipo</button>'+pega('¿Te invitaron a otro equipo?')+'</form></div>'}
 export const marca=n=>'<svg class="cinco" viewBox="0 0 40 40" aria-hidden="true">'+['M20 1l6 7-6 7-6-7z','M6 12l6 7-6 7-6-7z','M34 12l6 7-6 7-6-7z','M11 25l6 7-6 7-6-7z','M29 25l6 7-6 7-6-7z'].map((d,i)=>'<path d="'+d+'" class="'+(i<n?'':'no')+'"/>').join('')+'</svg>';
-let E=null,sec='jugadores',D=null,rvI=0;const nm=id=>E.mi.find(m=>m.id===id)?.j?.n||'',tuyo=()=>E.due===E.yo;
+let E=null,sec='jugadores',D=null,rvI=0;const nm=id=>E.mi.find(m=>m.id===id)?.j?.n||'',tuyo=()=>E.man??E.due===E.yo;
 const vacio=()=>({id:null,nom:'',pk:['','','','',''],qu:['','','','',''],en:['','','','',''],nt:''});
 const recs=(id,r)=>Object.entries(E.mi.find(m=>m.id===id)?.rec||{}).map(([k,v])=>{const[c,l]=k.split('|');return{c,r:+l,w:v[0],l:v[1],k:v[2],d:v[3],a:v[4]}}).filter(x=>r===undefined||x.r===r).sort((a,b)=>b.w+b.l-a.w-a.l||b.w-a.w);
 const linea=id=>{const n=[0,0,0,0,0];recs(id).forEach(x=>n[x.r]+=x.w+x.l);const m=Math.max(...n);return m?n.indexOf(m):-1};
