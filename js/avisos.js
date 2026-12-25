@@ -1,6 +1,6 @@
 // Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un objetivo, falta visión o conviene volver a base. Lógica pura.
 // Reglas: cada cosa se avisa una vez, solo con datos que LoL ya enseña (lo propio, y del rival el KDA y los objetos), y nunca sobre hechizos o definitivas del rival.
-import {reloj} from './envivo.js?v=20261225h';
+import {reloj} from './envivo.js?v=20261225i';
 export const ANTES = 30, PREPARA = 80, CADA = 180, GUARDA = 1500;
 const SUENA = {'Dragón': 'dr', 'Dragón Anciano': 'an', 'Larvas': 'la', 'Heraldo': 'he', 'Barón': 'ba'};
 /* va muy fuerte: ya sacó ventaja de verdad. Se mira desde el minuto 6 */
@@ -14,7 +14,7 @@ export function contra(p, d) {
   const sirve = opc.filter(q => !tengo(q.i) && !(ya && /^(mag|fis)$/.test(q.k))), o = sirve.find(q => q.c?.includes(c)) || sirve.find(q => q.k === (mag ? 'mag' : fis ? 'fis' : '')); return o ? {i: o.i, por: POR[o.k] || 'le sirve a tu build', tuyo: false} : null;
 }
 const mil = v => Math.floor(v).toLocaleString('es-MX').replace(/,/g, '.'), VAR = n => n === 'Larvas';
-/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, ob: [{n, en}], drag: [ustedes, ellos], inh: [{n, en, mio}], cs: {y, m}, riv, contra(p), nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, plan: {t, s, ob} con los diez ya en su línea}; on(k) = encendido
+/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, ob: [{n, en}], drag: [ustedes, ellos], inh: inhibidores y torres del nexo [{n, en, mio}], cs: {y, m}, riv, contra(p), nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, plan: {t, s, ob} con los diez ya en su línea}; on(k) = encendido
    Devuelve lo nuevo: {k, i | ob, so: su sonido, t: título, s: detalle, hasta: segundo en que ya no sirve} */
 export function revisa(M, d, on) {
   const t = d.t || 0, r = []; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
@@ -30,7 +30,10 @@ export function revisa(M, d, on) {
     if (q.en <= ANTES && nuevo('d' + v)) di('ad', {...x, t: (VAR(q.n) ? 'Las larvas salen' : 'El ' + q.n + ' sale') + ' en ' + reloj(q.en), s: da ? 'Este dragón da el alma' : dra && d.drag ? 'Dragones: ustedes ' + a + ', ellos ' + b : 'Buen momento para acercarse'});
   }
   const dr = ob.find(q => q.n === 'Dragón'); if (alma && dr && nuevo('alma' + (a === 3) + (b === 3))) di('as', {ob: 'Dragón', t: 'Punto de alma ' + (a === b ? 'para los dos equipos' : a === 3 ? 'para ustedes' : 'para el rival'), s: 'El próximo dragón la decide. Sale en ' + reloj(dr.en), hasta: t + 40});
-  for (const q of d.inh || []) if (q.en <= ANTES && q.en > 5 && nuevo('i' + q.n + q.mio + Math.round(t + q.en))) di('ai', {ob: 'Inhibidor', t: (q.mio ? 'Vuelve tu i' : 'Vuelve su i') + q.n.slice(1) + ' en ' + reloj(q.en), s: q.mio ? 'Aguanten un poco más en esa línea' : 'Se acaban sus supersúbditos: aprovechen ya', hasta: t + q.en - 3});
+  // si las dos torres del nexo vuelven casi juntas, es un solo aviso
+  const tn = (d.inh || []).filter(q => /^Torre/.test(q.n)); M.tn ??= {};
+  for (const q of tn) { const v = t + q.en, u = M.tn[q.mio]; if (q.en > ANTES || q.en <= 5 || u !== undefined && Math.abs(v - u) < 25) continue; M.tn[q.mio] = v; const dos = tn.some(y => y !== q && y.mio === q.mio && Math.abs(y.en - q.en) < 25); di('ai', {ob: 'Torre', t: (dos ? 'Vuelven ' + (q.mio ? 'tus' : 'sus') + ' torres' : 'Vuelve ' + (q.mio ? 'tu' : 'su') + ' torre') + ' del nexo en ' + reloj(q.en), s: q.mio ? 'Aguanten un poco más en el nexo' : 'Queda poco para cerrar la partida', hasta: t + q.en - 3}); }
+  for (const q of d.inh || []) if (/^I/.test(q.n) && q.en <= ANTES && q.en > 5 && nuevo('i' + q.n + q.mio + Math.floor(t + q.en + .013))) di('ai', {ob: 'Inhibidor', t: (q.mio ? 'Vuelve tu i' : 'Vuelve su i') + q.n.slice(1) + ' en ' + reloj(q.en), s: q.mio ? 'Aguanten un poco más en esa línea' : 'Se acaban sus supersúbditos: aprovechen ya', hasta: t + q.en - 3});
   // mucho oro guardado un buen rato, sin un objetivo a punto de salir
   if (d.oro < 700) M.ab = 0; if (d.oro < GUARDA || d.muerto) M.go = undefined; else M.go ??= t;
   if (d.sig && !M.ab && M.go !== undefined && t - M.go >= 45 && t - (M.uo ?? -999) >= 45 && !ob.some(q => q.en < 60)) { M.ab = 1; di('ab', {i: d.sig.i, t: 'Buen momento para volver a base', s: 'Llevas ' + mil(d.oro) + ' de oro sin gastar', hasta: t + 25}); }
