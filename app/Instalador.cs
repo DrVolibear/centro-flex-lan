@@ -7,7 +7,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -57,8 +56,8 @@ namespace InstaladorQuinteto {
     }
     public static void Poner(bool escritorio) {
       Directory.CreateDirectory(Carpeta);
-      using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("archivos.zip")) using (var z = new ZipArchive(s, ZipArchiveMode.Read))
-        foreach (var n in Archivos) using (var de = z.GetEntry(n).Open()) using (var a = new FileStream(Path.Combine(Carpeta, n), FileMode.Create, FileAccess.Write)) de.CopyTo(a);
+      // van sueltos y sin comprimir, para que el antivirus pueda leer cada uno
+      foreach (var n in Archivos) using (var de = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) using (var a = new FileStream(Path.Combine(Carpeta, n), FileMode.Create, FileAccess.Write)) de.CopyTo(a);
       if (!Dentro(Application.ExecutablePath)) File.Copy(Application.ExecutablePath, Quita, true);
       Acceso.Crear(Menu, App, Carpeta); if (escritorio) Acceso.Crear(Escritorio, App, Carpeta);
       using (var k = Registry.CurrentUser.CreateSubKey(Llave)) {
