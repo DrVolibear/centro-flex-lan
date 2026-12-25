@@ -136,28 +136,4 @@ export async function vision({l, x, y, s, e = 'C'}) {
   return {x, y, ms: 0, q};
 }
 
-/* los sonidos se hacen aquí mismo, nota por nota: no salen de LoL ni de ningún otro lado. Cada nota: [tono, cuándo empieza, cuánto dura, voz, fuerza]
-   s = suave, c = campana, u = cuerno, z = zumbido */
-const NOTAS = {
-  n: [[659.3, 0, .5, 's'], [987.8, .09, .5, 's']], ao: [[784, 0, .45, 's'], [1174.7, .07, .5, 's']],
-  dr: [[146.8, 0, .4, 'u'], [220, .22, .4, 'u'], [293.7, .44, .85, 'u']],
-  la: [[330, 0, .1, 'z'], [392, .12, .1, 'z'], [330, .24, .1, 'z'], [494, .36, .3, 'z']],
-  he: [[196, 0, .8, 'c'], [196, .42, .8, 'c'], [293.7, .84, .8, 'c'], [146.8, .84, .8, 'u', .5]],
-  ba: [[110, 0, .75, 'u'], [116.5, 0, .75, 'u', .7], [98, .6, 1, 'u'], [73.4, .6, 1, 'u'], [196, .6, .9, 'u', .4]],
-  an: [[146.8, 0, 1.5, 'u'], [220, .16, 1.35, 'u', .8], [293.7, .32, 1.2, 'u', .8], [587.3, .5, 1.1, 'c', .7], [880, .7, .9, 'c', .6]],
-  as: [[523.3, 0, .7, 'c'], [659.3, .13, .7, 'c'], [784, .26, .7, 'c'], [1046.5, .39, .95, 'c']],
-  ai: [[261.6, 0, .22, 'u'], [392, .18, .5, 'u']], av: [[1318.5, 0, .5, 's'], [1318.5, .3, .5, 's', .45], [1318.5, .6, .5, 's', .2]],
-  ab: [[587.3, 0, .5, 'c'], [440, .16, .5, 'c'], [293.7, .32, .8, 'c']], ar: [[466.2, 0, .13, 'u'], [466.2, .17, .13, 'u'], [622.3, .34, .5, 'u']], ac: [[880, 0, .3, 's'], [880, .16, .35, 's']]};
-const ARMO = {s: [[1, 1]], c: [[1, 1], [2.76, .32], [5.4, .12]], u: [[1, 1], [2, .6], [3, .42], [4, .26], [5, .15], [6, .08]], z: [[1, 1], [2, .5], [3, .5], [5, .3]]};
-/* k: qué sonido; vol: 1 bajo, 2 medio, 3 alto; bajo: la mitad de fuerte, para el primer aviso. Devuelve un WAV en base64 */
-export function sonido(k, vol = 2, bajo = 0) {
-  const R = 22050, N = NOTAS[k] || NOTAS.n, n = Math.round(R * Math.min(1.8, Math.max(...N.map(q => q[1] + q[2])) + .05)), v = new Float32Array(n), b = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt()));
-  for (const [f, de, du, voz, fu = 1] of N) for (let i = Math.floor(de * R), i0 = i; i < Math.min(n, (de + du) * R); i++) {
-    const t = (i - i0) / R, sube = voz === 'u' ? .045 : .006, en = Math.min(1, t / sube) * Math.min(1, (du - t) / .05) * (voz === 'u' ? Math.exp(-t * 1.6 / du) : voz === 'z' ? 1 : Math.exp(-t * (voz === 'c' ? 4.5 : 8)));
-    let y = 0; for (const [m, a] of ARMO[voz]) y += a * Math.sin(2 * Math.PI * f * m * t) * (voz === 'c' ? Math.exp(-t * (m - 1) * 2) : 1); v[i] += y * en * fu * (voz === 'z' ? .6 + .4 * Math.sin(2 * Math.PI * 38 * t) : 1);
-  }
-  const mas = v.reduce((a, y) => Math.max(a, Math.abs(y)), .001), g = [0, .09, .18, .34][vol] * (bajo ? .55 : 1) / mas;
-  s(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, R, true); b.setUint32(28, R * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, v[i] * g * 32767, true);
-  const u = new Uint8Array(b.buffer); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t);
-}
+export {sonido} from './sonidos.js?v=20261225m';

@@ -1,5 +1,5 @@
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
-import {calcular} from './notas.js?v=20261225l';
+import {calcular} from './notas.js?v=20261225m';
 const LIN = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 export const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'RECLUTA', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 2401: 'CAOS', 2403: 'CAOS', 2405: 'CAOS', 2410: 'CAOS', 2450: 'CAOS', 3240: 'CAOS', 3270: 'CAOS', 3280: 'CAOS', 710: 'RANKED'};
 const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || n + 1})).sort((a, b) => a.x.teamId - b.x.teamId || (LIN[a.x.teamPosition] ?? 9) - (LIN[b.x.teamPosition] ?? 9));

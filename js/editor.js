@@ -1,5 +1,5 @@
 // La ventana «Jugadores y cuentas»: agregar, quitar o recuperar jugadores, sus líneas y sus cuentas.
-import {TOPES_P, cuentaDe, mismaC, letra, falta} from './plantel.js?v=20261225l';
+import {TOPES_P, cuentaDe, mismaC, letra, falta} from './plantel.js?v=20261225m';
 const esc = t => String(t).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';'), R = ['Top', 'Jungla', 'Mid', 'ADC', 'Soporte'], $ = i => document.getElementById(i);
 let L = [], op = {}, aviso = '', donde = '', sucio = false, seguro = '';
 /* op: {iconos, estado(cuenta) → 'si'|'no'|'', guardar(lista) → promesa} */
