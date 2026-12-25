@@ -1,6 +1,6 @@
 // Descarga de la app de Windows: un solo aviso con los pasos, que se abre desde cualquier botón con data-baja. En la app y en el celular no sale.
-import {CEL} from './celular.js?v=20261225c';
-import {PC} from './lol.js?v=20261225c';
+import {CEL} from './celular.js?v=20261225d';
+import {PC} from './lol.js?v=20261225d';
 export const BAJA = 'descargas/Instalar-Quinteto.exe', HAY = !PC && !CEL;
 let d = null;
 export function abreBaja() {

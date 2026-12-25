@@ -1,8 +1,8 @@
 /* ---------- Quinteto: cuentas, perfiles y equipos (versión de prueba cerrada) ---------- */
-// Se entra con el Riot ID de alguien de CUENTAS o con la invitación de un equipo. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
+// Se entra con el Riot ID de alguien de CUENTAS, con la invitación de un equipo o con un enlace de la beta. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
 const REGIONES = {la1: 'americas', la2: 'americas', na1: 'americas', br1: 'americas', euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', me1: 'europe', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea'};
 const COLASQ = {todas: [''], solo: [420], flex: [440], recluta: [400], cinco: [710], aram: [450], caos: [2400]};
-const TOPES = {cuentas: 10, equipos: 4, miembros: 10, drafts: 40, bans: 20}, FRESCO = 90e3, DIA = 864e5;
+const TOPES = {cuentas: 10, equipos: 4, miembros: 10, drafts: 40, bans: 20, pases: 5}, FRESCO = 90e3, DIA = 864e5;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
 const alAzar = (n, abc = 'abcdefghjkmnpqrstuvwxyz23456789') => [...crypto.getRandomValues(new Uint8Array(n))].map(x => abc[x % abc.length]).join('');
@@ -12,6 +12,8 @@ const recto = (t, n) => typeof t === 'string' ? t.replace(/[\u0000-\u001f\u007f\
 const CAMPEONES = new Set(Object.values(NOMBRES)), campeon = c => CAMPEONES.has(c) ? c : '', cinco = (l, f) => Array.from({length: 5}, (_, i) => f(Array.isArray(l) ? l[i] : ''));
 /* Nombre#Etiqueta en dos partes; la etiqueta puede faltar */
 function riotID(t) { const [n, e = '', ...m] = recto(t, 40).split('#').map(x => x.trim()); if (m.length || n.length < 3 || n.length > 16 || !/^[\p{L}\p{N} ]{3,5}$/u.test(e)) throw new Aviso('riotid'); return [n, e]; }
+
+const deCasa = (reg, n, e) => reg === 'la1' && CUENTAS.some(([, a, b]) => (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase());
 
 export class Quinteto {
   constructor(estado, env) { this.s = estado.storage; this.env = env; this.va = {}; this.uso = {}; this.alto = {}; this.puerta = {}; this.viva = {}; }
@@ -117,16 +119,28 @@ export class Quinteto {
     const [id, sec] = String(token || '').split('.'); if (!/^[a-z0-9]{10}$/.test(id) || !sec) throw new Aviso('entrar', 401);
     const c = await this.s.get('c:' + id); if (!c || c.h !== await huella(sec)) throw new Aviso('entrar', 401); return c;
   }
+  enFila(f) { const r = (this.fila || Promise.resolve()).then(f); this.fila = r.catch(() => {}); return r; }
   async cuantos(p) { return (await this.s.list({prefix: p, limit: 200})).size; }
   async entrar({reg, id, inv}, ip) {
     const t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 15) throw new Aviso('despacio', 429); v.push(t);
     if (!Object.hasOwn(REGIONES, reg)) throw new Aviso('region');
-    await alDiaPlantel(this.env); const [n, e] = riotID(id), casa = CUENTAS.some(([, a, b]) => reg === 'la1' && (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase()), eq = inv ? await this.porCodigo(inv) : null;
-    if (!eq && !casa) throw new Aviso('cerrada', 403); if (eq && eq.mi.length >= TOPES.miembros) throw new Aviso('lleno');
-    if (await this.cuantos('c:') >= TOPES.cuentas) throw new Aviso('cupo');
-    const u = await this.quien(reg, id), sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null};
-    if (eq) await this.sumar(await this.porCodigo(inv), c); else await this.s.put('c:' + c.id, c); await this.programar();
+    await alDiaPlantel(this.env); const [n, e] = riotID(id), pa = inv ? await this.pase(inv) : null, eq = inv && !pa ? await this.porCodigo(inv) : null;
+    if (!eq && !pa && !deCasa(reg, n, e)) throw new Aviso('cerrada', 403); if (eq && eq.mi.length >= TOPES.miembros) throw new Aviso('lleno');
+    await this.cabe(pa); const u = await this.quien(reg, id), sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null}; if (pa) c.pa = pa.cod;
+    // de uno en uno y mirando otra vez el lugar: mientras Riot contesta pudo entrar alguien más
+    await this.enFila(async () => { await this.cabe(pa); if (eq) await this.sumar(await this.porCodigo(inv), c); else await this.s.put('c:' + c.id, c); }); await this.programar();
     return {llave: c.id + '.' + sec, cuenta: await this.cuenta(c)};
+  }
+  /* ---------- enlaces de la beta ---------- */
+  // cada enlace aparta sus lugares: nadie más los ocupa. Los usados se cuentan por las cuentas que entraron con él; si una se borra, su lugar vuelve
+  async pase(k) { k = recto(k, 20).toLowerCase(); return /^[a-z0-9]{12}$/.test(k) && await this.s.get('p:' + k) || null; }
+  async lugares() { const C = [...(await this.s.list({prefix: 'c:', limit: 200})).values()], l = [...(await this.s.list({prefix: 'p:', limit: 50})).values()].sort((a, b) => a.at - b.at).map(p => ({cod: p.cod, nom: p.nom, n: p.n, u: C.filter(c => c.pa === p.cod).length})); return {cu: C.length, tope: TOPES.cuentas, libres: Math.max(0, TOPES.cuentas - C.length - l.reduce((a, p) => a + Math.max(0, p.n - p.u), 0)), l}; }
+  async cabe(pa) { const x = await this.lugares(), y = pa && x.l.find(p => p.cod === pa.cod); if (pa && !y) throw new Aviso('invitacion', 404); if (y && y.u >= y.n) throw new Aviso('usado'); if (x.cu >= x.tope || !y && !x.libres) throw new Aviso('cupo'); }
+  async pases(c, {nuevo, borra}) {
+    const j = await this.s.get('j:' + c.u); await alDiaPlantel(this.env); if (!j || !deCasa(j.reg, j.n, j.t)) throw new Aviso('dueno', 403);
+    if (borra) await this.s.delete('p:' + recto(borra, 12));
+    if (nuevo) await this.enFila(async () => { const nom = recto(nuevo.nom, 24), n = nuevo.n, x = await this.lugares(); if (nom.length < 3) throw new Aviso('nombre'); if (!Number.isInteger(n) || n < 1 || n > TOPES.cuentas) throw new Aviso('datos'); if (x.l.length >= TOPES.pases) throw new Aviso('muchos'); if (n > x.libres) throw new Aviso('cupo'); const cod = alAzar(12); await this.s.put('p:' + cod, {cod, nom, n, at: Date.now()}); });
+    return this.lugares();
   }
   async cuenta(c) {
     const j = await this.s.get('j:' + c.u), E = c.eq.length ? await this.s.get(c.eq.map(i => 'e:' + i)) : new Map();
@@ -173,11 +187,12 @@ export class Quinteto {
   async hacer(op, d, req) {
     if (op === 'anota' && req.headers.get('x-dentro')) return this.anota(d); // solo lo llama el historial, desde el mismo servidor
     if (op === 'entrar') return this.entrar(d, req.headers.get('x-ip') || '');
-    if (op === 'invitacion') { const ip = 'i' + req.headers.get('x-ip'), t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 60) throw new Aviso('despacio', 429); v.push(t); const e = await this.porCodigo(d.inv); return {nom: e.nom, n: e.mi.length}; }
+    if (op === 'invitacion') { const ip = 'i' + req.headers.get('x-ip'), t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 60) throw new Aviso('despacio', 429); v.push(t); const pa = await this.pase(d.inv); if (pa) { await this.cabe(pa); return {nom: pa.nom, pase: 1}; } const e = await this.porCodigo(d.inv); return {nom: e.nom, n: e.mi.length}; }
     const c = await this.yo(req.headers.get('x-llave'));
     if (op === 'yo') return this.cuenta(c);
     if (op === 'sugerir') return this.sugerir(d);
     if (op === 'borrarme') return this.borrarme(c);
+    if (op === 'pases') return this.pases(c, d);
     if (op === 'perfil' || op === 'minutos' || op === 'vivo') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); if (op === 'vivo') return this.vivo(u); return this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); }
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
     if (op === 'crear') return this.crear(c, d);
