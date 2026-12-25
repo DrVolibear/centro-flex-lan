@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261225g';
-import {objeto} from './partidas.js?v=20261225g';
-import {perfil, repartir} from './recomendar.js?v=20261225g';
-import {reparto} from './adaptar.js?v=20261225g';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261225h';
+import {objeto} from './partidas.js?v=20261225h';
+import {perfil, repartir} from './recomendar.js?v=20261225h';
+import {reparto} from './adaptar.js?v=20261225h';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -55,6 +55,8 @@ export function cuentaCS(M, p, t, oro) {
   }
   return !n && !q.mas ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
 }
+/* LoL congela los CS de un rival hasta que lo vuelven a ver. Segundos desde el último cambio, si ya son demasiados: 10 CS tardan menos de dos minutos y medio en cualquier línea. 0 = al día, o no se sabe */
+export const sinDato = (M, p, t) => { const q = M[p.eq + p.i], h = q?.si ? t - Math.max(q.t, 90) : 0; return h > 150 ? h : 0; };
 /* CS por minuto; antes de los dos minutos todavía no dice nada */
 export const porMin = (p, t) => p && t >= 120 && p.cs !== undefined ? (p.ce ?? p.cs) / (t / 60) : null;
 /* CS por minuto que se lleva en cada rango: top, jungla, mid y ADC. Promedio de 972 clasificatorias de LAN de 15 minutos o más, según OP.GG, 23 de diciembre de 2026 */
@@ -69,7 +71,7 @@ export function metaCS(p, f, cola, el, t = 1680) {
 export function ritmo(E, f, cola, el) {
   const p = E.yo; if (!p) return null; const riv = parejas(E).find(q => q[0] === p)?.[1] || null, K = E.nos.reduce((a, q) => a + (q.k || 0), 0), c = (f?.pf?.ch || []).find(y => y.c === p.c && y.n >= 5 && y.min);
   const L = E.grieta && !c ? (f?.ul || []).filter(g => g.r === p.r && g.min >= 15) : [], m = L.reduce((a, g) => a + g.min, 0), s = c ? c.cs / c.min : L.length > 2 ? L.reduce((a, g) => a + g.cs, 0) / m : null;
-  return {p, riv, me: E.clasica ? metaCS(p, f, cola, el, E.t) : null, m: porMin(p, E.t), mr: porMin(riv, E.t), mio: s && E.clasica ? metaYa(s, E.t) : s, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
+  return {p, riv, me: E.clasica ? metaCS(p, f, cola, el, E.t) : null, m: porMin(p, E.t), mr: riv?.hace ? (riv.cs || 0) / ((E.t - riv.hace) / 60) : porMin(riv, E.t), mio: s && E.clasica ? metaYa(s, E.t) : s, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
 }
 /* puntos de habilidad que ya se gastaron. Elise, Jayce, Karma y Nidalee empiezan con la R puesta, y esa no cuenta */
 const RGRATIS = ['Elise', 'Jayce', 'Karma', 'Nidalee'];

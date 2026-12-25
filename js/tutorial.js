@@ -1,7 +1,7 @@
 // Tutorial de la primera vez: abre cada pestaña y explica qué hace. Se puede saltar, y se repite desde «Cuenta».
 // Va en español o en inglés según el navegador, para que también lo siga quien revisa la página desde Riot.
-import {PC} from './lol.js?v=20261225g';
-import {HAY,LISTA} from './bajar.js?v=20261225g';
+import {PC} from './lol.js?v=20261225h';
+import {HAY,LISTA} from './bajar.js?v=20261225h';
 const K = 'quinteto-tour', lee = () => { try { return localStorage.getItem(K); } catch { return '1'; } }, pon = v => { try { localStorage.setItem(K, v); } catch {} };
 const $ = i => document.getElementById(i), sec = () => location.hash.slice(1).split('/')[0], ancho = () => innerWidth > 700;
 /* [pestaña, título y texto en español, título y texto en inglés, qué se señala] */
