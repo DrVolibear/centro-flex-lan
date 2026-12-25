@@ -13,13 +13,18 @@ Grabaciones CC0 (dominio público) de OpenGameArt, cortadas y mezcladas para Qui
 - https://opengameart.org/content/80-cc0-creature-sfx (rubberduck): spit_01.ogg
 - https://opengameart.org/content/80-cc0-creture-sfx-2 (rubberduck): alien_10.ogg, bug_05.ogg, bug_09.ogg, monster_09.ogg, monster_19.ogg, stomp_01.ogg
 - https://opengameart.org/content/80-cc0-rpg-sfx (rubberduck): chain_03.ogg, creature_roar_01.ogg, creature_roar_02.ogg, item_stone_01.ogg, item_wood_02.ogg
+- https://opengameart.org/content/bear-growls (AntumDeluge): bear_02.flac
 - https://opengameart.org/content/cc0-deep-monster-roar (trazzz123): monster_roar.wav
 - https://opengameart.org/content/chimey-ui-sounds (MouseBYTE): Chime_LevelUp.mp3
 - https://opengameart.org/content/cure-magic (Someoneman): Cure4.wav, Cure5.wav, Cure7.wav
 - https://opengameart.org/content/dragon-flap-0 (VishwaJai): dragonflap.wav
+- https://opengameart.org/content/fantasy-magic-spell (Almitory): fantasy_magic_button_1.mp3
 - https://opengameart.org/content/horde-war-drums-loop (William Hector): horde_war_drums_by_william_hector.wav
 - https://opengameart.org/content/ice-spells (bart): ice.wav
 - https://opengameart.org/content/magic-words-healing-sound-effect (Spring Spring): health_restore.wav
+- https://opengameart.org/content/misc-sfx-pack (Timopy): GhostOhh.ogg, HolyAa.ogg
+- https://opengameart.org/content/monster-or-beast-sounds (pauliuw): Beast Growl 5.wav
+- https://opengameart.org/content/monster-sfx (marcelofg55): Monster SFX.wav
 - https://opengameart.org/content/rpg-sound-pack (artisticdude): battle_magic1.wav, battle_swing2.wav, battle_sword-unsheathe.wav, inventory_coin2.wav, inventory_metal-ringing.wav, misc_random1.wav, slime_slime10.wav, slime_slime6.wav, slime_slime8.wav, slime_slime9.wav
 - https://opengameart.org/content/sack-of-gold (Amarikah): gold_sack.wav
 - https://opengameart.org/content/teleport-spell (Ogrebane): teleport.wav

@@ -1,4 +1,4 @@
-// Los sonidos de los avisos. Los de GRAB son grabaciones libres (CC0) mezcladas, en son/ (de dónde sale cada una: son/FUENTES.md). Los demás se hacen aquí con ondas y ruido, y también sirven si una grabación no carga. Ninguno sale de LoL.
+// Los sonidos de los avisos. Los de GRAB son grabaciones libres (CC0) mezcladas, en son/ (de dónde sale cada una: son/FUENTES.md). Si una no carga, suena la versión hecha aquí con ondas y ruido. Ninguno sale de LoL.
 const R = 32000, TAU = Math.PI * 2;
 /* valor en el momento p (de 0 a 1) de una lista de puntos repartidos por igual */
 const en = (l, p) => { if (!Array.isArray(l)) return l; const x = Math.min(.9999, Math.max(0, p)) * (l.length - 1), i = x | 0; return l[i] + (l[i + 1] - l[i]) * (x - i); };
@@ -64,7 +64,7 @@ function eco(v, w) {
 }
 /* todos igual de fuertes al oído: se mide el tramo más fuerte sin contar los graves, que casi no se oyen en parlantes chicos */
 function fuerza(v) { const L = R * .15 | 0, q = new Float32Array(v.length); let x = 0, y = 0, s = 0, m = 0; for (let i = 0; i < v.length; i++) { y = .955 * (y + v[i] - x); x = v[i]; q[i] = (y * y) + v[i] * v[i] * .08; s += q[i]; if (i >= L) s -= q[i - L]; if (s > m) m = s; } return Math.sqrt(m / L) || .001; }
-const GRAB = 'ao ar an la he ba ai av ab ac n'.split(' '), VER = 1, hechos = new Map(), cintas = new Map();
+const GRAB = 'ao ar dr an la he ba as ai av ab ac n'.split(' '), VER = 1, hechos = new Map(), cintas = new Map();
 /* una grabación, lista en muestras. Si falla se intenta otra vez la próxima */
 const cinta = k => { if (!GRAB.includes(k) || typeof OfflineAudioContext === 'undefined') return Promise.resolve(null); if (!cintas.has(k)) cintas.set(k, fetch(new URL(`../son/${k}.mp3?v=${VER}`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OfflineAudioContext(1, 1, R).decodeAudioData(b)).then(a => a.getChannelData(0).slice(0, R * 2.3)).catch(() => { cintas.delete(k); return null; })); return cintas.get(k); };
 /* las trae antes de que hagan falta, para que el aviso y su sonido salgan juntos */
