@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 5.2
+﻿Quinteto, app para Windows. Versión 5.3
 
 Cómo se usa
 1. Con el instalador («Instalar-Quinteto.exe», en https://quinteto.app) no hay que hacer nada más. Con el zip, extraigan toda la carpeta: los cinco archivos tienen que quedar juntos.

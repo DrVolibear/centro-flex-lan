@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.2.0.0")]
-[assembly: AssemblyFileVersion("5.2.0.0")]
+[assembly: AssemblyVersion("5.3.0.0")]
+[assembly: AssemblyFileVersion("5.3.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -271,7 +271,9 @@ namespace CentroDeFlex {
   /* el cliente de LoL, por la dirección local que él mismo abre */
   class Lol {
     internal class Resp { public int cod; public object j; }
-    const string Marca = "Flex: ";
+    const string Marca = "Flex: ", Lista = "Quinteto "; // la página de runas y las listas de objetos
+    /* las listas de objetos se llamaban «Flex: Sion Jungla» hasta la 5.2: se siguen reconociendo como de la app */
+    static bool Suya(object x) { var t = T(x, "title"); return t.StartsWith(Lista, StringComparison.Ordinal) || t.StartsWith(Marca, StringComparison.Ordinal); }
     static readonly HttpClient http = Crear();
     readonly string sello = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); int vuelta; bool dentro; long mapa; readonly object uno = new object();
     static long[] runasPuestas = new long[0], hechizosPuestos = new long[0]; // lo último que puso la app, para respetar lo que cambien a mano
@@ -409,13 +411,13 @@ namespace CentroDeFlex {
     static string[] Copias(long sid) { try { return Directory.GetFiles(Programa.Carpeta, "listas-objetos-" + sid + "-*.json").OrderBy(x => x, StringComparer.Ordinal).ToArray(); } catch { return new string[0]; } }
     static List<object> DeCopia(string f) { try { return L(V(Js().DeserializeObject(File.ReadAllText(f, Encoding.UTF8)), "itemSets")).ToList(); } catch { return new List<object>(); } }
     /* la que se devuelve: la más nueva que tenga listas hechas por la persona; las que solo tienen de la app no la tapan */
-    static List<object> ParaDevolver(long sid) { var cop = Copias(sid); List<object> ult = null; foreach (var f in cop.Reverse()) { var v = DeCopia(f); if (v.Count == 0) continue; if (v.Any(x => !T(x, "title").StartsWith(Marca, StringComparison.Ordinal))) return v; ult = ult ?? v; } return ult ?? new List<object>(); }
+    static List<object> ParaDevolver(long sid) { var cop = Copias(sid); List<object> ult = null; foreach (var f in cop.Reverse()) { var v = DeCopia(f); if (v.Count == 0) continue; if (v.Any(x => !Suya(x))) return v; ult = ult ?? v; } return ult ?? new List<object>(); }
     public Mapa Listas(Mapa d) { lock (unoListas) return ListasYa(d); }
     static Mapa ListasYa(Mapa d) {
       var que = T(d, "que"); var c = Cliente(); if (c == null) return Est("sin-cliente");
       var y = Pedir(c, "GET", "/lol-summoner/v1/current-summoner"); long sid = N(V(y.j, "summonerId")), aid = N(V(y.j, "accountId")); if (!Bien(y) || sid == 0) return Est(y.cod == 0 ? "sin-cliente" : "error");
       var ruta = "/lol-item-sets/v1/item-sets/" + sid + "/sets"; var r = Pedir(c, "GET", ruta); var todo = r.j as Mapa; if (!Bien(r) || !(V(todo, "itemSets") is IEnumerable)) return Est("error");
-      var l = L(V(todo, "itemSets")).ToList(); var s = Est("ok"); s["n"] = l.Count; s["mias"] = l.Count(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)); s["copia"] = ParaDevolver(sid).Count;
+      var l = L(V(todo, "itemSets")).ToList(); var s = Est("ok"); s["n"] = l.Count; s["mias"] = l.Count(x => Suya(x)); s["copia"] = ParaDevolver(sid).Count;
       if (que == "ver") return s; List<object> q;
       if (que == "borrar") {
         if (l.Count == 0) return s; if (N(V(d, "n")) != l.Count) { s["estado"] = "cambio"; return s; }
@@ -431,10 +433,10 @@ namespace CentroDeFlex {
       for (;;) {
         todo["itemSets"] = q.ToArray(); todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); var w = Pedir(c, "PUT", ruta, todo);
         var g = Pedir(c, "GET", ruta); int hay = Bien(g) && V(g.j, "itemSets") is IEnumerable ? L(V(g.j, "itemSets")).Count() : -1;
-        if (Bien(w) && hay == q.Count) { s["antes"] = l.Count; s["n"] = q.Count; s["mias"] = q.Count(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)); s["copia"] = ParaDevolver(sid).Count; Registro.Di("listas de objetos: " + que + ", había " + l.Count + " y quedaron " + q.Count); return s; }
+        if (Bien(w) && hay == q.Count) { s["antes"] = l.Count; s["n"] = q.Count; s["mias"] = q.Count(x => Suya(x)); s["copia"] = ParaDevolver(sid).Count; Registro.Di("listas de objetos: " + que + ", había " + l.Count + " y quedaron " + q.Count); return s; }
         Registro.Di("listas de objetos: " + que + " no se pudo, respuesta " + w.cod);
         // al devolver, si no cabe, se dejan fuera las de la app: esas se vuelven a crear solas
-        int i = que == "devolver" ? q.FindIndex(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)) : -1; if (w.cod == 0 || i < 0) return Est("error"); q.RemoveAt(i);
+        int i = que == "devolver" ? q.FindIndex(x => Suya(x)) : -1; if (w.cod == 0 || i < 0) return Est("error"); q.RemoveAt(i);
       }
     }
     /* la lista de objetos se agrega a las que ya tenga la persona; solo se cambia la propia de ese campeón */
@@ -442,8 +444,8 @@ namespace CentroDeFlex {
       hay = 0;
       var y = Pedir(c, "GET", "/lol-summoner/v1/current-summoner"); long sid = N(V(y.j, "summonerId")), aid = N(V(y.j, "accountId")); if (!Bien(y) || sid == 0 || campeon <= 0) return "error";
       var ruta = "/lol-item-sets/v1/item-sets/" + sid + "/sets"; var r = Pedir(c, "GET", ruta); if (!Bien(r) || !(V(r.j, "itemSets") is IEnumerable)) return "error"; // sin leer lo que hay no se escribe: podría borrarlo
-      var titulo = Marca + nombre; var todo = (Mapa)r.j;
-      var l = L(V(todo, "itemSets")).Where(x => !(T(x, "title").StartsWith(Marca, StringComparison.Ordinal) && L(V(x, "associatedChampions")).Select(N).Contains(campeon))).ToList(); int antes = l.Count;
+      var titulo = Lista + nombre; var todo = (Mapa)r.j;
+      var l = L(V(todo, "itemSets")).Where(x => !(Suya(x) && L(V(x, "associatedChampions")).Select(N).Contains(campeon))).ToList(); int antes = l.Count;
       var bloques = bl.Select(b => (object)new Mapa { { "type", T(b, "t") }, { "hideIfSummonerSpell", "" }, { "showIfSummonerSpell", "" }, { "items", L(V(b, "i")).Select(N).GroupBy(n => n).Select(g => (object)new Mapa { { "id", g.Key.ToString() }, { "count", g.Count() } }).ToArray() } }).ToArray();
       l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", Guid.NewGuid().ToString() } });
       if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; hay = antes;
@@ -453,7 +455,7 @@ namespace CentroDeFlex {
         if (Bien(w)) { var ya = L(V(Pedir(c, "GET", ruta).j, "itemSets")).ToList(); if (ya.Count == l.Count && ya.Any(x => T(x, "title") == titulo)) return "ok"; }
         int pesa = Encoding.UTF8.GetByteCount(Js().Serialize(todo)); Registro.Di("LoL no guardó los objetos: respuesta " + w.cod + ", " + l.Count + " listas, " + pesa + " letras");
         if (w.cod == 0 || pesa < 60000) return "error";
-        int vieja = l.FindLastIndex(x => T(x, "title").StartsWith(Marca, StringComparison.Ordinal)); if (vieja <= 0) return "lleno"; l.RemoveAt(vieja);
+        int vieja = l.FindLastIndex(x => Suya(x)); if (vieja <= 0) return "lleno"; l.RemoveAt(vieja);
       }
     }
   }
