@@ -1,24 +1,25 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {deEquipo,tier} from './tier.js?v=20261225b';
-import {dia,pieDia} from './portada.js?v=20261225b';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225b';
-import {jugandoH} from './jugando.js?v=20261225b';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261225b';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225b';
-import {TIPOS,valida} from './metas.js?v=20261225b';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225b';
-import {plDe,camino} from './pl.js?v=20261225b';
-import {racha} from './practica.js?v=20261225b';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225b';
-import {listo,cargar} from './builds.js?v=20261225b';
-import {contraRango} from './comparar.js?v=20261225b';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225b';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225b';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225b';
-import {SERVIDOR} from './config.js?v=20261225b';
-import {NUM} from './lol.js?v=20261225b';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225b';
+import {HAY} from './bajar.js?v=20261225c';
+import {deEquipo,tier} from './tier.js?v=20261225c';
+import {dia,pieDia} from './portada.js?v=20261225c';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225c';
+import {jugandoH} from './jugando.js?v=20261225c';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261225c';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225c';
+import {TIPOS,valida} from './metas.js?v=20261225c';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225c';
+import {plDe,camino} from './pl.js?v=20261225c';
+import {racha} from './practica.js?v=20261225c';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225c';
+import {listo,cargar} from './builds.js?v=20261225c';
+import {contraRango} from './comparar.js?v=20261225c';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225c';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225c';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225c';
+import {SERVIDOR} from './config.js?v=20261225c';
+import {NUM} from './lol.js?v=20261225c';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225c';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -225,10 +226,14 @@ async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pf
   if(k!=='yo')recuerda(j.j);if(j.j.reg==='la1'&&dueno(j.j.n,j.j.t))C.traePl();pintaPerfil();traeVivo(d,k);if(j.faltan&&n<7)pfT=setTimeout(()=>mi===vuelta&&verPerfil(d,k,true,n+1),j.aviso?Math.min(90,j.aviso.seg||30)*1000:300)}
  catch(x){if(mi!==vuelta)return;if(!x.t)console.error(x);if(F0&&S)di(x.t||ERR.servidor);else if($('pfb'))$('pfb').innerHTML='<h1>No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><div class="row"><a class="btn" href="#buscar">Buscar otra cuenta</a></div>'}}
 /* ---------- inicio, búsqueda y cuenta ---------- */
-const forma=(inv,eq,mio='')=>'<form id="ent" class="card"><h2>'+(eq?'Únete a '+esc(eq.nom):'Entra con tu Riot ID')+'</h2><p class="note">'+(eq?'Tienen '+cu(eq.n,'jugador','jugadores')+'. Pon tu cuenta de League y entras directo al equipo.':'Sin correo ni contraseña. Se hace una sola vez. Por ahora entran los seis del equipo Flex LAN y quien tenga la invitación de un equipo.')+'</p><label>Región<select id="enR">'+regs('la1')+'</select></label><label>Riot ID<input id="enI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nombre#LAN" maxlength="25" required value="'+esc(mio)+'"></label><input type="hidden" id="enV" value="'+esc(inv||'')+'"><p class="note">Al entrar aceptas los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">política de privacidad</a>.</p><p class="mal" id="enE" role="alert"></p><button class="main">'+(eq?'Unirme al equipo':'Entrar')+'</button></form>';
+const forma=(inv,eq,mio='')=>'<form id="ent" class="card"><h2>'+(eq?'Únete a '+esc(eq.nom):'Entra con tu Riot ID')+'</h2><p class="note">'+(eq?'Tienen '+cu(eq.n,'jugador','jugadores')+'. Pon tu cuenta de League y entras directo al equipo.':'Sin correo ni contraseña. Se hace una sola vez. Por ahora entran los seis del equipo Flex LAN y quien tenga la invitación de un equipo.')+'</p><label>Región<select id="enR">'+regs('la1')+'</select></label><label>Riot ID<input id="enI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nombre#LAN" maxlength="25" required value="'+esc(mio)+'"></label><input type="hidden" id="enV" value="'+esc(inv||'')+'"><p class="note">Al entrar aceptas los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">política de privacidad</a>.</p><p class="mal" id="enE" role="alert"></p><button class="main">'+(eq?'Unirme al equipo':'Entrar')+'</button>'+(eq?(HAY?'<p class="note" style="margin-top:16px">¿Vas a usar la app de Windows? <button type="button" class="qb" data-baja>Descárgala</button> primero y pega ahí este mismo enlace. Así usas una sola cuenta.</p>':''):pega('¿Tienes una invitación o tu enlace privado?'))+'</form>';
+/* en la app no se puede abrir un enlace, así que se pega. La invitación entra a un equipo; el enlace privado, a la cuenta que ya existe */
+function pega(t){return'<div class="pega"><label>'+t+'<input id="peg" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pégalo aquí"></label><button type="button" data-pega="1">Abrir</button></div>'}
+function abrePega(){const m=$('peg').value.match(/#(unirse|llave)\/([\w.-]+)/);if(!m||yo&&m[1]==='llave'){di(m?'Ese es un enlace privado. Aquí va la invitación de un equipo.':'Ese enlace no es de Quinteto. Cópialo completo y pégalo otra vez.');return}location.hash=m[1]+'/'+m[2]}
+document.addEventListener('keydown',e=>{if(e.target.id==='peg'&&e.key==='Enter'){e.preventDefault();abrePega()}});
 const cincoG='<svg class="gran" viewBox="0 0 300 290" aria-hidden="true"><g><path d="M150 6l46 56-46 56-46-56z"/><path d="M244 78l46 56-46 56-46-56z"/><path d="M56 78l46 56-46 56-46-56z"/><path d="M208 172l46 56-46 56-46-56z"/><path d="M92 172l46 56-46 56-46-56z"/></g></svg>';
 /* portada para quien llega sin cuenta: qué hace Quinteto, antes de pedir el Riot ID */
-async function vPortada(){$('v').innerHTML='<div class="por"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Quinteto te dice qué elegir, qué comprar y qué corregir en League of Legends, solo o con tu equipo de Flex.</p><div class="row"><a class="btn main" href="#builds">Ver builds</a><a class="btn" href="#tier">Tier list de hoy</a><button type="button" data-bus="1">Buscar un campeón</button></div></div><div id="porD">'+cincoG+'</div></div>'
+async function vPortada(){$('v').innerHTML='<div class="por"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Quinteto te dice qué elegir, qué comprar y qué corregir en League of Legends, solo o con tu equipo de Flex.</p><div class="row"><a class="btn main" href="#builds">Ver builds</a><a class="btn" href="#tier">Tier list de hoy</a><button type="button" data-bus="1">Buscar un campeón</button><button type="button" data-baja>Descargar la app</button></div></div><div id="porD">'+cincoG+'</div></div>'
  +'<ol class="mom"><li><h2>Antes de jugar</h2><p>Armen el draft con los campeones que cada uno gana de verdad y tengan listos los baneos.</p><a href="#draft">Armar un draft</a></li><li><h2>Durante la selección</h2><p>La app de Windows lee la selección y sugiere campeón, runas y objetos contra ese rival.</p><a href="#vivo">Ver el draft en vivo</a></li><li><h2>Al terminar</h2><p>El review explica qué decidió la partida y qué debe practicar cada jugador.</p><a href="#review">Ver un review</a></li></ol>'
  +'<div class="ini"><div><h2>Tu perfil y tu equipo, en un solo lugar</h2><p class="lead">Rango, PL, campeones, metas y las partidas que jueguen juntos. Las builds y el tier list son libres: no hace falta entrar.</p><div class="eqs">'+C.grupo()+'</div></div>'+forma('',null,C.mio())+'</div>';
  try{const t=await deEquipo(),d=$('porD');if(d)d.innerHTML=dia(t.mix)+pieDia(t.mix,t.sinFlex?'SoloQ':'Flex')}catch{}}
@@ -257,7 +262,7 @@ document.addEventListener('pointerdown',e=>{const li=e.target.closest('#buS li')
 document.addEventListener('click',e=>{const li=e.target.closest('#buS li');if(li){e.preventDefault();eligeSug(+li.dataset.sg)}});
 function vCuenta(){const j=yo.j;$('v').innerHTML='<h1 class="t">Tu cuenta</h1><p class="lead">Entraste como '+esc(j?.n)+'#'+esc(j?.t)+', '+REG[j?.reg]?.[1]+'.</p><div class="two"><section class="card"><h2 class="h0">Entrar desde otro dispositivo</h2><p class="note">Este enlace es tu llave: ábrelo en tu celular y entras con tu misma cuenta. No se lo pases a nadie.</p><div class="row" style="margin-top:14px"><button type="button" data-llave="1">Copiar mi enlace privado</button></div></section><section class="card"><h2 class="h0">Salir o borrar</h2><p class="note">Al salir, solo podrás volver con tu enlace privado. Al borrar, se quita tu cuenta y sales de tus equipos. No se puede deshacer. Más detalles en <a href="privacidad/">Privacidad</a>.</p><div class="row" style="margin-top:14px"><button type="button" data-sal="1">Salir en este dispositivo</button><button type="button" class="pel" data-bor="1">Borrar mi cuenta</button></div></section><section class="card" id="ajc"></section></div>';C.ajustes()}
 /* ---------- equipos ---------- */
-function vEquipos(){$('v').innerHTML='<h1 class="t">Tus equipos</h1><p class="lead">'+(C.app?'El de Flex LAN sigue igual, con todo su historial. Los que crees aparte tienen su propio draft, baneos y review, y solo los ven sus miembros.':'Cada equipo tiene su propio draft, sus baneos y su review. Solo lo ven sus miembros.')+'</p><div class="eqs">'+C.grupo()+yo.eq.map(e=>'<a class="card" href="#equipo/'+e.id+'">'+marca(e.n)+'<b>'+esc(e.nom)+'</b><small>'+cu(e.n,'jugador','jugadores')+'</small></a>').join('')+'<form id="cre" class="card"><h2 class="h0">Crear un equipo</h2><label>Nombre<input id="crN" maxlength="24" minlength="3" required autocomplete="off"></label><button class="main">Crear equipo</button></form></div>'}
+function vEquipos(){$('v').innerHTML='<h1 class="t">Tus equipos</h1><p class="lead">'+(C.app?'El de Flex LAN sigue igual, con todo su historial. Los que crees aparte tienen su propio draft, baneos y review, y solo los ven sus miembros.':'Cada equipo tiene su propio draft, sus baneos y su review. Solo lo ven sus miembros.')+'</p><div class="eqs">'+C.grupo()+yo.eq.map(e=>'<a class="card" href="#equipo/'+e.id+'">'+marca(e.n)+'<b>'+esc(e.nom)+'</b><small>'+cu(e.n,'jugador','jugadores')+'</small></a>').join('')+'<form id="cre" class="card"><h2 class="h0">Crear un equipo</h2><label>Nombre<input id="crN" maxlength="24" minlength="3" required autocomplete="off"></label><button class="main">Crear equipo</button>'+pega('¿Te invitaron a otro equipo?')+'</form></div>'}
 export const marca=n=>'<svg class="cinco" viewBox="0 0 40 40" aria-hidden="true">'+['M20 1l6 7-6 7-6-7z','M6 12l6 7-6 7-6-7z','M34 12l6 7-6 7-6-7z','M11 25l6 7-6 7-6-7z','M29 25l6 7-6 7-6-7z'].map((d,i)=>'<path d="'+d+'" class="'+(i<n?'':'no')+'"/>').join('')+'</svg>';
 let E=null,sec='jugadores',D=null,rvI=0;const nm=id=>E.mi.find(m=>m.id===id)?.j?.n||'',tuyo=()=>E.due===E.yo;
 const vacio=()=>({id:null,nom:'',pk:['','','','',''],qu:['','','','',''],en:['','','','',''],nt:''});
@@ -325,6 +330,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.qx button');if(
  else if(d.cop)intenta(b,async()=>{await copia(d.cop);di(d.dic||'Enlace copiado.')});
  else if(d.pla){plA=!plA;pintaPerfil();$('plB')?.focus({preventScroll:true})}
  else if(d.meta)intenta(b,async()=>{const j=await pide('meta',{me:d.meta==='1'?[$('meT').value,+$('meV').value]:null});yo.me=j.me;plA=false;pintaPerfil();di(d.meta==='1'?'Meta guardada.':'Vuelve la meta del análisis.')});
+ else if(d.pega)abrePega();
  else if(d.une)intenta(b,async()=>{E=await pide('unirse',{inv:d.une});yo=await pide('yo');location.hash='equipo/'+E.id});
  else if(d.olv){const l=load('quinteto-bus',[]);l.splice(+d.olv,1);keep('quinteto-bus',l);vBuscar()}
  else if(d.llave)intenta(b,async()=>{await copia(CASA+'#llave/'+llave);di('Copiado. Guárdalo: es la única forma de entrar en otro dispositivo.')});
