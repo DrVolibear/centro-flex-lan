@@ -521,7 +521,7 @@ async function puertaQ(req, env, h) {
 // Servidor del historial (Cloudflare Workers). Le pregunta a Riot por las partidas nuevas del equipo cuando alguien abre la página.
 // La clave vive solo aquí, en el secreto RIOT_API_KEY. Solo consulta las cuentas de CUENTAS. Los nombres de los demás en las partidas recientes se quedan aquí: nunca se publican en el repositorio.
 // Este archivo no se despliega: herramientas/armar-servidor.mjs lo une con js/ en worker.js.
-const SITIO = 'https://drvolibear.github.io', PUBLICADO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/partidas.json';
+const SITIO = 'https://drvolibear.github.io', SITIOS = [SITIO, 'https://quinteto.app'], PUBLICADO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/partidas.json';
 const ESPERA = 45e3, RONDA = 10 * 6e4, LOTE = 12; // entre consultas a Riot, vuelta sin visitas y partidas por vuelta
 const dormir = ms => new Promise(s => setTimeout(s, ms)), nombre = c => NOMBRES[String(c).toLowerCase()] || c;
 class Riot extends Error { constructor(st, seg, dice = '') { super('Riot HTTP ' + st + (dice && ': ' + dice)); this.st = st; this.seg = seg; } }
@@ -671,7 +671,7 @@ export class Historial {
 }
 export default {
   async fetch(req, env) {
-    const h = {'access-control-allow-origin': env.SITIO || SITIO, vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
+    const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
     if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261225b.', {headers: h});

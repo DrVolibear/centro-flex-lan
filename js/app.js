@@ -3,7 +3,7 @@ import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from '.
 import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261225b';
 import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261225b';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
-const CASA=['drvolibear.github.io','localhost','127.0.0.1'];
+const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
 import {listo,cargar,armar,niveles} from './builds.js?v=20261225b';
 import {deBuild} from './opcionales.js?v=20261225b';

@@ -2,6 +2,8 @@
   // Servidor del historial. La clave de Riot no va aquí: se pone en Cloudflare como secreto RIOT_API_KEY.
   "name": "centro-flex-lan",
   "main": "worker.js",
+  // la página en quinteto.app: los mismos archivos del repositorio, menos lo que dice .assetsignore
+  "assets": {"directory": ".."},
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,
