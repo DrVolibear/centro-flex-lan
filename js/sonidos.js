@@ -1,4 +1,4 @@
-// Los sonidos de los avisos. Se hacen aquí mismo, con ondas y ruido: no salen de LoL ni de ningún otro lado. Cada uno imita lo que avisa.
+// Los sonidos de los avisos. Los de GRAB son grabaciones libres (CC0) mezcladas, en son/ (de dónde sale cada una: son/FUENTES.md). Los demás se hacen aquí con ondas y ruido, y también sirven si una grabación no carga. Ninguno sale de LoL.
 const R = 32000, TAU = Math.PI * 2;
 /* valor en el momento p (de 0 a 1) de una lista de puntos repartidos por igual */
 const en = (l, p) => { if (!Array.isArray(l)) return l; const x = Math.min(.9999, Math.max(0, p)) * (l.length - 1), i = x | 0; return l[i] + (l[i + 1] - l[i]) * (x - i); };
@@ -64,13 +64,17 @@ function eco(v, w) {
 }
 /* todos igual de fuertes al oído: se mide el tramo más fuerte sin contar los graves, que casi no se oyen en parlantes chicos */
 function fuerza(v) { const L = R * .15 | 0, q = new Float32Array(v.length); let x = 0, y = 0, s = 0, m = 0; for (let i = 0; i < v.length; i++) { y = .955 * (y + v[i] - x); x = v[i]; q[i] = (y * y) + v[i] * v[i] * .08; s += q[i]; if (i >= L) s -= q[i - L]; if (s > m) m = s; } return Math.sqrt(m / L) || .001; }
-const hechos = new Map();
-/* k: qué sonido; vol: 1 bajo, 2 medio, 3 alto; bajo: la mitad de fuerte, para el primer aviso. Devuelve un WAV en base64; cada uno se arma una sola vez */
-export function sonido(k, vol = 2, bajo = 0) {
+const GRAB = 'ao ar an la he ba ai av ab ac n'.split(' '), VER = 1, hechos = new Map(), cintas = new Map();
+/* una grabación, lista en muestras. Si falla se intenta otra vez la próxima */
+const cinta = k => { if (!GRAB.includes(k) || typeof OfflineAudioContext === 'undefined') return Promise.resolve(null); if (!cintas.has(k)) cintas.set(k, fetch(new URL(`../son/${k}.mp3?v=${VER}`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OfflineAudioContext(1, 1, R).decodeAudioData(b)).then(a => a.getChannelData(0).slice(0, R * 2.3)).catch(() => { cintas.delete(k); return null; })); return cintas.get(k); };
+/* las trae antes de que hagan falta, para que el aviso y su sonido salgan juntos */
+export const prepara = () => Promise.all(GRAB.map(cinta));
+/* k: qué sonido; vol: 1 bajo, 2 medio, 3 alto; bajo: la mitad de fuerte, para el primer aviso. Devuelve una promesa con un WAV en base64; cada uno se arma una sola vez */
+export async function sonido(k, vol = 2, bajo = 0) {
   if (!SON[k]) k = 'n'; const id = k + vol + (bajo ? 'b' : ''); if (hechos.has(id)) return hechos.get(id);
-  const [d, arma, w] = SON[k], n = Math.round(R * (d + .1)), v = new Float32Array(n), b = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt()));
-  arma(v, dado([...k].reduce((a, c) => a * 31 + c.charCodeAt() | 0, 7))); eco(v, w); const g = [0, .034, .066, .125][vol] * (bajo ? .55 : 1) / fuerza(v), fin = .12 * R;
+  const c = await cinta(k), [d, arma, w] = SON[k], n = c ? c.length : Math.round(R * (d + .1)), v = c ? c.slice() : new Float32Array(n), b = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt()));
+  if (!c) { arma(v, dado([...k].reduce((a, c) => a * 31 + c.charCodeAt() | 0, 7))); eco(v, w); } const g = [0, .034, .066, .125][vol] * (bajo ? .55 : 1) / fuerza(v), fin = .12 * R;
   s(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, R, true); b.setUint32(28, R * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.tanh(v[i] * g / .9) * .9 * Math.min(1, (n - i) / fin) * 32767, true);
-  const u = new Uint8Array(b.buffer); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); t = btoa(t); hechos.set(id, t); return t;
+  const u = new Uint8Array(b.buffer); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); t = btoa(t); if (c || !GRAB.includes(k)) hechos.set(id, t); return t;
 }

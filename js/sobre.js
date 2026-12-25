@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261225m';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261225m';
-import {revisa} from './avisos.js?v=20261225m';
-import {nivel, aviso, tarjeta, vision, sonido} from './laminas.js?v=20261225m';
+import {crear, pintaEn} from './tablero.js?v=20261225n';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261225n';
+import {revisa} from './avisos.js?v=20261225n';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261225n';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -87,7 +87,8 @@ function chapas() {
 }
 /* cada lámina es una ventanita que la app muestra encima del juego. Solo se dibuja otra vez si cambió algo */
 const lam = {}, lamina = (id, clave, hace) => { clave ||= ''; if ((lam[id] || '') === clave) return false; lam[id] = clave; if (!clave) W.postMessage({op: 'lamina', d: {id}}); else hace().then(d => { if (lam[id] === clave) W.postMessage({op: 'lamina', d: {id, ...d}}); }, () => { if (lam[id] === clave) lam[id] = ''; }); return true; };
-const suena = (k, bajo) => { if (k && suenaS(S, k) && AV >= 5) W.postMessage({op: 'suena', d: sonido(k, S.vol, bajo)}); };
+if (W && AV >= 5) setTimeout(prepara, 2500); // las grabaciones, antes de la primera partida
+const suena = (k, bajo) => { if (k && suenaS(S, k) && AV >= 5) sonido(k, S.vol, bajo).then(d => W.postMessage({op: 'suena', d})); };
 /* los cuatro botones para subir habilidades: su centro y cuánto hay de uno a otro. LoL no dice dónde están; se calcula con el tamaño de su interfaz y se puede acomodar a mano */
 const claveB = () => { const g = T.x()?.cfg || {}; return [innerWidth, innerHeight, g.gs].join(); };
 function barra() { const w = innerWidth, h = innerHeight; if (S.hud?.k === claveB()) { const [x, y, p] = S.hud.r; return {x: x * w, y: y * h, p: p * h}; } const f = 1 + .5 * (T.x()?.cfg?.gs ?? .5); return {x: w / 2 - .0604 * h * f, y: h - .092 * h * f, p: .0415 * h * f}; }
