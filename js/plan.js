@@ -1,7 +1,7 @@
 // El plan corto de un draft completo: quién inicia, a quién cuidar y qué objetivo buscar primero. Lógica pura: sale de los diez campeones.
-import {FRONT, INIT, HOOK, DIVE, STILL} from './campeones.js?v=20261225a';
-import {estilos} from './analisis.js?v=20261225a';
-import {PROTEGE} from './encaje.js?v=20261225a';
+import {FRONT, INIT, HOOK, DIVE, STILL} from './campeones.js?v=20261225b';
+import {estilos} from './analisis.js?v=20261225b';
+import {PROTEGE} from './encaje.js?v=20261225b';
 const L = t => t.split('|'), yy = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1);
 /* con estos se empieza una pelea de cinco: control en grupo o una entrada que no se puede ignorar */
 const FUERTE = L("Alistar|Amumu|Diana|Fiddlesticks|Galio|Gnar|Gragas|Hecarim|Jarvan IV|Kennen|Leona|Malphite|Maokai|Nautilus|Neeko|Nocturne|Nunu & Willump|Ornn|Rakan|Rammus|Rell|Sejuani|Shyvana|Sion|Skarner|Vi|Wukong|Zac");
