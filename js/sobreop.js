@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261224x';
+import {RCS} from './envivo.js?v=20261225a';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -22,7 +22,7 @@ export const guardaS = q => { try { localStorage.setItem('flex-sobre', JSON.stri
 /* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
 export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|mu|fin|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
 export function cambia(q, k, v) {
-  if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac') q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
+  if (k === 'temaE') { q.tema = v; delete q.temaj; } else if (/^tema[jq]$/.test(k)) { q.tema ||= 'C'; if (v) delete q[k]; else q[k] = ''; } else if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac') q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
   else if (/^mudo/.test(k)) { q.mudo ||= {}; if (v) delete q.mudo[k.slice(4)]; else q.mudo[k.slice(4)] = 1; }
   else if (/^lin\d$/.test(k)) { if (v) delete q.lin[k[3]]; else q.lin[k[3]] = 1; } else if (/^tec[jbom]$/.test(k)) q.tec[k[3]] = v; else q[k] = v;
   return q;
@@ -32,4 +32,8 @@ export function cambia(q, k, v) {
 export const CSE = [['', 'De 1 en 1'], ['x', 'De 10 en 10']];
 export const VALE = /^Key[ACG-PSTU-Z]$/, teclas = q => { const t = {j: q.tec?.j || 'I', b: q.tec?.b || 'O', o: q.tec?.o || 'P'}, l = Object.values(t); return {...t, m: [q.tec?.m, 'M', 'U', 'L', 'N'].find(y => y && !l.includes(y))}; };
 export const cual = (q, e) => { if (!e.altKey || e.ctrlKey) return ''; const T = teclas(q); return ['j', 'b', 'o'].find(k => e.code === 'Key' + T[k] && !q.no['v' + k]) || ''; };
-export const CLAROS = [40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']];
+/* los tres estilos: la ventana del juego usa siempre uno; Quinteto entero solo si lo eligen. «transparente»: desde esa versión de la app se aclara solo el fondo */
+export const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A', 'Hextech', 'Marcos dorados y verde azulado, como la tienda de LoL'], ['B', 'Competitivo', 'Bloques azul y rojo, como un torneo en vivo']], TRANS = 5.2;
+/* tema: el elegido. temaj '' = en el juego se queda Constelación; temaq '' = Quinteto se queda como siempre. Sin elegir nada, Quinteto no cambia */
+export const elegido = q => /^[ABC]$/.test(q.tema) ? q.tema : 'C', estilo = q => q.temaj === '' ? 'C' : elegido(q), enPagina = q => q.tema && q.temaq !== '' ? elegido(q) : '';
+export const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']];

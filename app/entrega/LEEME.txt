@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 5.1
+﻿Quinteto, app para Windows. Versión 5.2
 
 Cómo se usa
 1. Extraigan toda la carpeta del zip. Los cinco archivos tienen que quedar juntos.
@@ -15,7 +15,8 @@ Durante la partida
   Tab       Oro, objetivos, habilidades, build y tu partida (CS por minuto) en paneles que se mueven arrastrando su título
   Alt + M   Modo mínimo: esconde todo menos los avisos. La misma tecla lo devuelve
 Las letras se cambian en «Ajustes de la app», en «Elegir qué se ve en el juego».
-Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada le cambia el tamaño. La opacidad, el tamaño y la meta de CS se cambian sin salir del juego: abran Alt + I y toquen «Ajustes».
+Con Tab apretado, «Fijar» deja un panel siempre a la vista y la esquina dorada le cambia el tamaño. El estilo, el fondo, el tamaño y la meta de CS se cambian sin salir del juego: abran Alt + I y toquen «Ajustes». «Fondo» aclara solo lo de atrás: las letras y los íconos quedan igual, también en Alt + I, Alt + O y Alt + P.
+Hay tres estilos: Constelación, Hextech y Competitivo. Se eligen en «Cuenta», y ahí se decide si van dentro del juego, en todo Quinteto o en los dos.
 En «Tu build», «Ver piezas» enseña qué lleva cada objeto y qué alcanza con el oro que tienen.
 LoL da los CS de 10 en 10. Los que van en medio se cuentan con el oro que entra, así que pueden fallar por uno o dos.
 Al subir de nivel, una estrella señala con una línea el botón de LoL que toca. Si no cae encima, toquen «Ajustes», «Acomodar minimapa y tarjetas» y arrastren la fila Q W E R hasta los botones.

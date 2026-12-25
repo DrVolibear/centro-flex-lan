@@ -176,13 +176,14 @@ namespace CentroDeFlex {
     static readonly bool prueba = Programa.Prueba("FLEX_VENTANA") != null; static readonly string[] Letra = { "j", "b", "o", "m" }; static readonly int N = Letra.Length;
     readonly WebView2 web = new WebView2(); readonly Chapas chapas = new Chapas(); readonly Dictionary<string, Lamina> laminas = new Dictionary<string, Lamina> { { "cs", new Lamina("CS") }, { "nivel", new Lamina("habilidad") }, { "vision", new Lamina("visión") }, { "aviso", new Lamina("aviso") } }; readonly int[] Teclas = { 0x49, 0x4F, 0x50, 0x4D }; System.Media.SoundPlayer suena; readonly EnJuego dueno; readonly Func<string> ultima; readonly Func<string, bool> propia;
     bool lista, tab, puestas, hayZonas; readonly bool[] mia = new bool[N], abajo = new bool[N], usa = { true, true, true, false }; Rectangle donde; readonly DateTime[] vez = new DateTime[N]; bool pasa;
-    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80000 | 0x80 | 8; return c; } } // no se activa, no sale en la barra de tareas, siempre encima, y por capas para poder aclararla
+    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80000 | 0x200000 | 0x80 | 8; return c; } } // no se activa, no sale en la barra de tareas, siempre encima, y sin fondo propio: lo que la página deja transparente deja ver el juego
+    protected override void OnPaintBackground(PaintEventArgs e) { }
     protected override bool ShowWithoutActivation { get { return true; } }
 
     public Sobre(CoreWebView2Environment amb, string url, Func<string, bool> esPropia, EnJuego de, Func<string> datos) {
       if (prueba) Win.Fingidas = new int[256];
       dueno = de; ultima = datos; propia = esPropia; Text = "Quinteto en el juego"; AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Color.FromArgb(7, 11, 26);
-      web.DefaultBackgroundColor = BackColor; Controls.Add(web); Abrir(amb, url);
+      web.DefaultBackgroundColor = Color.Transparent; Controls.Add(web); Abrir(amb, url);
     }
     async void Abrir(CoreWebView2Environment amb, string url) {
       try {
@@ -201,6 +202,7 @@ namespace CentroDeFlex {
         if (op == "lista") { lista = true; Manda("{\"ev\":\"partida\",\"d\":" + (ultima() ?? "null") + "}"); }
         else if (op == "zonas") Zonas(d);
         else if (op == "claro") { var b = (byte)Math.Max(77, Math.Min(255, Lol.N(d) * 255 / 100)); Win.SetLayeredWindowAttributes(Handle, 0, b, 2); chapas.Claro = b; foreach (var l in laminas.Values) l.Claro = b; }
+        else if (op == "fondo") chapas.Fondo = (float)Math.Max(0, Math.Min(1, Lol.N(d) / 100)); // desde la 5.2 la página aclara solo los fondos; aquí falta el de los tiempos del minimapa
         else if (op == "pasa") { bool si = d as bool? == true; if (si != pasa) { pasa = si; int n = Win.GetWindowLong(Handle, -20); Win.SetWindowLong(Handle, -20, si ? n | 0x20 : n & ~0x20); } }
         else if (op == "teclas") { var q = Lol.L(d).Select(k => Convert.ToString(k)).ToArray(); Atajos(false); for (int i = 0; i < N; i++) usa[i] = q.Contains(Letra[i]); }
         else if (op == "atajos") { Atajos(false); for (int i = 0; i < N; i++) { int k = (int)Lol.N(Lol.V(d, Letra[i])); usa[i] = k >= 0x41 && k <= 0x5A; if (usa[i]) Teclas[i] = k; } }
@@ -270,7 +272,7 @@ namespace CentroDeFlex {
 
   /* los tiempos sobre el minimapa */
   class Chapas : Capa {
-    List<object[]> l = new List<object[]>(); int tam = 12;
+    List<object[]> l = new List<object[]>(); int tam = 12; float fondo = 1; public float Fondo { set { fondo = value; cambio = true; } }
     public Chapas() : base("Quinteto, tiempos") { }
     public void Pon(int f, List<object[]> q) { tam = Math.Max(9, Math.Min(40, f)); l = q; cambio = true; }
     protected override bool Hay { get { return l.Count > 0; } }
@@ -278,7 +280,9 @@ namespace CentroDeFlex {
       using (var fu = new Font("Segoe UI", tam, FontStyle.Bold, GraphicsUnit.Pixel)) {
         var r = new List<Rectangle>(); using (var b0 = new Bitmap(1, 1)) using (var g0 = Graphics.FromImage(b0)) foreach (var c in l) { var s = g0.MeasureString(Convert.ToString(c[2]), fu, 400, StringFormat.GenericTypographic); int an = (int)s.Width + tam * 2 / 3, al = tam * 5 / 4; r.Add(new Rectangle((int)Lol.N(c[0]) - an / 2, (int)Lol.N(c[1]) - al / 2, an, al)); }
         var caja = r.Aggregate(Rectangle.Union); if (caja.Width > 4000 || caja.Height > 4000) return;
-        Dibuja(caja, g => { using (var fo = Al(StringAlignment.Center)) for (int i = 0; i < l.Count; i++) { var q = r[i]; q.Offset(-caja.X, -caja.Y); using (var f1 = new SolidBrush(Color.FromArgb(235, Tinta(l[i][3])))) g.FillRectangle(f1, q); using (var f2 = new SolidBrush(Tinta(l[i][4]))) g.DrawString(Convert.ToString(l[i][2]), fu, f2, q, fo); } });
+        Dibuja(caja, g => { using (var fo = Al(StringAlignment.Center)) for (int i = 0; i < l.Count; i++) { var q = r[i]; q.Offset(-caja.X, -caja.Y); using (var f1 = new SolidBrush(Color.FromArgb((int)(235 * fondo), Tinta(l[i][3])))) g.FillRectangle(f1, q); var tin = Tinta(l[i][4]);
+          if (fondo < .75f) { if (tin.GetBrightness() < .45f) tin = Tinta(l[i][3]); using (var f3 = new SolidBrush(Color.FromArgb(220, 5, 8, 20))) foreach (var s in new[] { new Point(-1, 0), new Point(1, 0), new Point(0, -1), new Point(0, 1) }) { var q2 = q; q2.Offset(s); g.DrawString(Convert.ToString(l[i][2]), fu, f3, q2, fo); } } // con poco fondo, la letra lleva borde para que se lea
+          using (var f2 = new SolidBrush(tin)) g.DrawString(Convert.ToString(l[i][2]), fu, f2, q, fo); } });
       }
     }
   }

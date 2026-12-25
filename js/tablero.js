@@ -1,21 +1,21 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261224x';
-import {NUM} from './lol.js?v=20261224x';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261224x';
-import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261224x';
-import {adaptar, adaptarRutas} from './adaptar.js?v=20261224x';
-import {perfil} from './recomendar.js?v=20261224x';
-import {deBuild} from './opcionales.js?v=20261224x';
-import {contra, fuerte} from './avisos.js?v=20261224x';
-import {pulir} from './confianza.js?v=20261224x';
-import {deVivo} from './vision.js?v=20261224x';
-import {planear, corto} from './plan.js?v=20261224x';
-import {lineas} from './analisis.js?v=20261224x';
-import {copia} from './tier.js?v=20261224x';
-import {texto} from './partidas.js?v=20261224x';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261224x';
-import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, leeS, estado, teclas} from './sobreop.js?v=20261224x';
-import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261224x';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261225a';
+import {NUM} from './lol.js?v=20261225a';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261225a';
+import {RN, opciones, clave, deCopia, rutas, afin, juego, conFavorita, rutaFavorita} from './opciones.js?v=20261225a';
+import {adaptar, adaptarRutas} from './adaptar.js?v=20261225a';
+import {perfil} from './recomendar.js?v=20261225a';
+import {deBuild} from './opcionales.js?v=20261225a';
+import {contra, fuerte} from './avisos.js?v=20261225a';
+import {pulir} from './confianza.js?v=20261225a';
+import {deVivo} from './vision.js?v=20261225a';
+import {planear, corto} from './plan.js?v=20261225a';
+import {lineas} from './analisis.js?v=20261225a';
+import {copia} from './tier.js?v=20261225a';
+import {texto} from './partidas.js?v=20261225a';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261225a';
+import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas} from './sobreop.js?v=20261225a';
+import {TG, ordenar, oro, parejas, porMin, cuentaCS, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261225a';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -211,7 +211,7 @@ export function crear({jugador, cambio}) {
   /* ---------- las opciones, sin salir de la partida ---------- */
   function ajustes(av = 9) {
     const S = leeS(), no5 = k => av < desde(k), seg = (k, l, v, n) => `<div class="sgm" role="group" aria-label="${n}">${l.map(([i, y]) => `<button type="button" data-op="${k}" data-v="${i}" aria-pressed="${String(v) === String(i)}">${y}</button>`).join('')}</div>`, f = (n, d, c) => `<div class="fa"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${c}</div>`, K = teclas(S), si = (k, v) => seg(k, [['', 'No'], ['s', 'Sí']], v, k);
-    return `<div class="ajg"><section><h3>Aspecto</h3><label class="opa"><span><b>Opacidad</b><output>${S.claro}%</output></span><input type="range" min="30" max="100" step="5" value="${S.claro}" data-op="claro" style="--p:${(S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
+    return `<div class="ajg"><section><h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo'))}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
 <h3>Meta de CS por minuto</h3><div class="rks" role="group" aria-label="Rango de la meta">${[['', 'La de mi rango'], ...Object.entries(RCS)].map(([k, n]) => `<button type="button" data-op="meta" data-v="${k}" aria-pressed="${(S.meta || '') === k}" style="--c:${CR[k] || '#f6f3ea'}">${emblema(k, 26)}${n}</button>`).join('')}</div>${f('Conteo de CS', S.cse === 'x' ? 'El dato que da LoL, que cambia cada 10' : 'Entre decenas se calcula con tu oro', `<div class="sgm" role="group" aria-label="Conteo de CS">${CSE.map(([v, n]) => `<button type="button" data-op="cse" data-v="${v}" aria-pressed="${(S.cse || '') === v}">${n}</button>`).join('')}</div>`)}${f('Líneas con tarjeta', '', `<div class="sgm" role="group" aria-label="Líneas">${LINEAS.map((n, i) => `<button type="button" data-op="lin${i}" data-v="${S.lin[i] ? 's' : ''}" aria-pressed="${!S.lin[i]}" aria-label="${n}" title="${n}">${LI[i]}</button>`).join('')}</div>`)}</section>
 <section><h3>Qué se ve</h3>${SOB.filter(y => y[3] === 'panel' && !no5(y[0])).map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${SOB.filter(y => y[3] === 'si' && /^(mapa|nivel|mu|fin)$/.test(y[0]) && !no5(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">Acomodar minimapa y tarjetas</button><button type="button" id="aLugar">Todo a su lugar</button></div></section>
 <section><h3>Avisos</h3>${av < 5 ? '<p class="sv">Llegan con la versión 5.0 de la app. Se instala sola al reiniciarla.</p>' : `<p class="sv">Salen de uno en uno, unos segundos.</p>${SOB.filter(y => AVI.test(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Repetir el de centinelas', '', seg('cada', CADAS, S.cada, 'Repetir el de centinelas'))}${f('Sonidos', 'Uno por aviso', si('son', S.son ?? 's'))}${f('Volumen', '', seg('vol', VOLS, S.vol, 'Volumen'))}${f('Modo mínimo', `Alt + ${K.m} esconde todo menos los avisos`, si('vm', estado(S, 'vm')))}`}${f('Animaciones', 'Cortas, al abrir y al avisar', seg('anim', [['x', 'No'], ['', 'Sí']], S.anim || '', 'Animaciones'))}</section></div>`;

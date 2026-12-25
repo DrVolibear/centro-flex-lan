@@ -1,17 +1,17 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261224x';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS} from './sobreop.js?v=20261224x';
-import {revisa} from './avisos.js?v=20261224x';
-import {nivel, aviso, tarjeta, vision, sonido} from './laminas.js?v=20261224x';
+import {crear, pintaEn} from './tablero.js?v=20261225a';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261225a';
+import {revisa} from './avisos.js?v=20261225a';
+import {nivel, aviso, tarjeta, vision, sonido} from './laminas.js?v=20261225a';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
-if (!W) { $('fuera').hidden = false; $('capa').hidden = true; }
-/* pos y tam: lugar y tamaño de cada panel; claro: opacidad en %; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
-const esperan = new Map(); let turno = 0, S = leeS(), ver = '', tab = false, ajusta = false, mini = false, mueve = null, z0 = '', K = 1;
+if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
+/* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
+const esperan = new Map(); let turno = 0, E = 'C', FA = 1, S = leeS(), ver = '', tab = false, ajusta = false, mini = false, mueve = null, z0 = '', K = 1;
 /* qué se ve se elige en «Ajustes de la app», que es otra ventana: se vuelve a leer al cambiar y al abrir algo */
-let k0 = '', c0 = 0, p0 = null; const relee = () => { if (mueve) return; S = leeS(); if (S.no['v' + ver]) ver = '';
-  document.body.classList.toggle('fijas', S.anim === 'x');
+let k0 = '', c0 = null, p0 = null; const relee = () => { if (mueve) return; S = leeS(); if (S.no['v' + ver]) ver = '';
+  E = estilo(S); FA = AV >= TRANS ? S.claro / 100 : 1; const c = document.body.classList; c.remove('sA', 'sB', 'sC'); c.add('s' + E); c.toggle('fijas', S.anim === 'x'); c.toggle('lee', FA < .8); document.body.style.setProperty('--fa', FA);
   const T0 = teclas(S), on = Object.keys(T0).filter(q => !S.no['v' + q] && (q !== 'm' || AV >= 5)), k = AV < 4.2 ? on.join('') : on.map(q => q + T0[q]).join(); if (W && k !== k0) { k0 = k; W.postMessage(AV < 4.2 ? {op: 'teclas', d: on} : {op: 'atajos', d: Object.fromEntries(on.map(q => [q, T0[q].charCodeAt()]))}); }
-  if (W && S.claro !== c0) { c0 = S.claro; W.postMessage({op: 'claro', d: c0}); } escala(); };
+  if (W && S.claro !== c0) { c0 = S.claro; W.postMessage(AV >= TRANS ? {op: 'fondo', d: c0} : {op: 'claro', d: Math.max(30, c0)}); } escala(); };
 const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
 const T = crear({jugador: (n, t) => app('jugador', {n, t}, 60000), cambio: () => pinta()});
@@ -72,13 +72,13 @@ const manda0 = {}, manda = (op, d) => { const t = JSON.stringify(d); if (t !== m
 /* esto lo dibuja la app aparte, muy liviano: así el juego no carga con una página encima todo el tiempo */
 function chapas() {
   const viva = T.hay() && !ajusta && !T.termino(), hay = viva && !mini, l = hay && S.chapas !== false ? T.chapas() : [], [x, y, s] = cuadro(), p = devicePixelRatio || 1, n = v => Math.round(v * p), d = {f: n(Math.max(11, s * .05) * (S.letra || 1)), l: l.map(c => [n(x + c[0] * s), n(y + c[1] * s), c[2], c[3], c[4]])};
-  const e = estado(S, 'cs'), c = hay && (e === 's' || e && tab) ? T.contador() : null, q = viva && estado(S, 'nivel') && !(tab && AV >= 5) ? T.sube() : '', [a, b] = sitio(), [f, g] = sitioS(), z = K * S.z;
+  const e = estado(S, 'cs'), c = hay && (e === 's' || e && tab) ? T.contador() : null, q = viva && estado(S, 'nivel') && !((tab || ver) && AV >= 5) ? T.sube() : '', [a, b] = sitio(), [f, g] = sitioS(), z = K * S.z;
   if (AV < 4.2) { if (c) d.l.push([n(a), n(b), c.m + (c.v ? ' / ' + c.v : '') + ' CS/min', '#0b1230', '#f6dfa4']); if (q) d.l.push([n(f), n(g), 'Sube ' + q, '#e3bd6a', '#0b1026']); }
   else if (AV >= 5) {
-    const zp = z * p; lamina('cs', c && [c.m, c.v, c.n, c.k, Math.round(c.w * 60), a, b, zp].join(), () => tarjeta({d: c, c: [a * p, b * p], z: zp}));
+    const zp = z * p; lamina('cs', c && [c.m, c.v, c.n, c.k, Math.round(c.w * 60), a, b, zp, E, FA].join(), () => tarjeta({d: c, c: [a * p, b * p], z: zp, e: E, fa: FA}));
     const h = barra(), h5 = {x: h.x * p, y: h.y * p, p: h.p * p}; const kn = q + T.E()?.yo?.nv, nuevo = kn !== nivYa;
-    if (lamina('nivel', q && [q, h.x, h.y, h.p, zp].join(), () => nivel({q, ...T.habil(q), b: h5, z: zp, anima: nuevo && S.anim !== 'x'})) && q) { if (nuevo && T.x().t > 20) suena('n'); nivYa = kn; }
-    if (AV >= 5.1) { const v = estado(S, 'pv'), u = hay && (v === 's' || v && tab) ? T.vision(S.chapas !== false, Math.max(11, s * .05) / (s * .05) * (S.letra || 1)) : [], g = [n(x), n(y), n(s)]; lamina('vision', u.length && [...u.map(q => q.id + q.f), ...g].join(), () => vision({l: u, x: g[0], y: g[1], s: g[2]})); }
+    if (lamina('nivel', q && [q, h.x, h.y, h.p, zp, E, FA].join(), () => nivel({q, ...T.habil(q), b: h5, z: zp, anima: nuevo && S.anim !== 'x', e: E, fa: FA})) && q) { if (nuevo && T.x().t > 20) suena('n'); nivYa = kn; }
+    if (AV >= 5.1) { const v = estado(S, 'pv'), u = hay && (v === 's' || v && tab) ? T.vision(S.chapas !== false, Math.max(11, s * .05) / (s * .05) * (S.letra || 1)) : [], g = [n(x), n(y), n(s)]; lamina('vision', u.length && [...u.map(q => q.id + q.f), ...g, E].join(), () => vision({l: u, x: g[0], y: g[1], s: g[2], e: E})); }
     avisos(viva);
   } else { manda('tarjeta', c && {x: n(a), y: n(b), h: n(50 * z), ...c, w: Math.round(c.w * 100)}); manda('sube', q && {x: n(f), y: n(g), h: n(46 * z), q}); }
   manda('chapas', d);
@@ -98,7 +98,7 @@ function avisos(viva) {
   if (fuera && ya >= fuera) { fuera = 0; libreA = ya + 4000; lamina('aviso', ''); }
   cola = cola.filter(a => a.hasta > d.t).sort((a, b) => a.hasta - b.hasta); if (fuera || ya < libreA || !cola.length || ver) return; /* con una ventana abierta, esperan */ const a = cola.shift(); saca(a, T.imagen(a)); suena(a.so, a.bajo);
 }
-let nA = 0; const saca = (a, ico) => { const p = devicePixelRatio || 1, c = sitioA(), n = ++nA, dura = a.dura || 3000; fuera = Date.now() + dura; lamina('aviso', 'a' + n, () => aviso({t: a.t, s: a.s, ico, c: [c[0] * p, c[1] * p], z: K * S.z * p, anima: S.anim !== 'x'})); setTimeout(() => { if (nA === n && fuera) { fuera = 0; libreA = Date.now() + 4000; lamina('aviso', ''); } }, dura); };
+let nA = 0; const saca = (a, ico) => { const p = devicePixelRatio || 1, c = sitioA(), n = ++nA, dura = a.dura || 3000; fuera = Date.now() + dura; lamina('aviso', 'a' + n, () => aviso({t: a.t, s: a.s, ico, c: [c[0] * p, c[1] * p], z: K * S.z * p, anima: S.anim !== 'x', e: E, fa: FA})); setTimeout(() => { if (nA === n && fuera) { fuera = 0; libreA = Date.now() + 4000; lamina('aviso', ''); } }, dura); };
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
 /* la fila de botones de LoL: se arrastra encima de los suyos y se estira desde la esquina */
 const botones = () => { if (!estado(S, 'nivel')) return ''; const {x, y, p} = barra(), l = x - p * 2, t = y - p / 2; return `<em data-mapa="h" class="fb" style="left:${l}px;top:${t}px;width:${p * 4}px;height:${p}px">${[...'QWER'].map(q => `<span>${q}</span>`).join('')}</em><b class="g" data-mapa="e" style="left:${l + p * 4}px;top:${t + p - 9}px;width:18px;height:18px"></b>`; };

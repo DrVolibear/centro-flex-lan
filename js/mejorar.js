@@ -28,7 +28,7 @@ const REGLAS = [
   {k: 'cst', g: 'farm', imp: 1, min: .4, d: 1, u: 'CS por minuto desde el 15', va: r => r !== 4, f: o => { const f = en(o, 15, 2); return f && o.m >= 21 ? [(o.y.cs - f[0]) / (o.m - 15), (o.e.cs - f[1]) / (o.m - 15)] : null; },
     t: 'Deja[s|] de farmear después del minuto 15', si: 'Sigue[s|] farmeando después de la línea',
     c: x => x.r === 1 ? 'Entre un objetivo y otro, pasa por tus campamentos. Si nadie pelea, estás limpiando.' : 'Al terminar una pelea o un objetivo, limpia la oleada más cercana antes de volver a base.', m: x => de(x.b) + ' CS por minuto desde el 15'},
-  {k: 'csm', g: 'farm', imp: .9, min: .3, d: 1, u: 'CS por minuto', va: r => r !== 4, f: o => o.e && [o.y.cm, o.e.cm],
+  {k: 'csm', g: 'farm', imp: x => x === 3 ? 1.1 : 1, min: .3, d: 1, u: 'CS por minuto', va: r => r !== 4, f: o => o.e && [o.y.cm, o.e.cm],
     t: 'Farmea[s|] menos que [tu|su] rival', pd: 'En las derrotas farmea[s|] menos', si: 'Farmea[s|] más que [tu|su] rival',
     c: x => x.r === 1 ? 'Si no hay un gank claro, sigue limpiando: un campamento seguro vale más que un paseo.' : 'Llega a cada oleada antes de que toque tu torre y no la sueltes por una pelea que no ganas.', m: x => de(x.b) + ' CS por minuto'},
   {k: 'tem', g: 'linea', imp: 1.3, min: .3, d: 1, u: 'muertes antes del minuto 14', menos: 1, f: o => dos(o, temprana),
@@ -46,16 +46,18 @@ const REGLAS = [
   {k: 'mue', g: 'muertes', imp: .95, min: .5, d: 1, u: 'muertes por partida', menos: 1, f: o => o.e && [o.y.d, o.e.d],
     t: 'Muere[s|] más que [tu|su] rival', pd: 'En las derrotas muere[s|] mucho más', si: 'Muere[s|] menos que [tu|su] rival',
     c: () => 'Antes de avanzar, cuenta cuántos rivales ves en el mapa. Si faltan tres, retrocede.', m: x => Math.max(2, Math.round(x.b)) + ' muertes o menos'},
-  {k: 'kp', g: 'peleas', imp: x => x === 0 ? .6 : 1, min: 5, d: 0, u: '% de las bajas del equipo', f: o => o.e && [o.y.kp, o.e.kp],
+  /* de Hierro a Gran Maestro (1.421 partidas, ver roles.js): en top la participación no cambia; en jungla y soporte es de lo que más sube */
+  {k: 'kp', g: 'peleas', imp: x => [.35, 1.15, .9, .9, 1.15][x], min: 5, d: 0, u: '% de las bajas del equipo', f: o => o.e && [o.y.kp, o.e.kp],
     t: 'Llega[s|] a menos peleas que [tu|su] rival', pd: 'En las derrotas llega[s|] a menos peleas', si: 'Está[s|] en más peleas que [tu|su] rival',
     c: x => x.r === 4 ? 'Con tu ADC a salvo en la torre, acompaña a tu jungla o a tu mid.' : 'Empuja tu oleada y muévete con tu equipo antes de que empiece la pelea, no cuando ya empezó.', m: x => Math.round(x.b) + '% de las bajas'},
-  {k: 'vis', g: 'vision', imp: x => x === 4 ? 1.1 : .7, min: 1.2, d: 0, u: 'centinelas por partida', f: o => o.e && [o.y.wa, o.e.wa],
+  /* en jungla el amuleto se cambia por el lente: poner menos centinelas ahí no es un error */
+  {k: 'vis', g: 'vision', imp: x => x === 4 ? 1.25 : .6, va: r => r !== 1, min: 1.2, d: 0, u: 'centinelas por partida', f: o => o.e && [o.y.wa, o.e.wa],
     t: 'Pone[s|] menos visión que [tu|su] rival', si: 'Pone[s|] más visión que [tu|su] rival',
     c: x => x.r === 4 ? 'Vacía tu objeto de soporte cada vez que vuelves a base y deja la visión un minuto antes de cada objetivo.' : 'Usa el amuleto cada vez que se carga: si lleva dos guardados, ya se perdió uno.', m: x => Math.ceil(x.b) + ' centinelas por partida'},
-  {k: 'ctl', g: 'vision', imp: .75, min: .5, d: 1, u: 'centinelas de control', f: o => o.e && [o.y.cw, o.e.cw],
+  {k: 'ctl', g: 'vision', imp: x => [.75, 1, .75, .65, 1.15][x], min: .5, d: 1, u: 'centinelas de control', f: o => o.e && [o.y.cw, o.e.cw],
     t: 'Compra[s|] pocos centinelas de control', si: 'Compra[s|] más centinelas de control',
     c: () => 'Cuestan 75 de oro. Compra uno cada vez que vuelvas a base y no tengas otro puesto.', m: x => Math.max(2, Math.ceil(x.b)) + ' por partida'},
-  {k: 'dan', g: 'dano', imp: .9, min: 40, d: 0, u: 'de daño por minuto', va: r => r === 2 || r === 3, f: o => o.e && [o.y.dm / o.m, o.e.dm / o.m],
+  {k: 'dan', g: 'dano', imp: x => x === 3 ? 1.05 : .75, min: 40, d: 0, u: 'de daño por minuto', va: r => r === 2 || r === 3, f: o => o.e && [o.y.dm / o.m, o.e.dm / o.m],
     t: 'Hace[s|] menos daño que [tu|su] rival', pd: 'En las derrotas hace[s|] menos daño', si: 'Hace[s|] más daño que [tu|su] rival',
     c: () => 'Pega a quien tengas más cerca sin arriesgarte y no guardes habilidades para un blanco perfecto.', m: x => mil(Math.round(x.b / 10) * 10) + ' de daño por minuto'}
 ];
