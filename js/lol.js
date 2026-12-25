@@ -18,7 +18,8 @@ const app = (op, d, espera) => new Promise((ok, no) => {
   setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, espera);
   W.postMessage({id, op, d});
 });
-export const poner = d => app('poner', d, 20000);
+/* con muchas listas guardadas LoL corta la conexión en vez de decir que no caben: eso es falta de espacio, no un fallo pasajero */
+export const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
 /* que: 'ver', 'borrar' (con n, las que la persona vio) o 'devolver' */
 export const listas = (que, n) => app('listas', {que, n}, 30000);
 export const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), jugador = (n, t) => app('jugador', {n, t}, 60000);

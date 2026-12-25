@@ -1,25 +1,25 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261225i';
-import {deEquipo,tier} from './tier.js?v=20261225i';
-import {dia,pieDia} from './portada.js?v=20261225i';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225i';
-import {jugandoH} from './jugando.js?v=20261225i';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261225i';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225i';
-import {TIPOS,valida} from './metas.js?v=20261225i';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225i';
-import {plDe,camino} from './pl.js?v=20261225i';
-import {racha} from './practica.js?v=20261225i';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225i';
-import {listo,cargar} from './builds.js?v=20261225i';
-import {contraRango} from './comparar.js?v=20261225i';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225i';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225i';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225i';
-import {SERVIDOR} from './config.js?v=20261225i';
-import {NUM} from './lol.js?v=20261225i';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225i';
+import {HAY} from './bajar.js?v=20261225j';
+import {deEquipo,tier} from './tier.js?v=20261225j';
+import {dia,pieDia} from './portada.js?v=20261225j';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225j';
+import {jugandoH} from './jugando.js?v=20261225j';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261225j';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225j';
+import {TIPOS,valida} from './metas.js?v=20261225j';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225j';
+import {plDe,camino} from './pl.js?v=20261225j';
+import {racha} from './practica.js?v=20261225j';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225j';
+import {listo,cargar} from './builds.js?v=20261225j';
+import {contraRango} from './comparar.js?v=20261225j';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225j';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225j';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225j';
+import {SERVIDOR} from './config.js?v=20261225j';
+import {NUM} from './lol.js?v=20261225j';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225j';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -223,8 +223,9 @@ async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pf
  if(S){F0=S;pintaPerfil();if(!fuerza&&!S.falta&&S.cant>=ct&&Date.now()-S.t<9e4)return}
  try{const j=await pide('perfil',{...d,cola,n:ct});if(mi!==vuelta||ct!==cant||kk!==k+'/'+cola)return;
   const X=j.g.map(m=>abre(m,i=>i===m.yo?'Y':'')),fal=j.faltan&&cola!=='todas'?ya().filter(x=>!X.some(y=>y.id===x.id)):[];F0=PF[kk]={j:j.j,ma:j.ma||[],ic:{...F0?.ic,...j.ic},X:[...X,...fal].sort((a,b)=>b.id-a.id),falta:j.faltan,cant:ct,t:Date.now(),mia:k==='yo',av:j.aviso?(j.aviso.c==='espera'?'Riot pide esperar unos segundos. Las partidas que faltan llegan solas.':ERR[j.aviso.c]||ERR.riot):''};
+  if(k!=='yo'&&!j.j.nv&&!j.g.length&&!j.faltan&&!n)try{const{reg}=await pide('donde',{id:d.id});if(mi!==vuelta)return;if(reg!==d.reg){di('Esa cuenta juega en '+REG[reg][1]+'.');location.replace(aPerfil(reg,...d.id.split('#')));return}}catch{}if(mi!==vuelta)return;
   if(k!=='yo')recuerda(j.j);if(j.j.reg==='la1'&&dueno(j.j.n,j.j.t))C.traePl();pintaPerfil();traeVivo(d,k);if(j.faltan&&n<7)pfT=setTimeout(()=>mi===vuelta&&verPerfil(d,k,true,n+1),j.aviso?Math.min(90,j.aviso.seg||30)*1000:300)}
- catch(x){if(mi!==vuelta)return;if(!x.t)console.error(x);if(F0&&S)di(x.t||ERR.servidor);else if($('pfb'))$('pfb').innerHTML='<h1>No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><div class="row"><a class="btn" href="#buscar">Buscar otra cuenta</a></div>'}}
+ catch(x){if(mi!==vuelta)return;if(!x.t)console.error(x);if(F0&&S)di(x.t||ERR.servidor);else if($('pfb')&&x.message==='noexiste'&&d.id){$('v').innerHTML='<h1 class="t">No encontramos a '+esc(d.id)+'</h1><p class="lead">Puede que haya cambiado de nombre o que la etiqueta sea otra.</p>'+formaB(d.id.split('#')[0]);sugiere()}else if($('pfb'))$('pfb').innerHTML='<h1>No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><div class="row"><a class="btn" href="#buscar">Buscar otra cuenta</a></div>'}}
 /* ---------- inicio, búsqueda y cuenta ---------- */
 const ING=!/^es/i.test(navigator.language||'es');
 const forma=(inv,eq,mio='')=>'<form id="ent" class="card"><h2>'+(eq?.pase?'Entra a la beta':eq?'Únete a '+esc(eq.nom):'Entra con tu Riot ID')+'</h2><p class="note">'+(eq?.pase?'Pon tu cuenta de League. Se comprueba con Riot y entras de una vez, sin correo ni contraseña.'+(ING?'</p><p class="note" lang="en">Pick a region and enter any Riot ID to see the whole site. No email or password.':''):eq?'Tienen '+cu(eq.n,'jugador','jugadores')+'. Pon tu cuenta de League y entras directo al equipo.':'Sin correo ni contraseña. Se hace una sola vez. Por ahora entran los seis del equipo Flex LAN y quien tenga la invitación de un equipo.')+'</p><label>Región<select id="enR">'+regs('la1')+'</select></label><label>Riot ID<input id="enI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nombre#LAN" maxlength="25" required value="'+esc(mio)+'"></label><input type="hidden" id="enV" value="'+esc(inv||'')+'"><p class="note">Al entrar aceptas los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">política de privacidad</a>.</p><p class="mal" id="enE" role="alert"></p><button class="main">'+(eq?.pase?'Entrar a la beta':eq?'Unirme al equipo':'Entrar')+'</button>'+(eq?(HAY?'<p class="note" style="margin-top:16px">¿Vas a usar la app de Windows? <button type="button" class="qb" data-baja>Descárgala</button> primero y pega ahí este mismo enlace. Así usas una sola cuenta.</p>':''):pega('¿Tienes una invitación o tu enlace privado?'))+'</form>';
@@ -246,23 +247,61 @@ async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitac
  $('v').innerHTML='<div class="ini"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Mira tu perfil y el de cualquier jugador, arma el draft con lo que cada uno rinde y revisen juntos qué pasó en cada partida.</p>'+cincoG+'</div>'+forma(eq?inv:'',eq)+'</div>';if(mal)$('enE').textContent=mal}
 /* cuentas públicas de profesionales, comprobadas en OP.GG el 23 de diciembre de 2026. Si alguno cambia de nombre, el botón avisa que no existe */
 const PROS=[['Faker','kr','Hide on bush','KR1'],['Keria','kr','Keria','zxcv'],['Rekkles','euw1','Rekkles','1996'],['TitaN','br1','TitaN','lsy'],['Blaber','na1','blaberfish2','NA1'],['Pobelter','na1','Pobelter','NA1']];
-const recuerda=j=>{const l=load('quinteto-bus',[]).filter(x=>x[0]!==j.reg||x[1]!==j.n||x[2]!==j.t),r=j.rg.SOLORANKED;keep('quinteto-bus',[[j.reg,j.n,j.t,j.ic,r?r[0]+'|'+r[1]:''],...l].slice(0,10))};
-function vBuscar(ya){let v='';try{v=decodeURIComponent(ya||'')}catch{}const l=load('quinteto-bus',[]);$('v').innerHTML='<h1 class="t">Busca a un jugador</h1><p class="lead">Elige el servidor y empieza a escribir: van saliendo los jugadores que la app ya conoce. Si no sale, escribe el nombre con su etiqueta.</p><form id="bus" class="card"><label>Región<select id="buR">'+regs(load('quinteto-reg','la1'))+'</select></label><label>Riot ID<span class="sgb"><input id="buI" type="search" role="combobox" aria-expanded="false" aria-controls="buS" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe un nombre" maxlength="25" required value="'+esc(v)+'"><ul id="buS" role="listbox" aria-label="Jugadores" hidden></ul></span></label><button class="main">Buscar</button></form><p class="mal" id="buE" role="alert"></p><h2 class="h">Mira a un profesional</h2><div class="pros">'+PROS.map(([a,r,n,t])=>'<a class="btn" href="'+aPerfil(r,n,t)+'"><b>'+a+'</b><small>'+REG[r][0]+'</small></a>').join('')+'</div>'
- +(l.length?'<h2 class="h">Búsquedas anteriores</h2><ul class="prev">'+l.map(([r,n,t,ic,k],i)=>'<li><a href="'+aPerfil(r,n,t)+'">'+(ic!=null&&listo()?ico(ic,40):hueco(40))+'<span><b>'+esc(n)+' <i>#'+esc(t)+'</i></b><small>'+(REG[r]?.[0]||'')+(k?', '+emblema(k,24)+' '+te(k.split('|')[0])+' '+k.split('|')[1]+' PL':', sin rango')+'</small></span></a><button type="button" data-olv="'+i+'" aria-label="Quitar a '+esc(n)+' de la lista">×</button></li>').join('')+'</ul>':'')}
-/* sugerencias mientras se escribe: lo buscado antes, los profesionales y los jugadores que ya salieron en partidas leídas de esa región */
-let sgT=0,sgN=0,sgV=0,sgL=[],sgS=-1;const plano=t=>String(t).normalize('NFD').replace(/[\p{M}\s]/gu,'').toLowerCase();
+/* lo buscado antes: los fijados con la estrella van primero y no se borran solos */
+const recuerda=j=>{if(!j.nv)return;const L=load('quinteto-bus',[]),es=x=>x[0]===j.reg&&x[1]===j.n&&x[2]===j.t,fijo=L.find(es)?.[5]||0,l=L.filter(x=>!es(x)),r=j.rg.SOLORANKED,mio=[j.reg,j.n,j.t,j.ic,r?r[0]+'|'+r[1]:'',fijo],F=l.filter(x=>x[5]),N=l.filter(x=>!x[5]);keep('quinteto-bus',(fijo?[mio,...F,...N]:[...F,mio,...N]).slice(0,Math.max(12,F.length+6)))};
+const LUPA='<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',LET=n=>'<span class="bi vac ltr" aria-hidden="true">'+esc([...n][0].toUpperCase())+'</span>';
+const rangoT=k=>k?emblema(k,22)+' '+te(k.split('|')[0])+' '+k.split('|')[1]+' PL'+(k.split('|')[2]==='F'?' en Flex':''):'';
+/* lo que se pega puede traer signos invisibles del cliente de LoL, o ser el enlace de un perfil: de ahí solo se leen la región y el nombre */
+const DEREG=Object.fromEntries(Object.entries(REG).flatMap(([k,[a]])=>[[k,k],[a.toLowerCase(),k]]).concat([['sg','sg2'],['ph','sg2'],['th','sg2'],['eun','eun1']]));
+export function lee(t){let s=String(t||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'').trim(),reg='';
+ if(/^(https?:\/\/|www\.)|\.(gg|com|lol|app|io)\//i.test(s)){try{s=decodeURIComponent(s)}catch{}const p=s.replace(/[?].*$/,'').split(/[\/#]/).map(x=>x.trim()).filter(Boolean),i=p.findIndex(x=>DEREG[x.toLowerCase()]);reg=i>=0?DEREG[p[i].toLowerCase()]:'';const q=i>=0?p.slice(i+1):p.slice(-1);s=/#perfil\//.test(t)&&q[1]?q[0]+'#'+q[1]:(q[0]||'').replace(/[-]([^-]{3,5})$/,'#$1').replace(/\+/g,' ')}
+ return{reg,t:s.replace(/\s*#\s*/,'#').replace(/\s+/g,' ').slice(0,30)}}
+const plano=t=>String(t).normalize('NFD').replace(/[\p{M}\s]/gu,'').toLowerCase();
+/* marca en el nombre lo que coincide con lo escrito, aunque lleve tildes o espacios */
+function marcaN(n,q){const L=[...n],P=[];let s='';L.forEach((c,i)=>{for(const x of plano(c)){s+=x;P.push(i)}});const i=s.indexOf(q);if(!q||i<0)return esc(n);const a=P[i],b=P[Math.min(P.length,i+q.length)-1]+1;return esc(L.slice(0,a).join(''))+'<mark>'+esc(L.slice(a,b).join(''))+'</mark>'+esc(L.slice(b).join(''))}
+const pasa=(x,q)=>plano(x).includes(q),pros=(q,reg)=>PROS.filter(x=>(!reg||x[1]===reg)&&(pasa(x[0],q)||pasa(x[2]+'#'+x[3],q))).map(x=>({reg:x[1],n:x[2],t:x[3],d:x[0]+', profesional'}));
+const antes=(q,reg)=>load('quinteto-bus',[]).filter(x=>(!reg||x[0]===reg)&&pasa(x[1]+'#'+x[2],q)).map(x=>({reg:x[0],n:x[1],t:x[2],ic:x[3],r:x[4],fijo:x[5]}));
+const delSrv=l=>l.map(x=>({n:x[0],t:x[1],ic:x[2],nv:x[3],reg:x[4],r:x[5],srv:1})),clave=s=>s.reg+plano(s.n+'#'+s.t);
+/* junta las fuentes sin repetir a nadie; si una fuente trae algo que a la otra le falta, se completa */
+const junta=(...L)=>{const M=new Map();for(const s of L.flat()){const k=clave(s),y=M.get(k);if(!y)M.set(k,{...s});else{y.r||=s.r;y.nv||=s.nv;y.ic??=s.ic}}return[...M.values()]};
+const detalle=s=>[REG[s.reg]?.[0],s.d,rangoT(s.r)||(s.nv?'Nivel '+s.nv:'')].filter(Boolean).join('<i class="jsp"></i>');
+const cara=(s,z)=>s.ic!=null&&listo()?ico(s.ic,z):LET(s.n),filaJ=(s,q)=>cara(s,38)+'<span><b>'+marcaN(s.n,q)+' <i>#'+esc(s.t)+'</i></b><small>'+detalle(s)+'</small></span>';
+/* para el buscador general de la página */
+export const conoce={ya:t=>{const{reg,t:x}=lee(t),q=plano(x);return yo&&q.length>1?junta(antes(q,reg),pros(q,reg)):[]},pide:async t=>{const{reg,t:x}=lee(t),q=plano(x);if(!yo||q.length<2)return[];return junta(antes(q,reg),pros(q,reg),delSrv((await pide('sugerir',{reg,q:x})).l))},fila:(s,t)=>'<a href="'+aPerfil(s.reg,s.n,s.t)+'">'+filaJ(s,plano(lee(t).t))+'</a>'};
+const formaB=v=>'<form id="bus" class="card"><label class="bqj">Jugador<span class="sgb"><input id="buI" type="search" role="combobox" aria-expanded="false" aria-controls="buS" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Nombre o Nombre#LAN" value="'+esc(v)+'"><ul id="buS" role="listbox" aria-label="Jugadores" hidden></ul></span></label><label>Región<select id="buR"><option value="">Todas</option>'+regs(load('quinteto-reg2',''))+'</select></label><button class="main">Buscar</button><div id="buT" class="buT" aria-live="polite"></div><p class="mal" id="buE" role="alert"></p></form>';
+function vBuscar(ya){let v='';try{v=decodeURIComponent(ya||'')}catch{}const l=load('quinteto-bus',[]);
+ $('v').innerHTML='<h1 class="t">Busca a un jugador</h1><p class="lead">Escribe cualquier parte del nombre. Con su etiqueta lo encontramos en cualquier región, y también puedes pegar el enlace de su perfil en OP.GG.</p>'+formaB(v)
+ +(l.length?'<h2 class="h">Búsquedas anteriores</h2><ul class="prev">'+l.map(([r,n,t,ic,k,f],i)=>'<li><a href="'+aPerfil(r,n,t)+'">'+cara({n,ic},40)+'<span><b>'+esc(n)+' <i>#'+esc(t)+'</i></b><small>'+(REG[r]?.[0]||'')+'<i class="jsp"></i>'+(rangoT(k)||'Sin rango')+'</small></span></a><button type="button" class="est" data-fij="'+i+'" aria-pressed="'+!!f+'" aria-label="Fijar a '+esc(n)+' arriba" title="Fijar arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3-5.6-3.2-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"/></svg></button><button type="button" data-olv="'+i+'" aria-label="Quitar a '+esc(n)+' de la lista" title="Quitar">×</button></li>').join('')+'</ul>':'')
+ +'<div id="buC"></div><h2 class="h">Mira a un profesional</h2><div class="pros">'+PROS.map(([a,r,n,t])=>'<a class="btn" href="'+aPerfil(r,n,t)+'"><b>'+a+'</b><small>'+REG[r][0]+'</small></a>').join('')+'</div>';
+ sgL=[];if(v)sugiere();if(matchMedia('(hover:hover)').matches){const i=$('buI');i.focus({preventScroll:true});i.setSelectionRange(v.length,v.length)}contigo()}
+/* con quién jugaste hace poco: sale de tu propio perfil, que se lee una sola vez */
+let CTG=null;async function contigo(){const S=PF['yo/todas'];try{CTG=S?{j:S.j,g:S.X.map(x=>[x.nom,x.base])}:CTG||await pide('perfil',{cola:'todas',n:20}).then(j=>({j:j.j,g:j.g.map(m=>[m.n,m.yo<5?0:5])}))}catch{return}
+ const e=$('buC');if(!e)return;const V={},yoK=plano(CTG.j.n+'#'+CTG.j.t),ya=new Set(load('quinteto-bus',[]).map(x=>x[0]+plano(x[1]+'#'+x[2])));for(const[n,b]of CTG.g)for(const p of(n||[]).slice(b,b+5))if(p?.[0]&&p[1]){const k=plano(p[0]+'#'+p[1]);if(k!==yoK&&!ya.has(CTG.j.reg+k))(V[k]??={p,n:0}).n++}
+ const l=Object.values(V).sort((a,b)=>b.n-a.n).slice(0,8);if(l.length)e.innerHTML='<h2 class="h">Jugaron contigo</h2><div class="pros">'+l.map(({p,n})=>'<a class="btn" href="'+aPerfil(CTG.j.reg,p[0],p[1])+'"><b>'+esc(p[0])+'</b><small>'+cu(n,'partida','partidas')+'</small></a>').join('')+'</div>'}
+/* sugerencias mientras se escribe: lo buscado antes, los profesionales y los jugadores que ya salieron en partidas leídas */
+let sgT=0,sgN=0,sgL=[],sgS=-1,sgQ='',sgB=0;
 function pintaSug(){const u=$('buS'),i=$('buI');if(!u)return;u.hidden=!sgL.length;i.setAttribute('aria-expanded',!!sgL.length);i.removeAttribute('aria-activedescendant');if(sgS>=0)i.setAttribute('aria-activedescendant','sg'+sgS);
- u.innerHTML=sgL.map((s,k)=>'<li role="option" id="sg'+k+'" data-sg="'+k+'" aria-selected="'+(k===sgS)+'">'+(s.exacta?'<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>':s.ic&&listo()?ico(s.ic,34):'<span class="bi vac ltr" aria-hidden="true">'+esc([...s.n][0].toUpperCase())+'</span>')+'<span><b>'+esc(s.n)+' <i>#'+esc(s.t)+'</i></b><small>'+esc(s.d)+'</small></span></li>').join('');u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'})}
-function sugiere(){clearTimeout(sgT);const reg=$('buR').value,tx=$('buI').value.trim(),q=plano(tx),mi=++sgN;sgS=-1;if(!q){sgL=[];pintaSug();return}
- const de=(l,ya=[])=>{const vis=new Set(ya.map(s=>plano(s.n+'#'+s.t)));return[...ya,...l.filter(s=>{const k=plano(s.n+'#'+s.t);return!vis.has(k)&&vis.add(k)})]},[n,t]=tx.split('#').map(x=>x.trim());
- const mias=load('quinteto-bus',[]).filter(x=>x[0]===reg&&plano(x[1]+'#'+x[2]).startsWith(q)).map(x=>({n:x[1],t:x[2],ic:x[3],d:'Lo buscaste antes'})),pro=PROS.filter(x=>x[1]===reg&&(plano(x[0]).startsWith(q)||plano(x[2]+'#'+x[3]).startsWith(q))).map(x=>({n:x[2],t:x[3],d:x[0]+', profesional'})),exa=n.length>2?[{n,t:t||ETI[reg],exacta:1,d:'Buscar esta cuenta en '+REG[reg][0]}]:[];
- const arma=l=>{const ya=de([...mias,...pro,...l]).slice(0,8);sgL=de(exa,ya);pintaSug()};arma(sgV===reg+q[0]?sgL.filter(s=>s.srv&&plano(s.n+'#'+s.t).startsWith(q)):[]);
- sgT=setTimeout(async()=>{try{const j=await pide('sugerir',{reg,q:tx});if(mi!==sgN||!$('buS'))return;sgV=reg+q[0];const s=sgS;arma(j.l.map(x=>({n:x[0],t:x[1],ic:x[2],srv:1,d:x[3]?'Nivel '+x[3]:REG[reg][0]})));if(s>=0&&s<sgL.length){sgS=s;pintaSug()}}catch{}},180)}
-function eligeSug(k){const s=sgL[k];if(!s)return;const reg=$('buR').value;keep('quinteto-reg',reg);sgL=[];sgN++;clearTimeout(sgT);location.hash=aPerfil(reg,s.n,s.t)}
+ u.innerHTML=sgL.map((s,k)=>'<li role="option" id="sg'+k+'" data-sg="'+k+'" aria-selected="'+(k===sgS)+'">'+(s.exacta?LUPA+'<span><b>'+esc(s.n)+' <i>#'+esc(s.t)+'</i></b><small>'+esc(s.d)+'</small></span>':filaJ(s,sgQ))+'</li>').join('')+(sgL.length&&!i.value.includes('#')?'<li class="buP" role="presentation">¿No está aquí? Agrega su etiqueta, por ejemplo '+esc(lee(i.value).t.slice(0,16))+'#LAN</li>':'');u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'})}
+/* sin etiqueta no se puede preguntar a Riot: se ofrecen las más comunes */
+function pistas(n){const e=$('buT');if(!e)return;const ok=n.length>2&&n.length<17,reg=$('buR').value;e.innerHTML=ok?'<span>'+'Todavía no conocemos a nadie con ese nombre. ¿Cuál es su etiqueta?'+'</span>'+(reg?[reg]:['la1','la2','na1','br1','euw1','kr']).map(r=>'<button type="button" data-eti="'+esc(n+'#'+ETI[r])+'">#'+ETI[r]+'</button>').join(''):''}
+function sugiere(){clearTimeout(sgT);const L=lee($('buI').value),rs=$('buR');if(L.reg&&rs.value!==L.reg)rs.value=L.reg;if(L.t!==$('buI').value.trim()&&(L.reg||$('buI').value.includes('/')))$('buI').value=L.t;
+ const reg=rs.value,tx=L.t,q=plano(tx),mi=++sgN;sgS=-1;sgQ=q;$('buE').textContent='';$('buT').innerHTML='';if(!q){sgL=[];pintaSug();return}
+ const[n,t]=tx.split('#'),exa=n.length>2&&t?.length>2?[{n,t,exacta:1,d:reg?'Buscar en '+REG[reg][1]:'Buscar en todas las regiones'}]:[],igual=s=>t?.length>2&&plano(s.n+'#'+s.t)===q;
+ const arma=l=>{const J=junta(antes(q,reg),pros(q,reg),l).slice(0,8);sgL=[...J.filter(igual),...(J.some(igual)?[]:exa),...J.filter(s=>!igual(s))];pintaSug()};arma(sgL.filter(s=>s.srv&&(!reg||s.reg===reg)&&pasa(s.n+'#'+s.t,q)));
+ sgT=setTimeout(async()=>{try{const j=await pide('sugerir',{reg,q:tx});if(mi!==sgN||!$('buS')||sgB)return;const s=sgS>=0&&sgL[sgS];arma(delSrv(j.l));sgS=s?sgL.findIndex(x=>x.exacta?s.exacta:clave(x)===clave(s)):-1;pintaSug();if(t===undefined&&!sgL.length)pistas(n)}catch(x){if(mi===sgN&&$('buE'))$('buE').textContent=x.t||ERR.red}},160)}
+/* abre a alguien. Si no se sabe la región, se averigua primero */
+async function abreJ(reg,n,t){const b=$('bus')?.querySelector('.main');if(sgB)return;sgN++;clearTimeout(sgT);sgL=[];pintaSug();if(!reg){sgB=1;if(b){b.disabled=true;b.textContent='Buscando…'}const h=location.hash;try{reg=(await pide('donde',{id:n+'#'+t})).reg}catch(x){if($('buE'))$('buE').textContent=x.message==='noexiste'?'Riot no encuentra a '+n+'#'+t+'. Revisa el nombre y la etiqueta: en LoL salen al pasar el mouse sobre su nombre.':x.t||ERR.servidor;return}finally{sgB=0;if(b){b.disabled=false;b.textContent='Buscar'}}if(location.hash!==h)return}location.hash=aPerfil(reg,n,t)}
+function eligeSug(k){const s=sgL[k];if(s)abreJ(s.reg||$('buR').value,s.n,s.t)}
+async function buscaYa(){const{t}=lee($('buI').value),[n,e]=t.split('#'),q=plano(t),reg=$('buR').value;let S=sgL.filter(s=>!s.exacta);
+ /* con Enter rápido, o con la lista cerrada, se pregunta antes de decir que falta algo */
+ if(!S.length&&!(e?.length>2)&&q.length>1){clearTimeout(sgT);const mi=++sgN;try{S=junta(antes(q,reg),pros(q,reg),delSrv((await pide('sugerir',{reg,q:t})).l)).slice(0,8)}catch(x){if($('buE'))$('buE').textContent=x.t||ERR.red;return}if(mi!==sgN||!$('buS'))return;sgL=S;sgS=-1;sgQ=q;pintaSug();if(e===undefined&&!S.length)pistas(n)}
+ const x=S.filter(s=>plano(s.n)===q||plano(s.n+'#'+s.t)===q);if(n.length<3&&!x.length){$('buE').textContent='Escribe al menos 3 letras del nombre.';return}
+ if(x.length===1)return abreJ(x[0].reg,x[0].n,x[0].t);if(e?.length>2)return abreJ(reg,n,e);if(S.length===1)return abreJ(S[0].reg,S[0].n,S[0].t);$('buE').textContent=S.length?'Hay varios parecidos: elige uno de la lista o agrega su etiqueta.':'Falta la etiqueta, lo que va después del #. Por ejemplo: '+n+'#LAN'}
 document.addEventListener('input',e=>{if(e.target.id==='buI')sugiere()});
+document.addEventListener('focusin',e=>{if(e.target.id==='buI'&&e.target.value&&!sgL.length&&!sgB)sugiere()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='buI'||!sgL.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sgS=(sgS+(e.key==='ArrowDown'?1:-1)+sgL.length+(sgS<0&&e.key==='ArrowUp'?1:0))%sgL.length;pintaSug()}else if(e.key==='Enter'&&sgS>=0){e.preventDefault();eligeSug(sgS)}else if(e.key==='Escape'){e.preventDefault();sgL=[];pintaSug()}});
 document.addEventListener('pointerdown',e=>{const li=e.target.closest('#buS li');if(!li&&sgL.length&&e.target.id!=='buI'){sgL=[];pintaSug()}});
-document.addEventListener('click',e=>{const li=e.target.closest('#buS li');if(li){e.preventDefault();eligeSug(+li.dataset.sg)}});
+document.addEventListener('click',e=>{const li=e.target.closest('#buS [data-sg]');if(li){e.preventDefault();eligeSug(+li.dataset.sg)}});
 function vCuenta(){const j=yo.j;$('v').innerHTML='<h1 class="t">Tu cuenta</h1><p class="lead">Entraste como '+esc(j?.n)+'#'+esc(j?.t)+', '+REG[j?.reg]?.[1]+'.</p><div class="two"><section class="card"><h2 class="h0">Entrar desde otro dispositivo</h2><p class="note">Este enlace es tu llave: ábrelo en tu celular y entras con tu misma cuenta. No se lo pases a nadie.</p><div class="row" style="margin-top:14px"><button type="button" data-llave="1">Copiar mi enlace privado</button></div></section><section class="card"><h2 class="h0">Salir o borrar</h2><p class="note">Al salir, solo podrás volver con tu enlace privado. Al borrar, se quita tu cuenta y sales de tus equipos. No se puede deshacer. Más detalles en <a href="privacidad/">Privacidad</a>.</p><div class="row" style="margin-top:14px"><button type="button" data-sal="1">Salir en este dispositivo</button><button type="button" class="pel" data-bor="1">Borrar mi cuenta</button></div></section>'+(deCasa()?'<section class="card" id="beta"></section>':'')+'<section class="card" id="ajc"></section></div>';C.ajustes();if(deCasa())pases()}
 /* enlaces de la beta cerrada: solo los ven las cuentas del equipo de la casa, y el servidor lo comprueba otra vez */
 const deCasa=()=>yo?.j?.reg==='la1'&&!!dueno(yo.j.n,yo.j.t),CASAB=/^(localhost|127\.)/.test(location.hostname)?CASA:'https://quinteto.app/';let BP=null;
@@ -341,6 +380,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.qx button');if(
  else if(d.pan){if(confirm('El enlace dejará de servir. Quien ya entró se queda. ¿Anularlo?'))pases({borra:d.pan})}
  else if(d.une)intenta(b,async()=>{E=await pide('unirse',{inv:d.une});yo=await pide('yo');location.hash='equipo/'+E.id});
  else if(d.olv){const l=load('quinteto-bus',[]);l.splice(+d.olv,1);keep('quinteto-bus',l);vBuscar()}
+ else if(d.fij){const l=load('quinteto-bus',[]),x=l[+d.fij];if(!x)return;x[5]=x[5]?0:1;keep('quinteto-bus',[...l.filter(y=>y[5]),...l.filter(y=>!y[5])]);vBuscar();document.querySelector('[data-fij="'+load('quinteto-bus',[]).findIndex(y=>y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2])+'"]')?.focus()}
+ else if(d.eti){const[n,t]=d.eti.split('#');$('buI').value=d.eti;abreJ('',n,t)}
  else if(d.llave)intenta(b,async()=>{await copia(CASA+'#llave/'+llave);di('Copiado. Guárdalo: es la única forma de entrar en otro dispositivo.')});
  else if(d.sal){if(confirm('¿Ya guardaste tu enlace privado? Sin él no podrás volver a esta cuenta.')){llave=yo=null;keep('quinteto-llave',null);for(const k in PF)delete PF[k];E=null;location.hash=CASAH()}}
  else if(d.bor){if(confirm('¿Borrar tu cuenta? No se puede deshacer.'))intenta(b,async()=>{await pide('borrarme');llave=yo=null;keep('quinteto-llave',null);keep('quinteto-bus',null);for(const k in PF)delete PF[k];E=null;if(location.hash==='#'+CASAH())ir();else location.hash=CASAH();di('Cuenta borrada.')})}
@@ -357,13 +398,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('.qx button');if(
  else if(d.rv){rvI=+d.rv;sRev();$('rv'+rvI).focus()}});
 function notas(){if($('gN')){D.nom=$('gN').value;D.nt=$('gT').value}}
 function pon(k,c){notas();D[k.slice(0,2)][+k[2]]=c;sDraft();$(k)?.focus()}
-document.addEventListener('change',e=>{if(!e.target.closest('.qx'))return;if(e.target.id==='buR'){keep('quinteto-reg',e.target.value);if($('buI').value)sugiere();return}const d=e.target.dataset;if(d.qu!==undefined){notas();const r=+d.qu,v=e.target.value,o=D.qu.indexOf(v);if(v&&o>=0&&o!==r)D.qu[o]=D.qu[r];D.qu[r]=v;sDraft()}
+document.addEventListener('change',e=>{if(!e.target.closest('.qx'))return;if(e.target.id==='buR'){keep('quinteto-reg2',e.target.value);if($('buI').value)sugiere();return}const d=e.target.dataset;if(d.qu!==undefined){notas();const r=+d.qu,v=e.target.value,o=D.qu.indexOf(v);if(v&&o>=0&&o!==r)D.qu[o]=D.qu[r];D.qu[r]=v;sDraft()}
  else if(d.bw!==undefined){const l=E.ba.map((x,i)=>i===+d.bw?{...x,w:e.target.value}:x);intenta(null,()=>guardaBans(l))}
  else if(e.target.id==='meT'){const o=TIPOS[e.target.value];$('meV').innerHTML=o.op.map(x=>'<option value="'+x+'">'+o.t(x)+'</option>').join('');$('meV').selectedIndex=o.op.length>>1}});
 $('elQ').addEventListener('input',pintaEl);
 document.addEventListener('submit',e=>{if(!e.target.closest('.qx'))return;e.preventDefault();const f=e.target,b=f.querySelector('button.main');
  if(f.id==='ent')(async()=>{b.disabled=true;$('enE').textContent='';try{const inv=$('enV').value,j=await pide('entrar',{reg:$('enR').value,id:$('enI').value,inv});llave=j.llave;keep('quinteto-llave',llave);yo=j.cuenta;if(yo.j)C.entra(yo.j);const h=inv&&yo.eq[0]?'#equipo/'+yo.eq.at(-1).id:C.app&&!/^#(unirse|beta|llave)/.test(location.hash)?location.hash:'#yo';if(location.hash===h)ir();else location.hash=h}catch(x){if(!x.t)console.error(x);if($('enE'))$('enE').textContent=x.t||ERR.servidor}finally{b.disabled=false}})();
- else if(f.id==='bus'){const[n,t=ETI[$('buR').value]]=$('buI').value.trim().split('#').map(x=>x.trim());if(!n||!t||n.length<3){$('buE').textContent=ERR.riotid;return}keep('quinteto-reg',$('buR').value);location.hash=aPerfil($('buR').value,n,t)}
+ else if(f.id==='bus')buscaYa()
  else if(f.id==='npa')pases({nuevo:{nom:$('npN').value,n:+$('npL').value}});
  else if(f.id==='cre')intenta(b,async()=>{E=await pide('crear',{nom:$('crN').value});yo=await pide('yo');location.hash='equipo/'+E.id});
  else if(f.id==='gua')intenta(b,async()=>{notas();const j=await pide('draft',{eq:E.id,d:D});E.dr=j.dr;D.id=j.id;sDraft();di('Guardado para todo el equipo.')})});

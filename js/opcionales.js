@@ -1,7 +1,7 @@
 // Objetos opcionales de una partida: qué comprar si algo del rival se complica, y en lugar de qué. Lógica pura.
 // Solo propone objetos que ese campeón ya compra en partidas reales; aquí se decide cuál sirve contra estos cinco y por qué.
-import {choca} from './builds.js?v=20261225i';
-import {pide} from './adaptar.js?v=20261225i';
+import {choca} from './builds.js?v=20261225j';
+import {pide} from './adaptar.js?v=20261225j';
 const SOPORTE = 'Leona|Nautilus|Alistar|Braum|Rell|Taric|Thresh|Blitzcrank|Rakan|Janna|Lulu|Milio|Soraka|Yuumi|Sona|Nami|Renata Glasc|Bard|Tahm Kench'.split('|');
 const AGUANTA = [3157, 3026, 6673, 3053, 3156], PORVIDA = [3153, 6653, 3302];
 const une = (l, c) => l.length > 1 ? l.slice(0, -1).join(', ') + (c === 'o' ? (/^h?o/i.test(l.at(-1)) ? ' u ' : ' o ') : /^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '';
