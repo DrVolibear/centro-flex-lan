@@ -1,13 +1,13 @@
 // Tutorial de la primera vez: abre cada pestaña y explica qué hace. Se puede saltar, y se repite desde «Cuenta».
 // Va en español o en inglés según el navegador, para que también lo siga quien revisa la página desde Riot.
-import {PC} from './lol.js?v=20261225f';
-import {HAY} from './bajar.js?v=20261225f';
+import {PC} from './lol.js?v=20261225g';
+import {HAY,LISTA} from './bajar.js?v=20261225g';
 const K = 'quinteto-tour', lee = () => { try { return localStorage.getItem(K); } catch { return '1'; } }, pon = v => { try { localStorage.setItem(K, v); } catch {} };
 const $ = i => document.getElementById(i), sec = () => location.hash.slice(1).split('/')[0], ancho = () => innerWidth > 700;
 /* [pestaña, título y texto en español, título y texto en inglés, qué se señala] */
 const APP = PC
   ? ['Dentro del juego', 'Alt + I: los diez jugadores. Alt + O: tu build. Alt + P: oro y objetivos. Con Tab salen los paneles. LoL tiene que estar en modo «Sin bordes». Todo se cambia o se apaga en Cuenta.', 'Inside the game', 'Alt + I: all ten players. Alt + O: your build. Alt + P: gold and objectives. Tab shows the panels. LoL must run in Borderless mode. Everything can be changed or turned off in Cuenta.']
-  : ['La app de Windows', 'Lee tu selección de campeón, pone tus runas y objetos cuando tocas el botón y muestra avisos dentro de la partida. Se actualiza sola.', 'The Windows app', 'It reads your champion select, sets your runes and items when you press the button, and shows tips during the match. It updates itself.'];
+  : ['La app de Windows', 'Lee tu selección de campeón, pone tus runas y objetos cuando tocas el botón y muestra avisos dentro de la partida. '+(LISTA?'Se actualiza sola.':'La descarga vuelve pronto.'), 'The Windows app', 'It reads your champion select, sets your runes and items when you press the button, and shows tips during the match. '+(LISTA?'It updates itself.':'The download will be back soon.')];
 export const PARADAS = [
   ['', 'Conoce Quinteto', 'Te abro cada pestaña y te cuento para qué sirve. Es cerca de un minuto y puedes salir cuando quieras.', 'Meet Quinteto', 'I will open each tab and tell you what it is for. It takes about a minute and you can leave at any time.'],
   ['yo', 'Perfil', 'Tu rango, tus PL, tus campeones y tus partidas. Te dice qué mejorar primero según tu rol. Se llena al entrar con tu Riot ID, sin contraseña.', 'Perfil (Profile)', 'Your rank, LP, champions and matches. It tells you what to improve first for your role. It fills in once you enter your Riot ID, no password.'],
