@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261226a';
-import {objeto} from './partidas.js?v=20261226a';
-import {perfil, repartir} from './recomendar.js?v=20261226a';
-import {reparto} from './adaptar.js?v=20261226a';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261226b';
+import {objeto} from './partidas.js?v=20261226b';
+import {perfil, repartir} from './recomendar.js?v=20261226b';
+import {reparto} from './adaptar.js?v=20261226b';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -16,6 +16,12 @@ export function campeon(bruto, visible, pas) {
 
 /* ---------- equipos ---------- */
 /* x = lo que manda la app; B = builds.json. Devuelve los dos equipos ordenados por línea, con el tuyo primero */
+/* LoL dice el campeón del disfraz: con Neeko aparece otro por un rato. El campeón de cada persona no cambia en la partida, así que vale el que más tiempo ha tenido.
+   Q = memoria de la partida, x = lo que manda la app. Devuelve los diez, cada quien con el suyo */
+export function quienes(Q, x) {
+  const t = x.t || 0; if (Q.t !== undefined && t < Q.t - 5) for (const k in Q) delete Q[k]; Q.t = t; Q.de ??= {};
+  return (x.j || []).map(p => { const V = Q.de[p.n ? p.n + '#' + p.t : p.eq + p.pos] ??= {}, v = V[p.raw || p.c] ??= {n: 0, c: p.c, raw: p.raw}; v.n++; const m = Object.values(V).reduce((a, b) => b.n > a.n ? b : a); return m.raw === p.raw && m.c === p.c ? p : {...p, c: m.c, raw: m.raw}; });
+}
 export function ordenar(x, B, share = () => 0) {
   const grieta = x.mapa === 11 || x.modo === 'CLASSIC', j = (x.j || []).map((p, i) => ({...p, i, c: campeon(p.raw, p.c, B?.pas), r: POS[p.pos] ?? -1, id: p.t ? p.n + '#' + p.t : '', yo: !!x.yo && (p.n + '#' + p.t === x.yo || p.n === x.yo), oro: valor(p.it, B?.obj)}));
   const yo = j.find(p => p.yo), mio = yo?.eq || 'ORDER', lado = eq => {
