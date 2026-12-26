@@ -1,5 +1,5 @@
 // Quién del equipo está jugando ahora mismo. Lógica pura: recibe lo que contesta el servidor y arma la tarjeta.
-import {COLAVIVA} from './maestria.js?v=20261225o';
+import {COLAVIVA} from './maestria.js?v=20261225p';
 const esc = t => String(t ?? '').replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
 const y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
 /* quienes comparten partida van juntos. l = [{n: nombre, c: número del campeón, q: cola, ini: inicio, g: partida, e: equipo}] */

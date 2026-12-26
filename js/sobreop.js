@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261225o';
+import {RCS} from './envivo.js?v=20261225p';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */

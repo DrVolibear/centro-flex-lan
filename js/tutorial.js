@@ -1,7 +1,7 @@
 // Tutorial de la primera vez: abre cada pestaña y explica qué hace. Se puede saltar, y se repite desde «Cuenta».
 // Va en español o en inglés según el navegador, para que también lo siga quien revisa la página desde Riot.
-import {PC} from './lol.js?v=20261225o';
-import {HAY,LISTA} from './bajar.js?v=20261225o';
+import {PC} from './lol.js?v=20261225p';
+import {HAY,LISTA} from './bajar.js?v=20261225p';
 const K = 'quinteto-tour', lee = () => { try { return localStorage.getItem(K); } catch { return '1'; } }, pon = v => { try { localStorage.setItem(K, v); } catch {} };
 const $ = i => document.getElementById(i), sec = () => location.hash.slice(1).split('/')[0], ancho = () => innerWidth > 700;
 /* [pestaña, título y texto en español, título y texto en inglés, qué se señala] */
@@ -22,6 +22,8 @@ export const PARADAS = [
 const T = {es: ['Empezar', 'Ahora no', 'Atrás', 'Siguiente', 'Cerrar el tutorial', 'Ver mi perfil', 'Entrar con mi Riot ID', 'Descargar la app', 'English', 'Tutorial', ' de '], en: ['Start', 'Not now', 'Back', 'Next', 'Close the tour', 'See my profile', 'Enter with my Riot ID', 'Download the app', 'Español', 'Tour', ' of ']};
 let e = null, i = 0, len = /^es/i.test(navigator.language || 'es') ? 'es' : 'en', C = {ocupado: () => false, dentro: () => false}, reloj = 0;
 const marca = q => { document.querySelectorAll('.tuy').forEach(x => x.classList.remove('tuy')); if (q) q.classList.add('tuy'); };
+/* mientras el tutorial está por abrirse, la guía de tres pasos espera: si no, aparecía un segundo y toda la página saltaba al quitarse */
+const espera = v => document.documentElement.toggleAttribute('data-tour', v);
 function senal(p) { const n = p[0] && document.querySelector('#nav a[href="#' + p[0] + '"]'), v = x => x && !x.hidden && x.offsetParent !== null; return v(n) ? n : p[5] && v(document.querySelector(p[5])) ? document.querySelector(p[5]) : null; }
 function pinta(foco = true) {
   const p = PARADAS[i], t = T[len], fin = i === PARADAS.length - 1, k = len === 'es' ? 1 : 3, svg = p[0] && document.querySelector('#nav a[href="#' + p[0] + '"] svg');
@@ -43,7 +45,7 @@ export function empieza() {
 export function sigueRuta(c) {
   C = c; const s = sec(); if (lee() === null) pon(c.conocida ? '1' : '0');
   if (e) { if (c.ocupado()) return cierra(false); const n = PARADAS.findIndex(p => p[0] && p[0] === s); if (n > 0 && n !== i && PARADAS[i][0]) { i = n; pinta(false); } return; }
-  if (lee() === '0' && ['portada', 'yo', 'inicio', 'equipo'].includes(s) && !c.ocupado()) setTimeout(() => { if (!e && lee() === '0' && sec() === s && !C.ocupado() && !document.querySelector('dialog[open]')) empieza(); }, 900);
+  if (lee() === '0' && ['portada', 'yo', 'inicio', 'equipo'].includes(s) && !c.ocupado()) { espera(true); setTimeout(() => { if (!e && lee() === '0' && sec() === s && !C.ocupado() && !document.querySelector('dialog[open]')) empieza(); espera(false); }, 900); }
 }
 document.addEventListener('click', x => {
   const b = x.target.closest('button'); if (!b) return; if ('tour' in b.dataset) { empieza(); return; } if (!e || !e.contains(b)) return; const d = b.dataset;

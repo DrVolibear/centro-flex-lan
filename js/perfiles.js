@@ -1,25 +1,25 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261225o';
-import {deEquipo,tier} from './tier.js?v=20261225o';
-import {dia,pieDia} from './portada.js?v=20261225o';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225o';
-import {jugandoH} from './jugando.js?v=20261225o';
-import {abrir,aDetalle,dueno} from './partidas.js?v=20261225o';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225o';
-import {TIPOS,valida} from './metas.js?v=20261225o';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225o';
-import {plDe,camino} from './pl.js?v=20261225o';
-import {racha} from './practica.js?v=20261225o';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225o';
-import {listo,cargar} from './builds.js?v=20261225o';
-import {contraRango} from './comparar.js?v=20261225o';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225o';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225o';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225o';
-import {SERVIDOR} from './config.js?v=20261225o';
-import {NUM} from './lol.js?v=20261225o';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225o';
+import {HAY} from './bajar.js?v=20261225p';
+import {deEquipo,tier} from './tier.js?v=20261225p';
+import {dia,pieDia} from './portada.js?v=20261225p';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225p';
+import {jugandoH} from './jugando.js?v=20261225p';
+import {abrir,aDetalle,dueno} from './partidas.js?v=20261225p';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261225p';
+import {TIPOS,valida} from './metas.js?v=20261225p';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261225p';
+import {plDe,camino} from './pl.js?v=20261225p';
+import {racha} from './practica.js?v=20261225p';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261225p';
+import {listo,cargar} from './builds.js?v=20261225p';
+import {contraRango} from './comparar.js?v=20261225p';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261225p';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261225p';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261225p';
+import {SERVIDOR} from './config.js?v=20261225p';
+import {NUM} from './lol.js?v=20261225p';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261225p';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -238,7 +238,7 @@ const cincoG='<svg class="gran" viewBox="0 0 300 290" aria-hidden="true"><g><pat
 async function vPortada(){$('v').innerHTML='<div class="por"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Quinteto te dice qué elegir, qué comprar y qué corregir en League of Legends, solo o con tu equipo de Flex.</p><div class="row"><a class="btn main" href="#builds">Ver builds</a><a class="btn" href="#tier">Tier list de hoy</a><button type="button" data-bus="1">Buscar un campeón</button><button type="button" data-baja>Descargar la app</button></div></div><div id="porD">'+cincoG+'</div></div>'
  +'<ol class="mom"><li><h2>Antes de jugar</h2><p>Armen el draft con los campeones que cada uno gana de verdad y tengan listos los baneos.</p><a href="#draft">Armar un draft</a></li><li><h2>Durante la selección</h2><p>La app de Windows lee la selección y sugiere campeón, runas y objetos contra ese rival.</p><a href="#vivo">Ver el draft en vivo</a></li><li><h2>Al terminar</h2><p>El review explica qué decidió la partida y qué debe practicar cada jugador.</p><a href="#review">Ver un review</a></li></ol>'
  +'<div class="ini"><div><h2>Tu perfil y tu equipo, en un solo lugar</h2><p class="lead">Rango, PL, campeones, metas y las partidas que jueguen juntos. Las builds y el tier list son libres: no hace falta entrar.</p><div class="eqs">'+C.grupo()+'</div></div>'+forma('',null,C.mio())+'</div>';
- try{const t=await deEquipo(),d=$('porD');if(d)d.innerHTML=dia(t.mix)+pieDia(t.mix,t.sinFlex?'SoloQ':'Flex')}catch{}}
+ try{const t=await deEquipo(),d=$('porD');if(d)d.innerHTML=dia(t.mix)+pieDia(t.mix,t.sinFlex?'SoloQ':'Flex')}catch{$('porD')?.classList.add('sin')}}
 async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitacion',{inv})}catch(x){mal=x.t}
  if(eq?.pase||/^#beta/.test(location.hash)&&yo){if(yo){$('v').innerHTML='<h1 class="t">Ya estás en la beta</h1><p class="lead">Entraste como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. No hace falta otra cuenta.</p><p style="margin-top:18px"><a class="btn main" href="#yo">Ver mi perfil</a></p>';return}
   $('v').innerHTML='<div class="ini"><div><p class="lead" style="margin:0 0 10px">'+esc(eq.nom)+'</p><h1 class="t">Te invitaron a la beta de Quinteto</h1><p class="lead">Tu rango, tus partidas y qué mejorar, más draft, builds y equipos. Es una prueba cerrada'+(eq.lleno?', y este enlace ya no tiene lugares. Si ya habías entrado, escribe el mismo Riot ID y entras otra vez.':': tu lugar ya está apartado.')+'</p></div>'+forma(inv,eq)+'</div>';return}
