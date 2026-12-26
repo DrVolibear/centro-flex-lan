@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261226b';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261226b';
-import {revisa} from './avisos.js?v=20261226b';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226b';
+import {crear, pintaEn} from './tablero.js?v=20261226c';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261226c';
+import {revisa} from './avisos.js?v=20261226c';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226c';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -136,7 +136,7 @@ addEventListener('click', e => {
 });
 addEventListener('input', e => { if (e.target.dataset.op !== 'claro') return; cambia(S, 'claro', +e.target.value); guarda(); relee(); pinta(); });
 addEventListener('resize', () => { escala(); pinta(); });
-addEventListener('storage', e => { if (e.key === 'flex-sobre' || e.key === 'flex-obj' || e.key === 'flex-cambio') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });
+addEventListener('storage', e => { if (e.key === 'flex-sobre' || e.key === 'flex-obj' || e.key === 'flex-cambio' || e.key === 'flex-puesta') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });
 const tecla = k => { relee(); if (k === 'm') { if (S.no.vm || !T.hay()) return; mini = !mini; if (mini) { ver = ''; ajusta = false; } pinta(); const Q = 'Alt + ' + teclas(S).m; saca(mini ? {t: 'Modo mínimo', s: 'Solo quedan los avisos. ' + Q + ' para volver'} : {t: 'Todo a la vista', s: Q + ' para esconderlo'}, {u: 'img/icono-192.png'}); return; } if (S.no['v' + k]) return; ajusta = false; ver = ver === k ? '' : k; pasa(); pinta(); };
 /* la pestaña abierta va junta con «En partida» de la app */
 const pasa = () => { if (ver && ver !== 'a') try { localStorage.setItem('flex-pest', ver); } catch {} };

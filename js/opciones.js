@@ -1,5 +1,5 @@
 // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
-import {ordenar, mezcla} from './confianza.js?v=20261226b';
+import {ordenar, mezcla} from './confianza.js?v=20261226c';
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
 /* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
 export const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
@@ -120,6 +120,9 @@ export function afin(ids, O) {
 }
 /* lo mismo, con lo más jugado primero */
 export const usadas = o => { const n = x => x.n ?? x[1], f = l => [...l].sort((a, b) => n(b) - n(a)); return {...o, ru: f(o.ru).map(x => ({...x, m: 0})), sp: f(o.sp), bo: f(o.bo), sk: f(o.sk)}; };
+/* de la copia guardada, la que toca según la cola y el rango del menú */
+const DE = {all: /^(all|silver|bronze|iron)$/, gold_plus: /^gold/, platinum_plus: /^plat/, emerald_plus: /^emer/, diamond_plus: /^diam/, master_plus: /^(master|grand|chall)/};
+export const copiaDe = (S, cola, k) => S.find(y => cola === 'flex' && y.k === 'flex') || S.find(y => DE[y.k]?.test(k)) || S.find(y => y.k !== 'flex') || S[0];
 /* un juego de datos como los de la copia diaria, con lo que eligieron */
 export function juego(o, e, base, G) {
   const g = G.find(x => x.id === e.g) || G[0], v = g?.v[e.v] || g?.v[0], p = o.ru[e.ru] || o.ru[0], sk = o.sk[e.sk] || o.sk[0];
