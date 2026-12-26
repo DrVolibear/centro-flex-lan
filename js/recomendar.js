@@ -1,5 +1,5 @@
 // Qué elegir según el draft rival. Lógica pura: recibe datos ya leídos y devuelve puntos con sus motivos.
-import {amenazas} from './adaptar.js?v=20261226c';
+import {amenazas} from './adaptar.js?v=20261226d';
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
 const PROTEGE = L('Lulu|Janna|Milio|Braum|Thresh|Alistar|Poppy|Taric|Renata Glasc|Tahm Kench|Shen|Karma|Morgana');

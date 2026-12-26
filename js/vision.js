@@ -1,6 +1,6 @@
 // Dónde conviene poner centinelas: pocos puntos fijos del mapa según la línea, el lado, el minuto y el objetivo que viene. Lógica pura.
 // Nunca usa dónde está el rival ni qué centinelas hay puestos: es un mapa de estudio que se conoce antes de jugar.
-import {objetivos, arriba} from './envivo.js?v=20261226c';
+import {objetivos, arriba} from './envivo.js?v=20261226d';
 /* en unidades del juego. f: Luxfeérica (4: solo cuando el mapa ya cambió con los dragones). Las doce salen de los archivos públicos del mapa de LoL */
 const P = {rb: [11531, 3854, 1], rt: [3345, 11379, 1], wb: [10059, 6066, 1], wt: [4914, 8548, 1], ga: [4972, 3095, 1], gb: [2901, 5082, 1], ra: [9824, 11830, 1], rc: [11822, 9900, 1], kb: [9270, 2148, 4], kr: [5295, 13022, 4], tb: [2337, 9714, 4], tr: [12963, 5903, 4],
   mb: [8300, 6450], mt: [6550, 8450], db: [8750, 3520], bb: [6120, 11460], eb: [10450, 3150], et: [4350, 11800], ja: [4750, 6800], jb: [6400, 4600], qa: [10120, 8180], qb: [8470, 10380]};

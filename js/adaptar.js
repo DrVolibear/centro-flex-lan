@@ -1,6 +1,6 @@
 // Cómo cambian runas, hechizos, botas y objetos según los cinco rivales, no solo el de la línea. Lógica pura.
 // Las opciones salen siempre de partidas reales; aquí solo se decide cuál conviene más contra este rival y por qué.
-import {ordenar, seguro, claro} from './confianza.js?v=20261226c';
+import {ordenar, seguro, claro} from './confianza.js?v=20261226d';
 const L = t => t.split('|');
 export const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),

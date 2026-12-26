@@ -1,24 +1,24 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261226c';
-import {NUM} from './lol.js?v=20261226c';
-import {listo, cargar, armar, niveles} from './builds.js?v=20261226c';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261226c';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261226c';
-import {puesta} from './puesta.js?v=20261226c';
-import {modoDe} from './mesa.js?v=20261226c';
-import {perfil} from './recomendar.js?v=20261226c';
-import {deBuild} from './opcionales.js?v=20261226c';
-import {contra, fuerte} from './avisos.js?v=20261226c';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261226c';
-import {pulir} from './confianza.js?v=20261226c';
-import {deVivo} from './vision.js?v=20261226c';
-import {planear, corto} from './plan.js?v=20261226c';
-import {lineas} from './analisis.js?v=20261226c';
-import {copia} from './tier.js?v=20261226c';
-import {texto} from './partidas.js?v=20261226c';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261226c';
-import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261226c';
-import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261226c';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261226d';
+import {NUM} from './lol.js?v=20261226d';
+import {listo, cargar, armar, niveles} from './builds.js?v=20261226d';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261226d';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261226d';
+import {puesta} from './puesta.js?v=20261226d';
+import {modoDe} from './mesa.js?v=20261226d';
+import {perfil} from './recomendar.js?v=20261226d';
+import {deBuild} from './opcionales.js?v=20261226d';
+import {contra, fuerte} from './avisos.js?v=20261226d';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261226d';
+import {pulir} from './confianza.js?v=20261226d';
+import {deVivo} from './vision.js?v=20261226d';
+import {planear, corto} from './plan.js?v=20261226d';
+import {lineas} from './analisis.js?v=20261226d';
+import {copia} from './tier.js?v=20261226d';
+import {texto} from './partidas.js?v=20261226d';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261226d';
+import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261226d';
+import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261226d';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -53,7 +53,7 @@ export function crear({jugador, cambio}) {
   function pon(d) {
     x = d; if (!d) { QU = {}; E = null; F = {}; CM = {}; MU = {}; MM = {}; mt = null; mt0 = ''; ses = ''; return; }
     x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; }
-    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0, p.yo && leeS().cse !== 'x' ? d.oro : undefined); for (const p of E.riv) p.hace = p.r > 3 && p.lin ? 0 : sinDato(CM, p, d.t || 0); anota(MU, d); meta_(); mia(); // la build se pide desde el inicio, para que ya esté al abrirla
+    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0, p.yo && leeS().cse !== 'x' ? d.oro : undefined); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } anota(MU, d); meta_(); mia(); // la build se pide desde el inicio, para que ya esté al abrirla
     for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
       const f = F[p.id] = {st: 'va', veces: 0}, ir = () => jugador(p.n, p.t).then(r => { if (F[p.id] !== f) return; if (r?.estado !== 'ok') { if (r?.estado === 'nohay') f.st = 'no'; else if (f.veces++ < 2) { setTimeout(ir, 6000 * f.veces); return; } else f.st = 'mal'; } else if (r.pf) Object.assign(f, {st: 'ok', pf: r.pf, ul: r.ul}); else { try { f.pf = leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } try { f.ul = leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } } cambio(); }, () => { f.st = 'mal'; cambio(); });
       ir();
@@ -76,7 +76,7 @@ export function crear({jugador, cambio}) {
       h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}, KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span>` : '<span>Sin clasificatorias recientes con este campeón</span>'}${y.ul.length ? `<span class="ul" role="img" aria-label="Últimas partidas, de la más nueva a la más vieja: ${y.ul.map(w => w ? 'ganó' : 'perdió').join(', ')}">${y.ul.map(w => `<i class="${w ? 'g' : 'p'}"></i>`).join('')}</span>` : ''}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
     }
     const g = y?.liga, rg = y ? `<span class="rg" style="--c:${CR[g?.k] || '#8b95b8'}">${emblema(g?.k, 30)}${g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'}</span>` : '';
-    return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}${rg}</div>${p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? p.cs + ' CS' : `<b>${csDe(p)} CS</b>, ${uno(porMin(p, x.t))} por minuto`}</p>`}${h}</div></div>`;
+    return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}${rg}</div>${p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? (p.falta ? 'Más de ' : '') + p.cs + ' CS' : `<b>${csDe(p)} CS</b>, ${uno(porMin(p, x.t))} por minuto`}</p>`}${h}</div></div>`;
   }
   const med = (p, a, b) => { const q = cruza(a, b); return `<div class="md">${LI[p] || ''}${q ? `<b class="${q.k}">${q.t}</b><span>${Math.round(q.w)}% en esta línea</span>` : `<span>${E.grieta ? 'Pocas partidas entre los dos' : 'Todos juntos'}</span>`}</div>`; };
   const eqs = () => { const du = p => c => datoC(p.find(y => y.c === c))?.du; return [equipo(E.nos, du(E.nos)), equipo(E.riv, du(E.riv))]; };
@@ -187,7 +187,7 @@ export function crear({jugador, cambio}) {
     const R = E && ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!R) return `<div class="rt">${mango}<p class="nt">Estás de espectador.</p></div>`;
     const top = Math.max(R.me?.v || 0, R.m || 0, R.mr || 0, R.mio || 0, 1), b = (n, v, k, cs) => v === null ? '' : `<div class="rl ${k}"><span>${n}${cs === undefined ? '' : `<small>${cs} CS${k === 'r' && vj ? ', hace ' + vj : ''}</small>`}</span><i style="--w:${Math.round(v / top * 100)}%"></i><b>${uno(v)}</b></div>`;
     const mis = csDe(R.p), sus = R.riv ? csDe(R.riv) : 0, dif = mis - sus, vj = R.riv?.hace ? Math.floor(R.riv.hace / 60) + ' min' : '';
-    return `<div class="rt">${mango}<div class="rg3"><b class="${nota(R.m, R.me?.v)}">${R.m === null ? '–' : uno(R.m)}</b>${R.me ? `<em>/ ${uno(R.me.v)}</em>` : ''}<span>CS por minuto<small>${mis} CS${R.me ? ', meta de este minuto' : ''}</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a', mis)}${R.riv ? b(esc(R.riv.c), R.mr, 'r', sus) : ''}${R.me ? b(emblema(R.me.k, 26) + esc(R.me.n), R.me.v, 'g') : ''}${b(R.conEl ? 'Tú, con ' + esc(R.p.c) : 'Tú, en esta línea', R.mio, 'p')}</div>${vj ? `<p class="dcs">Último dato de ${esc(R.riv.c)}: hace ${vj}. Cambia al tener visión</p>` : R.riv && !(R.p.lin && R.p.r > 3) ? `<p class="dcs ${Math.abs(dif) < 4 ? '' : dif > 0 ? 'b' : 'm'}">${Math.abs(dif) < 4 ? 'Van parejos en CS' : dif > 0 ? `Llevas ${dif} CS más que ${esc(R.riv.c)}` : `${esc(R.riv.c)} te lleva ${-dif} CS`}</p>` : ''}`}${R.me ? `<p class="mt"><span>Meta: ${esc(R.me.n)}, ${uno(R.me.fin)} al terminar</span>${cambiar ? '<button type="button" data-pest="a">Cambiar</button>' : ''}</p>` : ''}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
+    return `<div class="rt">${mango}<div class="rg3"><b class="${nota(R.m, R.me?.v)}">${R.m === null ? '–' : uno(R.m)}</b>${R.me ? `<em>/ ${uno(R.me.v)}</em>` : ''}<span>CS por minuto<small>${mis} CS${R.me ? ', meta de este minuto' : ''}</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a', mis)}${R.riv ? b(esc(R.riv.c), R.mr, 'r', sus) : ''}${R.me ? b(emblema(R.me.k, 26) + esc(R.me.n), R.me.v, 'g') : ''}${b(R.conEl ? 'Tú, con ' + esc(R.p.c) : 'Tú, en esta línea', R.mio, 'p')}</div>${R.riv?.falta ? `<p class="dcs">${esc(R.riv.c)} lleva más de ${R.riv.cs} CS. LoL no cuenta los que hace sin que lo vean</p>` : vj ? `<p class="dcs">Último dato de ${esc(R.riv.c)}: hace ${vj}. Cambia al tener visión</p>` : R.riv && !(R.p.lin && R.p.r > 3) ? `<p class="dcs ${Math.abs(dif) < 4 ? '' : dif > 0 ? 'b' : 'm'}">${Math.abs(dif) < 4 ? 'Van parejos en CS' : dif > 0 ? `Llevas ${dif} CS más que ${esc(R.riv.c)}` : `${esc(R.riv.c)} te lleva ${-dif} CS`}</p>` : ''}`}${R.me ? `<p class="mt"><span>Meta: ${esc(R.me.n)}, ${uno(R.me.fin)} al terminar</span>${cambiar ? '<button type="button" data-pest="a">Cambiar</button>' : ''}</p>` : ''}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
   }
   /* la meta de esta partida: la que guardó la página para esta cuenta. En el ejemplo sale una inventada */
   function meta_() {

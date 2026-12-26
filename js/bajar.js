@@ -1,6 +1,6 @@
 // Descarga de la app de Windows: un solo aviso con los pasos, que se abre desde cualquier botón con data-baja. En la app y en el celular no sale.
-import {CEL} from './celular.js?v=20261226c';
-import {PC} from './lol.js?v=20261226c';
+import {CEL} from './celular.js?v=20261226d';
+import {PC} from './lol.js?v=20261226d';
 // LISTA apaga la descarga en toda la página. Apagada desde el 2026-12-24: Windows Defender marca el instalador por parecido. Encender solo cuando Microsoft lo haya revisado o lleve firma.
 export const LISTA = false, BAJA = 'descargas/Instalar-Quinteto.exe', HAY = LISTA && !PC && !CEL;
 let d = null;

@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261226c';
-import {objeto} from './partidas.js?v=20261226c';
-import {perfil, repartir} from './recomendar.js?v=20261226c';
-import {reparto} from './adaptar.js?v=20261226c';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261226d';
+import {objeto} from './partidas.js?v=20261226d';
+import {perfil, repartir} from './recomendar.js?v=20261226d';
+import {reparto} from './adaptar.js?v=20261226d';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -61,10 +61,22 @@ export function cuentaCS(M, p, t, oro) {
   }
   return !n && !q.mas ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
 }
-/* LoL congela los CS de un rival hasta que lo vuelven a ver. Segundos desde el último cambio, si ya son demasiados: 10 CS tardan menos de dos minutos y medio en cualquier línea. 0 = al día, o no se sabe */
+/* LoL no cuenta lo que un rival farmea sin que lo vean, sobre todo en la jungla, y después no lo corrige. Se nota porque sus objetos valen mucho más de lo que explican esos CS:
+   lo que lleva encima, menos el oro que llega solo y el de bajas y asistencias. Un CS da unos 20 de oro; con más de 34 por cada uno, faltan. Medido en una partida entera: solo salta con quien de verdad le faltaban. Una vez que falta, falta hasta el final: por eso se recuerda durante la partida, porque se nota justo después de que compra y en otros ratos no */
+export function faltanCS(M, p, t) {
+  const k = 'f' + p.eq + p.i; if (M[k]) return true; if (t < 420 || p.cs === undefined || p.lin && p.r > 3) return false;
+  const g = (p.oro || 0) - (500 + (t - 65) * PASIVO + (p.k || 0) * 300 + (p.a || 0) * 150); return M[k] = g > 600 && g / (p.cs + 5) > 34;
+}
+/* a quién le faltan CS en esta partida, por si el panel se abre o se recarga a la mitad. k = qué partida es, t = hasta qué segundo iba: si el reloj retrocede, es otra. Solo campeones, sin nombres */
+const leeF = (k, t) => { try { const g = JSON.parse(localStorage.getItem('flex-falta')); return g && g.k === k && Array.isArray(g.l) && t >= g.t - 60 ? g.l : []; } catch { return []; } };
+export function marcaFalta(M, L, k, t) {
+  const ya = leeF(k, t), l = L.filter(p => { if (ya.includes(p.eq + p.c)) M['f' + p.eq + p.i] = true; return p.falta = faltanCS(M, p, t); }).map(p => p.eq + p.c);
+  if (l.some(c => !ya.includes(c))) try { localStorage.setItem('flex-falta', JSON.stringify({k, t: Math.round(t), l})); } catch {}
+}
+/* LoL tarda en decir los CS de un rival que no se ve. Segundos desde el último cambio, si ya son demasiados: 10 CS tardan menos de dos minutos y medio en cualquier línea. 0 = al día, o no se sabe */
 export const sinDato = (M, p, t) => { const q = M[p.eq + p.i], h = q?.si ? t - Math.max(q.t, 90) : 0; return h > 150 ? h : 0; };
 /* CS por minuto; antes de los dos minutos todavía no dice nada */
-export const porMin = (p, t) => p && t >= 120 && p.cs !== undefined ? (p.ce ?? p.cs) / (t / 60) : null;
+export const porMin = (p, t) => p && !p.falta && t >= 120 && p.cs !== undefined ? (p.ce ?? p.cs) / (t / 60) : null;
 /* CS por minuto que se lleva en cada rango: top, jungla, mid y ADC. Promedio de 972 clasificatorias de LAN de 15 minutos o más, según OP.GG, 23 de diciembre de 2026 */
 export const CSR = {IRON: [5.5, 5.7, 5.1, 5.2], BRONZE: [6.0, 6.0, 5.1, 5.7], SILVER: [6.0, 6.1, 5.9, 6.4], GOLD: [6.2, 6.1, 6.0, 6.4], PLATINUM: [6.5, 6.5, 6.3, 6.8], EMERALD: [6.8, 6.8, 6.7, 7.2], DIAMOND: [6.9, 7.0, 6.8, 7.6], MASTER: [7.2, 7.1, 7.2, 7.8], GRANDMASTER: [7.5, 7.3, 7.4, 8.0]};
 /* esos promedios son de partidas enteras (28 minutos), y el primer minuto no hay súbditos: temprano la meta tiene que ser más baja */

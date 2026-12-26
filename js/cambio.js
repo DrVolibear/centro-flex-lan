@@ -1,5 +1,5 @@
 // Cambiar un objeto de tu build a media partida, solo cuando la persona lo acepta. Vale para esa partida y se puede deshacer.
-import {choca} from './builds.js?v=20261226c';
+import {choca} from './builds.js?v=20261226d';
 /* l = tus objetos en orden, i = el que entra. Queda como lo siguiente que compras; si ya empezaste a pagar el que sigue, o es el primero de tu build, va justo después de ese.
    Si ya era parte de tu build solo se adelanta; si no, sale uno que todavía no tienes: el que no se puede llevar junto, el que decía la opción (por) o el último.
    Devuelve {l, sale, tras} o null si no hay nada que cambiar */
