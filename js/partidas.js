@@ -52,6 +52,8 @@ export function partida(t) {
 }
 /* minuto a minuto visto desde nuestro equipo (n = 1 si somos el segundo) */
 const giro = (g, n) => !g.c ? {c: '', ev: ''} : !n ? {c: g.c, ev: g.ev || ''} : {c: g.c.split(',').map(v => -v || 0).join(), ev: (g.ev || '').split(';').filter(Boolean).map(e => { const [m, t, q, v] = e.split(','), f = x => /\d/.test(x) ? (+x + 5) % 10 : {a: 'b', b: 'a'}[x] || x; return [m, t, f(q), v === '' ? '' : f(v)].join(); }).join(';')};
+/* lo que guarda el servidor de los equipos (fondo, en js/riot.js) en el formato del review: oro por minuto y sucesos */
+export const alReview = t => ({c: t.c, ev: [...t.k.map(([s, q, v]) => [s, 'k', q < 0 ? '?' : q, v]), ...t.o.map(([s, q, l]) => [s, q, l ? 'b' : 'a', '']), ...t.t.map(([s, l]) => [s, 't', l ? 'b' : 'a', '']), ...(t.ih || []).map(([s, l]) => [s, 'i', l ? 'b' : 'a', ''])].sort((a, b) => a[0] - b[0]).map(([s, ...x]) => [Math.floor(s / 60), ...x].join()).join(';')});
 /* la misma partida leída de dos lugares: OP.GG y Riot no le ponen la misma hora exacta */
 export const misma = ([a, g], [b, h]) => Math.abs(a - b) < 15 * 6e4 && Math.abs(g.d - h.d) <= 5 && (l => l(g) === l(h))(x => x.p.map(y => { const z = y.split('|'); return z[1] + z[3]; }).sort().join());
 export function abrir(at, g) {

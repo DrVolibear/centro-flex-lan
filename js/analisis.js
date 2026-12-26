@@ -14,7 +14,7 @@ export function leer(id,d){
  const ev=(d.ev||'').split(';').filter(Boolean).map(x=>{const[m,t,q,v]=x.split(',');return{m:+m,t,q:/\d/.test(q)?+q:-1,us:/\d/.test(q)?+q<5:t==='k'?+v>4:q==='a',v:v===''||v===undefined?-1:+v}});
  const A=d.a.map(fila),B=d.b.map(fila);A.forEach((x,i)=>{const e=B[i];x.e=e;x.dg=x.g-e.g;x.t14=ev.filter(y=>y.t==='k'&&y.v===i&&y.m<14).length});
  return{id:+id,rap:!!d.rap,nc:!!d.nc,w:d.w,mn,A,B,o:d.o.map(ob),g:d.g,c:d.c?d.c.split(',').map(Number):[],ev}}
-const baja=t=>/ lo mató /.test(t)?t:t[0].toLowerCase()+t.slice(1);
+const baja=t=>/ lo mató |^KDA/.test(t)?t:t[0].toLowerCase()+t.slice(1);
 const suma=(a,k)=>a.reduce((s,x)=>s+x[k],0);
 const pico=c=>{let i=0;c.forEach((v,k)=>{if(v>c[i])i=k});return i},valle=c=>{let i=0;c.forEach((v,k)=>{if(v<c[i])i=k});return i};
 /* los 4 minutos donde más oro se ganó (signo 1) o se perdió (signo -1) */

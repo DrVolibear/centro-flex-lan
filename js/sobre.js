@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261225q';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261225q';
-import {revisa} from './avisos.js?v=20261225q';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261225q';
+import {crear, pintaEn} from './tablero.js?v=20261226a';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261226a';
+import {revisa} from './avisos.js?v=20261226a';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226a';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -94,7 +94,8 @@ const claveB = () => { const g = T.x()?.cfg || {}; return [innerWidth, innerHeig
 function barra() { const w = innerWidth, h = innerHeight; if (S.hud?.k === claveB()) { const [x, y, p] = S.hud.r; return {x: x * w, y: y * h, p: p * h}; } const f = 1 + .5 * (T.x()?.cfg?.gs ?? .5); return {x: w / 2 - .0604 * h * f, y: h - .092 * h * f, p: .0415 * h * f}; }
 /* los avisos esperan su turno: uno a la vez, y con unos segundos entre uno y otro */
 let nivYa = '';
-let MA = {}, cola = [], fuera = 0, libreA = 0; const sitioA = () => { const q = S.avi || [.5, .26]; return [q[0] * innerWidth, q[1] * innerHeight]; };
+let MA = {}, cola = [], fuera = 0, libreA = 0; /* de fábrica van pegados arriba, lejos de tu campeón; si ahí está el panel de tu meta, justo debajo */
+const sitioA = () => { if (S.avi) return [S.avi[0] * innerWidth, S.avi[1] * innerHeight]; const r = $('p-una').getBoundingClientRect(), z = K * S.z, arriba = r.height && r.top < innerHeight * .1 && r.left < innerWidth * .62 && r.right > innerWidth * .38 ? r.bottom + 4 : innerHeight * .015; return [innerWidth / 2, arriba + 42 * z]; };
 function avisos(viva) {
   const d = viva && T.paraAvisos(); if (!d) { cola = []; if (fuera) { fuera = 0; lamina('aviso', ''); } if (!T.hay()) MA = {}; return; }
   if (MA.u !== d.t) { cola.push(...revisa(MA, d, k => !!estado(S, k))); MA.u = d.t; } const ya = Date.now();

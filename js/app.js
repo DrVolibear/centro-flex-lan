@@ -1,46 +1,46 @@
-import {conectar} from './base.js?v=20261225q';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261225q';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261225q';
-import {perfil,consejos,puntuar,repartir,deAntes} from './recomendar.js?v=20261225q';
+import {conectar} from './base.js?v=20261226a';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261226a';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261226a';
+import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261226a';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261225q';
-import {deBuild} from './opcionales.js?v=20261225q';
-import {fe,pulir,piezaRuna} from './confianza.js?v=20261225q';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna} from './opciones.js?v=20261225q';
-import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261225q';
-import {filas} from './mejorar.js?v=20261225q';
-import {suyas as misP} from './resumen.js?v=20261225q';
-import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261225q';
-import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261225q';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261225q';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261225q';
-import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261225q';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261225q';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261225q';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261225q';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261225q';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261225q';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261225q';
-import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261225q';
-import {plDe} from './pl.js?v=20261225q';
-import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261225q';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261225q';
-import {sonido, prepara as traeSon} from './laminas.js?v=20261225q';
-import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261225q';
-import {ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261225q';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261225q';
-import {SERVIDOR} from './config.js?v=20261225q';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261225q';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261225q';
-import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261225q';
-import {planear,frases,copia as copiaPlan} from './plan.js?v=20261225q';
-import {guia,cierraGuia} from './guia.js?v=20261225q';
-import {BAJA,LISTA} from './bajar.js?v=20261225q';
-import {sigueRuta} from './tutorial.js?v=20261225q';
-import {jugandoH} from './jugando.js?v=20261225q';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261225q';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261226a';
+import {deBuild} from './opcionales.js?v=20261226a';
+import {fe,pulir,piezaRuna} from './confianza.js?v=20261226a';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna} from './opciones.js?v=20261226a';
+import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261226a';
+import {filas} from './mejorar.js?v=20261226a';
+import {suyas as misP} from './resumen.js?v=20261226a';
+import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261226a';
+import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261226a';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261226a';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261226a';
+import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261226a';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261226a';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261226a';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261226a';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261226a';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261226a';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261226a';
+import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261226a';
+import {plDe} from './pl.js?v=20261226a';
+import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261226a';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261226a';
+import {sonido, prepara as traeSon} from './laminas.js?v=20261226a';
+import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261226a';
+import {ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261226a';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261226a';
+import {SERVIDOR} from './config.js?v=20261226a';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261226a';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261226a';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261226a';
+import {planear,frases,copia as copiaPlan} from './plan.js?v=20261226a';
+import {guia,cierraGuia} from './guia.js?v=20261226a';
+import {BAJA,LISTA} from './bajar.js?v=20261226a';
+import {sigueRuta} from './tutorial.js?v=20261226a';
+import {jugandoH} from './jugando.js?v=20261226a';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261226a';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -486,12 +486,12 @@ function chart(x){const c=x.c,n=c.length-1;if(n<5)return'';const T=tramos(x),mx=
  return '<div class="card gold"><div class="gh"><h3>Quién iba ganando</h3><span><i class="us"></i>Ustedes <i class="pa"></i>Parejos <i class="ri"></i>El rival</span></div><p class="lead gl">'+(Math.abs(fin)<1000?'Terminaron parejos en oro.':fin>0?'Terminaron con '+mil(fin)+' de oro más que el rival.':'El rival terminó con '+mil(-fin)+' de oro más.')+' Toca una barra para ver qué pasó ahí.</p><div class="bq'+(up?'':' su')+(dn?'':' sr')+'" id="gb" role="group" aria-label="Quién iba ganando, por tramos">'
  +T.map((t,k)=>{const pa=Math.abs(t.v)<1000,h=pa?3:Math.max(8,Math.abs(t.v)/mx*100);return'<button type="button" data-gb="'+k+'" class="'+(pa?'pa':t.v>0?'us':'ri')+'" aria-pressed="false" aria-label="Minutos '+t.i+' a '+t.j+': '+vaA(t.v)+'"><span class="u">'+(t.v>=1000?'<em>'+enMil(t.v)+'</em>':'')+'<i style="height:'+(t.v>0||pa?h:0)+'%"></i></span><span class="d"><i style="height:'+(t.v<0&&!pa?h:0)+'%"></i>'+(t.v<=-1000?'<em>'+enMil(t.v)+'</em>':'')+'</span><small>'+t.j+'</small></button>'}).join('')+'</div><p class="note gn">Minuto de la partida</p><div id="gt" aria-live="polite"></div>'
  +(ou||or?'<div class="obq">'+[['Ustedes','us',ou],['El rival','ri',or]].filter(z=>z[2]).map(([t,k,h])=>'<div class="'+k+'"><b>'+t+'</b>'+h+'</div>').join('')+'</div>':'')+'</div>'}
-const curX=()=>revX(rid),mTxt=(x,m)=>minuto(x,m,P).map(([us,t])=>(us===null?'':us?'Ustedes: ':'Rival: ')+esc(t)).join('. ');
+const curX=()=>revX(rid),mTxt=(x,m,N=P)=>minuto(x,m,N).map(([us,t])=>(us===null?'':us?'Ustedes: ':'Rival: ')+esc(t)).join('. ');
 /* qué pasó en un tramo: bajas de cada lado y lo que se llevó cada equipo, en frases cortas */
-function setTr(k){const x=curX();if(!x||!$('gt'))return;const T=tramos(x);k=Math.max(0,Math.min(T.length-1,k));const t=T[k],e=x.ev.filter(y=>y.m>(k?t.i:-1)&&y.m<=t.j),b=us=>e.filter(y=>y.t==='k'&&y.us===us).length,N={b:['el Barón','Barones'],e:['el dragón anciano','dragones ancianos'],d:['un dragón','dragones'],h:['el Heraldo','Heraldos'],t:['una torre','torres'],i:['un inhibidor','inhibidores']};
+function setTr(k,R=$('rbody'),x=curX()){const gt=R.querySelector('#gt');if(!x||!gt)return;const T=tramos(x);k=Math.max(0,Math.min(T.length-1,k));const t=T[k],e=x.ev.filter(y=>y.m>(k?t.i:-1)&&y.m<=t.j),b=us=>e.filter(y=>y.t==='k'&&y.us===us).length,N={b:['el Barón','Barones'],e:['el dragón anciano','dragones ancianos'],d:['un dragón','dragones'],h:['el Heraldo','Heraldos'],t:['una torre','torres'],i:['un inhibidor','inhibidores']};
  const q=us=>{const g={};e.filter(y=>y.us===us&&N[y.t]).forEach(y=>g[y.t]=(g[y.t]||0)+1);const l=Object.entries(g).map(([z,v])=>v>1?v+' '+N[z][1]:N[z][0]);return l.length?l.join(', ').replace(/, ([^,]*)$/,' y $1'):''},A=b(true),B=b(false),d=t.v-(k?T[k-1].v:0),u=q(true),r=q(false);
- [...$('gb').children].forEach((z,i)=>z.setAttribute('aria-pressed',i===k));
- $('gt').innerHTML='<b>Al minuto '+t.j+' '+vaA(t.v)+'</b><p>'+[Math.abs(d)<500?'Nadie sacó ventaja en este tramo.':(d>0?'Ustedes ganaron ':'El rival ganó ')+mil(Math.abs(d))+' de oro desde el minuto '+t.i+'.',A||B?'Mataron '+A+' y murieron '+B+'.':'',u?'Ustedes tomaron '+u+'.':'',r?'El rival tomó '+r+'.':''].filter(Boolean).join(' ')+'</p>'}
+ [...R.querySelector('#gb').children].forEach((z,i)=>z.setAttribute('aria-pressed',i===k));
+ gt.innerHTML='<b>Al minuto '+t.j+' '+vaA(t.v)+'</b><p>'+[Math.abs(d)<500?'Nadie sacó ventaja en este tramo.':(d>0?'Ustedes ganaron ':'El rival ganó ')+mil(Math.abs(d))+' de oro desde el minuto '+t.i+'.',A||B?'Mataron '+A+' y murieron '+B+'.':'',u?'Ustedes tomaron '+u+'.':'',r?'El rival tomó '+r+'.':''].filter(Boolean).join(' ')+'</p>'}
 /* de dónde salen los puntos de una nota */
 const filaPt=(f,to)=>'<li><span><b>'+esc(f.n)+'</b><small>'+esc(f.t)+'</small></span><b class="'+(f.base?'':f.v>0?'up':f.v<0?'dn':'')+'">'+(f.base?'':f.v>0?'+':f.v<0?'−':'')+de(Math.abs(f.v))+'</b></li>',
  puntos=(l,to,t)=>'<ul class="dsg">'+l.map(f=>filaPt(f)).join('')+'<li class="to"><span><b>'+t+'</b></span><b>'+de(to)+'</b></li></ul>';
@@ -519,30 +519,36 @@ function notaDraft(x){const pl=x.A.map(y=>y.p),ok=!pl.some(p=>!P[p])&&new Set(pl
  +pyc(j.good,j.bad,'Ningún contra en la selección.')+'<details class="dd"><summary>Ver la suma completa</summary><div><p class="note" style="margin:0">Se parte de 5, que es un draft parejo. Cuenta el rival que les tocó y los récords de hoy.</p>'+puntos(l,to,'Nota del draft')+'</div></details></div>'}
 let rvD=false;
 /* la tarjeta de cada quien: arte, tres números, qué hacer y dos pros y contras; lo demás se abre */
-function tarJ(x,y){const z=pxDe(x),px=y.p&&z?plB(z,y.p):'',kv=l=>'<div class="kv">'+l.map(([a,b])=>'<div><span>'+a+'</span><span>'+b+'</span></div>').join('')+'</div>',pu=y.pos==='1'?'La mejor de los diez':y.pos==='A'?'La mejor del equipo':'Puesto '+y.pos+' de diez';
- return'<article class="card'+(y.nm?'':' inv')+'"><header><img src="'+arte(y.c,'centered')+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">'+(y.s?'<p class="nta"><b>'+de(y.s)+'</b><small>'+pu+'</small></p>':'')+'<div><h4>'+esc(y.nm||'Invitado')+'</h4><small>'+esc(y.c)+', '+low(y.r)+' contra '+esc(y.e.c)+'</small></div></header>'
+function tarJ(x,y,K){const z=!K&&pxDe(x),px=y.p&&z?plB(z,y.p):'',kv=l=>'<div class="kv">'+l.map(([a,b])=>'<div><span>'+a+'</span><span>'+b+'</span></div>').join('')+'</div>',pu=y.pos==='1'?'La mejor de los diez':y.pos==='A'?'La mejor del equipo':'Puesto '+y.pos+' de diez';
+ return'<article class="card'+(y.nm?'':' inv')+'"><header><img src="'+arte(y.c,'centered')+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">'+(y.s?'<p class="nta"><b>'+de(y.s)+'</b><small>'+pu+'</small></p>':'')+'<div><h4>'+esc(y.nm||(K?'Compañero':'Invitado'))+'</h4><small>'+esc(y.c)+', '+low(y.r)+' contra '+esc(y.e.c)+'</small></div></header>'
  +'<dl class="tres3"><div><dt>KDA</dt><dd>'+y.k+'/'+y.d+'/'+y.a+'</dd></div><div><dt>Oro contra su rival</dt><dd class="'+(y.dg>300?'up':y.dg<-300?'dn':'')+'">'+sg(y.dg)+'</dd></div><div><dt>Estuvo en</dt><dd>'+y.kp+'% de bajas</dd></div></dl>'
  +(y.nm?'<div class="pas"><h5>Para la próxima</h5><ol>'+y.pasos.map(q=>'<li class="'+q.k+'"><b>'+esc(q.t)+'</b><p>'+esc(q.c)+'</p></li>').join('')+'</ol></div>'+pyc(y.pro.slice(0,2),y.con.slice(0,2)):'')
  +'<details class="dd"><summary>'+(y.nm&&y.s?'Más números y por qué esa nota':'Más números')+'</summary><div>'+kv([['CS por minuto',de(y.cm)],['Daño',mil(y.dm)],isNaN(y.wk)?['Centinelas puestos',y.wa]:['Visión puesta y quitada',y.wa+' y '+y.wk],...(px?[['PL ganados o perdidos',px]]:[])])
  +(y.nm&&(y.pro.length>2||y.con.length>2)?'<ul class="list">'+y.pro.slice(2).map(t=>'<li>'+esc(t)+'</li>').join('')+y.con.slice(2).map(t=>'<li class="bad">'+esc(t)+'</li>').join('')+'</ul>':'')+(y.nm&&y.s?'<p class="note" style="margin:0">'+porque(x,y)+'</p>'+dsgJ(x,y):'')+'</div></details></article>'}
 /* una cosa por persona: lo de esta partida que más se repite en sus últimas cinco con el equipo */
-let RVS={};const rvDe=x=>(RVS[x.id]??=revisar(x,P)),cosaDe=(x,y)=>{const l=XS.filter(z=>z.id!==x.id&&z.id<x.id&&z.A.some(a=>a.p===y.p)).slice(0,4).map(z=>idsPaso(rvDe(z).jug.find(a=>a.p===y.p).todos));return unaCosa(y.todos,[idsPaso(y.todos),...l])};
+/* K: el review de un equipo creado aparte. P = nombres, L = sus partidas, V = las ya revisadas */
+let RVS={};const rvDe=(x,K)=>K?K.V[x.id]??=revisar(x,K.P):(RVS[x.id]??=revisar(x,P)),cosaDe=(x,y,K)=>{const l=(K?K.L:XS).filter(z=>z.id!==x.id&&z.id<x.id&&z.A.some(a=>a.p===y.p)).slice(0,4).map(z=>idsPaso(rvDe(z,K).jug.find(a=>a.p===y.p).todos));return unaCosa(y.todos,[idsPaso(y.todos),...l])};
 const vecesT=q=>q.n>1?'Le pasó en '+q.n+' de sus últimas '+q.de+' con el equipo.':'';
-function cosas(x,jug){const l=jug.filter(y=>y.nm).map(y=>({y,q:cosaDe(x,y)})).filter(z=>z.q);return l.length?'<section class="card cos"><h3>Una cosa para cada quien</h3><p class="note">De lo que falló en esta partida, lo que más se repite en sus últimas partidas con el equipo.</p><ol>'+l.map(({y,q})=>'<li>'+pic(y.c,46)+'<div><small>'+esc(y.nm)+'</small><b>'+esc(q.t)+'</b><p>'+esc(q.c)+'</p></div>'+(q.n>1?'<p class="cor"><span aria-hidden="true">'+Array.from({length:q.de},(_,i)=>'<i class="'+(i<q.n?'s':'')+'"></i>').join('')+'</span>En '+q.n+' de '+q.de+'</p>':'')+'</li>').join('')+'</ol></section>':''}
+function cosas(x,jug,K){const l=jug.filter(y=>y.nm).map(y=>({y,q:cosaDe(x,y,K)})).filter(z=>z.q);return l.length?'<section class="card cos"><h3>Una cosa para cada quien</h3><p class="note">De lo que falló en esta partida, lo que más se repite en sus últimas partidas con el equipo.</p><ol>'+l.map(({y,q})=>'<li>'+pic(y.c,46)+'<div><small>'+esc(y.nm)+'</small><b>'+esc(q.t)+'</b><p>'+esc(q.c)+'</p></div>'+(q.n>1?'<p class="cor"><span aria-hidden="true">'+Array.from({length:q.de},(_,i)=>'<i class="'+(i<q.n?'s':'')+'"></i>').join('')+'</span>En '+q.n+' de '+q.de+'</p>':'')+'</li>').join('')+'</ol></section>':''}
 function drawR(){
  $('rpick').innerHTML=XS.map(x=>'<button type="button" id="rv-'+x.id+'" data-rv="'+x.id+'" aria-pressed="'+(x.id===rid)+'" class="'+(x.w?'':'l')+'"><b>'+(x.w?'Victoria':'Derrota')+'</b><small>'+fdia.format(x.id)+', '+fhora.format(x.id)+'</small></button>').join('');
  const x=curX();if(!x){$('rbody').innerHTML='<h2>Todavía no hay partidas para revisar</h2><p class="lead">Aparecerán con la próxima lectura de OP.GG.</p>';return}
- const r=revisar(x,P),m=D.matches?.[x.id],li=(l,cl,no)=>'<ul class="list">'+(l.map(t=>'<li class="'+cl+'">'+esc(t)+'</li>').join('')||'<li>'+no+'</li>')+'</ul>';
- $('rbody').innerHTML='<div class="rcab"><div><p class="eye">'+(x.w?'Victoria':'Derrota')+(m?.q?', '+esc(m.q):'')+', '+fdia.format(x.id)+'</p><h2>'+esc(r.titulo)+'</h2><p class="lead">'+esc(r.hist)+'</p><div class="row" style="margin-top:16px;align-items:center"><button type="button" id="rcopy">Copiar resumen para el chat</button><span id="rmsg" class="note" role="status" style="margin:0"></span></div></div>'+marcR(x)+'</div><div class="pest" role="group" aria-label="Partes del review"></div>'
- +'<div data-p="a"><ol class="tres">'+[r.clave&&[x.w?'Donde la ganaron':'Donde la perdieron','Minutos '+r.clave.i+' a '+r.clave.j+'. '+r.clave.t,x.w?'w':'l'],x.w?r.bien[0]&&['Lo mejor',r.bien[0],'w']:r.mal[0]&&['Lo que más costó',r.mal[0],'l'],r.oro[0]&&['Para la próxima',r.oro[0],'o'],x.w?r.mal[0]&&['Lo que pudo costarla',r.mal[0],'l']:r.bien[0]&&['Lo que salió bien',r.bien[0],'w']].filter(Boolean).slice(0,3).map(([t,p,c])=>'<li class="'+c+'">'+deQuien(p,r.jug)+'<div><b>'+t+'</b><p>'+esc(p)+'</p></div></li>').join('')+'</ol><div class="rdos">'+duelos(x,r.jug)+cronica(x,r.clave)+cosas(x,r.jug)+'</div>'
+ const r=revisar(x,P);$('rbody').innerHTML=revH(x,r);
+ ponPest('review',$('v-review').dataset.t);revOn($('rbody'),x,r)}
+/* el review de una partida, para el equipo de siempre y para los que se crean aparte (K) */
+function revH(x,r,K){const m=K?{q:K.q}:D.matches?.[x.id],li=(l,cl,no)=>'<ul class="list">'+(l.map(t=>'<li class="'+cl+'">'+esc(t)+'</li>').join('')||'<li>'+no+'</li>')+'</ul>';
+ return'<div class="rcab"><div><p class="eye">'+(x.w?'Victoria':'Derrota')+(m?.q?', '+esc(m.q):'')+', '+fdia.format(x.id)+'</p><h2>'+esc(r.titulo)+'</h2><p class="lead">'+esc(K&&!x.c.length?K.sin:r.hist)+'</p><div class="row" style="margin-top:16px;align-items:center"><button type="button" '+(K?'data-rcp="1"':'id="rcopy"')+'>Copiar resumen para el chat</button>'+(K?'':'<span id="rmsg" class="note" role="status" style="margin:0"></span>')+'</div></div>'+marcR(x)+'</div><div class="pest" role="group" aria-label="Partes del review">'+(K?PEST.review.slice(0,2).map((n,i)=>btn('data-rvp="'+'ab'[i]+'"',K.t==='ab'[i],n)).join(''):'')+'</div>'
+ +'<div data-p="a"><ol class="tres">'+[r.clave&&[x.w?'Donde la ganaron':'Donde la perdieron','Minutos '+r.clave.i+' a '+r.clave.j+'. '+r.clave.t,x.w?'w':'l'],x.w?r.bien[0]&&['Lo mejor',r.bien[0],'w']:r.mal[0]&&['Lo que más costó',r.mal[0],'l'],r.oro[0]&&['Para la próxima',r.oro[0],'o'],x.w?r.mal[0]&&['Lo que pudo costarla',r.mal[0],'l']:r.bien[0]&&['Lo que salió bien',r.bien[0],'w']].filter(Boolean).slice(0,3).map(([t,p,c])=>'<li class="'+c+'">'+deQuien(p,r.jug)+'<div><b>'+t+'</b><p>'+esc(p)+'</p></div></li>').join('')+'</ol><div class="rdos">'+duelos(x,r.jug)+cronica(x,r.clave)+cosas(x,r.jug,K)+'</div>'
  +'<details class="masd" id="rvD"'+(rvD?' open':'')+'><summary>Ver todo el detalle</summary><div>'+chart(x)+'<div class="dosc"><div class="card">'+[['Lo que estuvo bien',r.bien,''],['Lo que se hizo mal',r.mal,'bad'],...(r.oro.length>1?[['Cómo subir el oro',r.oro,'go']]:[])].map(([t,l,c])=>'<h3>'+t+'</h3>'+li(l,c,c?'Nada grave en los números.':'Nada destacó en los números.')).join('')+'</div><div class="card"><h3>Ustedes contra el rival</h3><div class="vs">'+r.vs.map(([t,a,b])=>'<div><b class="'+(a>b?'win':'')+'">'+mil(a)+'</b><span>'+t+'</span><b class="'+(b>a?'win':'')+'">'+mil(b)+'</b><i><i style="width:'+(a+b?a/(a+b)*100:50)+'%"></i></i></div>').join('')+'</div></div></div>'
- +(x.ev.length?'<details><summary>Todo lo que pasó, minuto a minuto</summary><div><table class="stack"><thead><tr><th>Minuto</th><th>Oro</th><th>Qué pasó</th></tr></thead><tbody>'+x.c.map((v,i)=>[i,v,mTxt(x,i)]).filter(z=>z[2]).map(([i,v,t])=>'<tr><td data-l="Minuto">'+i+'</td><td data-l="Oro"><span class="'+(v>0?'up':v<0?'dn':'')+'">'+sg(v)+'</span></td><td data-l="Qué pasó"><span>'+t+'</span></td></tr>').join('')+'</tbody></table></div></details>':'')+'</div></details></div>'
- +'<div data-p="c">'+notaDraft(x)+'</div><div data-p="b"><div class="pj arte">'+r.jug.map(y=>tarJ(x,y)).join('')+'</div><p class="note">'+(x.nc?'La nota es un cálculo nuestro con los números de Riot, hecho con '+mil(PRUEBA.n)+' notas de OP.GG: en '+PRUEBA.cerca+' de cada 100 queda a menos de un punto de la suya.':'La nota es de OP.GG, que no publica su fórmula. Los puntos de cada desglose son un cálculo nuestro con '+mil(PRUEBA.n)+' notas de sus partidas: en '+PRUEBA.cerca+' de cada 100 queda a menos de un punto.')+'</p></div>';
- ponPest('review',$('v-review').dataset.t);
- if($('rvD'))$('rvD').ontoggle=e=>{if(e.target.id==='rvD')rvD=e.target.open};
+ +(x.ev.length?'<details><summary>Todo lo que pasó, minuto a minuto</summary><div><table class="stack"><thead><tr><th>Minuto</th><th>Oro</th><th>Qué pasó</th></tr></thead><tbody>'+x.c.map((v,i)=>[i,v,mTxt(x,i,K?.P)]).filter(z=>z[2]).map(([i,v,t])=>'<tr><td data-l="Minuto">'+i+'</td><td data-l="Oro"><span class="'+(v>0?'up':v<0?'dn':'')+'">'+sg(v)+'</span></td><td data-l="Qué pasó"><span>'+t+'</span></td></tr>').join('')+'</tbody></table></div></details>':'')+'</div></details></div>'
+ +(K?'':'<div data-p="c">'+notaDraft(x)+'</div>')+'<div data-p="b"><div class="pj arte">'+r.jug.map(y=>tarJ(x,y,K)).join('')+'</div><p class="note">'+(x.nc?'La nota es un cálculo nuestro con los números de Riot, hecho con '+mil(PRUEBA.n)+' notas de OP.GG: en '+PRUEBA.cerca+' de cada 100 queda a menos de un punto de la suya.':'La nota es de OP.GG, que no publica su fórmula. Los puntos de cada desglose son un cálculo nuestro con '+mil(PRUEBA.n)+' notas de sus partidas: en '+PRUEBA.cerca+' de cada 100 queda a menos de un punto.')+'</p></div>'}
+/* lo que se toca dentro del review */
+function revOn(R,x,r){const q=i=>R.querySelector('#'+i);
+ if(q('rvD'))q('rvD').ontoggle=e=>{if(e.target.id==='rvD')rvD=e.target.open};
  /* en la compu se abren los cinco a la vez: se comparan y no quedan huecos entre tarjetas */
- $('rbody').querySelectorAll('.arte .dd').forEach(d=>d.ontoggle=()=>{if(innerWidth>679)$('rbody').querySelectorAll('.arte .dd').forEach(z=>z.open=d.open)});
- if($('gb')){const T=tramos(x),k=r.clave?T.findIndex(t=>t.j>=r.clave.j):T.length-1;setTr(k<0?T.length-1:k);$('gb').onclick=e=>{const b=e.target.closest('button');if(b)setTr(+b.dataset.gb)}}}
+ R.querySelectorAll('.arte .dd').forEach(d=>d.ontoggle=()=>{if(innerWidth>679)R.querySelectorAll('.arte .dd').forEach(z=>z.open=d.open)});
+ if(q('gb')){const T=tramos(x),k=r.clave?T.findIndex(t=>t.j>=r.clave.j):T.length-1;setTr(k<0?T.length-1:k,R,x);q('gb').onclick=e=>{const b=e.target.closest('button');if(b)setTr(+b.dataset.gb,R,x)}}}
+PF.revista=(R,x,K)=>{const r=rvDe(x,K);R.innerHTML=revH(x,r,K);revOn(R,x,r)};PF.revTxt=(x,K)=>shareTxt(x,K);
 function drawTd(){
  const x=XS[0];$('hrev').hidden=!x;if(!x){$('tdT').textContent='Qué se repite';return}
  const r=revisar(x,P),t=tendencias(XS,P),k=t.soltadas.length;$('hrev').href='#review/'+x.id;
@@ -683,16 +689,25 @@ function picksFor(p,r,otros){rec(p,'');const no=c=>s.out.includes(c)||s.en.inclu
   otros:s.pick.map((k,i)=>i===r?'':k),parejas:s.pick.filter((k,i)=>{if(!k||i===r)return false;const q=s.pl[i],[a,b]=IDS.indexOf(p)<IDS.indexOf(q)?[[p,c],[q,k]]:[[q,k],[p,c]],y=J.d[[...a,...b].join('|')];return y&&y[0]>=2&&y[0]>y[1]}),p:pf,T:TG,nombre:P[p],linea:low(r)}),t}}).sort((a,b)=>b.bruto-a.bruto)}
 /* cuando llegan los números de un rival o de una pareja se repasa todo una sola vez */
 let redPT=0;const redP=()=>{clearTimeout(redPT);redPT=setTimeout(()=>{if(enVivo)quiet()},120)};
-/* qué cambió en las recomendaciones con el último campeón rival */
-let pkA=null,pkB=null;const nuevosR=(a,b)=>b.filter(c=>c&&!a.includes(c)),yy=l=>l.length>1?l.slice(0,-1).join(', ')+(/^h?i(?!e)/i.test(l.at(-1))?' e ':' y ')+l.at(-1):l[0]||'';
-function camPick(all,r){const en=s.en.join();if(!pkB||pkB.id!==s.lol+'/'+s.pl){pkA=null;pkB={id:s.lol+'/'+s.pl,en,l:[...s.en]}}else if(pkB.en!==en){pkA=pkB;pkB={id:pkB.id,en,l:[...s.en]}}pkB.t=all.map(l=>l[0]?.c||'');
- const n=pkA?nuevosR(pkA.l,pkB.l):[];if(!n.length)return'';const c=[0,1,2,3,4].filter(i=>!s.pick[i]&&s.pl[i]!==AJENO&&pkA.t[i]&&pkB.t[i]&&pkA.t[i]!==pkB.t[i]);
- return'Con '+yy(n)+(c.length?', ahora conviene '+c.sort((a,b)=>(b===r)-(a===r)).slice(0,2).map(i=>pkB.t[i]+' de '+low(i)+' (antes '+pkA.t[i]+')').join(' y ')+'.':', los mejores picks siguen siendo los mismos.')}
+/* qué cambió en las recomendaciones con los últimos campeones elegidos, y por qué. pkA = el tablero de antes, pkB = el de ahora, pkU = el último cambio que se explicó */
+let pkA=null,pkB=null,pkU=null;const nuevosR=(a,b)=>b.filter(c=>c&&!a.includes(c)),yy=l=>l.length>1?l.slice(0,-1).join(', ')+(/^h?i(?!e)/i.test(l.at(-1))?' e ':' y ')+l.at(-1):l[0]||'';
+function camPick(all,r){const id=s.lol+'/'+s.pl,k=s.en.join()+'/'+s.pick.join(),foto=()=>({id,k,en:[...s.en],us:[...s.pick]});if(!pkB||pkB.id!==id){pkA=pkU=null;pkB=foto()}else if(pkB.k!==k){pkA=pkB;pkB=foto()}pkB.all=all;pkB.t=all.map(l=>l[0]?.c||'');
+ const nr=pkA?nuevosR(pkA.en,pkB.en):[],nu=pkA?nuevosR(pkA.us,pkB.us):[],n=[...nr,...nu];
+ if(n.length){const c=[0,1,2,3,4].filter(i=>!s.pick[i]&&s.pl[i]!==AJENO&&pkA.t[i]&&pkB.t[i]&&pkA.t[i]!==pkB.t[i]).sort((a,b)=>(b===r)-(a===r)).slice(0,2);
+  if(c.length)pkU={k,nr,nu,c:c.map(i=>{const de=c=>[pkA,pkB].map(p=>p.all[i].find(x=>x.c===c));return{i,va:pkB.t[i],iba:pkA.t[i],v:de(pkB.t[i]),b:de(pkA.t[i])}})}}
+ // si después el consejo ya es otro, o ese rol ya eligió, esa explicación deja de valer
+ if(pkU&&(pkU.c.some(q=>s.pick[q.i]||pkB.t[q.i]!==q.va)||[...pkU.nr,...pkU.nu].some(c=>!s.en.includes(c)&&!s.pick.includes(c))))pkU=null;
+ if(pkU)return{h:camH(pkU)};return nr.length?{t:'Con '+yy(nr)+', los mejores picks siguen siendo los mismos.'}:null}
+function camH(u){const quien=c=>'<span class="cq">'+pic(c,26)+esc(c)+'</span>',q=u.c[0],otro=u.c[1],nota=l=>{const[a,b]=l.map(x=>x?.v);return b?a&&a!==b?a+' a '+b:''+b:''},
+  fue=s.en.includes(q.iba)?'Lo eligió el rival':s.pick.includes(q.iba)?'Ya lo eligió tu equipo':s.out.includes(q.iba)?'Ya no está disponible':'',baja=fue?[fue]:cambios(...q.b,false),sube=cambios(...q.v,true),
+  cara=(c,l,t,w,cl)=>'<div class="'+cl+'">'+pic(c,46)+'<div><small>'+t+(nota(l)&&!(cl==='an'&&fue)?', nota '+nota(l):'')+'</small><b>'+esc(c)+'</b>'+w.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div></div>';
+ const igual=l=>l[0]&&l[1]&&l[0].v===l[1].v;if(!sube.length)sube.push(igual(q.v)?'Su nota no cambió, y ahora es la más alta':'Ahora es la nota más alta');if(!baja.length)baja.push(igual(q.b)?'Su nota no cambió':'Quedó un poco por debajo');
+ return'<p class="cam1">'+(u.nr.length?'El rival eligió '+yy(u.nr.map(quien)):'')+(u.nu.length?(u.nr.length?' y tu equipo ':'Tu equipo eligió ')+yy(u.nu.map(quien)):'')+'. Por eso cambió el consejo en '+low(q.i)+':</p><div class="cam2">'+cara(q.iba,q.b,'Antes',baja,'an')+cara(q.va,q.v,'Ahora',sube,'ah')+'</div>'+(otro?'<p class="note">También en '+low(otro.i)+': ahora '+esc(otro.va)+', antes '+esc(otro.iba)+'.</p>':'')}
 function drawVivo(){
  const all=[...s.pl].map((p,r)=>picksFor(p,r)),r=act,p=s.pl[r],hay=s.en.filter(Boolean).length,camP=camPick(all,r),solo1=esSolo(s.pl),mis=[0,1,2,3,4].filter(i=>s.pl[i]!==AJENO),falta=(mis.length?mis:[0,1,2,3,4]).filter(i=>!s.pick[i]),yoN=yoVivo(),yoL=selY()?lineaYo():-1,top=(i,k=0)=>all[i][k];
  let h='';if(falta.length){const iy=solo1?falta.find(i=>s.pl[i]===yoN):falta.find(i=>i===yoL),ya=iy>=0?[iy]:falta.filter(i=>turno.includes(i)),o=(ya.length?ya:falta).filter(i=>top(i)).map(i=>({i,x:top(i),u:top(i).bruto+Math.min(12,top(i).bruto-(top(i,1)?.bruto??top(i).bruto-12))})).sort((a,b)=>b.u-a.u)[0];if(o)h=!mis.length?'Elige tu nombre en tu línea para ver tus campeones.':(solo1?s.pl[o.i]===yoN:o.i===yoL)?'Lo que más te conviene en '+low(o.i)+': '+o.x.c+'.':'Siguiente pick recomendado: '+o.x.c+' para '+P[s.pl[o.i]]+' en '+low(o.i)+'.'}
  else{const iY=yoL>=0?yoL:s.pl.indexOf(yoN);if(solo1&&iY>=0&&s.lolu?.fin&&s.pick[iY])h='Vas con '+s.pick[iY]+' de '+low(iY)+'. Aquí está tu build.';else{const o=all.map((l,i)=>{if(solo1&&!mis.includes(i))return;const a=l.find(x=>x.c===s.pick[i]);return a&&l[0]&&{i,d:l[0].bruto-a.bruto,x:l[0]}}).filter(Boolean).sort((a,b)=>b.d-a.d)[0];h=o&&o.d>=8?'El cambio que más ayuda: '+o.x.c+' por '+s.pick[o.i]+' en '+low(o.i)+'.':solo1?'Tu campeón ya está bien elegido':'Con lo que juegan, este draft ya está bien elegido'+(hay?' contra ese rival.':'.')}}
- {const t=turno.filter(i=>!s.pick[i]);if(t.length)h=(t.includes(yoL)?'Te toca elegir. ':solo1?t.some(i=>s.pl[i]===yoN)?'Te toca elegir. ':'Ahora elige tu '+t.map(low).join(' y tu ')+'. ':'Les toca elegir '+t.map(low).join(' y ')+'. ')+h}$('pkh').textContent=h;$('pkn').textContent=!s.pick.includes('')?'Nota del draft: '+de(judge(s.pl,s.pick,s.en).n)+' de 10.':hay?(camP||'Calculado contra '+hay+' de 5 rivales.')+(solo1?' Cambia con cada campeón que agregues.':' Cambia con cada campeón que agreguen.'):solo1?'Agrega al rival arriba y las opciones se ajustan solas. Por ahora cuentan tus récords y el parche.':'Agreguen al rival arriba y las opciones se ajustan solas. Por ahora cuentan sus récords y el parche.';drawModo();
+ {const t=turno.filter(i=>!s.pick[i]);if(t.length)h=(t.includes(yoL)?'Te toca elegir. ':solo1?t.some(i=>s.pl[i]===yoN)?'Te toca elegir. ':'Ahora elige tu '+t.map(low).join(' y tu ')+'. ':'Les toca elegir '+t.map(low).join(' y ')+'. ')+h}$('pkh').textContent=h;{const x=s.pick.includes('')&&camP?.h||'';if($('pkx').dataset.k!==x){$('pkx').innerHTML=x;$('pkx').dataset.k=x}$('pkx').hidden=!x}$('pkn').textContent=!s.pick.includes('')?'Nota del draft: '+de(judge(s.pl,s.pick,s.en).n)+' de 10.':hay?(camP?.t||'Calculado contra '+hay+' de 5 rivales.')+(solo1?' Cambia con cada campeón que agregues.':' Cambia con cada campeón que agreguen.'):solo1?'Agrega al rival arriba y las opciones se ajustan solas. Por ahora cuentan tus récords y el parche.':'Agreguen al rival arriba y las opciones se ajustan solas. Por ahora cuentan sus récords y el parche.';drawModo();
  $('pkt').innerHTML=R.map((n,i)=>{const aj=s.pl[i]===AJENO,c=s.pick[i],a=aj?null:c?all[i].find(x=>x.c===c):top(i),v=c||a?.c,on=i===r;return '<div class="lin'+(on?' on':'')+(aj?' ajn':'')+(c?'':' va')+(turno.includes(i)&&!c?' tu':'')+'">'+(v?'<img class="la" src="'+arte(v,'centered')+'" alt="" decoding="async" loading="lazy" onerror="this.remove()">':'')+'<button type="button" id="pt-'+i+'" data-slot="'+i+'" aria-pressed="'+on+'" aria-label="'+n+': '+(esc(c)||'sin elegir')+'">'+LI[i]+'<span><b>'+(esc(c)||(aj?'Sin elegir':'Elegir'))+'</b><small>'+(c?'':a?'Mejor: '+esc(a.c):n)+'</small></span>'+(a?'<i class="pv">'+a.v+'</i>':'')+'</button><select id="vpl-'+i+'" data-pl="'+i+'" aria-label="Jugador de '+n+'">'+IDS.map(q=>'<option value="'+q+'"'+(q===s.pl[i]?' selected':'')+'>'+esc(P[q])+'</option>').join('')+'<option value="'+AJENO+'"'+(aj?' selected':'')+'>Compañero</option></select>'+(c?'<button type="button" class="sx" id="vq-'+i+'" data-sx="'+i+'" title="Quitar" aria-label="Quitar '+esc(c)+' de '+low(i)+'">×</button>':'')+'</div>'}).join('');
  const cs=consejos(perfil(s.en,TG));$('pkc').innerHTML=cs.map(t=>'<li>'+esc(t)+'</li>').join('');$('pkc').hidden=!cs.length;
  $('pkw').textContent=(p===AJENO?'Lo más fuerte en '+low(r):solo1&&p===yoN?'Tus mejores opciones en '+low(r):R[r]+' para '+P[p])+(s.en[r]?', contra '+s.en[r]:'');
@@ -1235,8 +1250,8 @@ function drawRec(){
  const l=[top('Más bajas en una partida',y=>y.k,y=>y.k+' bajas'),top('Más daño',y=>y.dm,y=>mil(y.dm)),top('Más oro sobre su rival',y=>y.dg,y=>sg(y.dg)),...(far.length?[top('Mejor farmeo',y=>y.cm,y=>de(y.cm)+' por minuto',far)]:[]),top('Más asistencias',y=>y.a,y=>y.a+' asistencias'),top('Más daño aguantado',y=>y.tk,y=>mil(y.tk)),top('Más visión',y=>y.wa+y.wk,y=>(y.wa+y.wk)+' centinelas'),top('Más muertes',y=>y.d,y=>y.d+' muertes')];
  $('recs').innerHTML=l.map(({t,y,v})=>'<a class="card rc" href="#review/'+y.x.id+'">'+pic(y.c,52)+'<span><small>'+t+'</small><b>'+v+'</b><small>'+P[y.p]+' con '+esc(y.c)+', '+fdia.format(y.x.id)+'</small></span></a>').join('');
  $('recm').textContent=mp.length?'Veces que fue el mejor de la partida (MVP): '+mp.map(([p,n])=>P[p]+' '+n).join(', ')+'.':''}
-function shareTxt(x){const r=revisar(x,P),li=(t,l)=>l.length?'\n\n'+t+'\n'+l.slice(0,3).map(y=>'- '+y).join('\n'):'';
- return(x.w?'VICTORIA':'DERROTA')+' ('+Math.round(x.mn)+' min): '+r.titulo+'\n'+r.hist+(r.clave?'\nMinutos '+r.clave.i+' a '+r.clave.j+': '+r.clave.t:'')+li('Lo que se hizo mal',r.mal)+li('Lo que estuvo bien',r.bien)+'\n\nPara la próxima\n'+r.jug.filter(y=>y.nm).map(y=>{const q=cosaDe(x,y);return'- '+y.nm+': '+q.t+(q.n>1?' ('+q.n+' de sus últimas '+q.de+')':'')}).join('\n')+'\n\n'+location.origin+location.pathname+'#review/'+x.id}
+function shareTxt(x,K){const r=revisar(x,K?K.P:P),li=(t,l)=>l.length?'\n\n'+t+'\n'+l.slice(0,3).map(y=>'- '+y).join('\n'):'';
+ return(x.w?'VICTORIA':'DERROTA')+' ('+Math.round(x.mn)+' min): '+r.titulo+'\n'+(K&&!x.c.length?'':r.hist)+(r.clave?'\nMinutos '+r.clave.i+' a '+r.clave.j+': '+r.clave.t:'')+li('Lo que se hizo mal',r.mal)+li('Lo que estuvo bien',r.bien)+'\n\nPara la próxima\n'+r.jug.filter(y=>y.nm).map(y=>{const q=cosaDe(x,y,K);return'- '+y.nm+': '+q.t+(q.n>1?' ('+q.n+' de sus últimas '+q.de+')':'')}).join('\n')+(K?'':'\n\n'+location.origin+location.pathname+'#review/'+x.id)}
 const redo=()=>{RVS={};SC={};RC={};JU=null;TM=null;RL=null;loadX();quiet();drawHome();drawP();drawTd();drawRec();drawT();drawR()};
 
 /* ---------- eventos ---------- */
@@ -1257,7 +1272,7 @@ function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.len
 function route(){openShared();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);sigueRuta({conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')});if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==2;$('team').classList.toggle('no',m!==2);$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b||b.disabled||b.closest('#v-pf,#elige,#v-partida')&&!b.closest('#ajw'))return;const d=b.dataset,id=b.id;
+ /* por dónde pasó el toque: sirve aunque ese botón ya se haya vuelto a pintar */const b=e.target.closest('button'),ca=e.composedPath().map(n=>n.id);if(!b||b.disabled||ca.some(i=>i==='v-pf'||i==='elige'||i==='v-partida')&&!ca.includes('ajw'))return;const d=b.dataset,id=b.id;
  if(d.f){filt=d.f;drawM();return}
  if(d.h){hoy=d.h;hoyE=true;keep('flex-hoy',{p:hoy,d:hoyD()});drawHoy();$('hy-'+hoy).focus({preventScroll:true});return}
  if(d.pt){ponPest(d.pm,d.pm==='inicio'&&$('v-inicio').dataset.t===d.pt?'':d.pt);$('v-'+d.pm).querySelector('.pest [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});return}

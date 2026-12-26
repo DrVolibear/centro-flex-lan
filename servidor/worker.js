@@ -42,7 +42,7 @@ const PRUEBA = {n: PESOS.n, cerca: PESOS.cerca};
 
 return {CLAVES, medir, cuadrar, desglose, calcular, PRUEBA};
 })();
-const {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, misma, abrir, esEquipo, aDetalle, recortar} = (() => {
+const {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, alReview, misma, abrir, esEquipo, aDetalle, recortar} = (() => {
 // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
 // rama «datos» del repositorio: la renueva sola la tarea .github/workflows/datos.yml
 const VIVO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
@@ -97,6 +97,8 @@ function partida(t) {
 }
 /* minuto a minuto visto desde nuestro equipo (n = 1 si somos el segundo) */
 const giro = (g, n) => !g.c ? {c: '', ev: ''} : !n ? {c: g.c, ev: g.ev || ''} : {c: g.c.split(',').map(v => -v || 0).join(), ev: (g.ev || '').split(';').filter(Boolean).map(e => { const [m, t, q, v] = e.split(','), f = x => /\d/.test(x) ? (+x + 5) % 10 : {a: 'b', b: 'a'}[x] || x; return [m, t, f(q), v === '' ? '' : f(v)].join(); }).join(';')};
+/* lo que guarda el servidor de los equipos (fondo, en js/riot.js) en el formato del review: oro por minuto y sucesos */
+const alReview = t => ({c: t.c, ev: [...t.k.map(([s, q, v]) => [s, 'k', q < 0 ? '?' : q, v]), ...t.o.map(([s, q, l]) => [s, q, l ? 'b' : 'a', '']), ...t.t.map(([s, l]) => [s, 't', l ? 'b' : 'a', '']), ...(t.ih || []).map(([s, l]) => [s, 'i', l ? 'b' : 'a', ''])].sort((a, b) => a[0] - b[0]).map(([s, ...x]) => [Math.floor(s / 60), ...x].join()).join(';')});
 /* la misma partida leída de dos lugares: OP.GG y Riot no le ponen la misma hora exacta */
 const misma = ([a, g], [b, h]) => Math.abs(a - b) < 15 * 6e4 && Math.abs(g.d - h.d) <= 5 && (l => l(g) === l(h))(x => x.p.map(y => { const z = y.split('|'); return z[1] + z[3]; }).sort().join());
 function abrir(at, g) {
@@ -117,7 +119,7 @@ function recortar(G) {
   const c = {}, r = {}; for (const at of Object.keys(G).sort((a, b) => b - a)) { const q = [...new Set(G[at].p.map(x => x.split('|')[0]).filter(Boolean))]; if (q.some(p => (c[p] = (c[p] || 0) + 1) <= TOPE)) r[at] = G[at]; } return r;
 }
 
-return {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, misma, abrir, esEquipo, aDetalle, recortar};
+return {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, alReview, misma, abrir, esEquipo, aDetalle, recortar};
 })();
 const {COLA, convertir, tiempo, CORTES, fondo, ordenar, girar} = (() => {
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
@@ -156,21 +158,22 @@ function tiempo(t, m) {
 }
 
 /* lo que un perfil necesita del minuto a minuto, para los diez jugadores en el orden u (los mismos de la partida guardada):
-   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató], t = [segundo, lado que tumbó la torre]. x, y: de 0 a 100 del mapa */
+   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató], t = [segundo, lado que tumbó la torre], ih = igual con los inhibidores, c = oro de cada minuto, primer equipo menos segundo. x, y: de 0 a 100 del mapa */
 const CORTES = [5, 10, 15, 20, 25, 30, 35];
 function fondo(t, u) {
   const F = t.info.frames, quien = t.info.participants?.length ? t.info.participants : t.metadata.participants.map((puuid, i) => ({puuid, participantId: i + 1})), pos = {}; for (const x of quien) pos[x.participantId] = u.indexOf(x.puuid);
   if (Object.values(pos).filter(i => i >= 0).length !== 10) throw Error('minuto a minuto de otra partida');
-  const m = {}, k = [], o = [], tr = [], q = id => pos[id] ?? -1, pc = (v, tope) => Math.max(0, Math.min(100, Math.round((v || 0) / tope * 100)));
+  const m = {}, k = [], o = [], tr = [], ih = [], q = id => pos[id] ?? -1, pc = (v, tope) => Math.max(0, Math.min(100, Math.round((v || 0) / tope * 100)));
   for (const c of CORTES) { const f = F.find(f => Math.abs(f.timestamp - c * 6e4) < 5e3); if (!f?.participantFrames) continue; const l = Array(10).fill(null); for (const [id, x] of Object.entries(f.participantFrames)) if (q(id) >= 0) l[q(id)] = [x.totalGold || 0, x.xp || 0, (x.minionsKilled || 0) + (x.jungleMinionsKilled || 0)]; if (l.every(Boolean)) m[c] = l; }
   const MON = {BARON_NASHOR: 'b', RIFTHERALD: 'h', HORDE: 'g', DRAGON: 'd'};
   for (const e of F.flatMap(f => f.events || [])) {
     const s = Math.round(e.timestamp / 1000);
     if (e.type === 'CHAMPION_KILL' && q(e.victimId) >= 0) k.push([s, q(e.killerId), q(e.victimId), (e.assistingParticipantIds || []).map(q).filter(i => i >= 0), pc(e.position?.x, 14870), pc(e.position?.y, 14980)]);
     else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) o.push([s, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], e.killerTeamId === 200 ? 1 : 0]);
-    else if (e.type === 'BUILDING_KILL' && e.buildingType !== 'INHIBITOR_BUILDING') tr.push([s, e.teamId === 200 ? 0 : 1]);
+    else if (e.type === 'BUILDING_KILL') (e.buildingType === 'INHIBITOR_BUILDING' ? ih : tr).push([s, e.teamId === 200 ? 0 : 1]);
   }
-  return {m, k, o, t: tr};
+  const c = F.map(f => Object.entries(f.participantFrames || {}).reduce((s, [id, x]) => s + (q(id) < 0 ? 0 : q(id) < 5 ? 1 : -1) * (x.totalGold || 0), 0)).join();
+  return {m, k, o, t: tr, ih, c};
 }
 
 /* OP.GG puede tener los equipos o las líneas en otro orden: se emparejan por campeón y línea */
@@ -382,12 +385,21 @@ export class Quinteto {
     const M = await this.s.get(l.map(i => 'm:' + i)), sirve = l.filter(i => { const m = M.get('m:' + i); return m && !m.x && !m.g.r && m.g.d >= 300 && m.g.p.every(p => p.split('|')[2] !== ''); }).slice(0, 40);
     const H = sirve.length ? await this.s.get(sirve.map(i => 't:' + i)) : new Map(); for (const [k, v] of H) if (v.x && t - v.x > DIA) H.delete(k); // sin datos: se prueba otra vez al día siguiente
     const faltan = sirve.filter(i => !H.has('t:' + i)), lote = faltan.slice(0, 8);
-    for (let i = 0; i < lote.length && !aviso; i += 4) await Promise.all(lote.slice(i, i + 4).map(async id => {
-      const m = M.get('m:' + id), pon = async v => { await this.s.put('t:' + id, v); H.set('t:' + id, v); };
-      let d; try { d = await this.pedir(REGIONES[j.reg], `/lol/match/v5/matches/${id}/timeline`); } catch (x) { if (x.message === 'noexiste') return pon({at: m.at, x: t}); aviso ??= {c: x instanceof Aviso ? x.message : 'riot', seg: x.mas?.seg || 0}; return; }
-      try { d = fondo(d, m.u); } catch (x) { console.log(id + ' sin minuto a minuto: ' + x.message); d = {x: t}; } await pon({at: m.at, ...d}); }));
-    const r = {}; for (const i of sirve) { const v = H.get('t:' + i); if (v && !v.x) { const {at, ...y} = v; r[at] = y; } }
+    for (let i = 0; i < lote.length && !aviso; i += 4) await Promise.all(lote.slice(i, i + 4).map(async id => { const r = await this.linea(id, M.get('m:' + id), j.reg); if (r.v) H.set('t:' + id, r.v); else aviso ??= r.aviso; }));
+    const r = {}; for (const i of sirve) { const v = H.get('t:' + i); if (v && !v.x) { const {at, c: _, ih, ...y} = v; r[at] = y; } }
     return {t: r, sin: [...H.values()].filter(v => v.x).length, de: sirve.length, faltan: sirve.filter(i => !H.has('t:' + i)).length, aviso};
+  }
+  /* pide a Riot el minuto a minuto de una partida y lo guarda. Si Riot no lo tiene, queda anotado y se prueba otro día */
+  async linea(id, m, reg, tenia) {
+    const t = Date.now(); let d; try { d = await this.pedir(REGIONES[reg], `/lol/match/v5/matches/${id}/timeline`); } catch (x) { if (x.message !== 'noexiste') return {aviso: {c: x instanceof Aviso ? x.message : 'riot', seg: x.mas?.seg || 0}}; d = null; }
+    try { d = d ? fondo(d, m.u) : {x: t}; } catch (x) { console.log(id + ' sin minuto a minuto: ' + x.message); d = {x: t}; } if (tenia && d.x) return {v: d};
+    const v = {at: m.at, ...d}; await this.s.put('t:' + id, v); return {v};
+  }
+  /* el review de un equipo: una partida suya, minuto a minuto. Se pide a Riot solo la que se abre, y una vez */
+  async review(c, {eq, m}) {
+    const e = await this.mio(c, eq), id = recto(m, 24); if (!/^[A-Z0-9]{2,5}_\d+$/.test(id)) throw new Aviso('datos');
+    const {uno, C} = await this.gente(e), us = uno.map(i => C.get('c:' + i).u), x = await this.s.get('m:' + id), hay = x && !x.x ? us.filter(u => x.u.includes(u.split(':')[1])) : []; if (hay.length < 2) throw new Aviso('noexiste', 404);
+    return this.va['r' + id] ??= (async () => { let v = await this.s.get('t:' + id), aviso = null; if (!v || (v.x ? Date.now() - v.x > DIA : !v.c)) { const r = await this.linea(id, x, hay[0].split(':')[0], !!v && !v.x); v = r.v; aviso = r.aviso || null; } return v?.c ? {t: {c: v.c, k: v.k.map(y => y.slice(0, 3)), o: v.o, t: v.t, ih: v.ih}} : {t: null, aviso}; })().finally(() => delete this.va['r' + id]);
   }
   /* ícono de con quién juega seguido: sale de lo ya leído y, si falta, se le pregunta a Riot (seis por visita) */
   async iconos(reg, pu, M, pide) {
@@ -493,10 +505,10 @@ export class Quinteto {
     for (const j of J.values()) for (const l of Object.values(j.ids)) l.l.forEach(i => ids.add('m:' + i));
     const M = new Map(), K = [...ids]; for (let i = 0; i < K.length; i += 120) for (const [k, v] of await this.s.get(K.slice(i, i + 120))) if (!v.x) M.set(k, v);
     const rec = {}, us = mi.map(x => x.u.split(':')[1]), jun = [];
-    for (const m of M.values()) {
+    for (const [km, m] of M) {
       const f = m.u.map(u => us.indexOf(u)); if (m.g.r) continue;
       f.forEach((k, i) => { if (k < 0 || m.g.q === 'ARAM' || m.g.q === 'CAOS' || m.g.q === 'OTRA') return; const [, ch, r, kda] = m.g.p[i].split('|'); if (r === '') return; const [a, d, s] = kda.split('/').map(Number), y = (rec[mi[k].id] ??= {})[ch + '|' + r] ??= [0, 0, 0, 0, 0]; y[m.g.o[i < 5 ? 0 : 1][0] === '1' ? 0 : 1]++; y[2] += a; y[3] += d; y[4] += s; });
-      const lado = [f.slice(0, 5), f.slice(5)].map(l => l.filter(k => k >= 0).length); if (Math.max(...lado) >= 2) jun.push({at: m.at, ...this.publica(m), qu: f.map((k, i) => k < 0 || (i < 5) !== (lado[0] >= lado[1]) ? '' : mi[k].id)});
+      const lado = [f.slice(0, 5), f.slice(5)].map(l => l.filter(k => k >= 0).length); if (Math.max(...lado) >= 2) jun.push({at: m.at, m: km.slice(2), ...this.publica(m), qu: f.map((k, i) => k < 0 || (i < 5) !== (lado[0] >= lado[1]) ? '' : mi[k].id)});
     }
     return {id: e.id, nom: e.nom, cod: e.cod, due: g.get(e.due) || e.due, yo: g.get(c.id), man: e.due === c.id, mi: mi.map(x => { const j = J.get('j:' + x.u); return {id: x.id, j: j && this.ficha({...j, hl: [], est: {pl: []}}), rec: rec[x.id] || {}, ma: (j?.ma || []).slice(0, 60)}; }), dr: Object.values(e.dr).map(d => ({...d, qu: d.qu.map(q => g.get(q) || q)})).sort((a, b) => b.at - a.at), ba: e.ba, jun: jun.sort((a, b) => b.at - a.at).slice(0, 20)};
   }
@@ -524,6 +536,7 @@ export class Quinteto {
     if (op === 'crear') return this.crear(c, d);
     if (op === 'unirse') { const e = await this.porCodigo(d.inv); await this.sumar(e, c); return this.ver(c, e); }
     if (op === 'equipo') return this.ver(c, await this.mio(c, d.eq));
+    if (op === 'review') return this.review(c, d);
     if (op === 'salir') { const e = await this.salir(c, d.eq, recto(d.quien, 10) || c.id); return e && e.mi.includes(c.id) ? this.ver(c, e) : {ok: 1}; }
     if (op === 'codigo') { const e = await this.mio(c, d.eq); this.dueno(c, e); await this.s.delete('i:' + e.cod); e.cod = alAzar(12); await this.s.put({['i:' + e.cod]: e.id, ['e:' + e.id]: e}); return {cod: e.cod}; }
     if (op === 'vivos') { const e = await this.mio(c, d.eq), l = await Promise.all((await this.gente(e)).uno.map(async id => { const m = await this.s.get('c:' + id); try { const v = m && (await this.vivo(m.u)).v, x = v?.p.find(z => z.yo); return x ? {id, c: x.c, q: v.q, ini: v.ini, g: v.g} : null; } catch { return null; } })); return {l: l.filter(Boolean)}; }
@@ -717,7 +730,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261225q.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261226a.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }
