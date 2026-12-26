@@ -1,10 +1,10 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261226e';
+import {RCS} from './envivo.js?v=20261226f';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
 export const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'tecla'], ['vo', 'Oro y objetivos', '', 'tecla'],
-  ['cs', 'CS por minuto', 'La tarjeta con tu meta. En soporte no sale', 'panel'], ['una', 'Meta de la partida', 'Al empezar, cuando cambia y con Tab', 'panel'], ['ritmo', 'Tu partida', 'CS contra tu rival, KDA y visión', 'panel'], ['oro', 'Oro de cada jugador', '', 'panel'], ['obj', 'Objetivos', 'Dragón, Barón e inhibidores', 'panel'], ['orden', 'Orden de habilidades', '', 'panel'], ['build', 'Tu build', 'Con sus piezas', 'panel'],
+  ['cs', 'CS por minuto', 'Arriba a la derecha, con tu meta. En soporte no sale', 'panel'], ['una', 'Meta de la partida', 'Al empezar, cuando cambia y con Tab', 'panel'], ['ritmo', 'Tu partida', 'CS contra tu rival, KDA y visión', 'panel'], ['oro', 'Oro de cada jugador', '', 'panel'], ['obj', 'Objetivos', 'Dragón, Barón e inhibidores', 'panel'], ['orden', 'Orden de habilidades', '', 'panel'], ['build', 'Tu build', 'Con sus piezas', 'panel'],
   ['pv', 'Puntos de visión', 'Dónde poner centinelas, según tu línea y el objetivo que viene. En dorado, las Luxfeéricas de LoL', 'panel'],  ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
   ['mu', 'Mientras vuelves', 'Al morir: qué te alcanza y qué objetivo sigue', 'si'], ['fin', 'Cierre de partida', 'Tu KDA, tus CS y si cumpliste la meta', 'si'],
   ['al', 'Plan del equipo', 'Al empezar: quién inicia, a quién cuidar y qué objetivo va primero', 'si'], ['ap', 'Prepárate', '1 minuto y 20 segundos antes de cada objetivo', 'si'], ['ad', 'Objetivo por salir', '30 segundos antes: dragón, larvas, Heraldo y Barón', 'si'], ['as', 'Punto de alma', 'Cuando el próximo dragón decide el alma', 'si'], ['ai', 'Inhibidores y torres del nexo', '30 segundos antes de que vuelvan', 'si'],
@@ -23,6 +23,10 @@ export const guardaS = q => { try { localStorage.setItem('flex-sobre', JSON.stri
 export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|mu|fin|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
 /* las líneas donde se apagó la tarjeta de CS: hay que decirlo junto a «Siempre», o parece un fallo */
 export const sinCS = q => LINEAS.filter((_, i) => q.lin?.[i]).join(', ').replace(/, ([^,]*)$/, ' y $1');
+/* si la tarjeta de CS salió en la última partida y, si no, por qué: así se sabe si fue un ajuste o un fallo. si = desde qué minuto; por = motivo. Sin nombres ni datos de la partida */
+const PORQ = {o: 'estaba en «Oculto»', t: 'estaba en «Con Tab» y no se apretó', m: 'se escondió todo con el modo mínimo', p: 'jugaste de soporte', f: 'no se pudo dibujar'};
+export const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.stringify(d)); } catch {} };
+export const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
 export function cambia(q, k, v) {
   if (k === 'lint') q.lin = {}; else if (k === 'temaE' || k === 'pag') { const p = enPagina(q), j = estilo(q); q.pag = k === 'pag' ? v : p; q.tema = k === 'pag' ? j : v; delete q.temaj; delete q.temaq; } else if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac') q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
   else if (/^mudo/.test(k)) { q.mudo ||= {}; if (v) delete q.mudo[k.slice(4)]; else q.mudo[k.slice(4)] = 1; }

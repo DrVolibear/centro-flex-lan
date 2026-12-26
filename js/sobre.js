@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261226e';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS} from './sobreop.js?v=20261226e';
-import {revisa} from './avisos.js?v=20261226e';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226e';
+import {crear, pintaEn} from './tablero.js?v=20261226f';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS, guardaT} from './sobreop.js?v=20261226f';
+import {revisa} from './avisos.js?v=20261226f';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226f';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -71,13 +71,16 @@ const ponCuadro = r => { const g = T.x()?.cfg || {}, w = innerWidth, h = innerHe
 /* el centro de la tarjeta de CS (arriba a la derecha, debajo de los números del juego) y el del aviso de habilidad (encima de la barra de habilidades) */
 const sitio = () => { const q = S.cs || [1 - 110 * K / innerWidth, .095]; return [q[0] * innerWidth, q[1] * innerHeight]; }, sitioS = () => { const q = S.sub || [.5, .83]; return [q[0] * innerWidth, q[1] * innerHeight]; };
 const manda0 = {}, manda = (op, d) => { const t = JSON.stringify(d); if (t !== manda0[op]) { manda0[op] = t; W.postMessage({op, d}); } };
+/* anota una vez por partida si la tarjeta de CS llegó a salir; si no, el último motivo. Antes del minuto 2 todavía no toca */
+let TJ = ''; const porQ = () => { const y = T.E()?.yo; return y?.lin ? y.r > 3 ? 'p' : S.lin[y.r] ? 'l' + y.r : '' : ''; };
+function apunta(si, por) { const t = T.x()?.t || 0; if (TJ === 'si' || !T.E()?.grieta || !si && (t < 130 || !por)) return; const q = si ? 'si' : por; if (q === TJ) return; TJ = q; guardaT(si ? {si: Math.floor(t / 60)} : {por}); }
 /* esto lo dibuja la app aparte, muy liviano: así el juego no carga con una página encima todo el tiempo */
 function chapas() {
   const viva = T.hay() && !ajusta && !T.termino(), hay = viva && !mini, l = hay && S.chapas !== false ? T.chapas() : [], [x, y, s] = cuadro(), p = devicePixelRatio || 1, n = v => Math.round(v * p), d = {f: n(Math.max(11, s * .05) * (S.letra || 1)), l: l.map(c => [n(x + c[0] * s), n(y + c[1] * s), c[2], c[3], c[4]])};
   const e = estado(S, 'cs'), c = hay && (e === 's' || e && tab) ? T.contador() : null, q = viva && estado(S, 'nivel') && !((tab || ver) && AV >= 5) ? T.sube() : '', [a, b] = sitio(), [f, g] = sitioS(), z = K * S.z;
   if (AV < 4.2) { if (c) d.l.push([n(a), n(b), c.m + (c.v ? ' / ' + c.v : '') + ' CS/min', '#0b1230', '#f6dfa4']); if (q) d.l.push([n(f), n(g), 'Sube ' + q, '#e3bd6a', '#0b1026']); }
   else if (AV >= 5) {
-    const zp = z * p; lamina('cs', c && [c.m, c.v, c.n, c.k, Math.round(c.w * 60), a, b, zp, E, FA].join(), () => tarjeta({d: c, c: [a * p, b * p], z: zp, e: E, fa: FA}));
+    const zp = z * p; lamina('cs', c && [c.m, c.v, c.n, c.k, Math.round(c.w * 60), a, b, zp, E, FA].join(), () => tarjeta({d: c, c: [a * p, b * p], z: zp, e: E, fa: FA}).then(d => (apunta(1), d), x => { apunta(0, 'f'); throw x; })); if (viva && !c) apunta(0, mini ? 'm' : !e ? 'o' : porQ() || (e === 't' ? 't' : ''));
     const h = barra(), h5 = {x: h.x * p, y: h.y * p, p: h.p * p}; const kn = q + T.E()?.yo?.nv, nuevo = kn !== nivYa;
     if (lamina('nivel', q && [q, h.x, h.y, h.p, zp, E, FA].join(), () => nivel({q, ...T.habil(q), b: h5, z: zp, anima: nuevo && S.anim !== 'x', e: E, fa: FA})) && q) { if (nuevo && T.x().t > 20) suena('n'); nivYa = kn; }
     if (AV >= 5.1) { const v = estado(S, 'pv'), u = hay && (v === 's' || v && tab) ? T.vision(S.chapas !== false, Math.max(11, s * .05) / (s * .05) * (S.letra || 1)) : [], g = [n(x), n(y), n(s)]; lamina('vision', u.length && [...u.map(q => q.id + q.f), ...g, E].join(), () => vision({l: u, x: g[0], y: g[1], s: g[2], e: E})); }
@@ -143,7 +146,7 @@ const pasa = () => { if (ver && ver !== 'a') try { localStorage.setItem('flex-pe
 addEventListener('keydown', e => { const k = cual(S, e); if (k) { e.preventDefault(); tecla(k); } });
 W?.addEventListener('message', e => {
   const {id, r, ev, d} = e.data || {}; if (id) { const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } return; }
-  if (ev === 'partida') { const nueva = d && !T.hay(); T.pon(d); if (nueva) { pz = null; mini = false; MA = {}; cola = []; if (S.abre && d.t < 90 && !S.no['v' + S.abre]) ver = S.abre; } if (!d) { ver = ''; tab = ajusta = false; mueve = null; } pinta(); }
+  if (ev === 'partida') { const nueva = d && !T.hay(); T.pon(d); if (nueva) { pz = null; mini = false; MA = {}; cola = []; TJ = ''; if (S.abre && d.t < 90 && !S.no['v' + S.abre]) ver = S.abre; } if (!d) { ver = ''; tab = ajusta = false; mueve = null; } pinta(); }
   else if (ev === 'tab') { relee(); tab = !!d; if (!tab && (mueve?.k || mueve?.tam && mueve.tam !== 'ven')) suelta(); pinta(); }
   else if (ev === 'tecla') tecla(d);
 });
