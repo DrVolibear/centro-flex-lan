@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.3.0.0")]
-[assembly: AssemblyFileVersion("5.3.0.0")]
+[assembly: AssemblyVersion("5.4.0.0")]
+[assembly: AssemblyFileVersion("5.4.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -406,6 +406,11 @@ namespace CentroDeFlex {
       if (!Bien(Pedir(c, "PATCH", "/lol-champ-select/v1/session/my-selection", new Mapa { { "spell1Id", h[0] }, { "spell2Id", h[1] } }))) return "error";
       hechizosPuestos = h.OrderBy(n => n).ToArray(); return "ok";
     }
+    /* cuando las listas no caben, LoL a veces contesta que no y a veces corta la conexión sin decir nada (cerca de 65.000 letras). Es por espacio solo si es mucho lo que se mandó y LoL sigue contestando */
+    static bool NoCabe(Resp w, Resp g, Mapa todo, int listas) {
+      int pesa = Encoding.UTF8.GetByteCount(Js().Serialize(todo)); Registro.Di("LoL no guardó las listas de objetos: respuesta " + w.cod + ", " + listas + " listas, " + pesa + " letras");
+      return pesa >= 60000 && (w.cod != 0 || Bien(g));
+    }
     /* contar, borrar todas o devolver las listas de objetos. Solo borra cuando la persona lo confirma en la página, con el número que vio, y después de guardar una copia en esta PC */
     static readonly object unoListas = new object();
     static string[] Copias(long sid) { try { return Directory.GetFiles(Programa.Carpeta, "listas-objetos-" + sid + "-*.json").OrderBy(x => x, StringComparer.Ordinal).ToArray(); } catch { return new string[0]; } }
@@ -429,14 +434,13 @@ namespace CentroDeFlex {
         var v = ParaDevolver(sid); if (v.Count == 0) return Est("sin-copia"); var tiene = new HashSet<string>(v.Select(x => T(x, "uid")));
         q = l.Where(x => !tiene.Contains(T(x, "uid"))).Concat(v).ToList();
       } else return Est("error");
-      if (!todo.ContainsKey("accountId")) todo["accountId"] = aid;
+      if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; var ya = System.Diagnostics.Stopwatch.StartNew();
       for (;;) {
         todo["itemSets"] = q.ToArray(); todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); var w = Pedir(c, "PUT", ruta, todo);
         var g = Pedir(c, "GET", ruta); int hay = Bien(g) && V(g.j, "itemSets") is IEnumerable ? L(V(g.j, "itemSets")).Count() : -1;
         if (Bien(w) && hay == q.Count) { s["antes"] = l.Count; s["n"] = q.Count; s["mias"] = q.Count(x => Suya(x)); s["copia"] = ParaDevolver(sid).Count; Registro.Di("listas de objetos: " + que + ", había " + l.Count + " y quedaron " + q.Count); return s; }
-        Registro.Di("listas de objetos: " + que + " no se pudo, respuesta " + w.cod);
         // al devolver, si no cabe, se dejan fuera las de la app: esas se vuelven a crear solas
-        int i = que == "devolver" ? q.FindIndex(x => Suya(x)) : -1; if (w.cod == 0 || i < 0) return Est("error"); q.RemoveAt(i);
+        int i = que == "devolver" && (NoCabe(w, g, todo, q.Count) || w.cod != 0) && ya.Elapsed.TotalSeconds < 12 ? q.FindLastIndex(x => Suya(x)) : -1; if (i < 0) return Est("error"); q.RemoveAt(i);
       }
     }
     /* la lista de objetos se agrega a las que ya tenga la persona; solo se cambia la propia de ese campeón */
@@ -447,15 +451,16 @@ namespace CentroDeFlex {
       var titulo = Lista + nombre; var todo = (Mapa)r.j;
       var l = L(V(todo, "itemSets")).Where(x => !(Suya(x) && L(V(x, "associatedChampions")).Select(N).Contains(campeon))).ToList(); int antes = l.Count;
       var bloques = bl.Select(b => (object)new Mapa { { "type", T(b, "t") }, { "hideIfSummonerSpell", "" }, { "showIfSummonerSpell", "" }, { "items", L(V(b, "i")).Select(N).GroupBy(n => n).Select(g => (object)new Mapa { { "id", g.Key.ToString() }, { "count", g.Count() } }).ToArray() } }).ToArray();
-      l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", Guid.NewGuid().ToString() } });
+      var uid = Guid.NewGuid().ToString(); var reloj = System.Diagnostics.Stopwatch.StartNew(); int quitadas = 0;
+      l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", uid } });
       if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; hay = antes;
       // LoL guarda todas las listas juntas y tiene un tope de espacio: si no cabe, se van quitando las más viejas de la app; las de la persona nunca
       for (;;) {
         todo["itemSets"] = l.ToArray(); todo["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); var w = Pedir(c, "PUT", ruta, todo);
-        if (Bien(w)) { var ya = L(V(Pedir(c, "GET", ruta).j, "itemSets")).ToList(); if (ya.Count == l.Count && ya.Any(x => T(x, "title") == titulo)) return "ok"; }
-        int pesa = Encoding.UTF8.GetByteCount(Js().Serialize(todo)); Registro.Di("LoL no guardó los objetos: respuesta " + w.cod + ", " + l.Count + " listas, " + pesa + " letras");
-        if (w.cod == 0 || pesa < 60000) return "error";
-        int vieja = l.FindLastIndex(x => Suya(x)); if (vieja <= 0) return "lleno"; l.RemoveAt(vieja);
+        var g = Pedir(c, "GET", ruta); var ya = L(V(g.j, "itemSets")).ToList(); // si cortó la conexión pero sí la guardó, se reconoce por su número
+        if (ya.Count == l.Count && ya.Any(x => Bien(w) ? T(x, "title") == titulo : T(x, "uid") == uid)) { if (quitadas > 0) Registro.Di("listas de objetos: se quitaron " + quitadas + " viejas de la app para hacer espacio"); return "ok"; }
+        if (!NoCabe(w, g, todo, l.Count) || reloj.Elapsed.TotalSeconds > 12) return "error";
+        int vieja = l.FindLastIndex(x => Suya(x)); if (vieja <= 0) return "lleno"; l.RemoveAt(vieja); quitadas++;
       }
     }
   }

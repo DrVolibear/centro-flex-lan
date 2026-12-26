@@ -19,7 +19,7 @@ namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
 
   static class Nueva {
-    public const string Version = "5.3"; // un solo punto y una sola cifra detrás: 5.0 y luego 5.1
+    public const string Version = "5.4"; // un solo punto y una sola cifra detrás: 5.0 y luego 5.1
     const string Llave = "@LLAVE@", Vieja = ".anterior", Baja = ".nueva";
     const int Tope = 8 << 20;
     static readonly HashSet<string> Permitidos = new HashSet<string> { "Quinteto.exe", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "LEEME.txt" };
