@@ -7,7 +7,7 @@ while (fila.length) {
   for (const m of fs.readFileSync('js/' + f, 'utf8').matchAll(/^\s*(?:import|export)\s[^'"()]*?['"]\.\/([\w-]+\.js)(\?v=\w+)?['"]/gm)) fila.push(m[1]);
 }
 const ver = v.match(/js\/app\.js(\?v=\w+)/)[1];
-const li = '<!--carga-->' + [...ya].map(f => '<link rel="modulepreload" href="js/' + f + ver + '">').join('') + '<!--/carga-->';
+const li = '<!--carga-->' + [...ya].map(f => '<link rel="modulepreload" fetchpriority="low" href="js/' + f + ver + '">').join('') + '<!--/carga-->';
 const n = /<!--carga-->.*?<!--\/carga-->/s.test(v) ? v.replace(/<!--carga-->.*?<!--\/carga-->/s, li) : v.replace('</head>', li + '\n</head>');
 if (n !== v) fs.writeFileSync('index.html', n);
 console.log(ya.size + ' archivos en la lista');

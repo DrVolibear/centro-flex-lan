@@ -136,4 +136,4 @@ export async function vision({l, x, y, s, e = 'C'}) {
   return {x, y, ms: 0, q};
 }
 
-export {sonido, prepara} from './sonidos.js?v=20261225p';
+export {sonido, prepara} from './sonidos.js?v=20261225q';
