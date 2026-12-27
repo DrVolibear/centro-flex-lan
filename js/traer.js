@@ -1,6 +1,6 @@
 // Los datos públicos de cada jugador, pedidos a la app. Desde la 5.5 el rango y los campeones llegan solos y se enseñan de una vez; las partidas recientes vienen después.
-import {leerPerfil, leerUltimas} from './envivo.js?v=20261227f';
-import {texto} from './partidas.js?v=20261227f';
+import {leerPerfil, leerUltimas} from './envivo.js?v=20261227g';
+import {texto} from './partidas.js?v=20261227g';
 /* f = ficha {st: 'va', …}: se llena con st, pf (rango y campeones) y ul (últimas partidas). jugador(n, t, que): que = 'p', 'm' o nada para las dos juntas; vale(): si esta ficha sigue en uso; solo: sin partidas recientes */
 export function traer(f, p, {jugador, vale, cambio, partes, solo, esperas = [2000, 6000]}) {
   const pide = (que, bien, mal) => {
