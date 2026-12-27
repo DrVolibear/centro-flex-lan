@@ -1,5 +1,5 @@
 // «Tu mejor momento»: la pelea en que más pesó una persona en una partida, y qué hizo bien ahí. Lógica pura: sale del minuto a minuto de Riot, sin suponer nada que no esté en él.
-import {en, lado, girar} from './mejorar.js?v=20261227m';
+import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227n';
 const OBJ = {b: ['el Barón', 4], e: ['el Dragón Anciano', 4.5], d: ['un dragón', 2.5], h: ['el Heraldo', 2], g: ['larvas del Vacío', 1]}, NU = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'], num = n => NU[n] || String(n);
 const y = l => l.length < 2 ? l[0] || '' : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
 /* una pelea: bajas seguidas, con menos de 15 segundos entre una y otra, en la misma zona del mapa */
@@ -50,4 +50,18 @@ export function comun(F) {
   const l = F.map(o => ({o, q: momento(o)})).filter(z => z.q?.k === 'p').map(z => ({...z.q, id: z.o.x.id, ch: z.o.y.c})).sort((a, b) => b.pts - a.pts).slice(0, 8), n = l.length; if (n < 3) return null;
   const m = COMUN.map(([f, p, t, c]) => ({v: l.filter(f).length, f, t, c, p})).filter(z => z.v >= 3).map(z => ({...z, z: azar(n, z.v, z.p)})).filter(z => z.z <= .02).sort((a, b) => a.z - b.z)[0];
   return {n, l: l.map(q => ({...q, si: !!m?.f(q)})), v: m?.v || 0, t: m?.t || '', c: m?.c || ''};
+}
+/* lo mismo con las muertes de la semana. Lo normal sale de 725 muertes en 120 partidas reales. Las de una misma partida se parecen entre sí, así que cada una cuenta menos que una suelta (entre 1,6) */
+const CAE = [
+  [cerca(68, 32), .23, 'cerca del dragón', 'Antes de entrar ahí, pon un centinela y espera a tu equipo.'], [cerca(32, 68), .19, 'cerca del Barón', 'No entres a revisar sin tu equipo. Pon un centinela desde lejos.'],
+  [q => Math.abs(q.x + q.y - 100) <= 12, .45, 'en el río', 'Cruza después de empujar tu línea, o cuando veas a su jungla en el mapa.'], [q => q.x + q.y > 112, .23, 'en el lado rival del mapa', 'Antes de avanzar, cuenta cuántos rivales ves. Si faltan dos, vuelve.'],
+  [q => q.x + q.y < 88, .33, 'en [tu|su] lado del mapa', 'Te van a buscar ahí. Si faltan rivales, juega junto a una torre.'], [q => q.s < 840, .28, 'antes del minuto 14', 'En línea, si no ves a su jungla, juega cerca de tu torre.'],
+  [q => q.s >= 1500, .3, 'después del minuto 25', 'Al final se tarda mucho en volver. Muévete siempre con tu equipo.'], [q => q.so, .09, 'a solas, sin que hubiera pelea', 'Después del minuto 14, no vayas a una línea lejana si no ves a los rivales.'],
+  [q => q.ob, .12, 'justo antes de que el rival tomara un objetivo', 'Un minuto antes de un dragón o del Barón, evita pelear: llega con vida.'], [q => q.ju, .56, 'con su jungla en la jugada', 'Pon un centinela por donde entra y fíjate dónde apareció la última vez.'],
+  [q => q.tr, .43, 'contra tres rivales o más', 'Espera a que tu equipo llegue primero y entra después.']];
+/* l: cada muerte; si: cuáles cumplen lo que se repite; ej: la partida donde más pasó */
+export function caidas(F) {
+  const G = F.filter(o => o.t && o.i >= 0), l = G.flatMap(o => muertes(o, o.i).map(k => { const [x, y] = girar(k[4], k[5], o.i), A = [k[1], ...k[3]].filter(z => z >= 0); return {x, y, s: k[0], id: o.x.id, ch: o.y.c, so: sola(o, k), ob: antesObj(o, k, o.i), ju: A.some(z => o.riv.p[z % 5]?.r === 1), tr: A.length >= 3}; })), n = l.length; if (n < 6 || G.length < 3) return null;
+  const e = z => Math.round(z / 1.6), m = CAE.map(([f, p, t, c]) => { const a = l.filter(f); return {f, p, t, c, v: a.length, j: new Set(a.map(q => q.id)).size}; }).filter(z => z.j >= 3 && z.v * 2 >= n && z.v / n >= z.p + .15).map(z => ({...z, z: azar(e(n), e(z.v), z.p)})).filter(z => z.z <= .02).sort((a, b) => a.z - b.z)[0];
+  const J = {}; for (const q of l) if (!m || m.f(q)) (J[q.id] ??= {id: q.id, ch: q.ch, n: 0}).n++; return {n, l: l.map(q => ({...q, si: !!m?.f(q)})), v: m?.v || 0, t: m?.t || '', c: m?.c || '', ej: Object.values(J).sort((a, b) => b.n - a.n || b.id - a.id)[0]};
 }

@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227m';
+const VER = '?v=20261227n';
 export const NOV = [
+  {id: '2026-12-27-15', f: '27 de diciembre', l: [
+    {t: 'Tus muertes de la semana, en un mapa', x: 'Debajo de tus mejores peleas ves dónde moriste. Si algo se repite más de lo normal, sale en rojo con un consejo para evitarlo. Así tienes juntas la jugada que te conviene buscar y la que te conviene evitar.', d: 'En Perfil, en «Informe», dentro de «Esta semana».', ve: '#yo/informe', img: ['muertes', 490, 357, 0, 0, 'Ejemplo: siete de ocho mejores peleas y cincuenta de noventa muertes cerca del dragón']}
+  ]},
   {id: '2026-12-27-14', f: '27 de diciembre', l: [
     {t: 'Qué tienen en común tus mejores peleas', x: 'El resumen de la semana junta hasta ocho de tus mejores peleas en un mapa. Si algo se repite, te dice qué jugada buscar más. Si no, te lo dice también.', d: 'En Perfil, en «Informe», dentro de «Esta semana». Con tres peleas ya sale.', ve: '#yo/informe', img: ['peleas', 490, 435, 0, 0, 'Ejemplo: ocho peleas en el mapa; seis fueron antes del minuto 14']}
   ]},

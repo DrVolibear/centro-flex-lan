@@ -1,10 +1,10 @@
 // ¿Está mejorando? Compara sus últimas partidas con las de antes, en la misma línea. También recuerda qué error se repite con cada campeón.
 // El diario guarda en este dispositivo solo los números propios de cada partida, sin nombres: así la comparación sigue creciendo aunque Riot ya no muestre las partidas viejas.
-import {TIPO, plano} from './objetivo.js?v=20261227m';
-import {mira} from './informe.js?v=20261227m';
-import {de, mil, ESTILO} from './analisis.js?v=20261227m';
-import {DIVE} from './campeones.js?v=20261227m';
-import {amenazas} from './adaptar.js?v=20261227m';
+import {TIPO, plano} from './objetivo.js?v=20261227n';
+import {mira} from './informe.js?v=20261227n';
+import {de, mil, ESTILO} from './analisis.js?v=20261227n';
+import {DIVE} from './campeones.js?v=20261227n';
+import {amenazas} from './adaptar.js?v=20261227n';
 
 const KS = Object.keys(TIPO), TOPE = 120, media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
 /* cómo era el equipo rival, en letras: tanques, asesinos y gente que salta encima, control y daño de lejos. No se guarda qué campeones eran */
