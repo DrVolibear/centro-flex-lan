@@ -1,8 +1,8 @@
 // Una meta por partida: sale de su error principal, se sigue mientras juega y se revisa al terminar. Lógica pura.
-import {de, mil} from './analisis.js?v=20261227e';
-import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227e';
-import {lunes, sugerida, valida} from './metas.js?v=20261227e';
-import {porMin, metaYa} from './envivo.js?v=20261227e';
+import {de, mil} from './analisis.js?v=20261227f';
+import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227f';
+import {lunes, sugerida, valida} from './metas.js?v=20261227f';
+import {porMin, metaYa} from './envivo.js?v=20261227f';
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), una = (n, a, b) => n === 1 ? 'Una ' + a : n + ' ' + b;
 const cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
 /* t: la meta en palabras; va: lo que hizo en una partida (null: no se puede saber o no aplica); menos: se cumple con ese número o menos; q: lo que hizo, dicho corto; e: ejercicio de la semana */
@@ -24,8 +24,8 @@ export const TIPO = {
 export const rolDe = F => { const n = [0, 0, 0, 0, 0]; F.slice(0, 40).forEach(o => n[o.y.r]++); return n.indexOf(Math.max(...n)); };
 export const ENVIVO = ['mu', 'tem', 'sola', 'obj', 'c10', 'cs', 'cst', 'kp'];
 const DE = {cs10: 'c10', csm: 'cs', cst: 'cst', tem: 'tem', oro: 'oro', sola: 'sola', obj: 'obj', mue: 'mu', kp: 'kp', vis: 'vi', ctl: 'ctl', dan: 'dan'};
-const ok = (k, x, v) => TIPO[k].ok ? TIPO[k].ok(x, v) : TIPO[k].menos ? x <= v : x >= v - (TIPO[k].tol || 0);
-const red = {mu: x => Math.max(2, Math.round(x)), tem: x => Math.max(1, Math.floor(x)), sola: x => Math.max(0, Math.round(x)), obj: () => 0, c10: x => Math.ceil(x / 5) * 5, cs: x => Math.round(x * 10) / 10, cst: x => Math.round(x * 10) / 10, kp: x => Math.round(x), vi: x => Math.ceil(x), ctl: x => Math.max(1, Math.ceil(x)), dan: x => Math.round(x / 10) * 10};
+export const ok = (k, x, v) => TIPO[k].ok ? TIPO[k].ok(x, v) : TIPO[k].menos ? x <= v : x >= v - (TIPO[k].tol || 0);
+export const red = {mu: x => Math.max(2, Math.round(x)), tem: x => Math.max(1, Math.floor(x)), sola: x => Math.max(0, Math.round(x)), obj: () => 0, c10: x => Math.ceil(x / 5) * 5, cs: x => Math.round(x * 10) / 10, cst: x => Math.round(x * 10) / 10, kp: x => Math.round(x), vi: x => Math.ceil(x), ctl: x => Math.max(1, Math.ceil(x)), dan: x => Math.round(x / 10) * 10};
 const cumplidas = (F, k, v) => { const l = F.map(o => TIPO[k].va(o)).filter(x => x !== null && Number.isFinite(x)); return l.length ? l.filter(x => ok(k, x, v)).length / l.length : 0; };
 
 /* la meta que pide un error. Si llegar a lo de su rival casi nunca le sale, esta semana se va a la mitad del camino */
@@ -38,8 +38,9 @@ export function desde(x, F) {
   let m = v; for (const f of [.5, .25, 0]) { m = red[k](x.a + (x.b - x.a) * f); if (cumplidas(F, k, m) >= .2) break; } return m === v || !ok(k, x.b, m) ? {k, v} : {k, v: m, fin: v};
 }
 /* F = filas(...) de la persona. fija = la meta que eligió a mano. Sale de lo jugado antes de esta semana, para que no cambie a mitad de camino */
-export function elige(F, fija, ahora = Date.now()) {
+export function elige(F, fija, ahora = Date.now(), peor = null) {
   const sem = lunes(ahora), g = F.filter(o => o.e); if (valida(fija)) return {k: fija[0], v: fija[1], de: 'tuya', sem};
+  if (peor) return {...peor, sem, mn: 1}; // lo que empeoró va primero (js/avances.js)
   const antes = g.filter(o => o.x.id < sem), B = antes.length >= 8 ? antes : g, m = mejorar(B), mn = B.some(o => o.t) ? 1 : 0;
   const l = m.mal.map(x => ({x, q: desde(x, B)})).filter(({q}) => q && cumplidas(B, q.k, q.v) < .85);
   // si el primero no se puede seguir mientras juega y otro pesa casi lo mismo, va ese: la meta sirve más cuando se ve

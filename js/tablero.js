@@ -1,27 +1,28 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261227e';
-import {NUM} from './lol.js?v=20261227e';
-import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261227e';
-import {conPocion} from './catalogo.js?v=20261227e';
-import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261227e';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261227e';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261227e';
-import {puesta} from './puesta.js?v=20261227e';
-import {modoDe} from './mesa.js?v=20261227e';
-import {perfil} from './recomendar.js?v=20261227e';
-import {deBuild} from './opcionales.js?v=20261227e';
-import {contra, fuerte} from './avisos.js?v=20261227e';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261227e';
-import {pulir} from './confianza.js?v=20261227e';
-import {deVivo} from './vision.js?v=20261227e';
-import {planear, corto} from './plan.js?v=20261227e';
-import {linea, breve, dejado} from './linea.js?v=20261227e';
-import {lineas} from './analisis.js?v=20261227e';
-import {copia} from './tier.js?v=20261227e';
-import {traer} from './traer.js?v=20261227e';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261227e';
-import {SOB, VERM, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261227e';
-import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261227e';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261227f';
+import {NUM} from './lol.js?v=20261227f';
+import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261227f';
+import {conPocion} from './catalogo.js?v=20261227f';
+import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261227f';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261227f';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261227f';
+import {puesta} from './puesta.js?v=20261227f';
+import {modoDe} from './mesa.js?v=20261227f';
+import {perfil} from './recomendar.js?v=20261227f';
+import {deBuild} from './opcionales.js?v=20261227f';
+import {contra, fuerte} from './avisos.js?v=20261227f';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261227f';
+import {pulir} from './confianza.js?v=20261227f';
+import {deVivo} from './vision.js?v=20261227f';
+import {planear, corto} from './plan.js?v=20261227f';
+import {linea, breve, dejado} from './linea.js?v=20261227f';
+import {lineas} from './analisis.js?v=20261227f';
+import {vaAhora} from './avances.js?v=20261227f';
+import {copia} from './tier.js?v=20261227f';
+import {traer} from './traer.js?v=20261227f';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261227f';
+import {SOB, VERM, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261227f';
+import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261227f';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -264,9 +265,12 @@ export function crear({jugador, cambio, partes = () => false}) {
   /* ---------- mientras vuelves, cierre y avisos ---------- */
   const fila = (ic, a, b) => `<div class="mf">${ic}<span><small>${a}</small><b>${b}</b></span></div>`, muerto = () => !!E?.yo?.mu && !termino();
   const contraE = p => { const M = mia(); if (!M || M.esp) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
+  /* desde el minuto 14, lo que a la persona le sirve según van ganando, parejos o perdiendo. Sale de sus partidas (js/avances.js) */
+  const vasH = () => { if (!E.clasica || (x.t || 0) < 840) return ''; let V = null; try { V = JSON.parse(localStorage.getItem('flex-vas')); } catch {} const ej = E.yo?.id === 'Tú#EJEM'; if (!ej && (!V || V.id !== plano(E.yo?.id))) return ''; const d = oro(E).d, z = vaAhora(ej ? EJV : V, d); return z ? `<div class="mf vs1 ${z.k}"><i aria-hidden="true"></i><span><small>${z.k === 'g' ? 'Van ganando por ' + mil(d) : z.k === 'p' ? 'Van perdiendo por ' + mil(-d) : 'Van parejos'}</small><b>${esc(z.c)}</b></span></div>` : ''; };
+  const EJV = {l: [{k: 'g', n: 9, w: 7, c: 'Con ventaja, no entres a solas en su jungla'}, {k: 'i', n: 8, w: 4, c: 'Llega un minuto antes al próximo objetivo'}, {k: 'p', n: 7, w: 2, c: 'No pelees sin ver a los cinco'}]};
   function pMuerte(mango = '') {
     const M = mia(), g = Math.floor(x.oro || 0), sig = M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), a = n && alcanza(n, g), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => fuerte(p, x.t)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
-    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${!n ? M && !M.esp && !sig && cualE() ? (e => g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g)} para ${esc(onom(sig))}`)}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${c ? fila(it(c.i, 46), `${esc(f.c)} va muy fuerte. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
+    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${!n ? M && !M.esp && !sig && cualE() ? (e => g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g)} para ${esc(onom(sig))}`)}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${vasH()}${c ? fila(it(c.i, 46), `${esc(f.c)} va muy fuerte. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
   }
   const termino = () => (x?.ev || []).find(e => e.n === 'GameEnd') || null, FALLOS = /^(mu|tem|sola|obj)$/;
   function pFin(mango = '') {

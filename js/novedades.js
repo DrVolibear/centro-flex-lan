@@ -1,7 +1,13 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227e';
+const VER = '?v=20261227f';
 export const NOV = [
+  {id: '2026-12-27-7', f: '27 de diciembre', l: [
+    {t: 'Tu meta sale de lo que empeoró', x: 'Si algo bajó claramente, esa pasa a ser tu única meta de la semana. Al abrir el review de una partida, te dice si la cumpliste. Si elegiste una meta a mano, se respeta.', d: 'En Perfil, en «Informe» y en «Review».', ve: '#yo/informe'},
+    {t: 'Resumen de la semana', x: 'Cómo te fue, qué salió mejor, qué salió peor y tu mejor partida. También puedes ver la semana pasada.', d: 'En Perfil, en la pestaña «Informe».', ve: '#yo/informe', img: ['semana', 905, 589, 686, 918, 'Ejemplo: la meta de la semana y, al lado, qué salió mejor y qué salió peor']},
+    {t: 'En quién apoyarte', x: 'Con qué campeones rindes, cuáles practicar y cuáles dejar por ahora. Siempre con la razón en números y con cinco partidas o más de cada uno.', d: 'En Perfil, en la pestaña «Campeones».', ve: '#yo', img: ['tuscamp', 905, 400, 686, 1136, 'Ejemplo: un campeón que rinde, uno para practicar y uno para dejar por ahora']},
+    {t: 'Cómo adaptarte', x: 'Qué cambia en tus partidas cuando van ganando, parejos o perdiendo, y contra qué equipos te cuesta más: tanques, asesinos, mucho control o daño de lejos.', d: 'En Perfil, en «Informe». En la partida sale una línea en «Mientras vuelves» y, en el Draft, un aviso si ese tipo de equipo te cuesta.', ve: '#yo/informe', img: ['adapta', 905, 593, 686, 830, 'Ejemplo: qué cambia entre ganar y perder según cómo va la partida, y el historial contra cada tipo de equipo']}
+  ]},
   {id: '2026-12-27-6', f: '27 de diciembre', l: [
     {t: '¿Estás mejorando?', x: 'Compara tus últimas partidas con las de antes, en la misma línea: qué mejoraste, qué empeoraste y cómo corregirlo. Si el cambio todavía es pequeño, dice «Por confirmar».', d: 'En Perfil, en la pestaña «Informe».', ve: '#yo/informe', img: ['progreso', 905, 416, 686, 1040, 'Ejemplo: menos muertes y más CS que antes, y menos centinelas']},
     {t: 'Tu error más repetido, antes de jugar', x: 'Al elegir campeón, una línea te recuerda lo que más se te repite con ese campeón y qué hacer. Si nada se repite, no sale.', d: 'En el Draft, junto a «La línea».', ve: '#vivo'},
