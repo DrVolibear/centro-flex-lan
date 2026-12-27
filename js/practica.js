@@ -12,9 +12,18 @@ export function racha(l) {
 /* lo que se dice al terminar: solo con dos derrotas o más encima y solo lo que dicen sus propios números */
 export function descanso(q, ahora) {
   if (q.k < 2 || ahora - q.fin > 1.5 * HORA) return null;
-  const va = 'Van ' + q.k + ' derrotas seguidas';
+  const va = 'Llevas ' + q.k + ' clasificatorias perdidas seguidas';
   if (q.baja) return {para: true, t: va + ': conviene parar aquí', c: 'Cuando sigues después de dos derrotas ganas el ' + pc(q.s.w, q.s.n) + '% (' + q.s.w + ' de ' + q.s.n + '). El resto del tiempo, el ' + pc(q.r.w, q.r.n) + '%.'};
   return q.igual ? {para: false, t: va, c: 'En tus partidas, seguir no te ha ido peor: ganaste ' + q.s.w + ' de las ' + q.s.n + ' que jugaste después de dos derrotas.'} : null;
+}
+
+/* las clasificatorias del diario propio (js/progreso.js). Los apuntes viejos no traen la duración: se cuenta media hora */
+const RANK = ['SOLORANKED', 'FLEXRANKED', 'RANKED'];
+export const deDiario = L => L.filter(x => RANK.includes(x.q)).map(x => ({at: x.i, d: x.d || 1800, w: x.w}));
+/* lo mismo para el informe: también dice cuándo todavía no se sabe. Null si nunca siguió después de dos derrotas */
+export function pausa(q) {
+  if (!q.s.n) return null; const s = [q.s.w, q.s.n, q.s.n ? pc(q.s.w, q.s.n) : 0], r = [q.r.w, q.r.n, q.r.n ? pc(q.r.w, q.r.n) : 0], falta = Math.max(0, 8 - q.s.n, 15 - q.r.n);
+  return {s, r, k: q.baja ? 'para' : falta ? 'falta' : q.igual ? 'igual' : 'duda', t: q.baja ? 'Después de dos derrotas seguidas, te conviene parar.' : falta ? 'Todavía son pocas partidas para saberlo.' : q.igual ? 'Seguir después de dos derrotas no te ha ido peor.' : 'La diferencia todavía puede ser casualidad.'};
 }
 
 /* una sola cosa: de lo que falló en esta partida, lo que más se repite en las últimas. ahora = pasos de esta; ult = [[ids], …] de las últimas, con esta incluida */

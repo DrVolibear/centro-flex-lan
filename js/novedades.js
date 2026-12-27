@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227i';
+const VER = '?v=20261227j';
 export const NOV = [
+  {id: '2026-12-27-11', f: '27 de diciembre', l: [
+    {t: 'Cuándo parar', x: 'Si tus partidas muestran que ganas menos después de dos derrotas seguidas, Quinteto te lo dice al buscar otra. Si te va igual, no te avisa.', d: 'En la app, abajo a la izquierda, mientras esperas en cola. Tus números están en Perfil, en Informe.', ve: '#yo/informe', img: ['parar', 880, 560, 626, 710, 'Ejemplo: tres clasificatorias perdidas seguidas y cuánto gana esa persona cuando sigue']}
+  ]},
   {id: '2026-12-27-10', f: '27 de diciembre', l: [
     {t: 'Ver esta muerte', x: 'Toca «Ver» junto a una de tus muertes: LoL baja la repetición de esa partida y Quinteto la abre 20 segundos antes. Sirve para las partidas del parche actual.', d: 'En la app 5.8, en Perfil, al abrir una partida del historial.', ve: '#yo', img: ['muerte', 928, 520, 614, 836, 'Ejemplo: cinco muertes en el mapa y, al lado de cada una, el botón para verla en la repetición']}
   ]},

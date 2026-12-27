@@ -1,10 +1,10 @@
 // ¿Está mejorando? Compara sus últimas partidas con las de antes, en la misma línea. También recuerda qué error se repite con cada campeón.
 // El diario guarda en este dispositivo solo los números propios de cada partida, sin nombres: así la comparación sigue creciendo aunque Riot ya no muestre las partidas viejas.
-import {TIPO, plano} from './objetivo.js?v=20261227i';
-import {mira} from './informe.js?v=20261227i';
-import {de, mil, ESTILO} from './analisis.js?v=20261227i';
-import {DIVE} from './campeones.js?v=20261227i';
-import {amenazas} from './adaptar.js?v=20261227i';
+import {TIPO, plano} from './objetivo.js?v=20261227j';
+import {mira} from './informe.js?v=20261227j';
+import {de, mil, ESTILO} from './analisis.js?v=20261227j';
+import {DIVE} from './campeones.js?v=20261227j';
+import {amenazas} from './adaptar.js?v=20261227j';
 
 const KS = Object.keys(TIPO), TOPE = 120, media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
 /* cómo era el equipo rival, en letras: tanques, asesinos y gente que salta encima, control y daño de lejos. No se guarda qué campeones eran */
@@ -15,7 +15,7 @@ const oro15 = o => { const f = o.t?.m[15]; if (!f || o.i < 0) return null; const
 /* una partida en números: hora, línea, si ganó, cola, campeón, errores y lo que mide cada meta (null: no se sabe) */
 export function apunte(o) {
   const v = mira(o.x); if (!v || !o.e) return null;
-  return {i: o.x.id, r: o.y.r, w: o.w ? 1 : 0, q: o.x.q, c: o.y.c, f: v.ids, k: [o.y.k, o.y.d, o.y.a], s: o.y.s || null, g: oro15(o), e: tipoRival(o.riv.p.map(z => z.c)), v: KS.map(k => { const z = TIPO[k].va(o); return Number.isFinite(z) ? Math.round(z * 100) / 100 : null; })};
+  return {i: o.x.id, d: o.x.d, r: o.y.r, w: o.w ? 1 : 0, q: o.x.q, c: o.y.c, f: v.ids, k: [o.y.k, o.y.d, o.y.a], s: o.y.s || null, g: oro15(o), e: tipoRival(o.riv.p.map(z => z.c)), v: KS.map(k => { const z = TIPO[k].va(o); return Number.isFinite(z) ? Math.round(z * 100) / 100 : null; })};
 }
 /* lo nuevo se suma a lo guardado. Un número que ya se sabía no se pierde si esta vez falta el minuto a minuto */
 export function junta(viejo, nuevo) {
