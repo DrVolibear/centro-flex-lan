@@ -2,9 +2,10 @@
 // Se entra con el Riot ID de alguien de CUENTAS, con la invitación de un equipo o con un enlace de la beta. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
 const REGIONES = {la1: 'americas', la2: 'americas', na1: 'americas', br1: 'americas', euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', me1: 'europe', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea'};
 const COLASQ = {todas: [''], solo: [420], flex: [440], recluta: [400], cinco: [710], aram: [450], caos: [2400]};
-const TOPES = {cuentas: 10, equipos: 10, miembros: 10, drafts: 40, bans: 20, pases: 5, propias: 4}, FRESCO = 90e3, DIA = 864e5;
+const TOPES = {cuentas: 25, equipos: 25, miembros: 10, drafts: 40, bans: 20, pases: 5, propias: 4}, FRESCO = 90e3, DIA = 864e5;
 // Un Riot ID del equipo de la casa lo puede escribir cualquiera, porque la lista es pública: manejar los enlaces de la beta pide además una sesión de confianza, que es la abierta antes de esta fecha o la que se suma desde una de ellas
 const CONFIANZA = Date.parse('2026-12-28T06:00:00Z'), fiable = c => !!c.ok || c.at < CONFIANZA;
+const FALLOS = {distintos: 60, dia: 200, dias: 14};
 const NOMBRES_MAX = 60000, NOMBRES_DIAS = 30, TROZO = 1500;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
@@ -21,6 +22,8 @@ const parecido = (c, q) => { const n = c.split('#')[0]; if (c === q || n === q) 
 const unaLetra = (a, b) => { for (const x of [a, a.slice(0, -1), a.slice(0, -2)]) { if (Math.abs(x.length - b.length) > 1) continue; let i = 0; while (i < x.length && i < b.length && x[i] === b[i]) i++; const [p, q] = x.length > b.length ? [i + 1, i] : x.length < b.length ? [i, i + 1] : [i + 1, i + 1]; if (x.slice(p) === b.slice(q) || x.length === b.length && x[i] === b[i + 1] && x[i + 1] === b[i] && x.slice(i + 2) === b.slice(i + 2)) return true; } return false; };
 const apunta = (I, j) => { const c = j.reg + '|' + plano(j.n + '#' + j.t), q = j.rg?.SOLORANKED ? 'S' : j.rg?.FLEXRANKED ? 'F' : '', r = j.rg?.SOLORANKED || j.rg?.FLEXRANKED; I.set(c, {d: [j.n, j.t, j.ic ?? null, j.nv || 0, j.at], r: r ? r[0] + '|' + r[1] + '|' + q : ''}); };
 
+/* fuera lo que venga entre comillas y los Riot ID: un mensaje de fallo no debe traer nada de nadie */
+const sinDatos = t => recto(t, 400).replace(/"[^"]*"|«[^»]*»|“[^”]*”|`[^`]*`/g, '"…"').replace(/'(?![\w$.]{1,40}')[^']*'/g, "'…'").replace(/\S+#[\p{L}\p{N}]{2,5}/gu, '…').replace(/https?:\/\/\S+/g, 'enlace').slice(0, 200);
 const persona = u => u.slice(u.indexOf(':') + 1); // la cuenta de Riot, sin la región con que se escribió
 const deCasa = (reg, n, e) => reg === 'la1' && CUENTAS.some(([, a, b]) => (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase());
 
@@ -240,8 +243,25 @@ export class Quinteto {
     await this.s.put('e:' + e.id, e); return {dr: Object.values(e.dr).sort((a, b) => b.at - a.at), id};
   }
   async bans(c, {eq, ba}) { const e = await this.mio(c, eq); if (!Array.isArray(ba)) throw new Aviso('datos'); const vis = new Set(); e.ba = ba.slice(0, TOPES.bans).map(x => ({c: campeon(x?.c), w: recto(x?.w, 100)})).filter(x => x.c && !vis.has(x.c) && vis.add(x.c)); await this.s.put('e:' + e.id, e); return {ba: e.ba}; }
+  /* ---------- fallos de la página ---------- */
+  // qué se rompió, dónde y cuántas veces. Sin cuenta, sin nombres y sin dirección IP: la IP solo se cuenta un rato en memoria, para que nadie llene la lista
+  async fallo(d, ip) {
+    const t = Date.now(), k = 'f' + ip, v = this.puerta[k] = (this.puerta[k] || []).filter(x => t - x < 36e5); if (v.length >= 10) return {ok: 0}; v.push(t);
+    const m = sinDatos(d.m), p = (Array.isArray(d.p) ? d.p : []).filter(x => /^(js\/[\w-]{1,30}\.js:\d{1,6}:\d{1,6}|servidor)$/.test(x)).slice(0, 3); if (!m || !p.length) return {ok: 0};
+    const hoy = Math.floor(t / DIA); if (this.fd?.[0] !== hoy) this.fd = [hoy, 0]; if (this.fd[1]++ >= FALLOS.dia) return {ok: 0};
+    const f = (await huella(m + p[0])).slice(0, 16), ya = await this.s.get('f:' + f); if (!ya && await this.cuantos('f:') >= FALLOS.distintos) return {ok: 0};
+    const uno = (x, re) => typeof x === 'string' && re.test(x) ? x : ''; await this.s.put('f:' + f, {f, m, p, n: (ya?.n || 0) + 1, de: ya?.de || t, at: t, v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), w: uno(d.w, /^[a-z]{1,12}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/)});
+    await this.programar(); return {ok: 1};
+  }
+  async cuida(c) { const j = await this.s.get('j:' + c.u); await alDiaPlantel(this.env); return !!j && fiable(c) && j.reg === 'la1' && CUENTAS.some(([l, a, b]) => l === 'T' && plano(a + '#' + b) === plano(j.n + '#' + j.t)); }
+  /* solo los ve quien cuida la página */
+  async fallos(c, {borra}) {
+    if (!await this.cuida(c)) throw new Aviso('dueno', 403); if (borra === 'todos') await this.s.delete([...(await this.s.list({prefix: 'f:', limit: 120})).keys()]); else if (/^[a-f0-9]{16}$/.test(borra)) await this.s.delete('f:' + borra);
+    return {l: [...(await this.s.list({prefix: 'f:', limit: 120})).values()].sort((a, b) => b.at - a.at)};
+  }
   /* ---------- pedidos ---------- */
   async hacer(op, d, req) {
+    if (op === 'fallo') return this.fallo(d, req.headers.get('x-ip') || '');
     if (op === 'anota' && req.headers.get('x-dentro')) return this.anota(d); // solo lo llama el historial, desde el mismo servidor
     if (op === 'entrar') return this.entrar(d, req.headers.get('x-ip') || '', req.headers.get('x-llave'));
     if (op === 'muda' || op === 'mudado') return this.muda(op, d, req.headers.get('x-ip') || '');
@@ -252,6 +272,7 @@ export class Quinteto {
     if (op === 'donde') return this.donde(d);
     if (op === 'borrarme') return this.borrarme(c);
     if (op === 'pases') return this.pases(c, d);
+    if (op === 'fallos') return this.fallos(c, d);
     if (op === 'perfil' || op === 'minutos' || op === 'vivo') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); if (op === 'vivo') return this.vivo(u); const r = await this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); return op === 'perfil' && persona(u) !== persona(c.u) ? {...r, g: r.g.filter(m => !m.pv)} : r; } // las personalizadas solo las ve quien las jugó: Riot pide permiso para enseñarlas a otros
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
     if (op === 'crear') return this.crear(c, d);
@@ -270,7 +291,7 @@ export class Quinteto {
     try {
       const t = await req.text(); if (t.length > 8000 && !req.headers.get('x-dentro')) throw new Aviso('datos', 413); let d; try { d = JSON.parse(t || '{}'); } catch { throw new Aviso('datos'); }
       return Response.json(await this.hacer(new URL(req.url).pathname.slice(3), d && typeof d === 'object' ? d : {}, req));
-    } catch (x) { if (!(x instanceof Aviso)) console.log('quinteto: ' + (x.stack || x.message)); return Response.json({error: x instanceof Aviso ? x.message : 'servidor', ...x.mas}, {status: x instanceof Aviso ? x.st : 500}); }
+    } catch (x) { if (!(x instanceof Aviso)) { console.log('quinteto: ' + (x.stack || x.message)); await this.fallo({m: new URL(req.url).pathname.slice(3, 20) + ': ' + x.message, p: ['servidor']}, 'servidor').catch(() => {}); } return Response.json({error: x instanceof Aviso ? x.message : 'servidor', ...x.mas}, {status: x instanceof Aviso ? x.st : 500}); }
   }
   /* limpieza diaria: partidas de más de 45 días y jugadores buscados que no tienen cuenta y nadie ha visto en una semana */
   /* junta los nombres sueltos con los trozos: fuera los de hace más de un mes y, si aun así son demasiados, los más viejos */
@@ -287,6 +308,7 @@ export class Quinteto {
     for (const [k, j] of await this.s.list({prefix: 'j:'})) if (!con.has(k.slice(2)) && t - Math.max(0, ...Object.values(j.ids).map(x => x.at)) > 7 * DIA) fuera.push(k);
     for (const [k, x] of await this.s.list({prefix: 'u:'})) if (t - x.at > 6e5) fuera.push(k);
     for (const prefix of ['r:', 'w:']) for (const [k, r] of await this.s.list({prefix})) if (t - r[1] > 7 * DIA) fuera.push(k);
+    for (const [k, x] of await this.s.list({prefix: 'f:'})) if (t - x.at > FALLOS.dias * DIA) fuera.push(k);
     fuera.push(...await this.juntar(t));
     for (const prefix of ['m:', 't:']) for (let ini; ;) { const l = await this.s.list({prefix, limit: 400, ...(ini ? {startAfter: ini} : {})}); for (const [k, m] of l) { ini = k; if (t - m.at > 45 * DIA) fuera.push(k); } if (l.size < 400) break; }
     for (let i = 0; i < fuera.length; i += 120) await this.s.delete(fuera.slice(i, i + 120)); this.nom = null;

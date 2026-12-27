@@ -71,7 +71,8 @@ namespace CentroDeFlex {
       object j; try { using (var r = local.GetAsync((Programa.Prueba("FLEX_JUEGO") ?? "https://127.0.0.1:2999") + "/liveclientdata/allgamedata").GetAwaiter().GetResult()) { if (!r.IsSuccessStatusCode) return null; j = Lol.Js().DeserializeObject(r.Content.ReadAsStringAsync().GetAwaiter().GetResult()); } } catch { return null; }
       var todos = Lol.L(Lol.V(j, "allPlayers")).ToList(); var g = Lol.V(j, "gameData"); if (todos.Count == 0 || g == null) return null;
       if (!sabe && intentos++ < 30) Contexto();
-      var yo = Lol.V(j, "activePlayer"); var id = Lol.T(yo, "riotId"); if (id == "" && Lol.T(yo, "riotIdGameName") != "") id = Lol.T(yo, "riotIdGameName") + "#" + Lol.T(yo, "riotIdTagLine"); if (id == "") id = Lol.T(yo, "summonerName");
+      var yo = Lol.V(j, "activePlayer"); if (Lol.V(yo, "error") != null) return null; // es una repetición o se está mirando a otro: no hay partida propia
+      var id = Lol.T(yo, "riotId"); if (id == "" && Lol.T(yo, "riotIdGameName") != "") id = Lol.T(yo, "riotIdGameName") + "#" + Lol.T(yo, "riotIdTagLine"); if (id == "") id = Lol.T(yo, "summonerName");
       var hab = new Mapa(); foreach (var k in new[] { "Q", "W", "E", "R" }) hab[k] = Lol.N(Lol.V(Lol.V(Lol.V(yo, "abilities"), k), "abilityLevel"));
       var js = todos.Select(p => (object)Fila(p)).ToArray();
       lock (pedidos) { estan.Clear(); foreach (Mapa p in js) if ((string)p["t"] != "") estan.Add(p["n"] + "#" + p["t"]); }

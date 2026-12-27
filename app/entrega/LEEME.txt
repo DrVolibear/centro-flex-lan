@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 5.7
+﻿Quinteto, app para Windows. Versión 5.8
 
 Cómo se usa
 1. Con el instalador («Instalar-Quinteto.exe», en https://quinteto.app) no hay que hacer nada más. Con el zip, extraigan toda la carpeta: los cinco archivos tienen que quedar juntos.
@@ -32,12 +32,14 @@ En «Ajustes de la app» se elige qué partes se ven y en qué tecla van Destell
 
 Listas de objetos: en «Ajustes de la app» pueden borrar todas las de LoL y dejar que Quinteto cree la de cada partida al fijar campeón. Antes de borrar se guarda una copia en esta PC, y «Devolver las que borré» las pone otra vez.
 
+Ver una muerte en la repetición: en Perfil, en Historial, abran una partida y toquen «Ver» junto a la muerte. LoL baja la repetición y Quinteto la lleva unos segundos antes. La primera vez pide permiso para encender esa función en la configuración de LoL: cambia un renglón de game.cfg y guarda una copia en %LOCALAPPDATA%\Centro de Flex LAN\app. LoL solo abre repeticiones del parche actual.
+
 El modo automático viene apagado. Se enciende en «Ajustes de la app», tocando el estado de LoL arriba a la derecha. Ahí también pueden hacer que se abra sola con LoL, que quede encima de otras ventanas y cambiar el tamaño del texto.
 Para actualizarla, cierren la app y reemplacen la carpeta por la nueva.
 Anota en esta PC a qué hora se abrió y por qué se cerró, para encontrar fallos: %LOCALAPPDATA%\Centro de Flex LAN\app\cierres.txt. No se envía a ningún lado.
 Para quitarla: si usaron el instalador, en Configuración de Windows, Aplicaciones, Quinteto, Desinstalar. Con el zip, apaguen «Abrir sola con LoL» y borren la carpeta.
 
-La app muestra https://drvolibear.github.io/centro-flex-lan/
+La app muestra https://quinteto.app/
 © 2026 DrVolibear. Todos los derechos reservados. Se puede descargar y usar; no copiar, modificar ni volver a publicar.
 
 Página de fans, sin relación con Riot Games. Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

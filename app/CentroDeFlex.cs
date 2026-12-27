@@ -6,7 +6,7 @@
 //  - Si lo encienden en los ajustes: queda junto al reloj, se abre sola con LoL, se queda encima o cambia el tamaño del texto.
 //  - Se pone al día sola con lo que publica la página, si viene firmado (app/Nueva.cs).
 //  - Anota en esta PC cuándo y por qué se cerró (app/Registro.cs).
-//  - No elige, no banea, no acepta partidas y no toca el juego. Durante la partida muestra una ventana encima (app/Partida.cs). Los nombres y la clave del cliente no salen de esta PC.
+//  - No elige, no banea, no acepta partidas y no toca el juego. «Ver esta muerte» abre la repetición en LoL (app/Repeticion.cs). Durante la partida muestra una ventana encima (app/Partida.cs). Los nombres y la clave del cliente no salen de esta PC.
 // Se arma con app/armar.ps1, con el compilador que ya trae Windows (C# 5).
 using System;
 using System.Collections;
@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.7.0.0")]
-[assembly: AssemblyFileVersion("5.7.0.0")]
+[assembly: AssemblyVersion("5.8.0.0")]
+[assembly: AssemblyFileVersion("5.8.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -240,6 +240,7 @@ namespace CentroDeFlex {
         else if ((op as string) == "paginas") r = await Task.Run(() => lol.Paginas());
         else if ((op as string) == "listas") r = await Task.Run(() => lol.Listas(d as Mapa));
         else if ((op as string) == "quien") r = await Task.Run(() => lol.Quien());
+        else if ((op as string) == "repeticion") r = await Task.Run(() => Repeticion.Pide(d as Mapa));
         else if ((op as string) == "jugador") r = await juego.Jugador(d);
         else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
         else if ((op as string) == "parpadea") { Parpadear(); r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
