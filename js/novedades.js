@@ -1,0 +1,55 @@
+// «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
+// Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
+const VER = '?v=20261226j';
+export const NOV = [
+  {id: '2026-12-26-2', f: '26 de diciembre', l: [
+    {t: 'Tu línea', x: 'Tres frases contra tu rival directo: quién lleva la ventaja, qué habilidad cuidar y cómo te ha ido contra ese campeón.', d: 'En el Draft y en «Mi build» (Alt + O). Al empezar la partida sale también un aviso corto, sin sonido.', ve: '#vivo', img: ['tu-linea', 1320, 394, 634, 824, 'Ejemplo de Shyvana contra Jarvan IV: van parejos, cuidado con su Q, y vas 1-3 contra ese campeón']},
+    {t: 'Pide cambiar de turno', x: 'Si te toca elegir antes que tu rival y a tu campeón todavía le pueden responder, te dice con quién conviene cambiar. El cambio lo haces tú en LoL.', d: 'En el Draft, en Flex, SoloQ y reclutamiento.', ve: '#vivo', img: ['turno', 1320, 216, 634, 560, 'Aviso: pide cambiar de turno con quien va de soporte']},
+    {t: 'Tu build se adapta al rival', x: 'Mira lo que compran los rivales y te sugiere un objeto para responder. Es opcional: aceptas o dices «Ahora no», y puedes deshacerlo.', d: 'Durante la partida, en «Tu build» (con Tab) y en «Mi build» (Alt + O).', img: ['rival', 1174, 690, 0, 0, 'Dos rivales compraron 265 de armadura y Quinteto sugiere Recuerdos de Lord Dominik']},
+    {t: 'La poción de la jungla y el elixir', x: 'En jungla, la build ya incluye la poción del inicio. Y cuando completas tus objetos, te sugiere el elixir que te sirve.', d: 'La poción, en Builds. El elixir, durante la partida.', ve: '#builds', img: ['jungla', 1130, 370, 700, 370, 'Build de jungla que empieza con la mascota y una poción']}
+  ]},
+  {id: '2026-12-26-1', f: '26 de diciembre, app 5.4', l: [
+    {t: 'La misma build en todos lados', x: 'La que pones en LoL es la que ves con Tab, en «Mi build» y en la página.'},
+    {t: 'CS del rival', x: 'Te avisa cuando LoL no cuenta todos los CS de un rival, en vez de comparar con un número falso.'},
+    {t: 'Listas de objetos', x: 'La app hace espacio sola cuando LoL se llena de listas.'},
+    {t: 'Review para todos los equipos', x: 'Los equipos creados en Quinteto también tienen el Review visual.'},
+    {t: 'El Draft explica sus cambios', x: 'Cuando cambia el consejo, te dice por qué.'}
+  ]},
+  {id: '2026-12-25-1', f: '25 de diciembre', l: [
+    {t: 'Sonidos nuevos', x: 'Cada aviso suena a lo que avisa.'},
+    {t: 'Torres del nexo', x: 'Un aviso cuando están por volver.'},
+    {t: 'Buscar jugadores', x: 'Ahora en todas las regiones.'}
+  ]}
+];
+const K = 'quinteto-nov', lee = () => { try { return localStorage.getItem(K); } catch { return NOV[0].id; } }, pon = () => { try { localStorage.setItem(K, NOV[0].id); } catch {} };
+/* cuántos bloques no ha visto. Sin registro o con uno que ya no está en la lista, solo el último */
+export const faltan = v => { const i = NOV.findIndex(n => n.id === v); return i < 0 ? 1 : i; };
+let e = null, C = {ocupado: () => false}, reloj = 0, espera = 0;
+const foto = ([f, w, h, cw, ch, alt]) => '<picture>' + (cw ? '<source media="(max-width:560px)" srcset="img/novedades/' + f + '-cel.webp' + VER + '" width="' + cw + '" height="' + ch + '">' : '') + '<img src="img/novedades/' + f + '.webp' + VER + '" width="' + w + '" height="' + h + '" alt="' + alt + '" decoding="async"></picture>';
+const cosa = c => '<li><h4>' + c.t + '</h4><p>' + c.x + '</p>' + (c.img ? foto(c.img) : '') + (c.d ? '<p class="nvd"><b>Dónde:</b> ' + c.d + '</p>' : '') + (c.ve ? '<a href="' + c.ve + '" aria-label="Ver ' + c.t + '">Verlo</a>' : '') + '</li>';
+const bloque = (n, h) => '<section>' + (h ? '<p class="nvf">' + n.f + '</p>' : '') + '<ul' + (n.l.some(c => c.img) ? '' : ' class="nvs"') + '>' + n.l.map(cosa).join('') + '</ul></section>';
+/* n: cuántos bloques van abiertos. Los demás quedan guardados abajo */
+function abre(n) {
+  if (e?.open) return; clearTimeout(espera); espera = 0;
+  if (!e) {
+    e = document.createElement('dialog'); e.id = 'novd'; e.setAttribute('aria-labelledby', 'novt'); document.body.append(e);
+    e.addEventListener('click', x => { if (x.target === e || x.target.closest('[data-nvx],a[href]')) cierra(); });
+    e.addEventListener('cancel', () => pon());
+    e.addEventListener('close', () => clearInterval(reloj)); // no marca nada: quien lo cierra es cierra() o Escape
+  }
+  const ya = NOV.slice(0, n), mas = NOV.slice(n);
+  e.innerHTML = '<div class="nv0"><h3 id="novt" tabindex="-1">Novedades de Quinteto</h3><button type="button" class="tux" data-nvx aria-label="Cerrar">×</button></div><div class="nv1">' + ya.map(b => bloque(b, true)).join('')
+    + (mas.length ? '<details><summary>Cambios anteriores</summary>' + mas.map(b => bloque(b, true)).join('') + '</details>' : '')
+    + '</div><div class="nv2"><small>Las vuelves a ver en Cuenta.</small><button type="button" class="main" data-nvx>Entendido</button></div>';
+  e.showModal(); e.querySelector('.nv1').scrollTop = 0; e.querySelector('h3').focus({preventScroll: true});
+  // si empieza una selección o una partida se quita, y queda pendiente
+  reloj = setInterval(() => { if (C.ocupado()) { e.close(); if (lee() !== NOV[0].id) avisa(C, 15000); } }, 1000);
+}
+function cierra() { pon(); e.close(); }
+const libre = () => !C.ocupado() && !document.hidden && !document.querySelector('dialog[open],#tuto') && !document.documentElement.hasAttribute('data-tour');
+/* se llama al cambiar de pestaña. A quien llega por primera vez le toca el tutorial, no esto */
+export function avisa(c, ms = 2500) {
+  C = c; const v = lee(); if (v === null && !c.conocida) return pon(); if (v === NOV[0].id || espera || e?.open) return;
+  espera = setTimeout(() => { espera = 0; if (lee() === NOV[0].id) return; if (libre() && !/^#(unirse|beta|equipo|buscar)\b/.test(location.hash)) abre(faltan(lee())); else avisa(C, 15000); }, ms);
+}
+document.addEventListener('click', x => { if (x.target.closest('[data-nov]')) abre(1); });
