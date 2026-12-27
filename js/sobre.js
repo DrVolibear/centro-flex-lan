@@ -1,9 +1,9 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import './fallos.js?v=20261227n';
-import {crear, pintaEn} from './tablero.js?v=20261227n';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, sonN, estilo, TRANS, guardaT} from './sobreop.js?v=20261227n';
-import {revisa} from './avisos.js?v=20261227n';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227n';
+import './fallos.js?v=20261227o';
+import {crear, pintaEn} from './tablero.js?v=20261227o';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261227o';
+import {revisa} from './avisos.js?v=20261227o';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227o';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -97,7 +97,7 @@ function chapas() {
 const abre = d => Math.round(d.q.reduce((a, t) => a + t.length, 0) * 28e-6); // lo que tarda la app en abrir los cuadros, en milisegundos: el sonido espera lo mismo
 const lam = {}, lamina = (id, clave, hace, ok) => { clave ||= ''; if ((lam[id] || '') === clave) return false; lam[id] = clave; if (!clave) W.postMessage({op: 'lamina', d: {id}}); else hace().then(d => { if (lam[id] !== clave) return; W.postMessage({op: 'lamina', d: {id, ...d}}); ok?.(d); /* al terminar, la app se queda solo con el último cuadro: los demás ocupaban memoria */ if (d.q.length > 1) { const u = {id, x: d.x, y: d.y, ms: 0, q: [d.q.at(-1)]}; setTimeout(() => { if (lam[id] === clave) W.postMessage({op: 'lamina', d: u}); }, d.q.length * (d.ms * 1.04) + abre(d) + 500); } }, () => { if (lam[id] === clave) lam[id] = ''; }); return true; };
 if (W && AV >= 5) setTimeout(() => prepara([sonN(S), sonN(S, true)]), 2500); // las grabaciones, antes de la primera partida
-const suena = (k, bajo, llave = k, espera = 0) => { if (!k || !suenaS(S, llave) || AV < 5) return; const t = Date.now(); sonido(k, S.vol, bajo).then(d => setTimeout(() => W.postMessage({op: 'suena', d}), Math.max(0, espera - (Date.now() - t)))); };
+const suena = (k, bajo, llave = k, espera = 0) => { if (!k || !suenaS(S, llave) || AV < 5) return; const t = Date.now(); sonido(sonA(S, k), S.vol, bajo).then(d => setTimeout(() => W.postMessage({op: 'suena', d}), Math.max(0, espera - (Date.now() - t)))); };
 /* los cuatro botones para subir habilidades: su centro y cuánto hay de uno a otro. LoL no dice dónde están; se calcula con el tamaño de su interfaz y se puede acomodar a mano */
 const claveB = () => { const g = T.x()?.cfg || {}; return [innerWidth, innerHeight, g.gs].join(); };
 function barra() { const w = innerWidth, h = innerHeight; if (S.hud?.k === claveB()) { const [x, y, p] = S.hud.r; return {x: x * w, y: y * h, p: p * h}; } const f = 1 + .5 * (T.x()?.cfg?.gs ?? .5); return {x: w / 2 - .0604 * h * f, y: h - .092 * h * f, p: .0415 * h * f}; }
@@ -118,7 +118,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./muestra.js?v=20261227n'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./muestra.js?v=20261227o'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
 /* la fila de botones de LoL: se arrastra encima de los suyos y se estira desde la esquina */

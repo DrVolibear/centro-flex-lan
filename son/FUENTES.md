@@ -39,3 +39,5 @@ Grabaciones CC0 (dominio público) de OpenGameArt, cortadas y mezcladas para Qui
 - https://opengameart.org/content/80-cc0-rpg-sfx (rubberduck): lock_01.ogg, lock_02.ogg
 - https://opengameart.org/content/25-cc0-bang-firework-sfx (rubberduck): bang_02.ogg
 - https://opengameart.org/content/misc-sfx-pack (Timopy): Swish.ogg
+
+Los avisos del estilo Arcade no usan grabaciones: se arman en js/sonidos8.js, con melodías propias.

@@ -1,7 +1,12 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227n';
+const VER = '?v=20261227o';
 export const NOV = [
+  {id: '2026-12-27-16', f: '27 de diciembre', l: [
+    {t: 'Si juegas soporte, qué mejora elegir', x: 'Cuando tu objeto de soporte ya se puede mejorar, sale un aviso con la que más te conviene en esa partida y por qué. También está en «Tu build», en «Mientras vuelves», en Builds y en la lista de objetos de LoL.', d: 'En la partida sale solo. Para verlo antes, en Builds, con un campeón de soporte.', ve: '#builds/soporte', img: ['soporte', 584, 440, 0, 0, 'Ejemplo: con Nami, el panel sugiere Tejesueños']},
+    {t: '«Tu partida» para soportes', x: 'En lugar de CS por minuto, un soporte ve sus puntos de visión, en cuántas bajas participa comparado con su rango y si trae centinela de control.'},
+    {t: 'El estilo Arcade, mucho más arcade', x: 'Letras de máquina de videojuegos en todos los paneles y avisos, y los doce avisos con su propia versión en 8 bits. Los sonidos de los demás estilos no cambian.', d: 'En la app, en Ajustes, en «Estilo dentro del juego».', ve: '#ajustes', img: ['arcade', 1114, 544, 0, 0, 'El panel de oro y el de build con el estilo Arcade']}
+  ]},
   {id: '2026-12-27-15', f: '27 de diciembre', l: [
     {t: 'Tus muertes de la semana, en un mapa', x: 'Debajo de tus mejores peleas ves dónde moriste. Si algo se repite más de lo normal, sale en rojo con un consejo para evitarlo. Así tienes juntas la jugada que te conviene buscar y la que te conviene evitar.', d: 'En Perfil, en «Informe», dentro de «Esta semana».', ve: '#yo/informe', img: ['muertes', 490, 357, 0, 0, 'Ejemplo: siete de ocho mejores peleas y cincuenta de noventa muertes cerca del dragón']}
   ]},

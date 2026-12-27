@@ -1,8 +1,10 @@
 // Las herramientas con las que se dibuja lo que va suelto encima del juego: letras, degradados, marcos, píxeles y pinceles. Los avisos y los niveles se arman con esto en laminas.js y niveles.js.
 export const LETRA = '"Segoe UI Variable Display","Segoe UI",Arial,sans-serif', ORO = '#f0cd83', CLARA = '#ffe9b8', SUAVE = '#cfc8f5';
 /* los estilos: C Constelación, A Hextech, B Competitivo, T Tinta y R Arcade. fa (0 a 1) aclara solo el fondo: las letras quedan igual, y con poco fondo llevan sombra */
-export const TIT = {A: '"Palatino Linotype",Palatino,Georgia,serif', B: 'Bahnschrift,"Arial Narrow",Arial,sans-serif', T: '"Shippori Mincho",Georgia,serif', R: '"Jersey 15",Consolas,monospace'}, TEX = '"Segoe UI",Arial,sans-serif';
-export const letra = (g, e, peso, tam, tit) => { g.font = `${peso} ${tam}px ${tit ? TIT[e] : TEX}`; g.fontStretch = tit && e === 'B' ? 'condensed' : 'normal'; }, mide = (e, peso, tam, tit, t) => { const g = new OffscreenCanvas(1, 1).getContext('2d'); letra(g, e, peso, tam, tit); return g.measureText(t).width; }, cabeE = (e, peso, tam, tit, t, tope) => { let q = tam; while (q > 8 && mide(e, peso, q, tit, t) > tope) q -= .5; return q; };
+export const TIT = {A: '"Palatino Linotype",Palatino,Georgia,serif', B: 'Bahnschrift,"Arial Narrow",Arial,sans-serif', T: '"Shippori Mincho",Georgia,serif', R: '"Quinteto 8",Consolas,monospace'}, TEX = '"Segoe UI",Arial,sans-serif';
+/* Arcade lee con Jersey, también de píxeles: es chica para su medida, así que va agrandada */
+export const texR = tam => `400 ${tam * 1.24}px "Jersey 15",${TEX}`;
+export const letra = (g, e, peso, tam, tit) => { g.font = e === 'R' && !tit ? texR(tam) : `${peso} ${tam}px ${tit ? TIT[e] : TEX}`; g.fontStretch = tit && e === 'B' ? 'condensed' : 'normal'; }, mide = (e, peso, tam, tit, t) => { const g = new OffscreenCanvas(1, 1).getContext('2d'); letra(g, e, peso, tam, tit); return g.measureText(t).width; }, cabeE = (e, peso, tam, tit, t, tope) => { let q = tam; while (q > 8 && mide(e, peso, q, tit, t) > tope) q -= .5; return q; };
 export const sombra = (g, fa, z) => { if (fa < .8) { g.shadowColor = '#000'; g.shadowBlur = 5 * z; g.shadowOffsetY = z; } }, sinS = g => { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; };
 /* letra con sombra: se pinta dos veces para que el borde quede firme sobre cualquier fondo */
 export const pon = (g, fa, z, t, x, y) => { sombra(g, fa, z); g.fillText(t, x, y); if (fa < .8) g.fillText(t, x, y); sinS(g); };
@@ -34,8 +36,8 @@ export const medir = (f, t) => { const g = new OffscreenCanvas(1, 1).getContext(
 export const cabe = (peso, tam, t, tope) => { let s = tam; while (s > 8 && medir(`${peso} ${s}px ${LETRA}`, t) > tope) s -= .5; return s; };
 
 /* las letras de Tinta y Arcade se traen antes de dibujar; si no llegan, se dibuja con las de la computadora */
-const TIPOS = {T: ['Shippori Mincho', 'shippori-800', '800'], R: ['Jersey 15', 'jersey-15', '400']}, traen = {};
-export const letras = e => { const q = TIPOS[e]; if (!q) return Promise.resolve(); return traen[e] ||= new FontFace(q[0], `url(${new URL(`../letras/${q[1]}.woff2`, import.meta.url)})`, {weight: q[2]}).load().then(f => { document.fonts.add(f); }, () => { traen[e] = null; }); };
+const TIPOS = {T: [['Shippori Mincho', 'shippori-800.woff2', '800']], R: [['Quinteto 8', 'quinteto-8.woff', '400'], ['Jersey 15', 'jersey-15.woff2', '400']]}, traen = {};
+export const letras = e => { const q = TIPOS[e]; if (!q) return Promise.resolve(); return traen[e] ||= Promise.all(q.map(([n, u, w]) => new FontFace(n, `url(${new URL(`../letras/${u}`, import.meta.url)})`, {weight: w}).load().then(f => { document.fonts.add(f); }))).catch(() => { traen[e] = null; }); };
 /* la R de los niveles 6, 11 y 16: la misma animación con margen alrededor (mx a los lados, ma arriba), más tiempo, y capas encima. R.s: segundos desde el principio */
 export const cuadrosR = (w, h, seg, anima, pinta, R) => !R ? cuadros(w, h, seg, anima, pinta) : cuadros(w + R.mx * 2, h + R.ma + (R.ab || 0), R.seg, anima, (g, p) => { R.s = p * R.seg; g.translate(R.mx, R.ma); g.save(); pinta(g, Math.max(0, Math.min(1, (R.s - (R.tras || 0)) / seg))); g.restore(); g.save(); R.capa(g, R.s, p === 1); g.restore(); });
 export const azar = s => () => (s = s * 16807 % 2147483647) / 2147483647;

@@ -1,6 +1,6 @@
 // Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un objetivo, falta visión o conviene volver a base. Lógica pura.
 // Reglas: cada cosa se avisa una vez, solo con datos que LoL ya enseña (lo propio, y del rival el KDA y los objetos), y nunca sobre cuándo el rival tiene listos sus hechizos o su definitiva.
-import {reloj} from './envivo.js?v=20261227n';
+import {reloj} from './envivo.js?v=20261227o';
 export const ANTES = 30, PREPARA = 80, CADA = 180, GUARDA = 1500;
 const SUENA = {'Dragón': 'dr', 'Dragón Anciano': 'an', 'Larvas': 'la', 'Heraldo': 'he', 'Barón': 'ba'};
 /* va muy fuerte: ya sacó ventaja de verdad. Se mira desde el minuto 6 */
@@ -14,7 +14,7 @@ export function contra(p, d) {
   const sirve = opc.filter(q => !tengo(q.i) && !(ya && /^(mag|fis)$/.test(q.k))), o = sirve.find(q => q.c?.includes(c)) || sirve.find(q => q.k === (mag ? 'mag' : fis ? 'fis' : '')); return o ? {i: o.i, por: POR[o.k] || 'le sirve a tu build', tuyo: false} : null;
 }
 const mil = v => Math.floor(v).toLocaleString('es-MX').replace(/,/g, '.'), VAR = n => n === 'Larvas';
-/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, elx: con la build completa, {i, n, c: lo que cuesta}, ob: [{n, en}], drag: [ustedes, ellos], inh: inhibidores y torres del nexo [{n, en, mio}], cs: {y, m}, riv, contra(p), cambia: {k, i, t, s} la razón que se ofrece por lo que compran, nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, plan: {t, s, ob} con los diez ya en su línea, lin: {t, s, c, h} tu línea contra el rival directo}; on(k) = encendido
+/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, elx: con la build completa, {i, n, c: lo que cuesta}, sop: la mejora de soporte si ya se puede {i, n, por}, obs: el objeto de soporte que ya da centinelas, ob: [{n, en}], drag: [ustedes, ellos], inh: inhibidores y torres del nexo [{n, en, mio}], cs: {y, m}, riv, contra(p), cambia: {k, i, t, s} la razón que se ofrece por lo que compran, nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, plan: {t, s, ob} con los diez ya en su línea, lin: {t, s, c, h} tu línea contra el rival directo}; on(k) = encendido
    Devuelve lo nuevo: {k, i | ob, so: su sonido, t: título, s: detalle, hasta: segundo en que ya no sirve} */
 export function revisa(M, d, on) {
   const t = d.t || 0, r = []; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
@@ -22,6 +22,8 @@ export function revisa(M, d, on) {
   if (d.sig && t >= 90 && d.sig.falta > 0 && d.oro >= d.sig.falta && nuevo('o' + d.sig.i)) { M.uo = t; di('ao', {i: d.sig.i, t: 'Ya te alcanza', s: d.sig.n, hasta: t + 25}); }
   // build completa: el elixir, cuando alcanza. Se vuelve a avisar solo si ya gastaste ese oro y pasaron los tres minutos que dura
   if (!d.elx || d.oro < d.elx.c) M.el = 0; else if (!M.el && t - (M.ue ?? -999) >= 180) { M.el = 1; M.ue = t; di('ao', {i: d.elx.i, t: 'Build completa: compra elixir', s: d.elx.n + ', dura 3 minutos', hasta: t + 40, dura: 6000}); }
+  // la mejora del objeto de soporte: una vez, cuando ya se puede cambiar
+  if (d.sop && nuevo('sop')) di('ao', {i: d.sop.i, t: 'Mejora tu objeto de soporte', s: 'Gratis: ' + d.sop.n + ', ' + d.sop.por, hasta: t + 60, dura: 7000});
   for (const p of d.riv || []) if (fuerte(p, t) && !M.ya['r' + p.c] && t - (M.ur ?? -999) >= 180) { const q = d.contra(p); if (!q) continue; nuevo('r' + p.c); M.ur = t; di('ar', {i: q.i, t: p.c + ' va muy fuerte, ' + [p.k || 0, p.d || 0, p.a || 0].join('/'), s: q.listo ? d.nom(q.i) + ' ya va en tu build, ' + q.por : (q.tuyo ? 'Puedes adelantar ' : 'Opcional: ') + d.nom(q.i) + ', ' + q.por + (q.ac ? '. ' + q.ac : ''), hasta: t + 30, dura: q.ac ? 6000 : 5000}); break; }
   // el rival compró algo que cambia la partida: una vez por razón, y nunca pegado al aviso de un rival fuerte
   if (d.cambia && !M.ya['x' + d.cambia.k] && t - (M.ur ?? -999) >= 180 && !d.muerto) { nuevo('x' + d.cambia.k); M.ur = t; di('ae', {so: 'ar', i: d.cambia.i, t: d.cambia.t, s: d.cambia.s, hasta: t + 30, dura: 6000}); }
@@ -45,6 +47,6 @@ export function revisa(M, d, on) {
   for (const m of [5, 10, 15]) if (d.cs && t >= m * 60 && t < m * 60 + 20 && nuevo('c' + m)) { const y = Math.round(d.cs.y), w = Math.round(d.cs.m), f = w - y; di('ac', {i: 1083, t: 'Minuto ' + m + ': ' + y + ' CS', s: f > 0 ? 'Te faltan ' + f + ' para tu meta de ' + w : 'Vas bien, tu meta era ' + w, hasta: t + 25}); }
   // visión: mientras hay un centinela tuyo puesto, tu puntuación de visión sube. Si deja de subir, ya no tienes ninguno
   const vi = d.vi || 0, ctl = d.ctl || 0; if (M.vi === undefined || vi > M.v0 + .04 || ctl < M.c0) { M.vi = M.vi === undefined ? Math.max(t, 60) : t; M.v0 = vi; } M.v0 = Math.min(M.v0, vi); M.c0 = ctl;
-  const cada = d.cada || CADA, va = t - M.vi; if (!d.muerto && t >= 180 && va >= cada && t - (M.uv ?? -9999) >= cada) { M.uv = t; di('av', {i: ctl ? 2055 : d.lente ? 2055 : 3340, t: 'Pon un centinela', s: Math.floor(va / 60) + ' minutos sin visión. ' + (ctl ? 'Traes uno de control' : d.lente ? 'Compra uno de control' : 'Usa tu amuleto'), hasta: t + 40}); }
+  const cada = d.cada || CADA, va = t - M.vi; if (!d.muerto && t >= 180 && va >= cada && t - (M.uv ?? -9999) >= cada) { M.uv = t; di('av', {i: ctl ? 2055 : d.obs || (d.lente ? 2055 : 3340), t: 'Pon un centinela', s: Math.floor(va / 60) + ' minutos sin visión. ' + (ctl ? 'Traes uno de control' : d.obs ? 'Usa los de tu objeto de soporte' : d.lente ? 'Compra uno de control' : 'Usa tu amuleto'), hasta: t + 40}); }
   return r;
 }
