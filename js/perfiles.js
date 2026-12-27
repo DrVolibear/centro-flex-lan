@@ -1,32 +1,32 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261227s';
-import {deEquipo,tier} from './tier.js?v=20261227s';
-import {dia,pieDia} from './portada.js?v=20261227s';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227s';
-import {jugandoH} from './jugando.js?v=20261227s';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227s';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227s';
-import {TIPOS,valida} from './metas.js?v=20261227s';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227s';
-import {plDe,camino} from './pl.js?v=20261227s';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227s';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227s';
-import {listo,cargar} from './builds.js?v=20261227s';
-import {contraRango} from './comparar.js?v=20261227s';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227s';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227s';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227s';
-import {elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227s';
-import {SERVIDOR} from './config.js?v=20261227s';
-import {NUM,AV,repeticion} from './lol.js?v=20261227s';
-import {conLineas,mira,repite,aciertos,marcas} from './informe.js?v=20261227s';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227s';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227s';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227s';
-import {momento,comun,caidas,perdidos} from './momento.js?v=20261227s';
-import {antes as antesDe} from './antes.js?v=20261227s';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227s';
+import {HAY} from './bajar.js?v=20261227t';
+import {deEquipo,tier} from './tier.js?v=20261227t';
+import {dia,pieDia} from './portada.js?v=20261227t';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227t';
+import {jugandoH} from './jugando.js?v=20261227t';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227t';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227t';
+import {TIPOS,valida} from './metas.js?v=20261227t';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227t';
+import {plDe,camino} from './pl.js?v=20261227t';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227t';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227t';
+import {listo,cargar} from './builds.js?v=20261227t';
+import {contraRango} from './comparar.js?v=20261227t';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227t';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227t';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227t';
+import {elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227t';
+import {SERVIDOR} from './config.js?v=20261227t';
+import {NUM,AV,repeticion} from './lol.js?v=20261227t';
+import {conLineas,mira,repite,aciertos,marcas} from './informe.js?v=20261227t';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227t';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227t';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227t';
+import {momento,comun,caidas,perdidos} from './momento.js?v=20261227t';
+import {antes as antesDe} from './antes.js?v=20261227t';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227t';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -317,7 +317,7 @@ function pfRev(S,O){const l=lin<0?S.X:S.X.filter(x=>x.nos.p.some(z=>z.p==='Y'&&z
  return tira+(bien?'<div id="rvr" class="rvq" data-t="'+ruT+'"></div>'+(t?.av?'<div class="row"><p class="note" role="status">'+esc(t.av)+'</p><button type="button" data-ruo="1">Probar otra vez</button></div>':'')+'<h2 class="h">Los diez jugadores</h2>':'<h2 class="h">'+(x.r?'Remake':x.nos.w?'Victoria':'Derrota')+' en '+(COLAS[x.q]||'otro modo')+', '+dur(x.d)+'</h2><p class="note">'+(x.r?'Un remake no tiene nada que revisar.':'En este modo no hay líneas, así que solo mostramos los números.')+'</p>')+tabla(x,S.j.reg,S.mia?'Tu equipo':'Su equipo')+'<div class="pie2"><p class="note"></p>'+masB(S)+'</div>'}
 /* K del review compartido, con una sola persona al centro */
 function ruK(S,x){const V=S.X.filter(conLineas).map(z=>z===x?conMin(x):z),t=RU[x.m],c=x.nos.p.find(z=>z.p==='Y').c,m=S.X.filter(z=>cabe(z)&&z.nos.p.some(q=>q.p==='Y'&&q.c===c)),w=m.filter(z=>z.nos.w).length;
- return{uno:1,mia:S.mia,yo:x.nos.p.findIndex(z=>z.p==='Y'),P:{Y:S.j.n},N:lado(x,x.nos).map(o=>o.n[0]||''),L:V.map(z=>leer(z.id,aDetalle(z))),V:{},q:COLAS[x.q]||'',t:ruT,rec:w+'-'+(m.length-w),sin:t?.leo||!t&&x.m?'Leyendo la partida minuto a minuto…':t?.no?'Riot no entregó el minuto a minuto de esta partida.':'El oro y los momentos clave salen cuando se lea minuto a minuto.'}}
+ return{uno:1,mia:S.mia,yo:x.nos.p.findIndex(z=>z.p==='Y'),P:{Y:S.j.n},N:lado(x,x.nos).map(o=>o.n[0]||''),NR:lado(x,x.riv).map(o=>o.n[0]||''),L:V.map(z=>leer(z.id,aDetalle(z))),V:{},q:COLAS[x.q]||'',t:ruT,rec:w+'-'+(m.length-w),sin:t?.leo||!t&&x.m?'Leyendo la partida minuto a minuto…':t?.no?'Riot no entregó el minuto a minuto de esta partida.':'El oro y los momentos clave salen cuando se lea minuto a minuto.'}}
 function montaR(S){const x=ruX,q=$('rvu');if(x&&$('rvr')){traeRU(S,x);const X=leer(x.id,aDetalle(conMin(x))),K=ruK(S,x);K.tu=miaH(S,x,X,K);C.revista($('rvr'),X,K)}
  if(x&&q){const b=$('ru-'+x.id);if(b){b.setAttribute('aria-pressed','true');q.scrollLeft=b.offsetLeft-q.offsetLeft-q.clientWidth/2+b.offsetWidth/2;if(ruFo)b.focus({preventScroll:true})}ruFo=0}
  if(irR&&x){irR=0;document.querySelector('#pfb .pft')?.scrollIntoView({block:'start'})}}
@@ -506,10 +506,10 @@ function sRev(){const l=JX();if(!l.length){$('es').innerHTML='<p class="lead">Aq
  rvI=Math.min(rvI,l.length-1);const{m,x}=l[rvI],carr=x=>cabe(x)&&[x.nos,x.riv].every(e=>e.p.every((y,i)=>y.r===i)),bien=carr(x),t=RT[m.m],tb=tabla(x,E.mi.find(k=>k.id===m.qu.find(Boolean))?.j?.reg||'la1',1);
  $('es').innerHTML='<div class="rvs" role="group" aria-label="Partidas juntos">'+l.map((o,i)=>'<button type="button" id="rv'+i+'" data-rvi="'+i+'" aria-pressed="'+(i===rvI)+'" class="'+(o.x.nos.w?'w':'l')+'"><b>'+(o.x.r?'Remake':o.x.nos.w?'Victoria':'Derrota')+'</b><small>'+COLAS[o.x.q]+', '+hace(o.x.id)+'</small></button>').join('')+'</div>'
  +(bien?'<div id="rvr" class="rvq" data-t="'+rvT+'"></div>'+(t?.av?'<div class="row"><p class="note" role="status">'+esc(t.av)+'</p><button type="button" data-rvo="1">Probar otra vez</button></div>':'')+'<h2 class="h">Los diez jugadores</h2>':'<h2 class="h">'+(x.r?'Remake':x.nos.w?'Victoria':'Derrota')+' en '+COLAS[x.q]+', '+dur(x.d)+'</h2><p class="note">'+(x.r?'Un remake no tiene nada que revisar.':'En este modo no hay líneas, así que solo mostramos los números.')+'</p>')+tb;
- if(bien){if(!t&&m.m)traeRev(m.m);C.revista($('rvr'),leer(x.id,aDetalle(x)),revK(l.filter(o=>carr(o.x)),x.q,m.m))}
+ if(bien){if(!t&&m.m)traeRev(m.m);C.revista($('rvr'),leer(x.id,aDetalle(x)),revK(l.filter(o=>carr(o.x)),x.q,m.m,x))}
  const b=$('rv'+rvI),c=b.parentNode;c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2}
 /* lo que cambia respecto al review del equipo de siempre: sus nombres y sus propias partidas */
-const revK=(l,q,id)=>({P:Object.fromEntries(E.mi.map((k,i)=>[String.fromCharCode(97+i),k.j?.n||''])),L:l.map(o=>leer(o.x.id,aDetalle(o.x))),V:{},q:COLAS[q],t:rvT,sin:RT[id]?.leo?'Leyendo la partida minuto a minuto…':RT[id]?.no?'Riot no entregó el minuto a minuto de esta partida.':'El oro y los momentos clave salen cuando se lea minuto a minuto.'});
+const revK=(l,q,id,x)=>({N:x&&lado(x,x.nos).map(o=>o.n[0]||''),NR:x&&lado(x,x.riv).map(o=>o.n[0]||''),P:Object.fromEntries(E.mi.map((k,i)=>[String.fromCharCode(97+i),k.j?.n||''])),L:l.map(o=>leer(o.x.id,aDetalle(o.x))),V:{},q:COLAS[q],t:rvT,sin:RT[id]?.leo?'Leyendo la partida minuto a minuto…':RT[id]?.no?'Riot no entregó el minuto a minuto de esta partida.':'El oro y los momentos clave salen cuando se lea minuto a minuto.'});
 /* ---------- rutas y toques ---------- */
 export async function ir(){const[a,b,c]=location.hash.slice(1).split('/');vuelta++;clearTimeout(pfT);const antes=ruta;ruta=location.hash;
  if(a==='llave'&&b){llave=b;keep('quinteto-llave',llave);history.replaceState(null,'','#yo');yo=null}

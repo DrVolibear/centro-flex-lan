@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227s';
+const VER = '?v=20261227t';
 export const NOV = [
+  {id: '2026-12-27-21', f: '27 de diciembre', l: [
+    {t: 'Consejos para los diez jugadores', x: 'Cada jugador de la partida trae sus pros, sus contras y qué hacer la próxima. Antes solo salían para ti y tu equipo guardado. También puedes ver a los cinco rivales.', d: 'En Review, en «Jugador por jugador». Arriba eliges tu equipo o el rival.', ve: '#yo/review'}
+  ]},
   {id: '2026-12-27-20', f: '27 de diciembre', l: [
     {t: 'Tu perfil, más corto en el celular', x: 'Cada partida ocupa tres renglones y se abre al tocarla. Lo demás queda cerrado con su título y un resumen. Lo que abras se queda abierto la próxima vez.', d: 'En Perfil, desde el celular. En la computadora sigue igual.', ve: '#yo'}
   ]},
