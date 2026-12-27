@@ -1,7 +1,13 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227p';
+const VER = '?v=20261227q';
 export const NOV = [
+  {id: '2026-12-27-18', f: '27 de diciembre', l: [
+    {t: 'La misión de cada línea, en un panel', x: 'Cuánto lleva cada quien de tu equipo, cuánto te falta y qué ganas al completarla. LoL no da ese número: Quinteto lo calcula con súbditos, bajas y objetivos, y por eso lleva una ~. Suele acertar con cerca de un minuto de diferencia.', d: 'En la partida, con Tab, debajo de «Tu partida». En Ajustes eliges si sale siempre o nunca.', ve: '#ajustes', img: ['misiones', 1460, 540, 0, 0, 'El panel de misiones en los estilos Constelación y Arcade']},
+    {t: 'Antes de jugar, lo que más se repite', x: 'Al buscar partida, además de tu meta, ves dónde o cuándo estás muriendo de más en los últimos 7 días y qué hacer. Sale solo si de verdad se repite.', d: 'En la app, al entrar en cola.', img: ['antes-semana', 444, 326, 0, 0, 'Ejemplo: 8 de 14 muertes fueron cerca del dragón']},
+    {t: '¿Qué harías distinto?', x: 'Debajo de tus muertes marcas con un toque lo que cambiarías. Si se repite en la semana, te lo recordamos antes de jugar. Se guarda solo en tu dispositivo.', d: 'En Perfil, al abrir una partida tuya del historial.', ve: '#yo', img: ['distinto', 940, 174, 0, 0, 'Los seis botones para anotar qué harías distinto']},
+    {t: 'Tarjeta de visión para soportes', x: 'Donde las demás líneas ven sus CS por minuto, un soporte ve ahora sus puntos de visión y cuántos lleva por minuto.', d: 'Se mueve o se quita como la de CS.'}
+  ]},
   {id: '2026-12-27-17', f: '27 de diciembre', l: [
     {t: 'Quinteto también se viste de Arcade', x: 'Un tema nuevo para la página y la ventana de la app: letras de máquina de videojuegos, marcos de píxeles y botones amarillos. Los demás temas siguen igual.', d: 'En Cuenta, en «Tema de Quinteto».', ve: '#cuenta', img: ['arcade-pagina', 1000, 590, 0, 0, 'La pantalla de Builds con el tema Arcade']}
   ]},

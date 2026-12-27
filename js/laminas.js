@@ -1,6 +1,6 @@
 // Lo que se dibuja suelto encima del juego: los avisos cortos, la tarjeta de CS y los puntos de visión. El de subir de nivel está en niveles.js.
 // Aquí se dibuja cada cuadro y la app solo los va mostrando: así la animación no le cuesta nada al juego, y el diseño se cambia desde la página.
-import {CLARA, GEMA, LETRA, MONEDA, NEG, NEG2, ORO, azar, brocha, caja, cuadros, estrella, flor, fondo, foto, gema, gotas, hexa, inclinado, letra, letras, lineal, medir, mezcla, mide, mojada, oroR, pieza, pildora, pon, rebota, rombo, ruido, sale, sprite, suave, tramo} from './lienzo.js?v=20261227p';
+import {CLARA, GEMA, LETRA, MONEDA, NEG, NEG2, ORO, azar, brocha, caja, cuadros, estrella, flor, fondo, foto, gema, gotas, hexa, inclinado, letra, letras, lineal, medir, mezcla, mide, mojada, oroR, pieza, pildora, pon, rebota, rombo, ruido, sale, sprite, suave, tramo} from './lienzo.js?v=20261227q';
 
 const TXT = 15.5, propia = u => new URL('../' + u, import.meta.url).href;
 /* ---------- avisos ----------
@@ -81,7 +81,7 @@ const TJ = {
   T: {f: [29, 18], x: 24, fin: 30, y: [32, 36], b: '#a9dc94', m: '#ff9c86', t2: '#f0c07c', t3: '#c9c6b8'}, R: {f: [23, 13], x: 18, fin: 18, y: [32, 37], b: '#6dff6a', m: '#ff6f92', t2: '#ffe04a', t3: '#b9c0ee'}};
 export async function tarjeta({d, c, z, e = 'C', fa = 1}) {
   await letras(e); const q = TJ[e] || TJ.C, Cc = !TJ[e] || e === 'C', T = e === 'T', R = e === 'R', h = (R ? 56 : T ? 58 : 50) * z, dy = (R ? 2 : T ? 3 : 0) * z, F = (g, i) => { if (Cc) g.font = `${i < 2 ? 700 : 600} ${(i < 2 ? q.f[i] : 12.5) * z}px ${LETRA}`; else letra(g, e, i > 1 ? 600 : T ? 800 : R ? 400 : 700, (i < 2 ? q.f[i] : 12.5) * z, i < 2); }, g0 = new OffscreenCanvas(1, 1).getContext('2d'), an = (i, t) => { F(g0, i); return g0.measureText(t).width; };
-  const a1 = an(0, d.m), t2 = d.v ? '/ ' + d.v : '', a2 = t2 ? an(1, t2) : 0, a3 = Math.max(an(2, 'CS/min'), an(2, d.n)), x1 = q.x * z, x2 = x1 + a1 + 6 * z, x3 = x2 + a2 + (t2 ? 12 : 4) * z, w = x3 + a3 + q.fin * z, col = {b: q.b, m: q.m, n: '#ffd58a'}[d.k] || '#fff', ma = (Cc || T ? 9 : 4) * z, u = Math.max(2, Math.round(2.6 * z));
+  const a1 = an(0, d.m), t2 = d.v ? '/ ' + d.v : '', a2 = t2 ? an(1, t2) : 0, a3 = Math.max(an(2, d.t || 'CS/min'), an(2, d.n)), x1 = q.x * z, x2 = x1 + a1 + 6 * z, x3 = x2 + a2 + (t2 ? 12 : 4) * z, w = x3 + a3 + q.fin * z, col = {b: q.b, m: q.m, n: '#ffd58a'}[d.k] || '#fff', ma = (Cc || T ? 9 : 4) * z, u = Math.max(2, Math.round(2.6 * z));
   const fo = Cc && fondo(w, h, (x, y) => mezcla([84, 62, 184], [13, 10, 50], Math.hypot(x * .95, y * .5) * 1.15, 245)), RU = T && ruido(47), br = T && mojada(w + ma * 2, h + ma * 2, (x, y) => { const U = x / (w + ma * 2), V = (y - ma - h / 2) / (h + 10 * z) + .5; return [brocha(RU, U, V, 20, -.2, .42, .1, 5, .03) * .96, 0, RU(V * 24, U * 4) > .66 ? NEG2 : NEG]; }), RB = T && ruido(13), bw = w - x1 - q.fin * z, pb = T && mojada(bw, 9 * z, (x, y) => [brocha(RB, x / bw, y / (9 * z), 6, -.2, .3, .06, 9, .02), 0, [255, 255, 255]]);
   const l = await cuadros(w + ma * 2, h + ma * 2, 0, false, g => {
     if (T) { g.save(); g.globalAlpha = fa; br(g, 1); g.restore(); } g.translate(ma, ma);
@@ -92,7 +92,7 @@ export async function tarjeta({d, c, z, e = 'C', fa = 1}) {
       if (T) { const cp = new OffscreenCanvas(Math.ceil(bw), Math.ceil(bh)), k = cp.getContext('2d'); pb(k, 1); k.globalCompositeOperation = 'source-in'; k.fillStyle = b0; k.fillRect(0, 0, bw, bh); k.globalCompositeOperation = 'source-atop'; k.fillStyle = col; k.fillRect(0, 0, bw * p, bh); g.drawImage(cp, x1, by); }
       else if (R) { const n = 14, s = bw / n; for (let i = 0; i < n; i++) { g.fillStyle = i < Math.round(p * n) ? col : b0; g.fillRect(x1 + i * s, by, s - 2 * z, bh); } }
       else { g.fillStyle = b0; g.fillRect(x1, by, bw, bh); g.fillStyle = col; g.fillRect(x1, by, bw * p, bh); if (Cc) { g.fillStyle = '#fff'; rombo(g, x1 + bw * p, by + 1.5 * z, 4 * z); g.fill(); } } }
-    const y = q.y[d.v ? 0 : 1] * z + dy; F(g, 0); if (R) { g.fillStyle = '#0b0d22'; g.fillText(d.m, x1 + 2.5 * z, y + 2.5 * z); } g.fillStyle = col; pon(g, fa, z, d.m, x1, y); if (t2) { F(g, 1); g.fillStyle = q.t2; pon(g, fa, z, t2, x2, y); } F(g, 2); g.fillStyle = q.t3; pon(g, fa, z, 'CS/min', x3, y - 13 * z); g.fillStyle = '#fff'; pon(g, fa, z, d.n, x3, y + 2 * z);
+    const y = q.y[d.v ? 0 : 1] * z + dy; F(g, 0); if (R) { g.fillStyle = '#0b0d22'; g.fillText(d.m, x1 + 2.5 * z, y + 2.5 * z); } g.fillStyle = col; pon(g, fa, z, d.m, x1, y); if (t2) { F(g, 1); g.fillStyle = q.t2; pon(g, fa, z, t2, x2, y); } F(g, 2); g.fillStyle = q.t3; pon(g, fa, z, d.t || 'CS/min', x3, y - 13 * z); g.fillStyle = '#fff'; pon(g, fa, z, d.n, x3, y + 2 * z);
   });
   return {x: Math.round(c[0] - w / 2 - ma), y: Math.round(c[1] - h / 2 - ma), ms: 0, q: l};
 }
@@ -109,5 +109,5 @@ export async function vision({l, x, y, s, e = 'C'}) {
     g.restore(); } });
   return {x, y, ms: 0, q};
 }
-export {nivel} from './niveles.js?v=20261227p';
-export {sonido, prepara} from './sonidos.js?v=20261227p';
+export {nivel} from './niveles.js?v=20261227q';
+export {sonido, prepara} from './sonidos.js?v=20261227q';
