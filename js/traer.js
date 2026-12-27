@@ -1,8 +1,8 @@
 // Los datos públicos de cada jugador, pedidos a la app. Desde la 5.5 el rango y los campeones llegan solos y se enseñan de una vez; las partidas recientes vienen después.
-import {leerPerfil, leerUltimas} from './envivo.js?v=20261227a';
-import {texto} from './partidas.js?v=20261227a';
-/* f = ficha {st: 'va', …}: se llena con st, pf (rango y campeones) y ul (últimas partidas). jugador(n, t, que): que = 'p', 'm' o nada para las dos juntas; vale(): si esta ficha sigue en uso */
-export function traer(f, p, {jugador, vale, cambio, partes, esperas = [2000, 6000]}) {
+import {leerPerfil, leerUltimas} from './envivo.js?v=20261227b';
+import {texto} from './partidas.js?v=20261227b';
+/* f = ficha {st: 'va', …}: se llena con st, pf (rango y campeones) y ul (últimas partidas). jugador(n, t, que): que = 'p', 'm' o nada para las dos juntas; vale(): si esta ficha sigue en uso; solo: sin partidas recientes */
+export function traer(f, p, {jugador, vale, cambio, partes, solo, esperas = [2000, 6000]}) {
   const pide = (que, bien, mal) => {
     let veces = 0; const otra = st => { if (!vale()) return; if (veces < esperas.length) setTimeout(ir, esperas[veces++]); else { mal(st); cambio(); } };
     const ir = () => { if (vale()) jugador(p.n, p.t, que).then(r => { if (!vale()) return; if (r?.estado === 'ok') { bien(r); cambio(); } else if (r?.estado === 'nohay') { mal('no'); cambio(); } else otra('mal'); }, () => otra('mal')); }; ir();
@@ -10,5 +10,5 @@ export function traer(f, p, {jugador, vale, cambio, partes, esperas = [2000, 600
   const pf = r => { try { f.pf = r.pf || leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } }, ul = r => { try { f.ul = r.ul || leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } }, sin = st => { f.st = st; };
   if (!partes) { pide('', r => { pf(r); ul(r); }, sin); return; }
   // un momento después, para que los diez rangos vayan primero
-  pide('p', pf, sin); setTimeout(() => pide('m', ul, () => { f.ul = []; }), 60);
+  pide('p', pf, sin); if (solo) return; setTimeout(() => pide('m', ul, () => { f.ul = []; }), 60);
 }

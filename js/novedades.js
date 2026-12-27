@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227a';
+const VER = '?v=20261227b';
 export const NOV = [
+  {id: '2026-12-27-3', f: '27 de diciembre, app 5.6', l: [
+    {t: 'Tus compañeros, con su nombre', x: 'El Draft ya no dice «Compañero»: muestra el nombre de quien va en cada línea y qué campeón le conviene, según lo que juega. Donde LoL esconde los nombres, como en SoloQ, no se buscan.', d: 'En el Draft, en «Nuestro equipo». Hace falta la app 5.6, que se instala sola al reiniciarla.', ve: '#vivo', img: ['companeros', 582, 466, 0, 0, 'Ejemplo con nombres inventados: quién va en cada línea y su mejor campeón']}
+  ]},
   {id: '2026-12-27-2', f: '27 de diciembre', l: [
     {t: 'Counters de lo que elige el rival', x: 'Debajo de cada campeón rival salen los que mejor le ganan en su línea y su porcentaje. Los que ya juega quien va en esa línea llevan borde dorado, y no salen los baneados ni los tomados.', d: 'En el Draft, en la columna «Rival».', ve: '#vivo', img: ['counters', 540, 262, 0, 0, 'Malphite en el rival, con los tres campeones que mejor le ganan y su porcentaje']}
   ]},

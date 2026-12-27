@@ -117,9 +117,9 @@ namespace CentroDeFlex {
     /* de las partidas, solo lo que se usa: pesa ocho veces menos que pedirlas enteras */
     static readonly string[] CamposM = { "data.game_history[].{created_at,game_map,game_length_second}", "data.game_history[].participants[].{champion_name,position}", "data.game_history[].participants[].summoner.{game_name,tagline}", "data.game_history[].participants[].stats.{result,minion_kill,neutral_minion_kill}" };
     static readonly string[] CamposP = { "data.summoner.{game_name,tagline,level}", "data.summoner.league_stats[].{game_type,win,lose,is_hot_streak}", "data.summoner.league_stats[].tier_info.{tier,division,lp}", "data.summoner.ranked_most_champions.game_type", "data.summoner.ranked_most_champions.my_champion_stats[].{champion_name,lose,play,win,game_second}", "data.summoner.ranked_most_champions.my_champion_stats[].basic.{kill,death,assist,cs,damage_participation,kill_participation,vision_score}", "data.summoner.ranked_most_champions.my_champion_stats[].extend.{solo_kill,epic_monster_steal_no_smite,object_steal}" };
-    /* rivales que LoL enseña en la selección abierta. Fuera de ella no queda ninguno */
+    /* compañeros y rivales que LoL enseña en la selección abierta. Fuera de ella no queda ninguno */
     public void Seleccion(Mapa d) {
-      var l = d != null && (d["estado"] as string) == "seleccion" ? Lol.L(Lol.V(d, "riv")).Where(p => Lol.T(p, "n") != "" && Lol.T(p, "t") != "").Select(p => Lol.T(p, "n") + "#" + Lol.T(p, "t")).ToArray() : new string[0];
+      var l = d != null && (d["estado"] as string) == "seleccion" ? Lol.L(Lol.V(d, "riv")).Concat(Lol.L(Lol.V(d, "nos"))).Where(p => Lol.T(p, "n") != "" && Lol.T(p, "t") != "").Select(p => Lol.T(p, "n") + "#" + Lol.T(p, "t")).Concat(Lol.L(Lol.V(d, "grupo")).Select(p => Lol.T(p, "n")).Where(n => n.IndexOf('#') > 0)).Distinct().ToArray() : new string[0];
       lock (pedidos) {
         foreach (var id in sel.Where(q => !l.Contains(q) && !estan.Contains(q)).ToArray()) { pedidos.Remove(id + "|p"); pedidos.Remove(id + "|m"); }
         sel.Clear(); sel.UnionWith(l);

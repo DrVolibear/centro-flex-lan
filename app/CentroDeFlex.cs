@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.5.0.0")]
-[assembly: AssemblyFileVersion("5.5.0.0")]
+[assembly: AssemblyVersion("5.6.0.0")]
+[assembly: AssemblyFileVersion("5.6.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -326,7 +326,7 @@ namespace CentroDeFlex {
         dentro = false; if (r.cod == 0) return Est("sin-cliente");
         var fuera = Est("cliente"); var g = Pedir(c, "GET", "/lol-gameflow/v1/gameflow-phase"); fuera["flujo"] = Bien(g) ? g.j as string ?? "" : ""; return fuera;
       }
-      if (!dentro) { dentro = true; vuelta++; mapa = cola = 0; grupo = null; intento = 0; nomR.Clear(); notaR = ""; }
+      if (!dentro) { dentro = true; vuelta++; mapa = cola = 0; grupo = null; intento = 0; nomR.Clear(); notas.Clear(); }
       if (mapa == 0) { var f = Pedir(c, "GET", "/lol-gameflow/v1/session").j; mapa = N(V(V(f, "map"), "id")); if (mapa == 0) mapa = N(V(V(V(f, "gameData"), "queue"), "mapId")); cola = N(V(V(V(f, "gameData"), "queue"), "id")); }
       if (grupo == null && intento++ < 6) grupo = Grupo(c);
       var x = r.j; var acc = L(V(x, "actions")).SelectMany(L).ToList();
@@ -341,16 +341,16 @@ namespace CentroDeFlex {
       if (B(x, "allowSubsetChampionPicks") || B(x, "benchEnabled")) { var q = Pedir(c, "GET", "/lol-champ-select/v1/subset-champion-list"); if (Bien(q) && !(q.j is string)) cartas = L(q.j).Select(N).Where(n => n > 0).Take(10).ToArray(); }
       return new Mapa { { "v", 1 }, { "estado", "seleccion" }, { "id", sello + "-" + vuelta + "-" + T(x, "gameId") }, { "fase", fin ? "final" : turno.Any(a => T(a, "type") == "ban") ? "baneos" : "picks" },
         { "yo", mios.Where(j => N(V(j, "cellId")) == yo).Select(pos).FirstOrDefault() ?? "" }, { "turno", mios.Where(j => celdas.Contains(N(V(j, "cellId")))).Select(pos).ToArray() },
-        { "mio", mios.Where(j => N(V(j, "cellId")) == yo).Select(fila).FirstOrDefault() }, { "mapa", mapa }, { "cola", cola }, { "grupo", grupo == null ? null : grupo.Select(g => (object)new Mapa { { "n", g[1] }, { "r", mios.Where(j => T(j, "puuid") == g[0]).Select(pos).FirstOrDefault() ?? "" }, { "yo", g[2] == "1" } }).ToArray() }, { "banca", B(x, "benchEnabled") }, { "banco", banco }, { "cartas", cartas }, { "propia", B(x, "isCustomGame") }, { "nos", mios.Select(fila).ToArray() }, { "riv", Rivales(c, x, fila) }, { "bans", bans } };
+        { "mio", mios.Where(j => N(V(j, "cellId")) == yo).Select(fila).FirstOrDefault() }, { "mapa", mapa }, { "cola", cola }, { "grupo", grupo == null ? null : grupo.Select(g => (object)new Mapa { { "n", g[1] }, { "r", mios.Where(j => T(j, "puuid") == g[0]).Select(pos).FirstOrDefault() ?? "" }, { "yo", g[2] == "1" } }).ToArray() }, { "banca", B(x, "benchEnabled") }, { "banco", banco }, { "cartas", cartas }, { "propia", B(x, "isCustomGame") }, { "nos", Nombres(c, mios, fila, "compañeros", yo) }, { "riv", Nombres(c, L(V(x, "theirTeam")), fila, "rivales", -1) }, { "bans", bans } };
     }
 
-    /* en algunas colas, como Clasificatorias de 5, LoL enseña quiénes son los rivales durante la selección. Solo esos: si LoL marca el nombre como oculto, o no dice nada, no se pasa ni se busca.
+    /* quiénes están en la selección. LoL enseña a los compañeros en normales y Flex, y en algunas colas también a los rivales. Solo esos: si LoL marca el nombre como oculto (SoloQ), o no dice nada, no se pasa ni se busca.
        Los nombres van a la página de esta PC y no se guardan. En el registro queda solo cuántos venían a la vista */
-    readonly Dictionary<string, string[]> nomR = new Dictionary<string, string[]>(); string notaR = "";
-    object[] Rivales(string[] c, object x, Func<object, object> fila) {
+    readonly Dictionary<string, string[]> nomR = new Dictionary<string, string[]>(); readonly Dictionary<string, string> notas = new Dictionary<string, string>();
+    object[] Nombres(string[] c, IEnumerable<object> lado, Func<object, object> fila, string cual, long yo) {
       var l = new List<object>(); var marcas = new List<string>(); int con = 0;
-      foreach (var j in L(V(x, "theirTeam"))) {
-        var f = (Mapa)fila(j); l.Add(f); var m = T(j, "nameVisibilityType").ToUpperInvariant(); marcas.Add(m == "" ? "SIN MARCA" : m); if (m != "VISIBLE" && m != "UNHIDDEN") continue;
+      foreach (var j in lado) {
+        var f = (Mapa)fila(j); l.Add(f); if (yo >= 0 && N(V(j, "cellId")) == yo) f["yo"] = true; var m = T(j, "nameVisibilityType").ToUpperInvariant(); marcas.Add(m == "" ? "SIN MARCA" : m); if (m != "VISIBLE" && m != "UNHIDDEN") continue;
         string n = T(j, "gameName"), t = T(j, "tagLine"), p = T(j, "puuid");
         if ((n == "" || t == "") && p.Length > 20 && p.All(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')) {
           string[] q; if (!nomR.TryGetValue(p, out q)) { var r = Pedir(c, "GET", "/lol-summoner/v2/summoners/puuid/" + p); if (Bien(r)) nomR[p] = q = new[] { T(r.j, "gameName"), T(r.j, "tagLine") }; }
@@ -358,12 +358,12 @@ namespace CentroDeFlex {
         }
         if (n == "" || t == "") continue; f["n"] = n; f["t"] = t; con++;
       }
-      var nota = "selección, cola " + cola + ": rivales " + string.Join(", ", marcas.GroupBy(m => m).Select(g => g.Count() + " " + g.Key)) + "; con nombre " + con;
-      if (l.Count > 0 && nota != notaR) { notaR = nota; Registro.Di(nota); }
+      var nota = "selección, cola " + cola + ": " + cual + " " + string.Join(", ", marcas.GroupBy(m => m).Select(g => g.Count() + " " + g.Key)) + "; con nombre " + con;
+      string antes; if (l.Count > 0 && (!notas.TryGetValue(cual, out antes) || antes != nota)) { notas[cual] = nota; Registro.Di(nota); }
       return l.ToArray();
     }
 
-    /* con quién se buscó la partida: solo las personas del propio grupo, que LoL ya enseña en la sala. De los demás compañeros no se pide nada, y esto no sale de esta PC */
+    /* con quién se buscó la partida: solo las personas del propio grupo, que LoL ya enseña en la sala. Esto no sale de esta PC */
     long cola; int intento; List<string[]> grupo;
     static List<string[]> Grupo(string[] c) {
       var s = Pedir(c, "GET", "/lol-lobby/v2/lobby"); if (!Bien(s)) return null; var yo = T(V(s.j, "localMember"), "puuid"); var l = new List<string[]>();
