@@ -1,7 +1,7 @@
 // ¿Te sirvió practicar? La persona marca que hizo el ejercicio de su meta y, diez partidas después, se compara ese número con el de antes.
 // Se guarda solo en este dispositivo: qué se practicó y cuándo. Sin nombres.
-import {TIPO, plano} from './objetivo.js?v=20261227q';
-import {cotejo, MIDE, vale, MINP} from './progreso.js?v=20261227q';
+import {TIPO, plano} from './objetivo.js?v=20261227r';
+import {cotejo, MIDE, vale, MINP} from './progreso.js?v=20261227r';
 
 export const FALTAN = 10; const TOPE = 20, DIA = 864e5;
 /* si el número no cambió, se propone otro ejercicio para lo mismo. j: el que va en la jungla */

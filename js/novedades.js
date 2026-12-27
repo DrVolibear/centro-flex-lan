@@ -1,7 +1,12 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227q';
+const VER = '?v=20261227r';
 export const NOV = [
+  {id: '2026-12-27-19', f: '27 de diciembre', l: [
+    {t: 'Objetivos que se llevó el rival', x: 'En cada partida ves qué dragones, larvas, Heraldo o Barón perdieron y si alguien de tu equipo acababa de morir. Con la app, «Ver» abre la repetición en ese momento.', d: 'En Perfil, al abrir una partida del historial, debajo de tus muertes.', ve: '#yo'},
+    {t: 'Aviso al completar tu misión', x: 'Solo cuando te deja algo nuevo: al ADC le cabe un objeto más, a la jungla le mejora el Castigo y en mid puedes mejorar tus botas.', d: 'Sale en la partida junto con «Ya te alcanza».'},
+    {t: 'Repaso general de la página', x: 'Builds ya no salta al cargar en el celular, la página descarga menos y la Tier list ya no enseña secciones de equipo a quien no tiene uno.', d: 'Ya está puesto.'}
+  ]},
   {id: '2026-12-27-18', f: '27 de diciembre', l: [
     {t: 'La misión de cada línea, en un panel', x: 'Cuánto lleva cada quien de tu equipo, cuánto te falta y qué ganas al completarla. LoL no da ese número: Quinteto lo calcula con súbditos, bajas y objetivos, y por eso lleva una ~. Suele acertar con cerca de un minuto de diferencia.', d: 'En la partida, con Tab, debajo de «Tu partida». En Ajustes eliges si sale siempre o nunca.', ve: '#ajustes', img: ['misiones', 1460, 540, 0, 0, 'El panel de misiones en los estilos Constelación y Arcade']},
     {t: 'Antes de jugar, lo que más se repite', x: 'Al buscar partida, además de tu meta, ves dónde o cuándo estás muriendo de más en los últimos 7 días y qué hacer. Sale solo si de verdad se repite.', d: 'En la app, al entrar en cola.', img: ['antes-semana', 444, 326, 0, 0, 'Ejemplo: 8 de 14 muertes fueron cerca del dragón']},

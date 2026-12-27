@@ -1,5 +1,5 @@
 // «Tu mejor momento»: la pelea en que más pesó una persona en una partida, y qué hizo bien ahí. Lógica pura: sale del minuto a minuto de Riot, sin suponer nada que no esté en él.
-import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227q';
+import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227r';
 const OBJ = {b: ['el Barón', 4], e: ['el Dragón Anciano', 4.5], d: ['un dragón', 2.5], h: ['el Heraldo', 2], g: ['larvas del Vacío', 1]}, NU = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'], num = n => NU[n] || String(n);
 const y = l => l.length < 2 ? l[0] || '' : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
 /* una pelea: bajas seguidas, con menos de 15 segundos entre una y otra, en la misma zona del mapa */
@@ -30,6 +30,15 @@ export function momento(o) {
   if (d) L.push(d.fin ? 'La partida terminó ' + cuando(d.s) : '[Tu|Su] equipo ' + (/torre|inhib/.test(d.t) ? 'tumbó ' : 'tomó ') + d.t + ' ' + cuando(d.s));
   const c = d ? d.fin ? 'Con rivales fuera de juego, lo mejor es ir a terminar. Y así fue.' : 'Primero la pelea y enseguida algo que se queda: así se hace la ventaja.' : na && solo === na && !cae ? '[Elegiste|Eligió] bien cuándo pelear: sin ayuda y sin morir.' : cae ? 'Aun cayendo, el cambio salió a favor.' : na > 1 ? '[Pegaste|Pegó] sin morir: una pelea vale más si [sales|sale] con vida.' : '[Llegaste|Llegó] a tiempo a la pelea y [saliste|salió] con vida.';
   return {k: 'p', s: s0, x, y: yy, t, l: L, c, mata: a.map(k => ({c: de(k), s: k[0]})), ayuda: b.map(k => ({c: de(k), s: k[0]})), pts: M.pts, ob: !!d && !d.fin, so: na > 0 && solo === na, ap: nb > na};
+}
+/* los objetivos que tomó el rival y quién de su equipo acababa de morir (45 segundos o menos). Las larvas seguidas cuentan como una sola vez. l: [{t, s, yo: segundos desde su muerte, n: cuántos cayeron, c: quién si fue solo uno, tr: a cambio tumbaron una torre}], v: en cuántos hubo una muerte antes */
+export function perdidos(o) {
+  if (!o?.t?.o || !o.t.k || o.i < 0) return null; const l = lado(o.i), L = []; for (const [s, k, e] of [...o.t.o].sort((a, b) => a[0] - b[0])) {
+    if (e === l || !OBJ[k]) continue; if (k === 'g' && L.some(z => z.k === 'g' && s - z.u <= 90)) { L.findLast(z => z.k === 'g').u = s; continue; }
+    const m = o.t.k.filter(q => lado(q[2]) === l && q[0] <= s && s - q[0] <= 45), mia = m.filter(q => q[2] === o.i).at(-1), q = [...new Set(m.map(q => q[2]))];
+    L.push({k, s, u: s, t: {b: 'Barón', e: 'Dragón Anciano', d: 'Dragón', h: 'Heraldo', g: 'Larvas'}[k], yo: mia ? s - mia[0] : null, n: q.length, c: q.length === 1 ? o.nos.p[q[0] % 5]?.c || '' : '', tr: (o.t.t || []).some(z => z[1] === l && Math.abs(z[0] - s) <= 60)});
+  }
+  return L.length ? {l: L, v: L.filter(z => z.n).length} : null;
 }
 const cuando = s => s < 8 ? 'enseguida' : s < 60 ? s + ' segundos después' : 'un minuto después';
 /* sin una pelea que contar: la ventaja que sacó en su línea, si fue clara */
