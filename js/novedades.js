@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227r';
+const VER = '?v=20261227s';
 export const NOV = [
+  {id: '2026-12-27-20', f: '27 de diciembre', l: [
+    {t: 'Tu perfil, más corto en el celular', x: 'Cada partida ocupa tres renglones y se abre al tocarla. Lo demás queda cerrado con su título y un resumen. Lo que abras se queda abierto la próxima vez.', d: 'En Perfil, desde el celular. En la computadora sigue igual.', ve: '#yo'}
+  ]},
   {id: '2026-12-27-19', f: '27 de diciembre', l: [
     {t: 'Objetivos que se llevó el rival', x: 'En cada partida ves qué dragones, larvas, Heraldo o Barón perdieron y si alguien de tu equipo acababa de morir. Con la app, «Ver» abre la repetición en ese momento.', d: 'En Perfil, al abrir una partida del historial, debajo de tus muertes.', ve: '#yo'},
     {t: 'Aviso al completar tu misión', x: 'Solo cuando te deja algo nuevo: al ADC le cabe un objeto más, a la jungla le mejora el Castigo y en mid puedes mejorar tus botas.', d: 'Sale en la partida junto con «Ya te alcanza».'},

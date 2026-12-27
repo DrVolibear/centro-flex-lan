@@ -1,32 +1,32 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261227r';
-import {deEquipo,tier} from './tier.js?v=20261227r';
-import {dia,pieDia} from './portada.js?v=20261227r';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227r';
-import {jugandoH} from './jugando.js?v=20261227r';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227r';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227r';
-import {TIPOS,valida} from './metas.js?v=20261227r';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227r';
-import {plDe,camino} from './pl.js?v=20261227r';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227r';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227r';
-import {listo,cargar} from './builds.js?v=20261227r';
-import {contraRango} from './comparar.js?v=20261227r';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227r';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227r';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227r';
-import {elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227r';
-import {SERVIDOR} from './config.js?v=20261227r';
-import {NUM,AV,repeticion} from './lol.js?v=20261227r';
-import {conLineas,mira,repite,aciertos,marcas} from './informe.js?v=20261227r';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227r';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227r';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227r';
-import {momento,comun,caidas,perdidos} from './momento.js?v=20261227r';
-import {antes as antesDe} from './antes.js?v=20261227r';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227r';
+import {HAY} from './bajar.js?v=20261227s';
+import {deEquipo,tier} from './tier.js?v=20261227s';
+import {dia,pieDia} from './portada.js?v=20261227s';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227s';
+import {jugandoH} from './jugando.js?v=20261227s';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227s';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227s';
+import {TIPOS,valida} from './metas.js?v=20261227s';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227s';
+import {plDe,camino} from './pl.js?v=20261227s';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227s';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227s';
+import {listo,cargar} from './builds.js?v=20261227s';
+import {contraRango} from './comparar.js?v=20261227s';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227s';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227s';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227s';
+import {elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227s';
+import {SERVIDOR} from './config.js?v=20261227s';
+import {NUM,AV,repeticion} from './lol.js?v=20261227s';
+import {conLineas,mira,repite,aciertos,marcas} from './informe.js?v=20261227s';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227s';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227s';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227s';
+import {momento,comun,caidas,perdidos} from './momento.js?v=20261227s';
+import {antes as antesDe} from './antes.js?v=20261227s';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227s';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -99,7 +99,7 @@ const marcador=(x,w,pl)=>{const v=!x.r&&x.d>=300;return'<span class="gr"><small>
 /* la página principal corrige la nota de las partidas que ya tienen la de OP.GG y dice cuáles tienen review */
 let notaU=x=>x,revU=()=>'';export const ponNotas=(f,g)=>{notaU=f;revU=g};
 export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=300,id=String(x.id),k=o.k||'ab',ab=o.ab;
- return'<article class="pa '+(v?x.nos.w?'w':'l':'')+'"><div class="pa1">'+marcador(x,x.nos.w,o.pl)
+ return'<article class="pa '+(v?x.nos.w?'w':'l':'')+(ab?' pab':'')+'"><div class="pa1">'+marcador(x,x.nos.w,o.pl)
  +'<div class="pc1"><span class="niv">'+pic(y.c,58)+'<i>'+y.nv+'</i></span>'+(n[2]?'<span class="hr">'+hzI(n[2],27)+rnI(n[4],27)+hzI(n[3],27)+rnI(n[5],27)+'</span>':'')+'<span><b>'+esc(y.c)+'</b><small>'+(y.r>=0?R[y.r]:COLAS[x.q]||'')+'</small></span></div>'
  +'<div class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kda(y)+(y.s||x.un?', nota '+de(y.s):'')+'</small></div><div class="gs"><small>'+y.cs+' CS, '+de(y.cm)+'/min<br>'+mil(y.dm)+' de daño<br>'+cu(y.wa,'centinela','centinelas')+'</small></div>'+itI(y.it,30)
  +'<div class="quien">'+[x.nos,x.riv].map(e=>'<ul>'+lado(x,e).map(o2=>'<li'+(o2.z===y?' class="mio"':'')+'>'+pic(o2.z.c,18)+nomL(o.reg,o2.n,o2.z.c)+'</li>').join('')+'</ul>').join('')+'</div>'
@@ -337,12 +337,23 @@ function pfInf(S,O){const mia=S.mia,V=O.map(o=>mira(o.x)).filter(Boolean),su=mia
  +(M.length?'<h2 class="h">'+(mia?'Tus':'Sus')+' mejores marcas</h2><div class="recs">'+M.map(m=>'<a class="card rc" href="'+ver(m.x)+'">'+pic(m.c,52)+'<span><small>'+tu(m.t)+'</small><b>'+m.v+'</b><small>con '+esc(m.c)+', '+hace(m.x.id)+'</small></span></a>').join('')+'</div>':'')+'<div class="pie2"><p class="note"></p>'+masB(S)+'</div>'}
 /* en el celular las pestañas se deslizan: la elegida siempre queda a la vista */
 const pestV=()=>{const b=$('pfb')?.querySelector('.pft [aria-pressed=true]'),c=b?.parentNode;if(c&&c.scrollWidth>c.clientWidth+1)c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2};
+/* en el celular lo importante queda a la vista y lo demás, cerrado con su título y un resumen. Lo que cada quien abre se queda abierto en ese dispositivo */
+const CEL=matchMedia('(max-width:700px)'),ABL=new Set(load('quinteto-abre',[]));CEL.addEventListener('change',()=>{if(F0&&$('pfb'))pintaPerfil()});
+const nLi=(e,a,b)=>{const n=e.querySelectorAll('ol>li').length;return n?cu(n,a,b):''},nTr=(e,a,b)=>{const n=e.querySelectorAll('tbody>tr').length;return n?cu(n,a,b):''},txt=(e,q)=>e.querySelector(q)?.textContent.trim().replace(/\.$/,'')||'';
+const PLIEGA=[['.mjo','mom',e=>txt(e,'.mjg')],['.mrt:not(.mjo,.obp)','mue',e=>nLi(e,'muerte','muertes')+(e.querySelector('.nto')?' en el mapa y qué harías distinto':'')],['.obp','obj',e=>nLi(e,'objetivo','objetivos')],['.gd','tab',()=>'Daño, CS, oro y objetos de los diez','Jugador por jugador'],['.jun:not(.mae)','con'],['.mae','sie'],
+ ['.eje','eje',null,'Ejercicio'],['.dosc>.plan','pla',e=>txt(e,'h2'),'Tu plan de la semana'],['.mrd>.card:not(.cos)','riv'],['.rol','rol',e=>txt(e,'p b')],['.eta','eta'],['.cz2','baj'],['.fra','fra',()=>'Pide un elogio o un regaño'],['.dui','dui'],['.tresc>.card','par'],
+ ['.ada>.card','ada'],['.card:has(>.pxp)','pxp',e=>nTr(e,'partida','partidas')],['.recs','mar'],['.cyr>.card:has(>.tca)','cam',e=>nTr(e,'campeón','campeones')],['.cyr>.riv','rvl']];
+function pliega(){const p=$('pfb');if(!p||!CEL.matches)return;
+ for(const[q,k0,f,t]of PLIEGA)[...p.querySelectorAll(q)].forEach((e,i)=>{if(k0==='eje'){if(!e.closest('.pfh~.plan'))return;const c=document.createElement('div'),h=e.nextElementSibling;e.before(c);c.append(e);if(h?.matches('.hech'))c.append(h);const z=e.querySelector('b');if(z){c.dataset.t=z.textContent;z.remove()}e=c}
+  const a=e.previousElementSibling,H=t&&!(k0==='tab'&&a?.matches('h2'))?null:e.querySelector('h2,h3')&&!e.matches('.recs')?e.querySelector('h2,h3'):a?.matches('h2')?a:null,k=i&&['par','ada'].includes(k0)?k0+i:k0,n=e.dataset.t||H?.textContent.trim()||t;if(!n||e.children.length===1&&e.firstElementChild===H)return;
+  const s=f?.(e)||'',b=document.createElement('h3');b.className='pgb';b.innerHTML='<button type="button" data-pgx="'+k+'" aria-expanded="'+ABL.has(k)+'"><span>'+esc(n)+(s?'<small>'+esc(s)+'</small>':'')+'</span><i aria-hidden="true"></i></button>';H?.classList.add('pgo');e.prepend(b);e.classList.add('pgx');e.classList.toggle('pga',ABL.has(k))})}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgx]');if(!b)return;const k=b.dataset.pgx,s=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',s);b.closest('.pgx').classList.toggle('pga',s);ABL[s?'add':'delete'](k);keep('quinteto-abre',[...ABL])});
 export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;requestAnimationFrame(pestV);S.X.forEach(notaU);anotaD(S);const F=S.j,O=misP(S.X,lin);
  $('pfb').innerHTML='<header class="pfh"><div class="ico">'+(F.ic!==null&&listo()?ico(F.ic,84):'<span class="bi vac"></span>')+(F.nv?'<b>'+F.nv+'</b>':'')+'</div><div><h1>'+esc(F.n)+' <span>#'+esc(F.t)+'</span></h1><p>'+REG[F.reg][1]+(F.at?'. Actualizado '+hace(F.at):'')+'</p></div><div class="row"><button type="button" class="main" data-act="1">Actualizar</button><button type="button" data-cop="'+esc(CASA+aPerfil(F.reg,F.n,F.t))+'">Copiar enlace</button></div></header>'+(baseP()==='#yo'?(anotaF(F),ofreceC()+otrasC('Cambiar de cuenta')):'')
  +vivoH(S)+(vistaP==='h'?unoH(S,O):'')+'<div class="tabs pft" role="group" aria-label="Qué ver">'+PEST.map(([k,t])=>'<button type="button" id="pv-'+k+'" data-pvi="'+k+'" aria-pressed="'+(k===vistaP)+'">'+t+'</button>').join('')+'</div>'
  +'<div class="modos"><div class="row" role="group" aria-label="Modo de juego">'+Object.entries(MODOS).map(([k,t])=>'<button type="button" id="mo-'+k+'" data-mo="'+k+'" aria-pressed="'+(k===cola)+'">'+t+'</button>').join('')+'</div>'
  +(['caos','aram'].includes(cola)?'':'<div class="seg lns" role="group" aria-label="Línea">'+['Todas',...R].map((n,i)=>'<button type="button" id="ln-'+i+'" data-lin="'+(i-1)+'" aria-pressed="'+(i-1===lin)+'" aria-label="'+(i?n:'Todas las líneas')+'" title="'+(i?n:'Todas las líneas')+'">'+(i?LI[i-1]:'Todas')+'</button>').join('')+'</div>')+'</div>'
- +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')+({h:pfHist,r:pfRev,i:pfInf,e:pfEst,c:pfCam})[vistaP](S,O);if(vistaP==='r')montaR(S);if(vistaP!=='h'||S.mia||abN.size)traeMin(S)}
+ +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')+({h:pfHist,r:pfRev,i:pfInf,e:pfEst,c:pfCam})[vistaP](S,O);if(vistaP==='r')montaR(S);pliega();if(vistaP!=='h'||S.mia||abN.size)traeMin(S)}
 /* al terminar una partida se lee el rango enseguida: así los PL salen de esa partida y no de varias juntas. Riot tarda un poco en actualizarlo, por eso se pregunta dos veces */
 export function trasPartida(at){if(!llave)return;ultJ=at||0;keep('flex-ultj',ultJ);diaT=0;for(const s of[50,240])setTimeout(()=>pide('perfil',{cola:'todas',n:20}).then(()=>{if(F0?.mia&&$('pfb')?.offsetParent)verPerfil(...dePerfil(),true)},()=>{}),s*1000)}
 document.addEventListener('error',e=>{if(e.target.dataset?.foto)e.target.remove()},true);

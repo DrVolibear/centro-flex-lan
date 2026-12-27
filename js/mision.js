@@ -1,7 +1,7 @@
 // La misión de cada línea: cuánto lleva cada quien de tu equipo. Lógica pura.
 // LoL no entrega ese número: se calcula con sus reglas (súbditos, bajas, torres, objetivos y tiempo) y lo que se ve en la tabla. Solo tu equipo: del rival no se calcula nada.
 // Medido con 71 partidas de la 16.24 (142 jugadores por línea): el momento de completarla falla 0,9 minutos de media en top, 1,2 en mid y 0,7 en ADC. En la jungla coincide con cuándo desaparece la mascota.
-import {INICIAL} from './soporte.js?v=20261227r';
+import {INICIAL} from './soporte.js?v=20261227s';
 /* tot = puntos para completarla; cs, ba = por súbdito y por baja o asistencia; s = por segundo desde 1:05, ya con el tiempo que se pasa fuera de la línea */
 const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L'}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C'}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R'}];
 export const PREMIO = ['600 de experiencia y tu nivel máximo sube a 20', 'tu mascota crece del todo y mejora tu Castigo', 'puedes mejorar tus botas una vez más', '300 de oro y tus botas pasan a su propia casilla', 'tu mejora de soporte es gratis y el centinela de control baja a 40 de oro'];
