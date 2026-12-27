@@ -1,6 +1,6 @@
 // Quinteto vive en quinteto.app. Quien todavía entra por la dirección de GitHub pasa a la nueva con su cuenta, sus ajustes y su lugar en el equipo.
 // Lo guardado viaja cifrado en el propio enlace, que se borra al llegar. El servidor solo guarda la clave de ese viaje: diez minutos y para un solo uso.
-import {SERVIDOR} from './config.js?v=20261227g';
+import {SERVIDOR} from './config.js?v=20261227h';
 const ANTES = 'https://drvolibear.github.io', AHORA = 'https://quinteto.app', TOPE = 60000, DB = 'firebaseLocalStorageDb', T = 'firebaseLocalStorage';
 const b64 = b => { let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const de64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));

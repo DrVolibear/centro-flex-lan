@@ -121,7 +121,7 @@
 .vva+.uno{margin-top:14px}.uno{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 18px;padding:16px 20px;border-left:3px solid var(--red)}.uno>div{flex:1 1 300px}.uno small{color:var(--soft);font-size:14px}.uno b{display:block;font-size:20px;line-height:1.3;letter-spacing:-.02em}.uno p{margin:4px 0 0;color:var(--soft);font-size:15px;line-height:1.45}
 
 /* plan de la semana */
-.plan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 36px;margin:0 0 18px;padding:20px 22px;border-left:3px solid var(--gold)}.vva+.plan{margin-top:14px}.dosc>.plan{margin:0}.plan small{color:var(--soft);font-size:14px}.plan h2{margin:2px 0 0;font-size:clamp(22px,2.4vw,28px);line-height:1.2;letter-spacing:-.025em}.plan p{margin:6px 0 0;color:var(--soft);font-size:15px;line-height:1.5}.plan .eje{margin-top:12px;color:var(--ink)}.plan .eje b{display:block;color:var(--gold2)}
+.plan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 36px;margin:0 0 18px;padding:20px 22px;border-left:3px solid var(--gold)}.vva+.plan{margin-top:14px}.dosc>.plan{margin:0}.plan small{color:var(--soft);font-size:14px}.plan h2{margin:2px 0 0;font-size:clamp(22px,2.4vw,28px);line-height:1.2;letter-spacing:-.025em}.plan p{margin:6px 0 0;color:var(--soft);font-size:15px;line-height:1.5}.plan .eje{margin-top:12px;color:var(--ink)}.plan .eje b{display:block;color:var(--gold2)}.plan .hech{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}.plan .hech span{flex:1 1 220px}.plan .hech b{color:var(--ink)}.plan .sirv{margin-top:14px;padding:10px 14px;border-left:3px solid var(--line);background:var(--x0a1028);border-radius:calc(6px*var(--re,1))}.plan .sirv.up{border-color:#5fd6c3}.plan .sirv.dn{border-color:var(--red)}.plan .sirv>b{display:block;color:var(--ink);font-size:16px}.plan .sirv span b{color:var(--ink)}
 .pla2{align-self:center}.pla2 b{color:var(--ink);font-size:20px;letter-spacing:-.02em}.pla2 .row{margin-top:14px}.pla2 .pts{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 2px 2px}.pts i{width:12px;height:12px;transform:rotate(45deg);border:1.5px solid var(--x6a76a8)}.pts i.s{background:var(--gold);border-color:var(--gold)}.pla2 .mejor{color:#5fd6c3}.pla2 .peor{color:var(--red)}.plc2{grid-column:1/-1}.plc2 select{width:auto;max-width:100%}
 @media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr);padding:16px}}
 /* las muertes de una partida */
@@ -145,7 +145,8 @@
 .cor.bi i.s{background:var(--blue);border-color:var(--blue)}
 @media(min-width:900px){.inf:not(.bn) ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}}
 .pxp td:first-child b{display:inline-block;vertical-align:middle;margin-left:10px}.pxp td:first-child ch-pic{vertical-align:middle}
-@media(min-width:700px){.pxp :is(th,td):nth-child(6){text-align:left;padding-left:32px}}
+@media(min-width:700px) and (max-width:1099px){.pxp :is(th,td){padding-inline:7px}.pxp :is(th,td):nth-child(n+6){white-space:normal}}@media(min-width:700px){.pxp :is(th,td):nth-child(6){text-align:left;padding-left:32px}}
+@media(min-width:700px) and (max-width:779px){.pxp :is(th,td){padding-inline:4px;font-size:14px}.pxp :is(th,td):nth-child(6){padding-left:14px}}
 @media(max-width:699px){.pxp td:nth-child(n+5){grid-column:1/-1;white-space:normal}.pxp td:nth-child(6){gap:18px;text-align:right}.pxp td[data-l]::before{flex:none;white-space:nowrap}.pxp td:last-child{padding-top:8px}}
 /* varias cuentas en el mismo dispositivo */
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}.ctl>span{flex:none;color:var(--soft);font-size:15px;margin-right:4px}

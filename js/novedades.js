@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227g';
+const VER = '?v=20261227h';
 export const NOV = [
+  {id: '2026-12-27-9', f: '27 de diciembre', l: [
+    {t: '¿Te sirvió practicar?', x: 'Haz el ejercicio de tu meta y toca «Ya lo practiqué». Diez partidas después, Quinteto compara ese número con el de antes y te dice si cambió. Si no cambió, te propone otro ejercicio.', d: 'En Perfil, dentro de «Tu plan de la semana».', ve: '#yo/informe', img: ['practica', 880, 682, 656, 1384, 'Ejemplo: un ejercicio practicado y, debajo, el número de antes y el de ahora']}
+  ]},
   {id: '2026-12-27-8', f: '27 de diciembre', l: [
     {t: 'Antes de jugar', x: 'Al buscar partida, Quinteto te recuerda tu meta, lo que más se te repite y qué hacer. Se quita solo al empezar la selección. Con «Hoy no» descansa hasta mañana.', d: 'En la app, abajo a la izquierda, mientras esperas en cola. Se apaga en «Ajustes de la app».', ve: '#yo', img: ['antes', 880, 550, 656, 688, 'Ejemplo: la meta de cinco muertes o menos y, debajo, el error que más se repite']}
   ]},

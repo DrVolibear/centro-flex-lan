@@ -1,10 +1,10 @@
 // ¿Está mejorando? Compara sus últimas partidas con las de antes, en la misma línea. También recuerda qué error se repite con cada campeón.
 // El diario guarda en este dispositivo solo los números propios de cada partida, sin nombres: así la comparación sigue creciendo aunque Riot ya no muestre las partidas viejas.
-import {TIPO, plano} from './objetivo.js?v=20261227g';
-import {mira} from './informe.js?v=20261227g';
-import {de, mil, ESTILO} from './analisis.js?v=20261227g';
-import {DIVE} from './campeones.js?v=20261227g';
-import {amenazas} from './adaptar.js?v=20261227g';
+import {TIPO, plano} from './objetivo.js?v=20261227h';
+import {mira} from './informe.js?v=20261227h';
+import {de, mil, ESTILO} from './analisis.js?v=20261227h';
+import {DIVE} from './campeones.js?v=20261227h';
+import {amenazas} from './adaptar.js?v=20261227h';
 
 const KS = Object.keys(TIPO), TOPE = 120, media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
 /* cómo era el equipo rival, en letras: tanques, asesinos y gente que salta encima, control y daño de lejos. No se guarda qué campeones eran */
@@ -38,18 +38,20 @@ export const MIDE = {
 export const vale = (k, r) => !(k === 'vi' && r === 1) && !(r === 4 && /^(c10|cs|cst|dan)$/.test(k));
 export const num = (k, x) => { const m = MIDE[k], t = m.d === 0 ? mil(Math.abs(x)) : de(Math.abs(x)); return (m.sg ? x < -.5 ? '\u2212' : x > .5 ? '+' : '' : '') + t + (m.u || ''); };
 export const MINP = 7;
+/* un solo número: a = las partidas de ahora, b = las de antes. null: no aplica o faltan datos */
+export function cotejo(A, B, k, r) {
+  const i = KS.indexOf(k), m = MIDE[k]; if (!vale(k, r)) return null; const s = TIPO[k].menos ? -1 : 1, si = l => l.filter(x => x.v[i] !== null), a = si(A), b = si(B); if (a.length < MINP || b.length < MINP) return null;
+  const T = [...a, ...b], G = T.filter(x => x.w).map(x => x.v[i]), P = T.filter(x => !x.w).map(x => x.v[i]), ef = G.length > 2 && P.length > 2 ? media(G) - media(P) : 0, aj = l => l.map(x => x.v[i] - (x.w ? ef : 0));
+  const x = media(a.map(q => q.v[i])), y = media(b.map(q => q.v[i])), p = aj(a), q = aj(b), d = (media(p) - media(q)) * s, e = Math.sqrt(vari(p) / p.length + vari(q) / q.length), t = e ? d / e : d ? Math.sign(d) * 9 : 0, cr = (x - y) * s;
+  const va = Math.abs(t) >= 1.9 && Math.abs(cr) >= m.min && Math.abs(d) >= m.min * .6 && Math.sign(cr) === Math.sign(d) ? Math.sign(d) : 0;
+  return {k, x, y, g: m.g, n: m.n, ahora: num(k, x), antes: num(k, y), va, claro: Math.abs(t) >= 2.8, t: Math.abs(t), e: TIPO[k].e};
+}
 /* L = apuntes de una misma línea, de lo más nuevo a lo más viejo. Compara las últimas (hasta 10) con las anteriores (hasta 20).
    Ganar mejora casi todos los números: ese efecto se descuenta antes de decidir, para no confundir una buena racha con jugar mejor.
    claro: probado barajando partidas reales, sale por pura suerte muy pocas veces; lo demás se dice como «por confirmar» */
 export function compara(L, r) {
   if (L.length < MINP * 2) return {falta: MINP * 2 - L.length, n: L.length}; const k0 = Math.min(10, L.length >> 1), A = L.slice(0, k0), B = L.slice(k0, k0 + 20), R = [];
-  KS.forEach((k, i) => {
-    const m = MIDE[k]; if (!vale(k, r)) return; const s = TIPO[k].menos ? -1 : 1, si = l => l.filter(x => x.v[i] !== null), a = si(A), b = si(B); if (a.length < MINP || b.length < MINP) return;
-    const T = [...a, ...b], G = T.filter(x => x.w).map(x => x.v[i]), P = T.filter(x => !x.w).map(x => x.v[i]), ef = G.length > 2 && P.length > 2 ? media(G) - media(P) : 0, aj = l => l.map(x => x.v[i] - (x.w ? ef : 0));
-    const x = media(a.map(q => q.v[i])), y = media(b.map(q => q.v[i])), p = aj(a), q = aj(b), d = (media(p) - media(q)) * s, e = Math.sqrt(vari(p) / p.length + vari(q) / q.length), t = e ? d / e : d ? Math.sign(d) * 9 : 0, cr = (x - y) * s;
-    const va = Math.abs(t) >= 1.9 && Math.abs(cr) >= m.min && Math.abs(d) >= m.min * .6 && Math.sign(cr) === Math.sign(d) ? Math.sign(d) : 0;
-    R.push({k, x, y, g: m.g, n: m.n, ahora: num(k, x), antes: num(k, y), va, claro: Math.abs(t) >= 2.8, t: Math.abs(t), e: TIPO[k].e});
-  });
+  for (const k of KS) { const c = cotejo(A, B, k, r); if (c) R.push(c); }
   const uno = l => { const h = new Set(); return l.sort((x, y) => y.t - x.t).filter(x => !h.has(x.g) && h.add(x.g)); }, mejor = uno(R.filter(x => x.va > 0)), peor = uno(R.filter(x => x.va < 0)), ya = new Set([...mejor, ...peor].map(x => x.g));
   return {a: A.length, b: B.length, wa: A.filter(x => x.w).length, wb: B.filter(x => x.w).length, mejor, peor, igual: uno(R.filter(x => !x.va)).filter(x => !ya.has(x.g)), n: L.length};
 }
