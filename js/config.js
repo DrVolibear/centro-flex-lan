@@ -8,4 +8,5 @@ export const firebaseConfig = {
 // true solo para probar en esta computadora con el simulador de Firebase
 export const emulador = false;
 // servidor que le pregunta a Riot al momento (carpeta servidor/); vacío = solo lo publicado
-export const SERVIDOR = 'https://centro-flex-lan.drvolibear.workers.dev';
+// en quinteto.app contesta la misma dirección
+export const SERVIDOR = globalThis.location?.hostname === 'quinteto.app' ? 'https://quinteto.app' : 'https://centro-flex-lan.drvolibear.workers.dev';

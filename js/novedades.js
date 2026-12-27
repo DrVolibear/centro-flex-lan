@@ -1,7 +1,11 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227c';
+const VER = '?v=20261227d';
 export const NOV = [
+  {id: '2026-12-27-5', f: '27 de diciembre, app 5.7', l: [
+    {t: 'Cambia entre tus cuentas', x: 'Si tienes más de una cuenta de LoL, guárdalas todas en este dispositivo y pasa de una a otra con un toque. Cada una tiene su perfil, su review, su informe y sus equipos. Hasta cuatro por persona, sin otra invitación.', d: 'En Cuenta, con «Agregar otra cuenta». Después también sale arriba en tu perfil.', ve: '#cuenta', img: ['cuentas', 720, 269, 0, 0, 'Ejemplo con nombres inventados: dos cuentas guardadas y el botón para cambiar']},
+    {t: 'Quinteto ya vive en quinteto.app', x: 'La página y la app de Windows usan su propia dirección. Tu cuenta, tus ajustes y tus equipos pasan solos: no hay que entrar otra vez.', d: 'La app cambia al reiniciarla con la versión 5.7.'}
+  ]},
   {id: '2026-12-27-4', f: '27 de diciembre', l: [
     {t: 'Tu review, sin necesidad de equipo', x: 'Cada partida con líneas tiene su propio review, centrado en ti: qué falló, qué salió bien, qué hacer la próxima vez y tus números contra tu rival. También están los momentos clave, los diez jugadores y el draft.', d: 'En Perfil, en la pestaña «Review», o con «Ver review» en cualquier partida.', ve: '#yo/review', img: ['mireview', 905, 434, 0, 0, 'Ejemplo de review: lo que falló, lo que salió bien y qué hacer la próxima partida']},
     {t: 'Tu informe', x: 'Los errores que más se repiten en tus últimas partidas, cómo terminas cuando pasan y cuando no, lo que ya haces bien y tus mejores marcas.', d: 'En Perfil, en la pestaña «Informe».', ve: '#yo/informe'},

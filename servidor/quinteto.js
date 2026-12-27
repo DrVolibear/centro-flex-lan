@@ -2,7 +2,7 @@
 // Se entra con el Riot ID de alguien de CUENTAS, con la invitación de un equipo o con un enlace de la beta. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
 const REGIONES = {la1: 'americas', la2: 'americas', na1: 'americas', br1: 'americas', euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', me1: 'europe', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea'};
 const COLASQ = {todas: [''], solo: [420], flex: [440], recluta: [400], cinco: [710], aram: [450], caos: [2400]};
-const TOPES = {cuentas: 10, equipos: 10, miembros: 10, drafts: 40, bans: 20, pases: 5}, FRESCO = 90e3, DIA = 864e5;
+const TOPES = {cuentas: 10, equipos: 10, miembros: 10, drafts: 40, bans: 20, pases: 5, propias: 4}, FRESCO = 90e3, DIA = 864e5;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
 const alAzar = (n, abc = 'abcdefghjkmnpqrstuvwxyz23456789') => [...crypto.getRandomValues(new Uint8Array(n))].map(x => abc[x % abc.length]).join('');
@@ -154,20 +154,35 @@ export class Quinteto {
   }
   enFila(f) { const r = (this.fila || Promise.resolve()).then(f); this.fila = r.catch(() => {}); return r; }
   async cuantos(p) { return (await this.s.list({prefix: p, limit: 200})).size; }
-  async entrar({reg, id, inv}, ip) {
+  async entrar({reg, id, inv}, ip, llave) {
     const t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 15) throw new Aviso('despacio', 429); v.push(t);
     if (!Object.hasOwn(REGIONES, reg)) throw new Aviso('region');
     await alDiaPlantel(this.env); const [n, e] = riotID(id), pa = inv ? await this.pase(inv) : null, eq = inv && !pa ? await this.porCodigo(inv) : null;
-    if (!eq && !pa && !deCasa(reg, n, e)) throw new Aviso('cerrada', 403); 
-    const u = await this.quien(reg, id); await this.cabe(pa, u); const sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null};
+    // quien ya entró puede sumar sus otras cuentas de LoL: no hace falta otra invitación ni gastan lugar, hasta TOPES.propias por persona
+    const con = llave && !pa && !eq ? await this.yo(llave).catch(() => null) : null;
+    if (!eq && !pa && !con && !deCasa(reg, n, e)) throw new Aviso('cerrada', 403);
+    const u = await this.quien(reg, id), lugar = () => con ? this.propia(con.de || con.u, u) : this.cabe(pa, u); await lugar(); const sec = alAzar(32), c = {id: alAzar(10), h: await huella(sec), u, at: t, eq: [], me: null};
     // de uno en uno y mirando otra vez el lugar: mientras Riot contesta pudo entrar alguien más
-    await this.enFila(async () => { const ya = await this.cabe(pa, u); if (ya?.pa) c.pa = ya.pa; else if (pa && !ya) c.pa = pa.cod; if (eq) await this.sumar(await this.porCodigo(inv), c); else await this.s.put('c:' + c.id, c); }); await this.programar();
+    await this.enFila(async () => { const ya = await lugar(); if (ya?.de) c.de = ya.de; if (ya?.pa) c.pa = ya.pa; else if (pa && !ya) c.pa = pa.cod; if (eq) await this.sumar(await this.porCodigo(inv), c); else await this.s.put('c:' + c.id, c); }); await this.programar();
     return {llave: c.id + '.' + sec, cuenta: await this.cuenta(c)};
+  }
+  /* la otra cuenta de alguien que ya entró: si ese Riot ID ya estaba dentro, sigue como estaba */
+  async propia(de, u) {
+    const C = [...(await this.s.list({prefix: 'c:'})).values()], ya = C.filter(c => persona(c.u) === persona(u)); if (ya.length) return ya.find(c => c.pa) || ya[0];
+    if (new Set(C.filter(c => persona(c.de || c.u) === persona(de)).map(c => persona(c.u))).size >= TOPES.propias) throw new Aviso('propias'); return {de};
+  }
+  /* ---------- la mudanza a quinteto.app ---------- */
+  // guarda diez minutos la clave con que viaja cifrado lo de una persona, y la entrega una sola vez. No sabe de quién es ni qué lleva
+  async muda(op, d, ip) {
+    const t = Date.now(), v = this.puerta['m' + ip] = (this.puerta['m' + ip] || []).filter(x => t - x < 36e5); if (v.length >= 60) throw new Aviso('despacio', 429); v.push(t);
+    if (op === 'mudado') { const q = 'u:' + (/^[a-z0-9]{20}$/.test(d.c) ? d.c : ''), x = await this.s.get(q); if (x) await this.s.delete(q); if (!x || t - x.at > 6e5) throw new Aviso('noexiste', 404); return {k: x.k}; }
+    if (typeof d.k !== 'string' || !/^[\w-]{43}$/.test(d.k)) throw new Aviso('datos'); const L = [...await this.s.list({prefix: 'u:', limit: 300})], viejas = L.filter(([, x]) => t - x.at > 6e5).map(([k]) => k);
+    for (let i = 0; i < viejas.length; i += 120) await this.s.delete(viejas.slice(i, i + 120)); if (L.length - viejas.length >= 200) throw new Aviso('cupo'); const c = alAzar(20); await this.s.put('u:' + c, {k: d.k, at: t}); await this.programar(); return {c};
   }
   /* ---------- enlaces de la beta ---------- */
   // cada enlace aparta sus lugares: nadie más los ocupa. Lo que cuenta es el Riot ID, no el dispositivo: la misma cuenta de LoL ocupa un solo lugar aunque entre en muchos. Si sale de todos, su lugar vuelve
   async pase(k) { k = recto(k, 20).toLowerCase(); return /^[a-z0-9]{12}$/.test(k) && await this.s.get('p:' + k) || null; }
-  async lugares() { const C = [...(await this.s.list({prefix: 'c:'})).values()], gente = f => new Set(C.filter(f).map(c => persona(c.u))).size, cu = gente(() => true), l = [...(await this.s.list({prefix: 'p:', limit: 50})).values()].sort((a, b) => a.at - b.at).map(p => ({cod: p.cod, nom: p.nom, n: p.n, u: gente(c => c.pa === p.cod)})); return {cu, ap: C.length, tope: TOPES.cuentas, libres: Math.max(0, TOPES.cuentas - cu - l.reduce((a, p) => a + Math.max(0, p.n - p.u), 0)), l}; }
+  async lugares() { const C = [...(await this.s.list({prefix: 'c:'})).values()], gente = f => new Set(C.filter(f).map(c => persona(c.de || c.u))).size, cu = gente(() => true), l = [...(await this.s.list({prefix: 'p:', limit: 50})).values()].sort((a, b) => a.at - b.at).map(p => ({cod: p.cod, nom: p.nom, n: p.n, u: gente(c => c.pa === p.cod)})); return {cu, ap: C.length, tope: TOPES.cuentas, libres: Math.max(0, TOPES.cuentas - cu - l.reduce((a, p) => a + Math.max(0, p.n - p.u), 0)), l}; }
   /* quien ya está dentro con ese Riot ID entra sin gastar lugar: devuelve su cuenta */
   async cabe(pa, u) { if (u) { const ya = [...(await this.s.list({prefix: 'c:'})).values()].filter(c => persona(c.u) === persona(u)); if (ya.length) return ya.find(c => c.pa) || ya[0]; } const x = await this.lugares(), y = pa && x.l.find(p => p.cod === pa.cod); if (pa && !y) throw new Aviso('invitacion', 404); if (y && y.u >= y.n) throw new Aviso('usado'); if (x.cu >= x.tope || !y && !x.libres) throw new Aviso('cupo'); }
   async pases(c, {nuevo, borra}) {
@@ -223,7 +238,8 @@ export class Quinteto {
   /* ---------- pedidos ---------- */
   async hacer(op, d, req) {
     if (op === 'anota' && req.headers.get('x-dentro')) return this.anota(d); // solo lo llama el historial, desde el mismo servidor
-    if (op === 'entrar') return this.entrar(d, req.headers.get('x-ip') || '');
+    if (op === 'entrar') return this.entrar(d, req.headers.get('x-ip') || '', req.headers.get('x-llave'));
+    if (op === 'muda' || op === 'mudado') return this.muda(op, d, req.headers.get('x-ip') || '');
     if (op === 'invitacion') { const ip = 'i' + req.headers.get('x-ip'), t = Date.now(), v = this.puerta[ip] = (this.puerta[ip] || []).filter(x => t - x < 36e5); if (v.length >= 60) throw new Aviso('despacio', 429); v.push(t); const pa = await this.pase(d.inv); if (pa) { let lleno = 0; try { await this.cabe(pa); } catch { lleno = 1; } return {nom: pa.nom, pase: 1, lleno}; } const e = await this.porCodigo(d.inv); return {nom: e.nom, n: (await this.gente(e)).uno.length}; }
     const c = await this.yo(req.headers.get('x-llave'));
     if (op === 'yo') return this.cuenta(c);
@@ -256,6 +272,7 @@ export class Quinteto {
   async alarm() {
     const t = Date.now(), con = new Set([...(await this.s.list({prefix: 'c:'})).values()].map(c => c.u)), fuera = []; this.puerta = {};
     for (const [k, j] of await this.s.list({prefix: 'j:'})) if (!con.has(k.slice(2)) && t - Math.max(0, ...Object.values(j.ids).map(x => x.at)) > 7 * DIA) fuera.push(k);
+    for (const [k, x] of await this.s.list({prefix: 'u:'})) if (t - x.at > 6e5) fuera.push(k);
     for (const prefix of ['r:', 'w:']) for (const [k, r] of await this.s.list({prefix})) if (t - r[1] > 7 * DIA) fuera.push(k);
     for (let ini; ;) { const l = await this.s.list({prefix: 'n:', limit: 1000, ...(ini ? {startAfter: ini} : {})}); for (const [k, x] of l) { ini = k; if (t - x[4] > 60 * DIA) fuera.push(k); } if (l.size < 1000) break; }
     for (const prefix of ['m:', 't:']) for (let ini; ;) { const l = await this.s.list({prefix, limit: 400, ...(ini ? {startAfter: ini} : {})}); for (const [k, m] of l) { ini = k; if (t - m.at > 45 * DIA) fuera.push(k); } if (l.size < 400) break; }

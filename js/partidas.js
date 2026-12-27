@@ -1,6 +1,6 @@
 // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
-// rama «datos» del repositorio: la renueva sola la tarea .github/workflows/datos.yml
-export const VIVO = 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
+// los renueva sola la tarea .github/workflows/datos.yml. En quinteto.app los entrega su propio servidor
+export const VIVO = globalThis.location?.hostname === 'quinteto.app' ? '/vivo/' : 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
 export async function leerVivo(archivo, sirve) {
   try { const r = await fetch(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
   catch { const r = await fetch('datos/' + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }

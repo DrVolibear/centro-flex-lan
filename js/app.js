@@ -1,54 +1,55 @@
-import {conectar} from './base.js?v=20261227c';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261227c';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261227c';
-import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261227c';
+import './mudanza.js?v=20261227d';
+import {conectar} from './base.js?v=20261227d';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261227d';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261227d';
+import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261227d';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://quinteto.app/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261227c';
-import {deBuild} from './opcionales.js?v=20261227c';
-import {fe,pulir,piezaRuna} from './confianza.js?v=20261227c';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna,copiaDe as copiaK} from './opciones.js?v=20261227c';
-import {anotaP,puesta as puestaP,olvida,ordenP as finB} from './puesta.js?v=20261227c';
-import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261227c';
-import {filas} from './mejorar.js?v=20261227c';
-import {suyas as misP} from './resumen.js?v=20261227c';
-import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261227c';
-import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261227c';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261227c';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261227c';
-import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261227c';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261227c';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261227c';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261227c';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261227c';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261227c';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261227c';
-import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227c';
-import {plDe} from './pl.js?v=20261227c';
-import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261227c';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261227c';
-import {sonido, prepara as traeSon} from './laminas.js?v=20261227c';
-import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261227c';
-import {conLineas} from './informe.js?v=20261227c';
-import {cuentaCasa,sabeCasa,ultimaMia,ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261227c';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261227c';
-import {SERVIDOR} from './config.js?v=20261227c';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261227c';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261227c';
-import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261227c';
-import {planear,frases,copia as copiaPlan} from './plan.js?v=20261227c';
-import {cambio as cambioT,empieza,cuadra} from './turnos.js?v=20261227c';
-import {linea as tuLinea,historial,deja as dejaLinea} from './linea.js?v=20261227c';
-import {rivales} from './rivales.js?v=20261227c';
-import {aliados} from './aliados.js?v=20261227c';
-import {contras} from './contras.js?v=20261227c';
-import {guia,cierraGuia} from './guia.js?v=20261227c';
-import {BAJA,LISTA} from './bajar.js?v=20261227c';
-import {sigueRuta} from './tutorial.js?v=20261227c';
-import {avisa as avisaNov} from './novedades.js?v=20261227c';
-import {jugandoH} from './jugando.js?v=20261227c';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261227c';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261227d';
+import {deBuild} from './opcionales.js?v=20261227d';
+import {fe,pulir,piezaRuna} from './confianza.js?v=20261227d';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna,copiaDe as copiaK} from './opciones.js?v=20261227d';
+import {anotaP,puesta as puestaP,olvida,ordenP as finB} from './puesta.js?v=20261227d';
+import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261227d';
+import {filas} from './mejorar.js?v=20261227d';
+import {suyas as misP} from './resumen.js?v=20261227d';
+import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261227d';
+import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261227d';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261227d';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261227d';
+import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261227d';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261227d';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261227d';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261227d';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261227d';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261227d';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261227d';
+import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227d';
+import {plDe} from './pl.js?v=20261227d';
+import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261227d';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261227d';
+import {sonido, prepara as traeSon} from './laminas.js?v=20261227d';
+import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261227d';
+import {conLineas} from './informe.js?v=20261227d';
+import {cuentaCasa,sabeCasa,ultimaMia,ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261227d';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261227d';
+import {SERVIDOR} from './config.js?v=20261227d';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261227d';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261227d';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261227d';
+import {planear,frases,copia as copiaPlan} from './plan.js?v=20261227d';
+import {cambio as cambioT,empieza,cuadra} from './turnos.js?v=20261227d';
+import {linea as tuLinea,historial,deja as dejaLinea} from './linea.js?v=20261227d';
+import {rivales} from './rivales.js?v=20261227d';
+import {aliados} from './aliados.js?v=20261227d';
+import {contras} from './contras.js?v=20261227d';
+import {guia,cierraGuia} from './guia.js?v=20261227d';
+import {BAJA,LISTA} from './bajar.js?v=20261227d';
+import {sigueRuta} from './tutorial.js?v=20261227d';
+import {avisa as avisaNov} from './novedades.js?v=20261227d';
+import {jugandoH} from './jugando.js?v=20261227d';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261227d';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -1063,7 +1064,7 @@ let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,t
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abran el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abran el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
 /* última versión de la app para Windows; con APPZ se ofrece la descarga y sin él se pide a mano */
-const APPU = 5.6,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
+const APPU = 5.7,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
 /* desde la 4.3 la app baja sola lo nuevo y avisa; entra al reiniciar o la próxima vez que se abra */
 let appN='';const hayApp=v=>{if(!v||v===appN)return;appN=v;$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Quinteto '+esc(v)+' ya está lista.</b> Entra sola la próxima vez que abran la app.';$('apnr').hidden=false;$('apnx').textContent='Después';if(ajA)drawAj()};
@@ -1319,7 +1320,7 @@ function baja(id,o){const e=$(id),p=e.closest('[data-p]'),m=e.closest('main');if
 const V=['inicio','draft','vivo','builds','tier','historial','review','jugadores','partidas','partida','pf'],DEPF=['portada','yo','buscar','perfil','equipos','equipo','unirse','beta','cuenta','llave'];
 /* siete apartados: Perfil, Draft (el mismo para todas las colas), Equipos (el centro de equipos), Buscar, Builds, Tier list y Cuenta. Lo del equipo tiene su propio menú (#sub) */
 const MENU=v=>v==='pf'?{portada:-1,yo:0,beta:0,perfil:3,buscar:3,cuenta:6}[location.hash.slice(1).split('/')[0]]??2:{vivo:1,builds:4,tier:5,partida:7}[v]??2;
-PF.app=true;PF.pl=()=>PLS;PF.traePl=()=>verPG();PF.bus=()=>abreBus();PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+c[2])===norm(j.n+j.t))?.[0];if(p&&j.reg==='la1'&&!yo)ponYo(p)};PF.mio=()=>{const c=CUENTAS.find(c=>c[0]===yo);return c?c[1]+'#'+c[2]:''};PF.grupo=()=>!casa()?'':'<a class="card eqg" href="#jugadores">'+marca(5)+'<b>Quinteto</b><small>'+IDS.length+' jugadores, con todo su historial</small></a>';
+PF.app=true;PF.pl=()=>PLS;PF.traePl=()=>verPG();PF.bus=()=>abreBus();PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+c[2])===norm(j.n+j.t))?.[0];if(p&&j.reg==='la1'&&!yo)ponYo(p)};PF.mio=()=>{const c=CUENTAS.find(c=>c[0]===yo);return c?c[1]+'#'+c[2]:''};PF.lol=()=>cuN;PF.traeLol=async()=>{if(AV<2)return'';if(!cuN)await quienSoy();return cuN};PF.grupo=()=>!casa()?'':'<a class="card eqg" href="#jugadores">'+marca(5)+'<b>Quinteto</b><small>'+IDS.length+' jugadores, con todo su historial</small></a>';
 const SHARE='#draft/';
 function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.length<4)return;cambiar(false);const by=t=>{const q=t.split('-').map(x=>ALL.find(c=>norm(c)===x)||'');return q.length===5?q:null},pk=by(a[2]),en=by(a[3]);
  if(pk&&en&&okPl(a[1])){const vis=new Set(),uno=c=>c&&!vis.has(c)?(vis.add(c),c):'';s={pl:a[1],pick:pk.map(uno),out:[],en:en.map(uno),id:'',txt:['Draft compartido','Abierto desde un enlace. Si les gusta, guárdenlo.','','','']};mode='pick';act=0;fields();draw()}history.replaceState(null,'','#draft')}
@@ -1523,7 +1524,7 @@ const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es 
  puntos:['Puntos de cada opción','Van de 1 a 99. Juntan el récord de quien lo juega, el parche, los compañeros y el rival. Es una guía para comparar opciones, no la probabilidad de ganar.'],
  draft:['Nota del draft','Va de 0 a 10. Junta qué tan bien juega cada quien su campeón, si la composición encaja, el parche y el rival. Un draft alto ayuda, pero no asegura la partida.']};
 /* buscador general */
-const SEC=[['Draft','#vivo','draft en vivo elegir pick seleccion soloq flex reclutamiento personalizada aram caos'],['Armar y guardar un draft','#draft','composicion baneos'],['Builds','#builds','runas objetos hechizos'],['Tier list','#tier','mejores campeones parche'],['Historial de partidas','#historial','pl lp partidas'],['Buscar jugador','#buscar','perfil region cuenta profesional'],['Mi perfil','#yo','rango pl campeones'],['Mi review','#yo/review','notas que salio mal partida revisar'],['Mi informe','#yo/informe','errores que se repite mejorar marcas records'],['Equipos','#equipos','crear equipo invitacion'],['Tu cuenta','#cuenta','salir borrar acceso'],['Review del equipo','#review','notas que salio mal'],['El equipo','#partidas','errores informe practica records'],['Inicio','#inicio','plan hoy app celular']];
+const SEC=[['Draft','#vivo','draft en vivo elegir pick seleccion soloq flex reclutamiento personalizada aram caos'],['Armar y guardar un draft','#draft','composicion baneos'],['Builds','#builds','runas objetos hechizos'],['Tier list','#tier','mejores campeones parche'],['Historial de partidas','#historial','pl lp partidas'],['Buscar jugador','#buscar','perfil region cuenta profesional'],['Mi perfil','#yo','rango pl campeones'],['Cambiar de cuenta','#cuenta','otra cuenta smurf varias cuentas dispositivo agregar'],['Mi review','#yo/review','notas que salio mal partida revisar'],['Mi informe','#yo/informe','errores que se repite mejorar marcas records'],['Equipos','#equipos','crear equipo invitacion'],['Tu cuenta','#cuenta','salir borrar acceso'],['Review del equipo','#review','notas que salio mal'],['El equipo','#partidas','errores informe practica records'],['Inicio','#inicio','plan hoy app celular']];
 let buT=0,buN=0,buL=[];
 /* los jugadores de fuera del equipo: primero lo que ya está aquí y enseguida lo que conoce el servidor */
 function traeBus(){clearTimeout(buT);const t=$('busq').value,mi=++buN;buL=conoce.ya(t);drawBus();if(norm(t).length<2)return;buT=setTimeout(async()=>{try{const l=await conoce.pide(t);if(mi===buN&&$('busd').open){buL=l;const i=[...$('busr').querySelectorAll('a')].indexOf(document.activeElement);drawBus();if(i>=0)$('busr').querySelectorAll('a')[i]?.focus()}}catch{}},180)}

@@ -33,14 +33,14 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.6.0.0")]
-[assembly: AssemblyFileVersion("5.6.0.0")]
+[assembly: AssemblyVersion("5.7.0.0")]
+[assembly: AssemblyFileVersion("5.7.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
 
   static class Programa {
-    public const string Reinicio = "--reinicio", Pagina = "https://drvolibear.github.io/centro-flex-lan/";
+    public const string Reinicio = "--reinicio", Pagina = "https://quinteto.app/", Antes = "https://drvolibear.github.io/";
     public static readonly uint Mostrar = Nativo.RegisterWindowMessage("CentroDeFlexLAN.Mostrar");
     [STAThread] static void Main(string[] args) {
       bool primera; string marca = "CentroDeFlexLAN" + (Prueba("FLEX_PERFIL") ?? "").GetHashCode();
@@ -127,13 +127,13 @@ namespace CentroDeFlex {
     readonly NotifyIcon junto = new NotifyIcon();
     readonly Ajustes aj;
     readonly Lol lol = new Lol(); readonly EnJuego juego;
-    readonly string perfil, pagina; readonly Uri origen;
+    readonly string perfil, pagina, antes; readonly Uri origen; string motivo = "";
     bool enSeleccion, frente, mirando, escondida, callada, salir, habia, lista, aviseJunto; string visto = "", nueva = ""; bool buscando; DateTime otraVez = DateTime.UtcNow.AddSeconds(20); int tardo, faltan; Action alTocar;
     readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 2000 }, cuenta = new System.Windows.Forms.Timer { Interval = 1000 };
 
     public Ventana(bool conLol) {
       perfil = Programa.Carpeta;
-      pagina = Programa.Prueba("FLEX_PAGINA") ?? Programa.Pagina; origen = new Uri(pagina);
+      pagina = Programa.Prueba("FLEX_PAGINA") ?? Programa.Pagina; origen = new Uri(pagina); antes = Programa.Prueba("FLEX_ANTES") ?? (pagina == Programa.Pagina ? Programa.Antes : null);
       Text = "Quinteto"; BackColor = Fondo; MinimumSize = new Size(420, 560); ClientSize = new Size(1320, 880); StartPosition = FormStartPosition.CenterScreen;
       AutoScaleMode = AutoScaleMode.Dpi;
       try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("icono.ico")) if (s != null) Icon = new Icon(s, 256, 256); } catch { }
@@ -192,14 +192,38 @@ namespace CentroDeFlex {
       catch (Exception x) { Mal("No se pudo abrir la ventana", x.Message, false, "Reintentar", Otra); return; }
       var c = web.CoreWebView2; var a = c.Settings;
       a.AreDevToolsEnabled = false; a.IsStatusBarEnabled = false; a.AreBrowserAcceleratorKeysEnabled = true; a.IsPasswordAutosaveEnabled = false; a.IsGeneralAutofillEnabled = false;
+      await Mudar(c); if (IsDisposed) return;
       c.WebMessageReceived += Mensaje;
       // la app solo muestra su página: cualquier otro enlace se abre en el navegador de siempre
       c.NavigationStarting += (s, e) => { if (!Propia(e.Uri)) { e.Cancel = true; Fuera(e.Uri); } };
       c.NewWindowRequested += (s, e) => { e.Handled = true; if (Propia(e.Uri)) c.Navigate(e.Uri); else Fuera(e.Uri); };
-      c.NavigationCompleted += (s, e) => { if (e.IsSuccess) { lista = true; cuenta.Stop(); web.ZoomFactor = aj.Zoom / 100.0; espera.Visible = false; } else if (e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) Mal("Sin conexión", "No se pudo cargar Quinteto. Revisen su internet.", true, "Reintentar ahora", Otra); };
+      c.NavigationCompleted += (s, e) => { if (e.IsSuccess) { motivo = ""; lista = true; cuenta.Stop(); web.ZoomFactor = aj.Zoom / 100.0; espera.Visible = false; } else if (e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) { var q = e.WebErrorStatus.ToString(); if (q != motivo) { motivo = q; Registro.Di("no cargó " + origen.Host + ": " + q); } Mal("Sin conexión", "No se pudo llegar a " + origen.Host + ". Revisen su internet.\nMotivo: " + q + ".", true, "Reintentar ahora", Otra); } };
       web.ZoomFactorChanged += delegate { int z = Ajustes.Medida((int)Math.Round(web.ZoomFactor * 100)); if (lista && z != aj.Zoom) { aj.Zoom = z; aj.Guardar(); } };
       c.ProcessFailed += (s, e) => { Registro.Di("falló la parte web: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Mal("La ventana dejó de responder", "Cierren Quinteto y ábranla otra vez.", false, "Cerrar", () => { salir = true; Close(); }); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
       c.Navigate(Inicio()); reloj.Start(); cuenta.Start();
+    }
+    /* Hasta la 5.6 la app abría la dirección de GitHub. Lo que cada persona tenía guardado ahí (su cuenta, sus ajustes y su equipo) pasa una sola vez a la dirección nueva.
+       No hace falta internet ni sale de esta PC: las dos hojas de la mudanza las contesta la app, y el navegador cree que son de cada dirección */
+    const string Hoja = "mudanza-de-quinteto", Lee = "(async()=>{const l={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);l[k]=localStorage.getItem(k)}let f=[];try{const n='firebaseLocalStorageDb',t='firebaseLocalStorage';if((await indexedDB.databases()).some(x=>x.name===n))f=await new Promise((si,no)=>{const q=indexedDB.open(n);q.onerror=no;q.onsuccess=()=>{const d=q.result;if(!d.objectStoreNames.contains(t)){d.close();return si([])}const r=d.transaction(t).objectStore(t).getAll();r.onerror=no;r.onsuccess=()=>{d.close();si(r.result)}}})}catch(e){}chrome.webview.postMessage({l,f})})()",
+      Pone = "(async x=>{const ya=localStorage.getItem('quinteto-llave');let n=0;for(const k in x.l)if(!ya||localStorage.getItem(k)===null)try{localStorage.setItem(k,x.l[k]);n++}catch(e){}try{const t='firebaseLocalStorage';if(x.f.length)await new Promise((si,no)=>{const q=indexedDB.open('firebaseLocalStorageDb',1);q.onupgradeneeded=()=>q.result.createObjectStore(t,{keyPath:'fbase_key'});q.onerror=no;q.onsuccess=()=>{const d=q.result,w=d.transaction(t,'readwrite'),s=w.objectStore(t),c=s.count();c.onsuccess=()=>{if(!c.result)x.f.forEach(y=>s.put(y))};w.onerror=no;w.oncomplete=()=>{d.close();si()}}})}catch(e){}chrome.webview.postMessage({n})})(";
+    async Task Mudar(CoreWebView2 c) {
+      string nota = Path.Combine(perfil, "mudanza.txt"); int va = 0; if (antes == null) return;
+      try { var t = File.ReadAllText(nota); if (t == "listo") return; int.TryParse(t, out va); } catch { }
+      if (va >= 3) return; string dice = "listo";
+      try {
+        var trae = await EnHoja(c, antes + Hoja, Lee); var deja = trae == null ? null : await EnHoja(c, new Uri(origen, "/" + Hoja).AbsoluteUri, Pone + trae.Replace("<", "\\u003c") + ")");
+        if (deja == null) dice = (va + 1).ToString(); Registro.Di("mudanza a " + origen.Host + ": " + (deja ?? "no se pudo, intento " + dice));
+      } catch (Exception x) { dice = (va + 1).ToString(); Registro.Di("mudanza: " + x.Message); }
+      try { File.WriteAllText(nota, dice); } catch { }
+    }
+    /* abre una hoja en blanco como si fuera de esa dirección, corre el programa y devuelve lo que contesta; vacío si en 8 segundos no contestó */
+    async Task<string> EnHoja(CoreWebView2 c, string u, string js) {
+      var fin = new TaskCompletionSource<string>(); var b = Encoding.UTF8.GetBytes("<!doctype html><meta charset=utf-8><title>Quinteto</title><script>" + js + "</script>");
+      EventHandler<CoreWebView2WebResourceRequestedEventArgs> da = (s, e) => { if (e.Request.Uri == u) e.Response = juego.Amb.CreateWebResourceResponse(new MemoryStream(b), 200, "OK", "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store"); };
+      EventHandler<CoreWebView2WebMessageReceivedEventArgs> oye = (s, e) => { if (e.Source == u) fin.TrySetResult(e.WebMessageAsJson); };
+      c.AddWebResourceRequestedFilter(u, CoreWebView2WebResourceContext.All); c.WebResourceRequested += da; c.WebMessageReceived += oye;
+      try { c.Navigate(u); return await Task.WhenAny(fin.Task, Task.Delay(8000)) == fin.Task ? fin.Task.Result : null; }
+      finally { c.WebResourceRequested -= da; c.WebMessageReceived -= oye; c.RemoveWebResourceRequestedFilter(u, CoreWebView2WebResourceContext.All); }
     }
     bool Propia(string u) { Uri x; return Uri.TryCreate(u, UriKind.Absolute, out x) && x.Scheme == origen.Scheme && x.Authority == origen.Authority && x.AbsolutePath.StartsWith(origen.AbsolutePath, StringComparison.Ordinal); }
     static void Fuera(string u) { Uri x; if (Uri.TryCreate(u, UriKind.Absolute, out x) && (x.Scheme == "https" || x.Scheme == "http")) try { System.Diagnostics.Process.Start(x.AbsoluteUri); } catch { } }
