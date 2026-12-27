@@ -1,7 +1,12 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261226j';
+const VER = '?v=20261226k';
 export const NOV = [
+  {id: '2026-12-27-1', f: '27 de diciembre, app 5.5', l: [
+    {t: 'Conoce a tus rivales en Clasificatorias de 5', x: 'Donde LoL enseña los nombres de los rivales, el Draft muestra su rango y los campeones que más juegan. Si LoL esconde un nombre, no se busca.', d: 'En el Draft, en la columna «Rival». Hace falta la app 5.5, que se instala sola al reiniciarla.', ve: '#vivo', img: ['rivales', 802, 598, 0, 0, 'Ejemplo con nombres inventados: rango y campeones más jugados de cada rival']},
+    {t: 'Reconoce tu build completa', x: 'Lo que compras por tu cuenta también cuenta como tu build. Con todos los espacios llenos, te dice qué elixir comprar y te avisa cuando te alcanza.', d: 'Durante la partida, en «Tu build» (con Tab) y en «Mi build» (Alt + O).'},
+    {t: 'Los jugadores cargan más rápido', x: 'El rango y los campeones de cada quien salen primero, y las partidas recientes llegan después.', d: 'Al empezar la partida, en «Jugadores» (Alt + I).'}
+  ]},
   {id: '2026-12-26-2', f: '26 de diciembre', l: [
     {t: 'Tu línea', x: 'Tres frases contra tu rival directo: quién lleva la ventaja, qué habilidad cuidar y cómo te ha ido contra ese campeón.', d: 'En el Draft y en «Mi build» (Alt + O). Al empezar la partida sale también un aviso corto, sin sonido.', ve: '#vivo', img: ['tu-linea', 1320, 394, 634, 824, 'Ejemplo de Shyvana contra Jarvan IV: van parejos, cuidado con su Q, y vas 1-3 contra ese campeón']},
     {t: 'Pide cambiar de turno', x: 'Si te toca elegir antes que tu rival y a tu campeón todavía le pueden responder, te dice con quién conviene cambiar. El cambio lo haces tú en LoL.', d: 'En el Draft, en Flex, SoloQ y reclutamiento.', ve: '#vivo', img: ['turno', 1320, 216, 634, 560, 'Aviso: pide cambiar de turno con quien va de soporte']},

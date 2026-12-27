@@ -1,27 +1,27 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261226j';
-import {NUM} from './lol.js?v=20261226j';
-import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261226j';
-import {conPocion} from './catalogo.js?v=20261226j';
-import {lectura, razones, miDano, real, vende} from './lectura.js?v=20261226j';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261226j';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261226j';
-import {puesta} from './puesta.js?v=20261226j';
-import {modoDe} from './mesa.js?v=20261226j';
-import {perfil} from './recomendar.js?v=20261226j';
-import {deBuild} from './opcionales.js?v=20261226j';
-import {contra, fuerte} from './avisos.js?v=20261226j';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261226j';
-import {pulir} from './confianza.js?v=20261226j';
-import {deVivo} from './vision.js?v=20261226j';
-import {planear, corto} from './plan.js?v=20261226j';
-import {linea, breve, dejado} from './linea.js?v=20261226j';
-import {lineas} from './analisis.js?v=20261226j';
-import {copia} from './tier.js?v=20261226j';
-import {texto} from './partidas.js?v=20261226j';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261226j';
-import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261226j';
-import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261226j';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261226k';
+import {NUM} from './lol.js?v=20261226k';
+import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261226k';
+import {conPocion} from './catalogo.js?v=20261226k';
+import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261226k';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261226k';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261226k';
+import {puesta} from './puesta.js?v=20261226k';
+import {modoDe} from './mesa.js?v=20261226k';
+import {perfil} from './recomendar.js?v=20261226k';
+import {deBuild} from './opcionales.js?v=20261226k';
+import {contra, fuerte} from './avisos.js?v=20261226k';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261226k';
+import {pulir} from './confianza.js?v=20261226k';
+import {deVivo} from './vision.js?v=20261226k';
+import {planear, corto} from './plan.js?v=20261226k';
+import {linea, breve, dejado} from './linea.js?v=20261226k';
+import {lineas} from './analisis.js?v=20261226k';
+import {copia} from './tier.js?v=20261226k';
+import {traer} from './traer.js?v=20261226k';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261226k';
+import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261226k';
+import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261226k';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -50,7 +50,7 @@ function iguala(a, b) {
   A.slice(B.length).forEach(n => n.remove());
 }
 /* jugador(n, t) lo da la app: pregunta a OP.GG desde esta PC. cambio() avisa que llegó algo y hay que pintar otra vez */
-export function crear({jugador, cambio}) {
+export function crear({jugador, cambio, partes = () => false}) {
   let QU = {}, MM = {}, mt = null, mt0 = '', mtA = 0, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
@@ -58,8 +58,7 @@ export function crear({jugador, cambio}) {
     x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; }
     E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0, p.yo && leeS().cse !== 'x' ? d.oro : undefined); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } anota(MU, d); meta_(); mia(); // la build se pide desde el inicio, para que ya esté al abrirla
     for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
-      const f = F[p.id] = {st: 'va', veces: 0}, ir = () => jugador(p.n, p.t).then(r => { if (F[p.id] !== f) return; if (r?.estado !== 'ok') { if (r?.estado === 'nohay') f.st = 'no'; else if (f.veces++ < 2) { setTimeout(ir, 6000 * f.veces); return; } else f.st = 'mal'; } else if (r.pf) Object.assign(f, {st: 'ok', pf: r.pf, ul: r.ul}); else { try { f.pf = leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } try { f.ul = leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } } cambio(); }, () => { f.st = 'mal'; cambio(); });
-      ir();
+      const f = F[p.id] = {st: 'va'}; traer(f, p, {jugador, partes: partes(), cambio, vale: () => F[p.id] === f});
     }
   }
   /* lo que OP.GG sabe de un campeón en su línea: victorias por rival y por duración */
@@ -91,11 +90,17 @@ export function crear({jugador, cambio}) {
   /* ---------- Alt + O: mi build ---------- */
   /* tu build, ya con lo que hayas aceptado cambiar en esta partida */
   const cambiosP = () => cambiosDe(huella(ses), x.t || 0);
+  /* lo que compraste por tu cuenta también es tu build: toma el lugar de lo último que faltaba, para no pedirte algo que ya no cabe */
   function mia() {
-    const M = miaBase(); if (!M || M.esp) return M; const g = cambiosP(), u = g.c.at(-1); if (!u) return M; if (mia.m === M && mia.k === g.c.length + '/' + u.i) return mia.v;
+    const M = miaAc(); if (!M || M.esp) return M; const O = listo().obj, van = M.van || [], salen = cambiosP().c.map(q => q.sale), p = [...M.tres, ...M.fin.slice(0, 2)], mas = hechos(E.yo.it.map(y => y[0]), O).filter(i => !p.includes(i) && !salen.includes(i)), bo = E.yo.it.map(y => y[0]).find(i => O[i]?.[2].includes('b') && O[i][1] >= 900), lle = llena(), otra = bo && bo !== (M.z.bota?.[0] || M.z.botas); if (!mas.length && !lle && !otra) return M;
+    const k = [mas, p.filter(tengo), bo, lle].join('/'); if (mia.m === M && mia.k === k) return mia.v; mia.m = M; mia.k = k;
+    const l = conMios(p, mas, tengo, i => van.includes(i)).filter(i => !lle || tengo(i) || van.includes(i)); return mia.v = {...M, ...(otra && {z: {...M.z, botas: bo, bota: null}}), tres: l.slice(0, 3), fin: [...l.slice(3), ...(lle ? [] : M.fin.slice(2).filter(i => !l.includes(i)))], opc: M.opc.filter(q => !l.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0};
+  }
+  function miaAc() {
+    const M = miaBase(); if (!M || M.esp) return M; const g = cambiosP(), u = g.c.at(-1); if (!u) return M; if (miaAc.m === M && miaAc.k === g.c.length + '/' + u.i) return miaAc.v;
     const l = u.l, z = {...M.z, por: {...M.z.por}}, van = []; for (const q of g.c) { z.por[q.i] = 'Contra ' + q.q; van.push(q.i); if (q.bota) z.bota = [q.i, 'La cambiaste contra ' + q.q]; }
-    const salen = g.c.map(q => q.sale), resto = M.fin.filter(i => !l.includes(i) && !salen.includes(i)); mia.m = M; mia.k = g.c.length + '/' + u.i;
-    return mia.v = {...M, z, tres: l.slice(0, 3), fin: [...l.slice(3), ...resto], opc: M.opc.filter(q => !van.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0, van};
+    const salen = g.c.map(q => q.sale), resto = M.fin.filter(i => !l.includes(i) && !salen.includes(i)); miaAc.m = M; miaAc.k = g.c.length + '/' + u.i;
+    return miaAc.v = {...M, z, tres: l.slice(0, 3), fin: [...l.slice(3), ...resto], opc: M.opc.filter(q => !van.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0, van};
   }
   /* la que se puso en LoL: la misma compra, en el mismo orden. Lo único que se calcula aquí es lo que depende de estos cinco rivales */
   function dePuesta(P, p, B, en) {
@@ -130,7 +135,7 @@ export function crear({jugador, cambio}) {
   const espera = t => `<p class="nt cg gr">${t}</p>`, sinB = M => M?.esp || !listo() ? espera('Buscando tu build…') : espera(E.yo ? 'Todavía no hay builds de este campeón.' : 'Estás de espectador: aquí sale la build de quien juega.');
   const prim = M => { const a = []; for (const q of M.nivs) if (!a.includes(q)) a.push(q); return a.filter(q => q !== 'R').slice(0, 3); };
   /* el objeto que sigue y sus piezas, con lo que ya tiene y lo que le alcanza */
-  const lista = M => [...M.tres, ...M.fin.slice(0, 2)], sigue = M => lista(M).find(i => !tengo(i));
+  const lista = M => [...M.tres, ...M.fin.slice(0, 2)], sigue = M => lista(M).find(i => !tengo(i) && (!llena() || M.van?.includes(i)));
   /* el cambio que se ofrece: el rival que va más fuerte y el objeto que sirve contra esa persona. Nada se mueve hasta aceptarlo */
   const pagado = i => { const O = listo().obj; return 1 - piezas(i, E.yo.it, O).falta / (O[i]?.[1] || 1); };
   const paraC = (M, c) => { if (!c || c.listo) return null; if (listo().obj[c.i]?.[2].includes('b')) { const b = M.z.bota?.[0] || M.z.botas; return b && b !== c.i && !botasYa() ? {l: lista(M), sale: b, tras: 0, bota: 1} : null; } return entra(lista(M), c.i, {por: M.opT.find(q => q.i === c.i)?.por, tengo, empezado: i => pagado(i) >= .35}); };
@@ -141,7 +146,9 @@ export function crear({jugador, cambio}) {
   }
   /* lo que compran los rivales, leído de nuevo cada segundo */
   const compras = M => { if (compras.e === E && compras.m === M) return compras.v; const O = listo().obj; conMedidas(cambio); compras.e = E; compras.m = M; return compras.v = lectura(E.riv, O, M?.pf); };
-  const completa = M => { const O = listo().obj, l = E.yo.it.map(y => y[0]).filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return l.length >= (E.grieta && E.yo.r === 3 ? 7 : 6) ? l : null; };
+  /* sin espacio para otro objeto: seis terminados, contando botas y el de soporte */
+  const llena = () => lleno(E.yo.it.map(y => y[0]), listo().obj, E.grieta && E.yo.r === 3);
+  const completa = () => { const O = listo().obj, l = E.yo.it.map(y => y[0]).filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return llena() ? l : null; };
   /* la razón que más pesa y todavía no aceptaste ni rechazaste, con lo que cambiaría en tu build */
   function porCompras(M, g) {
     if ((x.t || 0) - (g.u ?? -999) < 120) return null; /* entre una decisión y la siguiente, dos minutos de calma */ const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
@@ -165,7 +172,8 @@ export function crear({jugador, cambio}) {
     const u = cambiosP().c.at(-1), M = u && mia(); if (!u || !M || M.esp || tengo(u.i)) return ''; return `<div class="cbo ya">${flechaC(u.sale, u.i)}<p><b>Tu build ya cambió</b><span>${u.sale ? `${u.vende !== undefined ? `Vende ${esc(onom(u.sale))} para comprar ${esc(onom(u.i))}` : `${esc(onom(u.i))} en lugar de ${esc(onom(u.sale))}`}` : `Adelantaste ${esc(onom(u.i))}`}, contra ${esc(u.q)}.</span></p><div>${boC('des', 'Deshacer')}</div></div>`;
   }
   /* con la build completa, lo que queda por comprar es un elixir: el de tu tipo de daño, o el de aguante */
-  const elixir = () => { const O = listo().obj, d = miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138, c = O[i]?.[1] || 500, g = Math.floor(x.oro || 0); return !O[i] || (E.yo.nv || 0) < 9 ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
+  const cualE = () => { const O = listo()?.obj, d = O && miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138; return !O?.[i] || (E.yo.nv || 0) < 9 ? null : {i, c: O[i][1] || 500, n: onom(i)}; };
+  const elixir = () => { const e = cualE(), i = e?.i, c = e?.c, g = Math.floor(x.oro || 0); return !e ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
   /* qué armadura, resistencia y daño compró cada rival. Sale cuando ya hay algo que contar */
   function rivales(M) {
     const LE = compras(M), l = LE.L.filter(r => r.a >= 20 || r.m >= 20 || r.f + r.h >= 1000); if (!l.length) return ''; const fi = (n, k) => { const mx = Math.max(...LE.L.map(r => r[k])); return `<small>${n}</small>${LE.L.map(r => `<b class="${r[k] >= 40 && r[k] === mx ? 'mas' : ''}">${r[k] ? Math.round(r[k]) : '–'}</b>`).join('')}`; }, dan = r => r.f + r.h < 1000 ? '<em>–</em>' : r.f > r.h * 3 ? '<em class="f">Físico</em>' : r.h > r.f * 3 ? '<em class="h">Mágico</em>' : '<em class="x">Mixto</em>', pc = LE.dano === null ? 0 : Math.round(LE.dano * 100);
@@ -249,7 +257,7 @@ export function crear({jugador, cambio}) {
     // cada objeto es una estrella: apagada mientras falta, encendida al completarlo, y entonces se une con la anterior. Las botas van después del primero
     const N = [l[0], bo, ...l.slice(1)].filter(Boolean), ya = i => i === bo ? botasYa() : tengo(i), an = 84, X = n => 46 + n * an, Y = n => [64, 38, 70, 34, 66, 42][n % 6];
     const nodo = (i, n) => { const si = ya(i), es = i === sig; return `<button type="button" class="nd${si ? ' si' : es ? ' es' : ''}${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}" style="left:${X(n)}px;top:${Y(n)}px${es ? `;--p:${avance(i)}%` : ''}"><span>${it(i, es ? 52 : 42)}</span><b>${si ? 'Listo' : es ? falta(i) : i === bo ? 'Botas' : M.pct(i) ? M.pct(i) + '%' : ''}</b></button>`; };
-    const ini = (x.t || 0) < 100 && conPocion(M.s.st?.[0]) || []; return `<div class="pb1">${mango}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? opcM(M) : arbol(v, v === sig)}</div>`;
+    const ini = (x.t || 0) < 100 && conPocion(M.s.st?.[0]) || []; return `<div class="pb1">${mango}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? (sig ? '' : `<div class="fulb"><p>Build completa. Ahora, el elixir:</p>${elixir()}</div>`) + opcM(M) : arbol(v, v === sig)}</div>`;
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
@@ -258,7 +266,7 @@ export function crear({jugador, cambio}) {
   const contraE = p => { const M = mia(); if (!M || M.esp) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
   function pMuerte(mango = '') {
     const M = mia(), g = Math.floor(x.oro || 0), sig = M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), a = n && alcanza(n, g), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => fuerte(p, x.t)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
-    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${!n ? '' : a ? fila(it(a.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g)} para ${esc(onom(sig))}`)}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${c ? fila(it(c.i, 46), `${esc(f.c)} va muy fuerte. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
+    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${!n ? M && !M.esp && !sig && cualE() ? (e => g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g)} para ${esc(onom(sig))}`)}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${c ? fila(it(c.i, 46), `${esc(f.c)} va muy fuerte. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
   }
   const termino = () => (x?.ev || []).find(e => e.n === 'GameEnd') || null, FALLOS = /^(mu|tem|sola|obj)$/;
   function pFin(mango = '') {
@@ -272,7 +280,7 @@ export function crear({jugador, cambio}) {
   /* lo que js/avisos.js necesita saber cada segundo */
   const paraAvisos = () => {
     if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
-    return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], contra: p => { const c = contraE(p); return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null, lin: E.clasica && E.yo.lin && (x.t || 0) < 130 ? (y => y && breve(y.l, y.riv))(tuL()) : null};
+    return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, elx: M && !M.esp && !i ? cualE() : null, ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], contra: p => { const c = contraE(p); return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null, lin: E.clasica && E.yo.lin && (x.t || 0) < 130 ? (y => y && breve(y.l, y.riv))(tuL()) : null};
   };
   const imagen = a => a.hab ? {u: a.hab.h && nomH(a.hab.c, a.hab.h) ? dd(a.hab.h === 'P' ? 'passive' : 'spell', a.hab.h === 'P' ? listo().pas[a.hab.c][1] : listo().hab[a.hab.c]['QWER'.indexOf(a.hab.h)][1]) : 'img/icono-192.png'} : a.ob ? {u: 'img/objetivos.webp', x: Math.max(0, OBJ.findIndex(k => a.ob.startsWith(k) && (k !== 'Dragón' || a.ob !== 'Dragón Anciano')))} : {u: dd('item', a.i + '.png')};
   /* nombre e imagen de la habilidad del aviso de nivel */

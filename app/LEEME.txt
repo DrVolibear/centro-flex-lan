@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 5.4
+﻿Quinteto, app para Windows. Versión 5.5
 
 Cómo se usa
 1. Con el instalador («Instalar-Quinteto.exe», en https://quinteto.app) no hay que hacer nada más. Con el zip, extraigan toda la carpeta: los cinco archivos tienen que quedar juntos.
@@ -27,6 +27,7 @@ El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pant
 La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.
 El oro es una estimación: lo que cuestan los objetos de cada jugador.
 El Draft es uno solo: reconoce SoloQ, Flex, reclutamiento, personalizadas, ARAM y ARAM: Caos. En ARAM ordena su campeón y la banca.
+En las colas donde LoL enseña los nombres de los rivales durante la selección, como Clasificatorias de 5, el Draft muestra su rango y sus campeones. Si LoL los esconde, no se muestra ni se busca nada.
 En «Ajustes de la app» se elige qué partes se ven y en qué tecla van Destello y Castigo.
 
 Listas de objetos: en «Ajustes de la app» pueden borrar todas las de LoL y dejar que Quinteto cree la de cada partida al fijar campeón. Antes de borrar se guarda una copia en esta PC, y «Devolver las que borré» las pone otra vez.

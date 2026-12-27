@@ -59,12 +59,12 @@ namespace CentroDeFlex {
   class Partida {
     static readonly HttpClient local = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(3) };
     static readonly HttpClient opgg = new HttpClient(new HttpClientHandler { UseCookies = false }) { Timeout = TimeSpan.FromSeconds(20) };
-    static readonly SemaphoreSlim turno = new SemaphoreSlim(6);
+    static readonly SemaphoreSlim turno = new SemaphoreSlim(10);
     static readonly Dictionary<string, string> Region = new Dictionary<string, string> { { "LA1", "LAN" }, { "LA2", "LAS" }, { "NA", "NA" }, { "BR", "BR" }, { "EUW", "EUW" }, { "EUNE", "EUNE" }, { "KR", "KR" }, { "JP", "JP" }, { "OC1", "OCE" }, { "OCE", "OCE" }, { "TR", "TR" }, { "RU", "RU" }, { "ME1", "ME" }, { "SG2", "SEA" }, { "SG", "SEA" }, { "TW2", "TW" }, { "TW", "TW" }, { "VN2", "VN" }, { "VN", "VN" } };
-    readonly Dictionary<string, Task<Mapa>> pedidos = new Dictionary<string, Task<Mapa>>(); readonly HashSet<string> estan = new HashSet<string>();
+    readonly Dictionary<string, Task<string>> pedidos = new Dictionary<string, Task<string>>(); readonly HashSet<string> estan = new HashSet<string>(), sel = new HashSet<string>();
     string region = ""; long cola; bool sabe; int intentos; Mapa cfg;
 
-    public Partida() { try { ServicePointManager.FindServicePoint(new Uri("https://mcp-api.op.gg")).ConnectionLimit = 6; } catch { } }
+    public Partida() { try { ServicePointManager.FindServicePoint(new Uri("https://mcp-api.op.gg")).ConnectionLimit = 10; } catch { } }
 
     /* null = todavía no empieza o ya terminó */
     public Mapa Leer() {
@@ -114,21 +114,34 @@ namespace CentroDeFlex {
       return m;
     }
 
+    /* de las partidas, solo lo que se usa: pesa ocho veces menos que pedirlas enteras */
+    static readonly string[] CamposM = { "data.game_history[].{created_at,game_map,game_length_second}", "data.game_history[].participants[].{champion_name,position}", "data.game_history[].participants[].summoner.{game_name,tagline}", "data.game_history[].participants[].stats.{result,minion_kill,neutral_minion_kill}" };
     static readonly string[] CamposP = { "data.summoner.{game_name,tagline,level}", "data.summoner.league_stats[].{game_type,win,lose,is_hot_streak}", "data.summoner.league_stats[].tier_info.{tier,division,lp}", "data.summoner.ranked_most_champions.game_type", "data.summoner.ranked_most_champions.my_champion_stats[].{champion_name,lose,play,win,game_second}", "data.summoner.ranked_most_champions.my_champion_stats[].basic.{kill,death,assist,cs,damage_participation,kill_participation,vision_score}", "data.summoner.ranked_most_champions.my_champion_stats[].extend.{solo_kill,epic_monster_steal_no_smite,object_steal}" };
-    /* solo contesta por quienes están en esta partida */
-    public Task<Mapa> Jugador(string n, string t) {
-      var id = n + "#" + t; lock (pedidos) {
-        if (!estan.Contains(id)) return Task.FromResult(Lol.Est("nohay")); Task<Mapa> q;
-        if (pedidos.TryGetValue(id, out q) && !(q.IsCompleted && (q.IsFaulted || (string)q.Result["estado"] == "error"))) return q;
-        var de = region; return pedidos[id] = Task.Run(() => Buscar(n, t, de));
+    /* rivales que LoL enseña en la selección abierta. Fuera de ella no queda ninguno */
+    public void Seleccion(Mapa d) {
+      var l = d != null && (d["estado"] as string) == "seleccion" ? Lol.L(Lol.V(d, "riv")).Where(p => Lol.T(p, "n") != "" && Lol.T(p, "t") != "").Select(p => Lol.T(p, "n") + "#" + Lol.T(p, "t")).ToArray() : new string[0];
+      lock (pedidos) {
+        foreach (var id in sel.Where(q => !l.Contains(q) && !estan.Contains(q)).ToArray()) { pedidos.Remove(id + "|p"); pedidos.Remove(id + "|m"); }
+        sel.Clear(); sel.UnionWith(l);
       }
     }
-    static async Task<Mapa> Buscar(string n, string t, string de) {
-      if (de == "") return Lol.Est("error");
-      var a = Pregunta("lol_get_summoner_profile", new Mapa { { "game_name", n }, { "tag_line", t }, { "region", de }, { "desired_output_fields", CamposP } });
-      var b = Pregunta("lol_list_summoner_matches", new Mapa { { "game_name", n }, { "tag_line", t }, { "region", de }, { "limit", 20 }, { "desired_output_fields", new[] { "data.game_history" } } });
-      var p = await a; var m = await b; if (p == null) return Lol.Est("error"); if (p.IndexOf("not found", StringComparison.OrdinalIgnoreCase) >= 0 && p.Length < 600) return Lol.Est("nohay");
-      var r = Lol.Est("ok"); r["p"] = p; r["m"] = m ?? ""; return r;
+    static string RegionDe(string[] c) { string q; return c != null && Region.TryGetValue(Lol.T(Lol.Pedir(c, "GET", "/riotclient/region-locale").j, "region").ToUpperInvariant(), out q) ? q : ""; }
+    /* solo contesta por quienes están en esta partida, o a la vista en la selección */
+    /* que: "p" = rango y campeones, "m" = últimas partidas, vacío = las dos juntas, como lo piden las páginas de antes */
+    public async Task<Mapa> Jugador(string n, string t, string que) {
+      var id = n + "#" + t; Task<string> a = null, b = null;
+      lock (pedidos) { if (!estan.Contains(id) && !sel.Contains(id)) return Lol.Est("nohay"); if (que != "m") a = Pide(id, "|p", n, t); if (que != "p") b = Pide(id, "|m", n, t); }
+      string p = a == null ? "" : await a, m = b == null ? "" : await b;
+      if (p == null || que == "m" && m == null) return Lol.Est("error"); if (p.Length < 600 && p.IndexOf("not found", StringComparison.OrdinalIgnoreCase) >= 0) return Lol.Est("nohay");
+      var r = Lol.Est("ok"); if (a != null) r["p"] = p; if (b != null) r["m"] = m ?? ""; return r;
+    }
+    /* cada dato se pide una sola vez por partida; si falló, se puede volver a pedir */
+    Task<string> Pide(string id, string que, string n, string t) {
+      Task<string> q; if (pedidos.TryGetValue(id + que, out q) && !(q.IsCompleted && (q.IsFaulted || q.Result == null))) return q; var de = region;
+      return pedidos[id + que] = Task.Run(() => {
+        var g = de != "" ? de : RegionDe(Lol.Cliente()); if (g == "") return Task.FromResult<string>(null); var con = new Mapa { { "game_name", n }, { "tag_line", t }, { "region", g }, { "desired_output_fields", que == "|p" ? CamposP : CamposM } };
+        if (que == "|m") con["limit"] = 20; return Pregunta(que == "|p" ? "lol_get_summoner_profile" : "lol_list_summoner_matches", con);
+      });
     }
     static async Task<string> Pregunta(string que, Mapa con) {
       await turno.WaitAsync();
@@ -149,7 +162,8 @@ namespace CentroDeFlex {
     readonly System.Windows.Forms.Timer rapido = new System.Windows.Forms.Timer { Interval = 30 }; IntPtr v; Sobre sobre; bool leyendo; DateTime prox; int fallos; string ultima;
     public EnJuego(string pagina, Func<string, bool> esPropia, Action<string> aLaPagina, Func<bool> conVentana) { url = pagina + "overlay.html?app=" + Nueva.Version; propia = esPropia; avisa = aLaPagina; encima = conVentana; rapido.Tick += delegate { Paso(); }; }
     public bool Hay { get { return v != IntPtr.Zero; } }
-    public Task<Mapa> Jugador(object d) { return datos.Jugador(Lol.T(d, "n"), Lol.T(d, "t")); }
+    public void Seleccion(Mapa d) { datos.Seleccion(d); }
+    public Task<Mapa> Jugador(object d) { return datos.Jugador(Lol.T(d, "n"), Lol.T(d, "t"), Lol.T(d, "que")); }
     /* se llama cada 2 segundos: fuera de una partida no hace nada más */
     public void Buscar() { if (v != IntPtr.Zero) return; v = Win.Juego(); if (v != IntPtr.Zero) { fallos = 0; prox = DateTime.MinValue; rapido.Start(); } }
     void Paso() {

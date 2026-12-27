@@ -1,6 +1,6 @@
 // Quinteto. (c) 2026 DrVolibear. Todos los derechos reservados.
 // Anota cuándo se abre y por qué se cierra la app, para encontrar cierres que nadie pidió.
-// Queda en esta PC, en %LOCALAPPDATA%\Centro de Flex LAN\app\cierres.txt: hora, versión y motivo. No guarda nombres ni partidas y no se envía a ningún lado.
+// Queda en esta PC, en %LOCALAPPDATA%\Centro de Flex LAN\app\cierres.txt: hora, versión y motivo, y cuántos rivales enseña LoL en la selección. No guarda nombres ni partidas y no se envía a ningún lado.
 using System;
 using System.IO;
 using System.Linq;

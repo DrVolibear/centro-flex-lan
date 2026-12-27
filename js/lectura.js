@@ -1,6 +1,6 @@
 // Lo que compran los rivales, leído cada segundo, y qué objeto tuyo le responde. Lógica pura.
 // Solo usa los objetos, el nivel y el KDA que LoL ya enseña con Tab. Solo propone objetos que tu campeón ya compra en partidas reales, nunca más de uno a la vez, y nada cambia sin aceptarlo.
-import {choca} from './builds.js?v=20261226j';
+import {choca} from './builds.js?v=20261226k';
 /* se curan al pegar o al pelear */
 const CURAN = [3072, 3074, 3153, 2517, 3146, 4633, 6610], PORVIDA = [3153, 6653, 3302], PENF = [3071], PENM = [3135, 3137];
 const une = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', mil = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '.');
@@ -28,6 +28,15 @@ export function lectura(riv, O, pf) {
   const L = riv.map(p => deRival(p, O)), f = L.reduce((a, r) => a + r.f, 0), h = L.reduce((a, r) => a + r.h, 0);
   const giro = L.filter(r => pf && (r.f >= 2500 && r.f > r.h * 3 && pf.mag.includes(r.c) && !pf.fis.includes(r.c) || r.h >= 2500 && r.h > r.f * 3 && pf.fis.includes(r.c) && !pf.mag.includes(r.c))).map(r => [r.c, r.f > r.h ? 'f' : 'h']);
   return {L, f, h, dano: f + h >= 4000 ? f / (f + h) : null, giro};
+}
+/* objetos terminados que llevas, sin botas ni el de soporte */
+export const hechos = (l, O) => [...new Set(l.filter(i => hecho(O, i)))];
+/* ya no cabe nada: seis espacios con algo terminado (siete en la línea de abajo, si las botas van aparte) */
+export function lleno(l, O, adc) { const n = l.filter(i => hecho(O, i) || tag(O, i, 'b') && oro(O, i) >= 900 || SOPORTE.includes(+i)).length; return n >= 7 || n >= 6 && (!adc || hechos(l, O).length >= 6); }
+const SOPORTE = [3869, 3870, 3871, 3876, 3877];
+/* p: la build en orden; mas: lo terminado que no estaba en ella. Cada uno entra después de lo último que ya tienes y saca lo último que faltaba. fija(i): lo que aceptaste cambiar no sale */
+export function conMios(p, mas, tengo, fija = () => false) {
+  const l = [...p]; for (const i of mas) { const f = l.findLastIndex(y => !tengo(y) && !fija(y)); if (f < 0) { l.push(i); continue; } l.splice(f, 1); l.splice(l.findLastIndex(y => tengo(y)) + 1, 0, i); } return l;
 }
 /* si tu daño es físico (f) o mágico (h), según tu build y lo que ya llevas. '' si vas de tanque */
 export function miDano(l, O) {
