@@ -28,3 +28,14 @@ Grabaciones CC0 (dominio público) de OpenGameArt, cortadas y mezcladas para Qui
 - https://opengameart.org/content/rpg-sound-pack (artisticdude): battle_magic1.wav, battle_swing2.wav, battle_sword-unsheathe.wav, inventory_coin2.wav, inventory_metal-ringing.wav, misc_random1.wav, slime_slime10.wav, slime_slime6.wav, slime_slime8.wav, slime_slime9.wav
 - https://opengameart.org/content/sack-of-gold (Amarikah): gold_sack.wav
 - https://opengameart.org/content/teleport-spell (Ogrebane): teleport.wav
+
+## Subir de nivel, uno por estilo
+
+`nC` Constelación, `nA` Hextech, `nB` Competitivo, `nT` Tinta y `nR` Arcade. Los que terminan en `r` son para la R de los niveles 6, 11 y 16. Los de Tinta y Arcade están hechos por completo con ondas y ruido; los demás suman estas grabaciones CC0:
+
+- https://opengameart.org/content/100-cc0-sfx (rubberduck): switch_01.ogg
+- https://opengameart.org/content/100-cc0-sfx-2 (rubberduck): sfx100v2_glass_03.ogg, sfx100v2_glass_05.ogg
+- https://opengameart.org/content/100-cc0-metal-and-wood-sfx (rubberduck): lock_open_01.ogg, metal_close_01.ogg
+- https://opengameart.org/content/80-cc0-rpg-sfx (rubberduck): lock_01.ogg, lock_02.ogg
+- https://opengameart.org/content/25-cc0-bang-firework-sfx (rubberduck): bang_02.ogg
+- https://opengameart.org/content/misc-sfx-pack (Timopy): Swish.ogg

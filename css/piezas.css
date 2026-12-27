@@ -1,8 +1,8 @@
-/* Lo que comparten los tres estilos de la ventana dentro del juego. Cada estilo da sus colores en su propia hoja: constelacion.css, hextech.css y transmision.css.
+/* Lo que comparten los estilos de la ventana dentro del juego. Cada uno da sus colores en su propia hoja: constelacion.css, hextech.css, transmision.css, tinta.css y arcade.css.
    El fondo de cada panel va en una capa aparte: --fa (0 a 1) lo aclara sin tocar letras, íconos ni bordes */
 .v{isolation:isolate;background:none!important}.v::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--capa);opacity:var(--fa,1)}
-.lee .pt{text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px rgba(0,0,0,.8)}.lee:is(.sA,.sB,.sC) .pt{--so:#eceef6}.lee .pt :is(.gr:is(.ya,.vivo),.od i,button[aria-pressed=true]),.lee.sB .pt :is(.et,.abr,.mt button){text-shadow:none}
-/* lo que se mueve al abrir, en los tres */
+.lee .pt{text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px rgba(0,0,0,.8)}.lee:is(.sA,.sB,.sC,.sT,.sR) .pt{--so:#eceef6}.lee .pt :is(.gr:is(.ya,.vivo),.od i,button[aria-pressed=true]),.lee.sB .pt :is(.et,.abr,.mt button){text-shadow:none}
+/* lo que se mueve al abrir, en todos */
 .pt :is(.ob2 i,.bb i,.um>i,.rl i){animation:crece .5s .08s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:0 50%}.pt .ob2 u{animation:crece .5s .08s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:100% 50%}@keyframes crece{from{transform:scaleX(0)}}
 .pt :is(.es>div,.fr,.rl){animation:entraf .24s ease-out backwards}@keyframes entraf{from{opacity:0;translate:-14px 0}}.pt :is(.es>div,.fr,.rl):nth-child(2){animation-delay:.03s}.pt :is(.es>div,.fr,.rl):nth-child(3){animation-delay:.06s}.pt :is(.es>div,.fr,.rl):nth-child(4){animation-delay:.09s}.pt :is(.es>div,.fr,.rl):nth-child(5){animation-delay:.12s}
 .pt .prox img,.pt .od i.sg{animation:respira 1.1s ease-in-out infinite alternate}@keyframes respira{to{filter:brightness(1.35)}}
@@ -18,4 +18,4 @@
 .pt .pfi{display:grid;gap:13px;padding:0 16px 16px}.pt .fc{display:flex;align-items:center;gap:15px}.pt .fc strong{display:block;font-size:31px;line-height:1.1}.pt .fc p span{color:var(--so);font-size:max(15px,var(--mn,0px))}.pt .pfi .rx b{font-size:20px}.pt .fm{display:grid;gap:2px;padding:10px 13px;border-radius:10px;background:var(--fm);border:1px solid var(--l1);color:var(--ti)!important}.pt .fm b{font-size:18px}.pt .fm span{color:var(--so);font-size:max(15px,var(--mn,0px))}.pt .fm.b{border-color:var(--ok)}.pt .fm.b b{color:var(--ok)}.pt .fm.m b{color:var(--mal)}
 .fijas .v,.fijas .v *,.fijas .v *::before,.fijas .v *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.v,.v *,.v *::before,.v *::after{animation:none!important}}
-@container(max-width:760px){:is(.sA,.sB,.sC) .pt .cab button{font-size:max(15px,var(--mn,0px));letter-spacing:0;padding:0 8px}}
+@container(max-width:760px){:is(.sA,.sB,.sC,.sT,.sR) .pt .cab button{font-size:max(15px,var(--mn,0px));letter-spacing:0;padding:0 8px}}

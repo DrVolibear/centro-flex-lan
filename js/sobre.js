@@ -1,16 +1,16 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import './fallos.js?v=20261227j';
-import {crear, pintaEn} from './tablero.js?v=20261227j';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS, guardaT} from './sobreop.js?v=20261227j';
-import {revisa} from './avisos.js?v=20261227j';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227j';
+import './fallos.js?v=20261227k';
+import {crear, pintaEn} from './tablero.js?v=20261227k';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, sonN, estilo, TRANS, guardaT} from './sobreop.js?v=20261227k';
+import {revisa} from './avisos.js?v=20261227k';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227k';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
 const esperan = new Map(); let turno = 0, E = 'C', FA = 1, S = leeS(), ver = '', tab = false, ajusta = false, mini = false, mueve = null, z0 = '', K = 1;
 /* qué se ve se elige en «Ajustes de la app», que es otra ventana: se vuelve a leer al cambiar y al abrir algo */
 let k0 = '', c0 = null, p0 = null; const relee = () => { if (mueve) return; S = leeS(); if (S.no['v' + ver]) ver = '';
-  E = estilo(S); FA = AV >= TRANS ? S.claro / 100 : 1; const c = document.body.classList; c.remove('sA', 'sB', 'sC'); c.add('s' + E); c.toggle('fijas', S.anim === 'x'); c.toggle('lee', FA < .8); document.body.style.setProperty('--fa', FA);
+  E = estilo(S); FA = AV >= TRANS ? S.claro / 100 : 1; const c = document.body.classList; c.remove('sA', 'sB', 'sC', 'sT', 'sR'); c.add('s' + E); c.toggle('fijas', S.anim === 'x'); c.toggle('lee', FA < .8); document.body.style.setProperty('--fa', FA);
   const T0 = teclas(S), on = Object.keys(T0).filter(q => !S.no['v' + q] && (q !== 'm' || AV >= 5)), k = AV < 4.2 ? on.join('') : on.map(q => q + T0[q]).join(); if (W && k !== k0) { k0 = k; W.postMessage(AV < 4.2 ? {op: 'teclas', d: on} : {op: 'atajos', d: Object.fromEntries(on.map(q => [q, T0[q].charCodeAt()]))}); }
   if (W && S.claro !== c0) { c0 = S.claro; W.postMessage(AV >= TRANS ? {op: 'fondo', d: c0} : {op: 'claro', d: Math.max(30, c0)}); } escala(); };
 const guarda = () => guardaS(S);
@@ -50,7 +50,7 @@ function acomoda(sale) {
 const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el tamaño"></i>`;
 function pinta() {
   if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
-  v.hidden = !hay || !ver || ajusta;
+  v.hidden = !hay || !ver || ajusta; if (v.hidden || ver !== 'a') cierraM();
   if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z); /* si con todo lo que trae no cabe de alto, se achica lo justo */ for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
   for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
   if (hay && !ajusta && !mueve) acomoda(sale); else if (ajusta && !mueve && !$('p-mu').hidden) { agranda($('p-mu'), mide('mu')); lugar('mu'); }
@@ -60,7 +60,7 @@ function pinta() {
 }
 /* la app recorta su ventana a estas zonas: fuera de ellas se ve y se toca el juego */
 function zonas() {
-  const p = devicePixelRatio || 1, l = []; for (const e of document.querySelectorAll('.v:not([hidden]),#mapa:not([hidden])>*')) { const r = e.getBoundingClientRect(); if (r.width && r.height) { const i = Math.floor(r.left * p), s = Math.floor(r.top * p); l.push([i, s, Math.ceil(r.right * p) - i, Math.ceil(r.bottom * p) - s]); } }
+  const p = devicePixelRatio || 1, l = []; for (const e of document.querySelectorAll('.v:not([hidden]),#mapa:not([hidden])>*')) { const r = e.getBoundingClientRect(); if (r.width && r.height) { const o = E === 'T' && e.classList.contains('v') ? 20 * (e.currentCSSZoom || 1) : 0, i = Math.max(0, Math.floor((r.left - o) * p)), s = Math.max(0, Math.floor((r.top - o) * p)); l.push([i, s, Math.ceil((r.right + o) * p) - i, Math.ceil((r.bottom + o) * p) - s]); } } // el papel de Tinta sobresale de su panel
   const s = JSON.stringify(l); if (s !== z0) { z0 = s; W.postMessage({op: 'zonas', d: l}); }
 }
 
@@ -84,31 +84,42 @@ function chapas() {
   if (AV < 4.2) { if (c) d.l.push([n(a), n(b), c.m + (c.v ? ' / ' + c.v : '') + ' CS/min', '#0b1230', '#f6dfa4']); if (q) d.l.push([n(f), n(g), 'Sube ' + q, '#e3bd6a', '#0b1026']); }
   else if (AV >= 5) {
     const zp = z * p; lamina('cs', c && [c.m, c.v, c.n, c.k, Math.round(c.w * 60), a, b, zp, E, FA].join(), () => tarjeta({d: c, c: [a * p, b * p], z: zp, e: E, fa: FA}).then(d => (apunta(1), d), x => { apunta(0, 'f'); throw x; })); if (viva && !c) apunta(0, mini ? 'm' : !e ? 'o' : porQ() || (e === 't' ? 't' : ''));
-    const h = barra(), h5 = {x: h.x * p, y: h.y * p, p: h.p * p}; const kn = q + T.E()?.yo?.nv, nuevo = kn !== nivYa;
-    if (lamina('nivel', q && [q, h.x, h.y, h.p, zp, E, FA].join(), () => nivel({q, ...T.habil(q), b: h5, z: zp, anima: nuevo && S.anim !== 'x', e: E, fa: FA})) && q) { if (nuevo && T.x().t > 20) suena('n'); nivYa = kn; }
+    const h = barra(), h5 = {x: h.x * p, y: h.y * p, p: h.p * p}; const kn = q + T.E()?.yo?.nv, nuevo = kn !== nivYa, mueveN = nuevo && S.anim !== 'x', hazN = (q, esp, anima) => nivel({q, ...T.habil(q), b: h5, z: zp, anima, e: E, fa: FA, esp}), claveN = (q, esp) => [q, esp, h.x, h.y, h.p, zp, E, FA, T.habil(q).img].join();
+    if (lamina('nivel', q && [q, h.x, h.y, h.p, zp, E, FA].join(), () => { const esp = T.granR(q), k = claveN(q, esp), l = lista; if (!mueveN || l.k !== k) return hazN(q, esp, mueveN); lista = {k: ''}; return l.p; }, d => { if (nuevo && T.x().t > 20) suena(sonN(S, T.granR(q)), 0, 'n', abre(d)); }) && q) { nivYa = kn; nivT = Date.now(); }
+    // la del próximo nivel se dibuja con calma mientras tanto: al subir sale al momento, con su sonido
+    if (viva && !q && !ver && !tab && S.anim !== 'x' && estado(S, 'nivel') && Date.now() - nivT > 4000) { const x = T.proxima(), k = x && T.habil(x.q).img ? claveN(x.q, x.esp) : ''; if (k && lista.k !== k) { const l = lista = {k, p: hazN(x.q, x.esp, true)}; l.p.catch(() => { if (lista === l) lista = {k: ''}; }); } } else if (!viva) lista = {k: ''};
     if (AV >= 5.1) { const v = estado(S, 'pv'), u = hay && (v === 's' || v && tab) ? T.vision(S.chapas !== false, Math.max(11, s * .05) / (s * .05) * (S.letra || 1)) : [], g = [n(x), n(y), n(s)]; lamina('vision', u.length && [...u.map(q => q.id + q.f), ...g, E].join(), () => vision({l: u, x: g[0], y: g[1], s: g[2], e: E})); }
     avisos(viva);
   } else { manda('tarjeta', c && {x: n(a), y: n(b), h: n(50 * z), ...c, w: Math.round(c.w * 100)}); manda('sube', q && {x: n(f), y: n(g), h: n(46 * z), q}); }
   manda('chapas', d);
 }
 /* cada lámina es una ventanita que la app muestra encima del juego. Solo se dibuja otra vez si cambió algo */
-const lam = {}, lamina = (id, clave, hace) => { clave ||= ''; if ((lam[id] || '') === clave) return false; lam[id] = clave; if (!clave) W.postMessage({op: 'lamina', d: {id}}); else hace().then(d => { if (lam[id] === clave) W.postMessage({op: 'lamina', d: {id, ...d}}); }, () => { if (lam[id] === clave) lam[id] = ''; }); return true; };
-if (W && AV >= 5) setTimeout(prepara, 2500); // las grabaciones, antes de la primera partida
-const suena = (k, bajo) => { if (k && suenaS(S, k) && AV >= 5) sonido(k, S.vol, bajo).then(d => W.postMessage({op: 'suena', d})); };
+const abre = d => Math.round(d.q.reduce((a, t) => a + t.length, 0) * 28e-6); // lo que tarda la app en abrir los cuadros, en milisegundos: el sonido espera lo mismo
+const lam = {}, lamina = (id, clave, hace, ok) => { clave ||= ''; if ((lam[id] || '') === clave) return false; lam[id] = clave; if (!clave) W.postMessage({op: 'lamina', d: {id}}); else hace().then(d => { if (lam[id] !== clave) return; W.postMessage({op: 'lamina', d: {id, ...d}}); ok?.(d); /* al terminar, la app se queda solo con el último cuadro: los demás ocupaban memoria */ if (d.q.length > 1) { const u = {id, x: d.x, y: d.y, ms: 0, q: [d.q.at(-1)]}; setTimeout(() => { if (lam[id] === clave) W.postMessage({op: 'lamina', d: u}); }, d.q.length * (d.ms * 1.04) + abre(d) + 500); } }, () => { if (lam[id] === clave) lam[id] = ''; }); return true; };
+if (W && AV >= 5) setTimeout(() => prepara([sonN(S), sonN(S, true)]), 2500); // las grabaciones, antes de la primera partida
+const suena = (k, bajo, llave = k, espera = 0) => { if (!k || !suenaS(S, llave) || AV < 5) return; const t = Date.now(); sonido(k, S.vol, bajo).then(d => setTimeout(() => W.postMessage({op: 'suena', d}), Math.max(0, espera - (Date.now() - t)))); };
 /* los cuatro botones para subir habilidades: su centro y cuánto hay de uno a otro. LoL no dice dónde están; se calcula con el tamaño de su interfaz y se puede acomodar a mano */
 const claveB = () => { const g = T.x()?.cfg || {}; return [innerWidth, innerHeight, g.gs].join(); };
 function barra() { const w = innerWidth, h = innerHeight; if (S.hud?.k === claveB()) { const [x, y, p] = S.hud.r; return {x: x * w, y: y * h, p: p * h}; } const f = 1 + .5 * (T.x()?.cfg?.gs ?? .5); return {x: w / 2 - .0604 * h * f, y: h - .092 * h * f, p: .0415 * h * f}; }
-/* los avisos esperan su turno: uno a la vez, y con unos segundos entre uno y otro */
-let nivYa = '';
-let MA = {}, cola = [], fuera = 0, libreA = 0; /* de fábrica van pegados arriba, lejos de tu campeón; si ahí está el panel de tu meta, justo debajo */
+/* los avisos esperan su turno: dos a la vez como mucho, cada uno en su puesto, y con unos segundos entre uno y otro */
+let nivYa = '', nivT = 0, lista = {k: ''};
+let MA = {}, cola = [], nA = 0, entro = 0, pu = [null, null], libre = [0, 0]; /* de fábrica van pegados arriba, lejos de tu campeón; si ahí está el panel de tu meta, justo debajo */
 const sitioA = () => { if (S.avi) return [S.avi[0] * innerWidth, S.avi[1] * innerHeight]; const r = $('p-una').getBoundingClientRect(), z = K * S.z, arriba = r.height && r.top < innerHeight * .1 && r.left < innerWidth * .62 && r.right > innerWidth * .38 ? r.bottom + 4 : innerHeight * .015; return [innerWidth / 2, arriba + 42 * z]; };
 function avisos(viva) {
-  const d = viva && T.paraAvisos(); if (!d) { cola = []; if (fuera) { fuera = 0; lamina('aviso', ''); } if (!T.hay()) MA = {}; return; }
+  const d = viva && T.paraAvisos(); if (!d) { cola = []; if (pu[0] || pu[1]) { pu = [null, null]; lamina('aviso', ''); } if (!T.hay()) MA = {}; return; }
   if (MA.u !== d.t) { cola.push(...revisa(MA, d, k => !!estado(S, k))); MA.u = d.t; } const ya = Date.now();
-  if (fuera && ya >= fuera) { fuera = 0; libreA = ya + 4000; lamina('aviso', ''); }
-  cola = cola.filter(a => a.hasta > d.t).sort((a, b) => a.hasta - b.hasta); if (fuera || ya < libreA || !cola.length || ver) return; /* con una ventana abierta, esperan */ const a = cola.shift(); saca(a, T.imagen(a)); suena(a.so, a.bajo);
+  cola = cola.filter(a => a.hasta > d.t).sort((a, b) => a.hasta - b.hasta); const i = pu.findIndex((a, i) => !a && ya >= libre[i]); if (i < 0 || ya - entro < 1500 || !cola.length || ver) return; /* con una ventana abierta, esperan; y sus sonidos no se pisan */ const a = cola.shift(); saca(a, T.imagen(a), i); suena(a.so, a.bajo, a.so, 120);
 }
-let nA = 0; const saca = (a, ico) => { const p = devicePixelRatio || 1, c = sitioA(), n = ++nA, dura = a.dura || 3000; fuera = Date.now() + dura; lamina('aviso', 'a' + n, () => aviso({t: a.t, s: a.s, ico, c: [c[0] * p, c[1] * p], z: K * S.z * p, anima: S.anim !== 'x', e: E, fa: FA})); setTimeout(() => { if (nA === n && fuera) { fuera = 0; libreA = Date.now() + 4000; lamina('aviso', ''); } }, dura); };
+/* se dibujan juntos en la misma lámina: solo se mueve el que entra o el que se va; el otro se queda quieto en su puesto */
+const pinA = () => { const p = devicePixelRatio || 1, c = sitioA(), l = pu.map(a => a && {...a, nuevo: a.va === 0}), k = pu.map(a => a ? a.n + ':' + a.va : '').join(); if (!l.some(a => a && !a.sale)) { pu = [null, null]; lamina('aviso', ''); return; } for (const a of pu) if (a) a.va = 1; pu = pu.map(a => a?.sale ? null : a);
+  lamina('aviso', 'a' + k, () => aviso({l, c: [c[0] * p, c[1] * p], z: K * S.z * p, anima: S.anim !== 'x', e: E, fa: FA, abajo: c[1] > innerHeight * .6})); };
+const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t: a.t, s: a.s, ico, n, va: 0}; pinA(); setTimeout(() => { if (pu[i]?.n !== n) return; pu[i].sale = true; libre[i] = Date.now() + 4000; pinA(); }, a.dura || 3000); };
+/* la muestra de Ajustes: el estilo que se toca se ve y se oye al momento, sin salir de ahí */
+let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
+async function ensena(k) {
+  const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
+  const {muestra} = await import('./muestra.js?v=20261227k'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+}
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
 /* la fila de botones de LoL: se arrastra encima de los suyos y se estira desde la esquina */
 const botones = () => { if (!estado(S, 'nivel')) return ''; const {x, y, p} = barra(), l = x - p * 2, t = y - p / 2; return `<em data-mapa="h" class="fb" style="left:${l}px;top:${t}px;width:${p * 4}px;height:${p}px">${[...'QWER'].map(q => `<span>${q}</span>`).join('')}</em><b class="g" data-mapa="e" style="left:${l + p * 4}px;top:${t + p - 9}px;width:18px;height:18px"></b>`; };
@@ -135,11 +146,13 @@ const suelta = () => { if (!mueve) return; if (mueve.k) { const r = $('p-' + mue
 addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta);
 addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ver) { ensena(b.dataset.ver); return; }
   if (b.dataset.cam) T.cambio1(b.dataset.cam); else if ('pest' in b.dataset) { ver = b.dataset.pest; pasa(); } else if (b.dataset.fija) { const k = b.dataset.fija; cambia(S, k, S.fijo[k] ? 't' : 's'); guarda(); } else if ('pieza' in b.dataset) pz = b.dataset.pieza === '' ? null : pz === +b.dataset.pieza && pz ? 0 : +b.dataset.pieza;
-  else if (b.dataset.op) { const k = b.dataset.op, v = b.dataset.v; cambia(S, k, /^lin/.test(k) ? !v : /^(z|letra|vol|cada)$/.test(k) ? +v : v); guarda(); relee(); if (k === 'son' && v || k === 'vol') suena('dr'); }
+  else if (b.dataset.op) { const k = b.dataset.op, v = b.dataset.v; cambia(S, k, /^lin/.test(k) ? !v : /^(z|letra|vol|cada)$/.test(k) ? +v : v); guarda(); relee(); if (k === 'son' && v || k === 'vol') suena('dr'); if (k === 'nson') suena(sonN(S), 0, 'n'); if (k === 'temaE' && AV >= 5) { pinta(); ensena('Q'); return; } }
   else if (b.id === 'aMapa') ajusta = true; else if (b.id === 'mListo') { ponCuadro(cuadro()); ajusta = false; guarda(); } else if (b.id === 'aLugar') { S.pos = {}; S.tam = {}; S.z = 1; delete S.cs; delete S.sub; delete S.hud; delete S.avi; guarda(); escala(); }
   pinta();
 });
+$('mst').addEventListener('click', () => { cierraM(); zonas(); });
 addEventListener('input', e => { if (e.target.dataset.op !== 'claro') return; cambia(S, 'claro', +e.target.value); guarda(); relee(); pinta(); });
 addEventListener('resize', () => { escala(); pinta(); });
 addEventListener('storage', e => { if (e.key === 'flex-sobre' || e.key === 'flex-obj' || e.key === 'flex-cambio' || e.key === 'flex-puesta') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });

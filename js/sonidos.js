@@ -64,11 +64,13 @@ function eco(v, w) {
 }
 /* todos igual de fuertes al oído: se mide el tramo más fuerte sin contar los graves, que casi no se oyen en parlantes chicos */
 function fuerza(v) { const L = R * .15 | 0, q = new Float32Array(v.length); let x = 0, y = 0, s = 0, m = 0; for (let i = 0; i < v.length; i++) { y = .955 * (y + v[i] - x); x = v[i]; q[i] = (y * y) + v[i] * v[i] * .08; s += q[i]; if (i >= L) s -= q[i - L]; if (s > m) m = s; } return Math.sqrt(m / L) || .001; }
-const GRAB = 'ao ar dr an la he ba as ai av ab ac n'.split(' '), VER = 1, hechos = new Map(), cintas = new Map();
+/* subir de nivel tiene uno por estilo, y otro más grande para la R (n + estilo + r). Si no cargan, suena el de siempre */
+const NIV = [...'CABTR'].flatMap(e => ['n' + e, 'n' + e + 'r']); for (const k of NIV) SON[k] = SON.n;
+const BASE = 'ao ar dr an la he ba as ai av ab ac n'.split(' '), GRAB = [...BASE, ...NIV], VER = 1, hechos = new Map(), cintas = new Map();
 /* una grabación, lista en muestras. Si falla se intenta otra vez la próxima */
 const cinta = k => { if (!GRAB.includes(k) || typeof OfflineAudioContext === 'undefined') return Promise.resolve(null); if (!cintas.has(k)) cintas.set(k, fetch(new URL(`../son/${k}.mp3?v=${VER}`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OfflineAudioContext(1, 1, R).decodeAudioData(b)).then(a => a.getChannelData(0).slice(0, R * 2.3)).catch(() => { cintas.delete(k); return null; })); return cintas.get(k); };
-/* las trae antes de que hagan falta, para que el aviso y su sonido salgan juntos */
-export const prepara = () => Promise.all(GRAB.map(cinta));
+/* las trae antes de que hagan falta, para que el aviso y su sonido salgan juntos. mas: los de subir de nivel del estilo que se usa */
+export const prepara = (mas = []) => Promise.all([...BASE, ...mas].map(cinta));
 /* k: qué sonido; vol: 1 bajo, 2 medio, 3 alto; bajo: la mitad de fuerte, para el primer aviso. Devuelve una promesa con un WAV en base64; cada uno se arma una sola vez */
 export async function sonido(k, vol = 2, bajo = 0) {
   if (!SON[k]) k = 'n'; const id = k + vol + (bajo ? 'b' : ''); if (hechos.has(id)) return hechos.get(id);

@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261227j';
+import {RCS} from './envivo.js?v=20261227k';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -17,6 +17,8 @@ export const SONIDOS = [['dr', 'Dragón'], ['la', 'Larvas'], ['he', 'Heraldo'], 
 export const VOLS = [[1, 'Bajo'], [2, 'Medio'], [3, 'Alto']], CADAS = [[2, '2 min'], [3, '3 min'], [5, '5 min']];
 /* encendidos si no se dice otra cosa */
 export const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
+/* el sonido de subir de nivel: el del estilo (con uno más grande para la R) o el de siempre, que es el mismo para todos */
+export const NSON = [['', 'El de tu estilo'], ['x', 'El de siempre']], sonN = (q, gran) => q.nson === 'x' ? 'n' : 'n' + estilo(q) + (gran ? 'r' : '');
 export const leeS = () => { let q; try { q = JSON.parse(localStorage.getItem('flex-sobre')); } catch {} q ||= {}; return {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; };
 export const guardaS = q => { try { localStorage.setItem('flex-sobre', JSON.stringify(q)); } catch {} };
 /* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
@@ -38,9 +40,9 @@ export function cambia(q, k, v) {
 export const CSE = [['', 'De 1 en 1'], ['x', 'De 10 en 10']];
 export const VALE = /^Key[ACG-PSTU-Z]$/, teclas = q => { const t = {j: q.tec?.j || 'I', b: q.tec?.b || 'O', o: q.tec?.o || 'P'}, l = Object.values(t); return {...t, m: [q.tec?.m, 'M', 'U', 'L', 'N'].find(y => y && !l.includes(y))}; };
 export const cual = (q, e) => { if (!e.altKey || e.ctrlKey) return ''; const T = teclas(q); return ['j', 'b', 'o'].find(k => e.code === 'Key' + T[k] && !q.no['v' + k]) || ''; };
-/* los tres estilos: la ventana del juego usa siempre uno; Quinteto tiene además el suyo, el original. «transparente»: desde esa versión de la app se aclara solo el fondo */
-export const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A', 'Hextech', 'Marcos dorados y verde azulado, como la tienda de LoL'], ['B', 'Competitivo', 'Bloques azul y rojo, como un torneo en vivo']], TRANS = 5.2;
+/* los estilos: la ventana del juego usa siempre uno de los cinco; la página usa los tres primeros o el suyo, el original. «transparente»: desde esa versión de la app se aclara solo el fondo */
+export const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A', 'Hextech', 'Marcos dorados y verde azulado, como la tienda de LoL'], ['B', 'Competitivo', 'Bloques azul y rojo, como un torneo en vivo'], ['T', 'Tinta', 'Pincel, papel rasgado y flores de cerezo'], ['R', 'Arcade', 'Píxeles y monedas, como una máquina de los 80']], TRANS = 5.2;
 /* tema: el del juego. pag: el de Quinteto, '' = original. No dependen uno del otro. temaj y temaq son de antes, cuando era uno solo con dos interruptores: se leen para no perder lo elegido */
 const uno = t => /^[ABC]$/.test(t) ? t : '';
-export const estilo = q => q.temaj === '' ? 'C' : uno(q.tema) || 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
+export const estilo = q => q.temaj === '' ? 'C' : /^[ABCTR]$/.test(q.tema) ? q.tema : 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
 export const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']];
