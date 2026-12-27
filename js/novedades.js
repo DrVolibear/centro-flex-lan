@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227k';
+const VER = '?v=20261227l';
 export const NOV = [
+  {id: '2026-12-27-13', f: '27 de diciembre', l: [
+    {t: 'Tu mejor momento', x: 'Cada partida te enseña la pelea en la que más pesaste: a quién mataste, dónde fue, qué ganó tu equipo después y qué hiciste bien. Si no hubo ninguna que destacar, no sale.', d: 'En Perfil, al abrir una partida del historial, y en «Review» al terminar. En la app puedes verlo en la repetición.', ve: '#yo', img: ['momento', 863, 297, 623, 321, 'Ejemplo: dos bajas en una pelea, el lugar en el mapa y la torre que cayó después']}
+  ]},
   {id: '2026-12-27-12', f: '27 de diciembre', l: [
     {t: 'Dos estilos nuevos para el juego: Tinta y Arcade', x: 'Se suman a Constelación, Hextech y Competitivo. Cada estilo tiene ahora su propio sonido al subir de nivel, y la R lleva una animación más grande en los niveles 6, 11 y 16. Tu estilo no cambia solo.', d: 'En Ajustes, en «Estilo dentro del juego». Con «Ver y oír» lo pruebas antes de elegir.', ve: '#cuenta', img: ['estilos5', 880, 776, 626, 700, 'La animación de la R en los cinco estilos y dos avisos a la vez']},
     {t: 'Dos avisos a la vez', x: 'Si dos avisos llegan juntos, el segundo sale debajo del primero y ya no tiene que esperar. Nunca hay más de dos.', d: 'Dentro de la partida. No hay que activar nada.'}
