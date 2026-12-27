@@ -1,5 +1,6 @@
 // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
-import {ordenar, mezcla} from './confianza.js?v=20261226f';
+import {ordenar, mezcla} from './confianza.js?v=20261226g';
+import {conPocion, inicios} from './catalogo.js?v=20261226g';
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
 /* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
 export const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
@@ -41,7 +42,7 @@ async function leer(p) {
   return {cruce: d.cruce || null, de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
     ru: v('ru').map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
       return {a: x.primary_page_id, b: x.secondary_page_id, n: x.play, w: x.win, v: l, m: l.indexOf(porVictorias(l.filter((y, i) => !i || y[5] >= 50), y => y[5], y => y[6], .08)[0])}; }).filter(x => x.v.length),
-    sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: uso('st').map(x => [x.ids, x.play, x.win]), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
+    sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: inicios(uso('st').map(x => [x.ids, x.play, x.win])), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
     sk: v('sk', .1).filter(x => x.builds?.[0]?.order?.length).map(x => ({mx: x.ids.join(''), n: x.play, w: x.win, o: [x.builds[0].order.join(''), x.builds[0].play, x.builds[0].win]})), cu: uso('cu').map(x => [x.champion_id, x.play, x.win])};
 }
 /* lo que ya se leyó se devuelve al instante; si no, se pide y «al» avisa cuando llega. null: en camino; false: no se pudo */
@@ -54,7 +55,7 @@ export function opciones(p, al) {
 /* si OP.GG no responde: lo que haya en la copia diaria, juntando las runas y builds de todos los rangos guardados */
 export function deCopia(S, x) {
   const unicos = (f, id) => { const m = new Map(); for (const y of [x, ...S]) { const v = f(y); if (v && !m.has(id(v))) m.set(id(v), v); } return [...m.values()]; }, l = k => unicos(y => y[k], v => v[0].join());
-  return {de: {}, n: x.n, w: x.w, uso: 0, ban: 0, puesto: 0, tam: 0, copia: true, ru: unicos(y => y.ru, v => v[1][0] + '/' + v[2]).map(v => ({a: v[0], b: v[2], n: v[5], w: v[6], v: [v]})), sp: l('sp'), st: l('st'), bo: l('bo'), co: l('co'), la: [],
+  return {de: {}, n: x.n, w: x.w, uso: 0, ban: 0, puesto: 0, tam: 0, copia: true, ru: unicos(y => y.ru, v => v[1][0] + '/' + v[2]).map(v => ({a: v[0], b: v[2], n: v[5], w: v[6], v: [v]})), sp: l('sp'), st: inicios(l('st')), bo: l('bo'), co: l('co'), la: [],
     sk: unicos(y => y.sk && {mx: y.mx, n: y.sk[1], w: y.sk[2], o: y.sk}, v => v.mx), cu: []};
 }
 
@@ -135,7 +136,7 @@ const iguales = (a, b) => (a || []).join() === (b || []).join(), alFrente = (l, 
 const mismaRuna = (a, b) => !!a && !!b && a[0] === b[0] && a[2] === b[2] && iguales(a[1], b[1]) && iguales(a[3], b[3]) && iguales(a[4], b[4]), parIgual = (a, b) => iguales([...(a || [])].sort(), [...(b || [])].sort());
 /* lo elegido, en pequeño, para guardarlo */
 export const paraGuardar = x => ({ru: x.ru?.slice(0, 5) || null, sp: x.sp?.[0] || null, st: x.st?.[0] || null, bo: x.bo?.[0] || null, sk: x.sk ? [x.mx, x.sk[0]] : null, g: x.g ? [x.g.id, x.g.gr] : null, co: x.co?.[0] || null});
-export const esFavorita = (x, f) => !!f && (!f.ru || mismaRuna(x.ru, f.ru)) && (!f.sp || parIgual(x.sp?.[0], f.sp)) && (!f.bo || iguales(x.bo?.[0], f.bo)) && (!f.st || iguales(x.st?.[0], f.st)) && (!f.co || iguales(x.co?.[0], f.co)) && (!f.sk || f.sk[0] === x.mx);
+export const esFavorita = (x, f) => !!f && (!f.ru || mismaRuna(x.ru, f.ru)) && (!f.sp || parIgual(x.sp?.[0], f.sp)) && (!f.bo || iguales(x.bo?.[0], f.bo)) && (!f.st || iguales(conPocion(x.st?.[0]), conPocion(f.st))) && (!f.co || iguales(x.co?.[0], f.co)) && (!f.sk || f.sk[0] === x.mx);
 /* pone la favorita de primera; si con esos filtros nadie la jugó, sale igual, sin porcentaje (0 partidas) */
 export function conFavorita(o, f) {
   if (!f || !o) return o; const r = {...o};

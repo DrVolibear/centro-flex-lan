@@ -1,6 +1,6 @@
 // Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un objetivo, falta visión o conviene volver a base. Lógica pura.
 // Reglas: cada cosa se avisa una vez, solo con datos que LoL ya enseña (lo propio, y del rival el KDA y los objetos), y nunca sobre hechizos o definitivas del rival.
-import {reloj} from './envivo.js?v=20261226f';
+import {reloj} from './envivo.js?v=20261226g';
 export const ANTES = 30, PREPARA = 80, CADA = 180, GUARDA = 1500;
 const SUENA = {'Dragón': 'dr', 'Dragón Anciano': 'an', 'Larvas': 'la', 'Heraldo': 'he', 'Barón': 'ba'};
 /* va muy fuerte: ya sacó ventaja de verdad. Se mira desde el minuto 6 */
@@ -14,13 +14,15 @@ export function contra(p, d) {
   const sirve = opc.filter(q => !tengo(q.i) && !(ya && /^(mag|fis)$/.test(q.k))), o = sirve.find(q => q.c?.includes(c)) || sirve.find(q => q.k === (mag ? 'mag' : fis ? 'fis' : '')); return o ? {i: o.i, por: POR[o.k] || 'le sirve a tu build', tuyo: false} : null;
 }
 const mil = v => Math.floor(v).toLocaleString('es-MX').replace(/,/g, '.'), VAR = n => n === 'Larvas';
-/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, ob: [{n, en}], drag: [ustedes, ellos], inh: inhibidores y torres del nexo [{n, en, mio}], cs: {y, m}, riv, contra(p), nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, plan: {t, s, ob} con los diez ya en su línea}; on(k) = encendido
+/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, ob: [{n, en}], drag: [ustedes, ellos], inh: inhibidores y torres del nexo [{n, en, mio}], cs: {y, m}, riv, contra(p), cambia: {k, i, t, s} la razón que se ofrece por lo que compran, nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, plan: {t, s, ob} con los diez ya en su línea}; on(k) = encendido
    Devuelve lo nuevo: {k, i | ob, so: su sonido, t: título, s: detalle, hasta: segundo en que ya no sirve} */
 export function revisa(M, d, on) {
   const t = d.t || 0, r = []; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
   M.t = t; M.ya ??= {}; const nuevo = k => M.ya[k] ? false : (M.ya[k] = 1, true), di = (k, a) => { if (on(k)) r.push({k, so: k, ...a}); };
   if (d.sig && t >= 90 && d.sig.falta > 0 && d.oro >= d.sig.falta && nuevo('o' + d.sig.i)) { M.uo = t; di('ao', {i: d.sig.i, t: 'Ya te alcanza', s: d.sig.n, hasta: t + 25}); }
   for (const p of d.riv || []) if (fuerte(p, t) && !M.ya['r' + p.c] && t - (M.ur ?? -999) >= 180) { const q = d.contra(p); if (!q) continue; nuevo('r' + p.c); M.ur = t; di('ar', {i: q.i, t: p.c + ' va muy fuerte, ' + [p.k || 0, p.d || 0, p.a || 0].join('/'), s: q.listo ? d.nom(q.i) + ' ya va en tu build, ' + q.por : (q.tuyo ? 'Puedes adelantar ' : 'Opcional: ') + d.nom(q.i) + ', ' + q.por + (q.ac ? '. ' + q.ac : ''), hasta: t + 30, dura: q.ac ? 6000 : 5000}); break; }
+  // el rival compró algo que cambia la partida: una vez por razón, y nunca pegado al aviso de un rival fuerte
+  if (d.cambia && !M.ya['x' + d.cambia.k] && t - (M.ur ?? -999) >= 180 && !d.muerto) { nuevo('x' + d.cambia.k); M.ur = t; di('ae', {so: 'ar', i: d.cambia.i, t: d.cambia.t, s: d.cambia.s, hasta: t + 30, dura: 6000}); }
   if (!d.clasica) return r; // lo que sigue solo existe en la Grieta
   if (d.plan && t >= 15 && t < 85 && nuevo('plan')) di('al', {so: '', ob: d.plan.ob, t: d.plan.t, s: d.plan.s, hasta: 95, dura: 7000});
   const [a, b] = d.drag || [0, 0], ob = (d.ob || []).filter(q => q.en > 5), alma = Math.max(a, b) === 3;
