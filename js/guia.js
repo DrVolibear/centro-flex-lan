@@ -2,8 +2,8 @@
 const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = v => { try { localStorage.setItem('flex-guia', JSON.stringify(v)); } catch {} };
 const SI = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 export const PASOS = [['Entra con tu Riot ID', 'Sin correo ni contraseña. Sin invitación, mira antes las builds y el tier list.', '#cuenta', 'Entrar'],
-  ['Mira qué mejorar', 'Tu perfil dice tu error principal y cómo corregirlo.', '#yo', 'Ver mi perfil'],
-  ['Abre tu equipo', 'Draft, baneos y review con quienes juegas.', '#equipos', 'Ver equipos']];
+  ['Mira qué mejorar', 'Tu perfil dice tu error principal, revisa cada partida y saca tu informe.', '#yo', 'Ver mi perfil'],
+  ['Crea o abre tu equipo', 'Draft, baneos y review con quienes juegas. Es opcional.', '#equipos', 'Ver equipos']];
 /* g = {b: pasos hechos, fin}. dentro: ya entró. Quien ya usaba la página no la ve */
 export function sigue(g, dentro, sec, conocida) {
   if (!g) g = {b: [0, 0, 0], fin: dentro || conocida ? 1 : 0}; if (g.fin) return g;

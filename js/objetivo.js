@@ -1,8 +1,8 @@
 // Una meta por partida: sale de su error principal, se sigue mientras juega y se revisa al terminar. Lógica pura.
-import {de, mil} from './analisis.js?v=20261227b';
-import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227b';
-import {lunes, sugerida, valida} from './metas.js?v=20261227b';
-import {porMin, metaYa} from './envivo.js?v=20261227b';
+import {de, mil} from './analisis.js?v=20261227c';
+import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227c';
+import {lunes, sugerida, valida} from './metas.js?v=20261227c';
+import {porMin, metaYa} from './envivo.js?v=20261227c';
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), una = (n, a, b) => n === 1 ? 'Una ' + a : n + ' ' + b;
 const cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
 /* t: la meta en palabras; va: lo que hizo en una partida (null: no se puede saber o no aplica); menos: se cumple con ese número o menos; q: lo que hizo, dicho corto; e: ejercicio de la semana */
@@ -119,7 +119,7 @@ export function repaso(o) {
 
 /* ---------- lo que se dice de una partida, hablándole a quien la jugó ---------- */
 const TU = [['Terminó con', 'Terminaste con'], ['de su línea', 'de tu línea'], ['Solo murió', 'Solo moriste'], ['No murió', 'No moriste'], ['Fue quien', 'Fuiste quien'], ['Puso y quitó', 'Pusiste y quitaste'], ['Farmeó y murió', 'Farmeaste y moriste'], ['aunque farmeó y murió', 'aunque farmeaste y moriste'], ['Murió', 'Moriste'], ['Farmeó', 'Farmeaste'], ['Estuvo', 'Estuviste'], ['Hizo', 'Hiciste'], ['Quedó', 'Quedaste'], ['Sacó', 'Sacaste'], ['Compró', 'Compraste'], ['Ganó', 'Ganaste'], ['Tuvo', 'Tuviste'], ['Puso', 'Pusiste'], ['Superó', 'Superaste'], ['Le dio', 'Le diste'], ['Así ayudó', 'Así ayudaste'], ['Si ve ', 'Si ves '], ['apenas la tenga', 'apenas la tengas'], ['cada vez que vuelva a base', 'cada vez que vuelvas a base'], ['a quien tenga cerca', 'a quien tengas cerca'], ['Sus números', 'Tus números'], ['su ventaja', 'tu ventaja'], ['que su rival', 'que tu rival'], ['de su rival', 'de tu rival'], ['Cuando su rival', 'Cuando tu rival'], ['que su rival vuelva', 'que tu rival vuelva'], [' lo mató ', ' te mató '], ['de su lado', 'de tu lado'], ['pero su rival', 'pero tu rival']];
-export const tuteo = t => { let r = String(t); for (const [a, b] of TU) r = r.split(a).join(b); return r.replace(/^(\S.*?) el amuleto cada vez que carga, lo alcanza/, '$1 el amuleto cada vez que carga, lo alcanzas'); };
+export const tuteo = t => { let r = String(t).replace(/ (y|e) (solo murió|no murió|hizo|sacó|estuvo|farmeó|ganó|puso|fue quien|tuvo) /g, (_, y, v) => ' ' + y + ' ' + ({'solo murió': 'solo moriste', 'no murió': 'no moriste', hizo: 'hiciste', 'sacó': 'sacaste', estuvo: 'estuviste', 'farmeó': 'farmeaste', 'ganó': 'ganaste', puso: 'pusiste', 'fue quien': 'fuiste quien', tuvo: 'tuviste'})[v] + ' '); for (const [a, b] of TU) r = r.split(a).join(b); return r.replace(/^(\S.*?) el amuleto cada vez que carga, lo alcanza/, '$1 el amuleto cada vez que carga, lo alcanzas'); };
 /* y = jugador de revisar(...): lo mejor, lo que más costó y un solo paso para la próxima. Si la meta no se cumplió, el paso es la meta */
 export function tres(y, w, g, z) {
   const p = y.pasos?.[0];

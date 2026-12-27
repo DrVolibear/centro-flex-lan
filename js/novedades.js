@@ -1,7 +1,12 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227b';
+const VER = '?v=20261227c';
 export const NOV = [
+  {id: '2026-12-27-4', f: '27 de diciembre', l: [
+    {t: 'Tu review, sin necesidad de equipo', x: 'Cada partida con líneas tiene su propio review, centrado en ti: qué falló, qué salió bien, qué hacer la próxima vez y tus números contra tu rival. También están los momentos clave, los diez jugadores y el draft.', d: 'En Perfil, en la pestaña «Review», o con «Ver review» en cualquier partida.', ve: '#yo/review', img: ['mireview', 905, 434, 0, 0, 'Ejemplo de review: lo que falló, lo que salió bien y qué hacer la próxima partida']},
+    {t: 'Tu informe', x: 'Los errores que más se repiten en tus últimas partidas, cómo terminas cuando pasan y cuando no, lo que ya haces bien y tus mejores marcas.', d: 'En Perfil, en la pestaña «Informe».', ve: '#yo/informe'},
+    {t: 'Equipos solo para sus miembros', x: 'En Equipos ves únicamente los tuyos. Si todavía no tienes, ahí mismo creas uno e invitas a tus amigos.', d: 'En la pestaña «Equipos».', ve: '#equipos'}
+  ]},
   {id: '2026-12-27-3', f: '27 de diciembre, app 5.6', l: [
     {t: 'Tus compañeros, con su nombre', x: 'El Draft ya no dice «Compañero»: muestra el nombre de quien va en cada línea y qué campeón le conviene, según lo que juega. Donde LoL esconde los nombres, como en SoloQ, no se buscan.', d: 'En el Draft, en «Nuestro equipo». Hace falta la app 5.6, que se instala sola al reiniciarla.', ve: '#vivo', img: ['companeros', 582, 466, 0, 0, 'Ejemplo con nombres inventados: quién va en cada línea y su mejor campeón']}
   ]},

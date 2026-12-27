@@ -303,7 +303,7 @@ const NOMBRES = {"aatrox":"Aatrox","ahri":"Ahri","akali":"Akali","akshan":"Aksha
 // Se entra con el Riot ID de alguien de CUENTAS, con la invitación de un equipo o con un enlace de la beta. No hay contraseñas: cada cuenta tiene una llave que se guarda como huella.
 const REGIONES = {la1: 'americas', la2: 'americas', na1: 'americas', br1: 'americas', euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', me1: 'europe', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea'};
 const COLASQ = {todas: [''], solo: [420], flex: [440], recluta: [400], cinco: [710], aram: [450], caos: [2400]};
-const TOPES = {cuentas: 10, equipos: 4, miembros: 10, drafts: 40, bans: 20, pases: 5}, FRESCO = 90e3, DIA = 864e5;
+const TOPES = {cuentas: 10, equipos: 10, miembros: 10, drafts: 40, bans: 20, pases: 5}, FRESCO = 90e3, DIA = 864e5;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
 const alAzar = (n, abc = 'abcdefghjkmnpqrstuvwxyz23456789') => [...crypto.getRandomValues(new Uint8Array(n))].map(x => abc[x % abc.length]).join('');
@@ -371,7 +371,7 @@ export class Quinteto {
     const M = l.map(i => hay.get('m:' + i)).filter(m => m && !m.x && m.u.includes(pu));
     if (cola === 'caos') for (const i of l) { const m = hay.get('m:' + i); if (m?.g && m.g.q === 'ARAM') { m.g.q = 'CAOS'; await this.s.put('m:' + i, m); } } // las leídas antes de separar los dos ARAM
     if (j.est.pp.length) { const L = M.filter(m => !m.g.r).map(m => { const i = m.u.indexOf(pu); return {at: m.at, q: m.g.q, k: 'y', w: m.g.o[i < 5 ? 0 : 1][0] === '1' ? 1 : 0}; }), n = await this.s.get('j:' + u); if (n) { unir(n.est, L, t); await this.s.put('j:' + u, n); j = n; } }
-    return {j: this.ficha(j), ma: j.ma || [], g: M.map(m => ({at: m.at, yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
+    const cual = new Map(l.map(i => [hay.get('m:' + i), i])); return {j: this.ficha(j), ma: j.ma || [], g: M.map(m => ({at: m.at, m: cual.get(m), yo: m.u.indexOf(pu), ...this.publica(m)})), ic: await this.iconos(j.reg, pu, M, !aviso), faltan: l.filter(i => !hay.has('m:' + i)).length, aviso};
   }
   /* la partida que está jugando ahora, o nada. No se guarda: queda en memoria menos de un minuto para que varias visitas no pregunten lo mismo */
   async vivo(u) {
@@ -395,10 +395,11 @@ export class Quinteto {
     try { d = d ? fondo(d, m.u) : {x: t}; } catch (x) { console.log(id + ' sin minuto a minuto: ' + x.message); d = {x: t}; } if (tenia && d.x) return {v: d};
     const v = {at: m.at, ...d}; await this.s.put('t:' + id, v); return {v};
   }
-  /* el review de un equipo: una partida suya, minuto a minuto. Se pide a Riot solo la que se abre, y una vez */
-  async review(c, {eq, m}) {
-    const e = await this.mio(c, eq), id = recto(m, 24); if (!/^[A-Z0-9]{2,5}_\d+$/.test(id)) throw new Aviso('datos');
-    const {uno, C} = await this.gente(e), us = uno.map(i => C.get('c:' + i).u), x = await this.s.get('m:' + id), hay = x && !x.x ? us.filter(u => x.u.includes(u.split(':')[1])) : []; if (hay.length < 2) throw new Aviso('noexiste', 404);
+  /* el review de una partida, minuto a minuto. Con equipo: una que jugaron juntos. Sin equipo: una del perfil que se está viendo. Se pide a Riot solo la que se abre, y una vez */
+  async review(c, {eq, m, reg, id: de}) {
+    const e = eq ? await this.mio(c, eq) : null, id = recto(m, 24); if (!/^[A-Z0-9]{2,5}_\d+$/.test(id)) throw new Aviso('datos');
+    let us; if (e) { const {uno, C} = await this.gente(e); us = uno.map(i => C.get('c:' + i).u); } else us = [de ? await this.quien(reg, de) : c.u];
+    const x = await this.s.get('m:' + id), hay = x && !x.x ? us.filter(u => x.u.includes(u.split(':')[1])) : []; if (hay.length < (e ? 2 : 1)) throw new Aviso('noexiste', 404);
     return this.va['r' + id] ??= (async () => { let v = await this.s.get('t:' + id), aviso = null; if (!v || (v.x ? Date.now() - v.x > DIA : !v.c)) { const r = await this.linea(id, x, hay[0].split(':')[0], !!v && !v.x); v = r.v; aviso = r.aviso || null; } return v?.c ? {t: {c: v.c, k: v.k.map(y => y.slice(0, 3)), o: v.o, t: v.t, ih: v.ih}} : {t: null, aviso}; })().finally(() => delete this.va['r' + id]);
   }
   /* ícono de con quién juega seguido: sale de lo ya leído y, si falta, se le pregunta a Riot (seis por visita) */
@@ -730,7 +731,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227b.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227c.', {headers: h});
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }

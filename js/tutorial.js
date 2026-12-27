@@ -1,7 +1,7 @@
 // Tutorial de la primera vez: abre cada pestaña y explica qué hace. Se puede saltar, y se repite desde «Cuenta».
 // Va en español o en inglés según el navegador, para que también lo siga quien revisa la página desde Riot.
-import {PC} from './lol.js?v=20261227b';
-import {HAY,LISTA} from './bajar.js?v=20261227b';
+import {PC} from './lol.js?v=20261227c';
+import {HAY,LISTA} from './bajar.js?v=20261227c';
 const K = 'quinteto-tour', lee = () => { try { return localStorage.getItem(K); } catch { return '1'; } }, pon = v => { try { localStorage.setItem(K, v); } catch {} };
 const $ = i => document.getElementById(i), sec = () => location.hash.slice(1).split('/')[0], ancho = () => innerWidth > 700;
 /* [pestaña, título y texto en español, título y texto en inglés, qué se señala] */
@@ -10,9 +10,9 @@ const APP = PC
   : ['La app de Windows', 'Lee tu selección de campeón, pone tus runas y objetos cuando tocas el botón y muestra avisos dentro de la partida. '+(LISTA?'Se actualiza sola.':'La descarga vuelve pronto.'), 'The Windows app', 'It reads your champion select, sets your runes and items when you press the button, and shows tips during the match. '+(LISTA?'It updates itself.':'The download will be back soon.')];
 export const PARADAS = [
   ['', 'Conoce Quinteto', 'Te abro cada pestaña y te cuento para qué sirve. Es cerca de un minuto y puedes salir cuando quieras.', 'Meet Quinteto', 'I will open each tab and tell you what it is for. It takes about a minute and you can leave at any time.'],
-  ['yo', 'Perfil', 'Tu rango, tus PL, tus campeones y tus partidas. Te dice qué mejorar primero según tu rol. Se llena al entrar con tu Riot ID, sin contraseña.', 'Perfil (Profile)', 'Your rank, LP, champions and matches. It tells you what to improve first for your role. It fills in once you enter your Riot ID, no password.'],
+  ['yo', 'Perfil', 'Tu rango, tus PL, tus campeones y tus partidas. En Review ves qué falló y qué salió bien en cada partida, y en Informe, lo que más se repite. Se llena al entrar con tu Riot ID, sin contraseña.', 'Perfil (Profile)', 'Your rank, LP, champions and matches. Review shows what went wrong and right in each match, and Informe shows what keeps repeating. It fills in once you enter your Riot ID, no password.'],
   ['vivo', 'Draft', 'Durante la selección te sugiere campeón, explica por qué y prepara tu build. Con la app se llena solo; aquí agregas los campeones a mano. Prueba «Ver un ejemplo».', 'Draft', 'During champion select it suggests a champion, explains why and prepares your build. The app fills it in; here you add champions by hand. Try “Ver un ejemplo” (see an example).'],
-  ['inicio', 'Equipos', 'El centro de tu equipo. Arriba están Armar draft, Historial, Review, que explica qué decidió cada partida, e Informe, con los errores que se repiten. En «Cambiar de equipo» creas el tuyo y copias la invitación.', 'Equipos (Teams)', 'Your team hub: plan drafts, match history, Review, which explains what decided each match, and Informe, with repeated mistakes. In “Cambiar de equipo” you create your own team and copy its invite.'],
+  ['inicio', 'Equipos', 'Crea tu equipo y copia la invitación para tus amigos: draft, baneos y el review de lo que jueguen juntos. Solo lo ven sus miembros, y es opcional.', 'Equipos (Teams)', 'Create your team and copy the invite for your friends: drafts, bans and a review of the matches you play together. Only its members see it, and it is optional.'],
   ['buscar', 'Buscar', 'El perfil de cualquier jugador, de cualquier región, con su Riot ID.', 'Buscar (Search)', 'Any player’s profile, from any region, by Riot ID.', '#busb'],
   ['builds', 'Builds', 'Elige campeón y línea: runas, hechizos, objetos en orden y habilidades. Con la app se ponen en LoL con un botón.', 'Builds', 'Pick a champion and a lane: runes, spells, items in order and skills. With the app you send them to LoL with one button.'],
   ['tier', 'Tier list', 'Qué campeones están más fuertes en este parche, por línea y por cola. También ARAM y ARAM: Caos.', 'Tier list', 'The strongest champions this patch, by lane and queue. ARAM and ARAM: Mayhem too.'],

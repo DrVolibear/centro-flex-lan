@@ -10,7 +10,7 @@ const AND=['Abran esta página en <b>Chrome</b>.','Toquen el menú de tres punto
 let pide=null;
 export function pinta(caja){
   if(puesta()){caja.innerHTML='<h3>Ya la tienen instalada</h3><p class="note">Se actualiza sola: no hay que descargarla otra vez.</p>';return}
-  if(!CEL){caja.innerHTML='<div class="ce"><img src="img/qr.svg" width="180" height="180" alt="Código QR con la dirección de la página"><div><h3>Escaneen el código con la cámara</h3><p class="note">O abran en el celular <b>drvolibear.github.io/centro-flex-lan</b></p><button type="button" data-cel="copia">Copiar el enlace</button></div></div><div class="ce2"><div><h4>Android</h4>'+pasos(AND)+'</div><div><h4>iPhone</h4>'+pasos(IPH)+'</div></div>';return}
+  if(!CEL){caja.innerHTML='<div class="ce"><img src="img/qr.svg" width="180" height="180" alt="Código QR con la dirección de la página"><div><h3>Escaneen el código con la cámara</h3><p class="note">O abran en el celular <b>quinteto.app</b></p><button type="button" data-cel="copia">Copiar el enlace</button></div></div><div class="ce2"><div><h4>Android</h4>'+pasos(AND)+'</div><div><h4>iPhone</h4>'+pasos(IPH)+'</div></div>';return}
   caja.innerHTML=pide?'<h3>Lista para instalar</h3><p class="note">Queda con su ícono, junto a sus otras apps.</p><button type="button" class="main" data-cel="pone">Instalar en este celular</button>'
     :(DENTRO?'<h3>Ábranla en '+(IOS?'Safari':'Chrome')+'</h3><p class="note">La abrieron dentro de otra app y desde aquí no se puede instalar.</p><button type="button" data-cel="copia">Copiar el enlace</button>':'<h3>Cómo se instala</h3>')+pasos(IOS?IPH:AND)}
 export async function instala(){if(!pide)return false;const p=pide;pide=null;await p.prompt();return(await p.userChoice).outcome==='accepted'}

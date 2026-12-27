@@ -137,3 +137,13 @@
 :where(.qx) #bus .bqj input{min-height:52px;font-size:18px}:where(.qx) #bus select,:where(.qx) #bus .main{min-height:52px}:where(.qx) #bus .buT,:where(.qx) #bus .mal{grid-column:1/-1;margin:0}:where(.qx) #bus .buT:empty,:where(.qx) #bus .mal:empty{display:none}.buT{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.buT span{margin-right:4px}.buT button{min-height:38px;padding:6px 12px;font-size:14px}
 :is(#buS,#busr) mark{background:none;color:var(--gold2);font-weight:inherit}.jsp{display:inline-block;width:10px}#buS .buP{min-height:0;padding:10px;border-top:1px solid var(--line);border-radius:0;color:var(--soft);font-size:13px;line-height:1.45;cursor:default}#buS .buP:hover{background:none}#buS small,#busr small,:where(.qx) .prev small{display:flex;align-items:center;flex-wrap:wrap}#buS small>svg,#buS small>img,#busr small>svg,#busr small>img{width:20px;height:20px;margin-right:4px;flex:none}#buS li>svg{width:38px}#busr i{font-style:normal;font-weight:400;color:var(--soft)}
 :where(.qx) .prev .est svg{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:var(--soft);stroke-width:1.6}:where(.qx) .prev .est:hover svg{stroke:var(--gold2)}:where(.qx) .prev .est[aria-pressed=true]{background:none}:where(.qx) .prev .est[aria-pressed=true] svg{fill:var(--gold2);stroke:var(--gold2)}
+/* review e informe de una persona */
+.rvs .ru1{display:flex;align-items:center;gap:10px}.rvs .ru1 ch-pic,.pxp td:first-child ch-pic{flex:none}
+.mrd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:18px;align-items:start}.mrd .cos{grid-column:auto}.mrd .card{max-width:none;width:auto;margin:0}
+:is(.mrd .cos,.inf) ol{list-style:none;margin:12px 0 0;padding:0}.mrd .cos a.btn{margin-top:16px}.rvq .mrt{margin-top:18px}
+.inf{max-width:none;margin-bottom:18px}.inf .cua{display:flex;flex-wrap:wrap;gap:4px 18px}.inf .cua b{display:inline;font-size:inherit}
+.cor.bi i.s{background:var(--blue);border-color:var(--blue)}
+@media(min-width:900px){.inf:not(.bn) ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}}
+.pxp td:first-child b{display:inline-block;vertical-align:middle;margin-left:10px}.pxp td:first-child ch-pic{vertical-align:middle}
+@media(min-width:700px){.pxp :is(th,td):nth-child(6){text-align:left;padding-left:32px}}
+@media(max-width:699px){.pxp td:nth-child(n+5){grid-column:1/-1;white-space:normal}.pxp td:nth-child(6){gap:18px;text-align:right}.pxp td[data-l]::before{flex:none;white-space:nowrap}.pxp td:last-child{padding-top:8px}}
