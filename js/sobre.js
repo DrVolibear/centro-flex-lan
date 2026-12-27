@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261226g';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS, guardaT} from './sobreop.js?v=20261226g';
-import {revisa} from './avisos.js?v=20261226g';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226g';
+import {crear, pintaEn} from './tablero.js?v=20261226h';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS, guardaT} from './sobreop.js?v=20261226h';
+import {revisa} from './avisos.js?v=20261226h';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261226h';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -48,7 +48,7 @@ const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el 
 function pinta() {
   if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta;
-  if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; agranda(v, mide('ven')); }
+  if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z); /* si con todo lo que trae no cabe de alto, se achica lo justo */ for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
   for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0]}</span>${SOLOS[k] ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
   if (hay && !ajusta && !mueve) acomoda(sale);
   const ps = libre && !tab; if (ps !== p0) { p0 = ps; W.postMessage({op: 'pasa', d: ps}); } // sin Tab, los clics pasan de largo al juego

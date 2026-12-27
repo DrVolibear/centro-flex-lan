@@ -1,26 +1,27 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261226g';
-import {NUM} from './lol.js?v=20261226g';
-import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261226g';
-import {conPocion} from './catalogo.js?v=20261226g';
-import {lectura, razones, miDano, real, vende} from './lectura.js?v=20261226g';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261226g';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261226g';
-import {puesta} from './puesta.js?v=20261226g';
-import {modoDe} from './mesa.js?v=20261226g';
-import {perfil} from './recomendar.js?v=20261226g';
-import {deBuild} from './opcionales.js?v=20261226g';
-import {contra, fuerte} from './avisos.js?v=20261226g';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261226g';
-import {pulir} from './confianza.js?v=20261226g';
-import {deVivo} from './vision.js?v=20261226g';
-import {planear, corto} from './plan.js?v=20261226g';
-import {lineas} from './analisis.js?v=20261226g';
-import {copia} from './tier.js?v=20261226g';
-import {texto} from './partidas.js?v=20261226g';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261226g';
-import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261226g';
-import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261226g';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261226h';
+import {NUM} from './lol.js?v=20261226h';
+import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261226h';
+import {conPocion} from './catalogo.js?v=20261226h';
+import {lectura, razones, miDano, real, vende} from './lectura.js?v=20261226h';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261226h';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261226h';
+import {puesta} from './puesta.js?v=20261226h';
+import {modoDe} from './mesa.js?v=20261226h';
+import {perfil} from './recomendar.js?v=20261226h';
+import {deBuild} from './opcionales.js?v=20261226h';
+import {contra, fuerte} from './avisos.js?v=20261226h';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261226h';
+import {pulir} from './confianza.js?v=20261226h';
+import {deVivo} from './vision.js?v=20261226h';
+import {planear, corto} from './plan.js?v=20261226h';
+import {linea, breve, dejado} from './linea.js?v=20261226h';
+import {lineas} from './analisis.js?v=20261226h';
+import {copia} from './tier.js?v=20261226h';
+import {texto} from './partidas.js?v=20261226h';
+import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261226h';
+import {SOB, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS} from './sobreop.js?v=20261226h';
+import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, leerPerfil, leerUltimas, ficha, equipo, cruce} from './envivo.js?v=20261226h';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -177,6 +178,9 @@ export function crear({jugador, cambio}) {
   }
   /* los opcionales de esta partida: cuándo y en lugar de qué. Los que ya lleva salen marcados */
   const opcs = (M, s) => M.opc.length ? `<div class="ops">${M.opc.map(q => `<div>${it(q.i, s, tengo(q.i) ? 'ya' : '')}<span><small>${esc(q.t)}</small><b>${esc(onom(q.i))}</b>${tengo(q.i) ? '<small>Ya lo tienes</small>' : q.por ? `<small>En lugar de ${esc(onom(q.por))}</small>` : ''}</span></div>`).join('')}</div>` : '';
+  /* tu línea: tres frases contra el rival directo. Lo tuyo contra ese campeón lo dejó el Draft */
+  const nomH = (c, k) => (k === 'P' ? listo()?.pas?.[c]?.[0] : listo()?.hab[c]?.['QWER'.indexOf(k)]?.[0]) || '';
+  const tuL = () => { const p = E?.yo, riv = p && E.grieta && E.riv.find(q => q.r === p.r); if (!riv) return null; const q = cruza(p, riv); return {riv: riv.c, l: linea({yo: p.c, riv: riv.c, r: p.r, q, duY: datoC(p)?.du, duR: datoC(riv)?.du, dos: p.r === 3 || p.r === 4 ? E.riv.find(z => z.r === 7 - p.r)?.c : '', his: dejado(p.c, riv.c), nom: nomH})}; };
   /* en el panel de Tab, en una fila: el objeto y cuándo; el nombre sale al pasar el mouse */
   const opcM = M => M.opc.length ? `<div class="ops">${M.opc.map(q => `<div title="${esc(onom(q.i) + (q.por ? ', en lugar de ' + onom(q.por) : ''))}">${it(q.i, 34, tengo(q.i) ? 'ya' : '')}<span><small>${tengo(q.i) ? 'Ya lo tienes' : esc(q.t)}</small></span></div>`).join('')}</div>` : '';
   function build() {
@@ -189,7 +193,7 @@ export function crear({jugador, cambio}) {
     return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3>${franjaC()}<div class="ff"><div><h4>Para empezar</h4><div class="fi">${(conPocion(s.st?.[0]) || []).map(i => it(i, 44)).join('')}</div></div>${bo ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
 <h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}<p class="sv">${fuente(M)}</p></section>
 <div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}${rivales(M)}</div>
-<div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div></section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
+<div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div>${/* arriba ya sale quién gana la línea: de la primera frase queda solo desde dónde pega cada uno */(tuL()?.l || []).filter(y => y.k !== 'ini').map(y => `<p class="tul"><b>${esc(y.t)}</b>${esc(y.s)}</p>`).join('')}</section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
   }
 
   /* ---------- Alt + P: oro y objetivos ---------- */
@@ -268,9 +272,9 @@ export function crear({jugador, cambio}) {
   /* lo que js/avisos.js necesita saber cada segundo */
   const paraAvisos = () => {
     if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
-    return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], contra: p => { const c = contraE(p); return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null};
+    return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], contra: p => { const c = contraE(p); return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null, lin: E.clasica && E.yo.lin && (x.t || 0) < 130 ? (y => y && breve(y.l, y.riv))(tuL()) : null};
   };
-  const imagen = a => a.ob ? {u: 'img/objetivos.webp', x: Math.max(0, OBJ.findIndex(k => a.ob.startsWith(k) && (k !== 'Dragón' || a.ob !== 'Dragón Anciano')))} : {u: dd('item', a.i + '.png')};
+  const imagen = a => a.hab ? {u: a.hab.h && nomH(a.hab.c, a.hab.h) ? dd(a.hab.h === 'P' ? 'passive' : 'spell', a.hab.h === 'P' ? listo().pas[a.hab.c][1] : listo().hab[a.hab.c]['QWER'.indexOf(a.hab.h)][1]) : 'img/icono-192.png'} : a.ob ? {u: 'img/objetivos.webp', x: Math.max(0, OBJ.findIndex(k => a.ob.startsWith(k) && (k !== 'Dragón' || a.ob !== 'Dragón Anciano')))} : {u: dd('item', a.i + '.png')};
   /* nombre e imagen de la habilidad del aviso de nivel */
   const habil = q => { const h = listo()?.hab[E?.yo?.c]?.['QWER'.indexOf(q)]; return h ? {nom: h[0], img: dd('spell', h[1])} : {nom: '', img: ''}; };
 
