@@ -23,3 +23,20 @@ html[data-tema=B] #bar .lgt small{color:#4a505a}
 @media(min-width:701px){html[data-tema=B] #bar #nav a{color:#0c0e12;font-family:var(--ft);font-stretch:condensed;font-size:18px;border:0;padding:6px 14px;margin-inline:-8px}html[data-tema=B] #bar #nav a:hover{background:#dfe3e8}html[data-tema=B] #bar #nav a[aria-current]{background:#1f5bff;color:#fff;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}html[data-tema=B] #bar #nav{align-self:center}}
 html[data-tema=B] #bar :is(#busb,#team,#lolc){background:#fff;color:#0c0e12;border-color:#8b929d}html[data-tema=B] #bar #busb kbd{background:#dfe3e8;color:#3d434c}html[data-tema=B] #bar #busb svg{stroke:#0c0e12}
 html[data-tema=B] #sub{border:0;background:#1d2127}
+/* Arcade: letras y marcos de píxeles, como una máquina de monedas. Los marcos son sombras rectas: no recortan los menús que se abren encima. Todo quieto */
+@font-face{font-family:"Quinteto 8 P";font-display:swap;size-adjust:74%;src:url(../letras/quinteto-8.woff) format("woff")}
+@font-face{font-family:"Quinteto 8";font-display:swap;src:url(../letras/quinteto-8.woff) format("woff")}
+@font-face{font-family:"Jersey A";font-display:swap;size-adjust:127%;src:url(../letras/jersey-15.woff2) format("woff2")}
+html[data-tema=R]{--fu:"Jersey A","Segoe UI",Arial,sans-serif;--ft:"Quinteto 8 P","Jersey A",monospace;--fx:normal;--re:0;background:#0b0d22;font-synthesis:none}
+html[data-tema=R] body{background:none}html[data-tema=R] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.2) 2px 4px),linear-gradient(#4a53a0,#4a53a0) 24px 40px/4px 4px no-repeat,conic-gradient(from 270deg at 4px 4px,#5a64b8 90deg,transparent 0) 30px 60px/230px 190px,conic-gradient(from 270deg at 4px 4px,#7a3a6a 90deg,transparent 0) 140px 10px/310px 270px,conic-gradient(from 270deg at 4px 4px,#8a7d2a 90deg,transparent 0) 80px 160px/410px 350px,#0b0d22}
+html[data-tema=R] :is(h1,h2,h3){color:#ffe04a;font-weight:400;letter-spacing:0;line-height:1.35;text-shadow:3px 3px 0 #0b0d22}
+html[data-tema=R] :is(.lgt,.cn){font-weight:400}html[data-tema=R] .lgt{color:#ffe04a}html[data-tema=R] .lgt small{font-family:var(--fu)}
+html[data-tema=R] :is(b,strong,button,.btn,summary){font-weight:400}
+html[data-tema=R] .card{border:0;box-shadow:0 -4px 0 #4a53a0,0 4px 0 #4a53a0,-4px 0 0 #4a53a0,4px 0 0 #4a53a0;background-image:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.14) 2px 4px)}
+html[data-tema=R] #bar{background:#141838;border-bottom:4px solid #27d3ff}
+html[data-tema=R] :is(.main,.btn.main){background:#ffe04a;border-color:#ffe04a;color:#0b0d22;box-shadow:inset -4px -4px 0 #c98f10}
+html[data-tema=R] :is(button,.btn):active{translate:2px 2px}
+html[data-tema=R] img{image-rendering:auto}html[data-tema=R] kbd{border-radius:0}
+@media(min-width:701px){html[data-tema=R] #bar #nav a[aria-current]{background:#ffe04a;color:#0b0d22;border:0;box-shadow:inset -4px -4px 0 #c98f10}html[data-tema=R] #bar #nav{align-self:center}html[data-tema=R] #bar #nav a{border:0;padding:8px 12px;margin-inline:-6px}}
+html[data-tema=R] :is(kbd,i,em,sup,#brks,small,.gt){font-family:var(--fu)!important}html[data-tema=R] :is(i,em,small,.gt,kbd){font-style:normal;font-weight:400}
+html[data-tema=R] dialog,html[data-tema=R] dialog :is(img,figure){border-radius:0}html[data-tema=R] dialog[open]{border:4px solid #ffe04a}

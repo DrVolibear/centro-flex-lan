@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227o';
+const VER = '?v=20261227p';
 export const NOV = [
+  {id: '2026-12-27-17', f: '27 de diciembre', l: [
+    {t: 'Quinteto también se viste de Arcade', x: 'Un tema nuevo para la página y la ventana de la app: letras de máquina de videojuegos, marcos de píxeles y botones amarillos. Los demás temas siguen igual.', d: 'En Cuenta, en «Tema de Quinteto».', ve: '#cuenta', img: ['arcade-pagina', 1000, 590, 0, 0, 'La pantalla de Builds con el tema Arcade']}
+  ]},
   {id: '2026-12-27-16', f: '27 de diciembre', l: [
     {t: 'Si juegas soporte, qué mejora elegir', x: 'Cuando tu objeto de soporte ya se puede mejorar, sale un aviso con la que más te conviene en esa partida y por qué. También está en «Tu build», en «Mientras vuelves», en Builds y en la lista de objetos de LoL.', d: 'En la partida sale solo. Para verlo antes, en Builds, con un campeón de soporte.', ve: '#builds/soporte', img: ['soporte', 584, 440, 0, 0, 'Ejemplo: con Nami, el panel sugiere Tejesueños']},
     {t: '«Tu partida» para soportes', x: 'En lugar de CS por minuto, un soporte ve sus puntos de visión, en cuántas bajas participa comparado con su rango y si trae centinela de control.'},

@@ -1,5 +1,5 @@
 // El aviso al subir de nivel: qué habilidad subir, y dónde está su botón. Cada estilo tiene el suyo, y la R de los niveles 6, 11 y 16 trae más.
-import {BOT, CLARA, COMETA, LETRA, MONEDA, NEG, NEG2, ORO, ROJ, ROJ2, SUAVE, TEX, TIT, TONO, ajusta, azar, brocha, cabe, caja, cuadros, cuadrosR, curva, engrane, ensoDe, estrella, flor3, fondo, foto, gema, gotas, hexa, inclinado, letra, letras, lineal, mide, mojada, oroR, petalo3, pincel, pon, rebota, rombo, ruido, sale, sitioN, sprite, suave, texR, texto, tramo} from './lienzo.js?v=20261227o';
+import {BOT, CLARA, COMETA, LETRA, MONEDA, NEG, NEG2, ORO, ROJ, ROJ2, SUAVE, TEX, TIT, TONO, ajusta, azar, brocha, cabe, caja, cuadros, cuadrosR, curva, engrane, ensoDe, estrella, flor3, fondo, foto, gema, gotas, hexa, inclinado, letra, letras, lineal, mide, mojada, oroR, petalo3, pincel, pon, rebota, rombo, ruido, sale, sitioN, sprite, suave, texR, texto, tramo} from './lienzo.js?v=20261227p';
 
 /* b = {x, y, p}: centro de los cuatro botones de LoL, y lo que hay de uno a otro. z = tamaño. Todo en puntos de la pantalla. esp: es la R de 6, 11 o 16 */
 export async function nivel({e = 'C', fa = 1, z, b, ...o}) { await letras(e); z = Math.min(z, 1380 / 640); return ({A: nivelA, B: nivelB, T: nivelT, R: nivelR}[e] || nivelC)({fa, z, b, ...o}); }
