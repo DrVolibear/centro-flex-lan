@@ -1,51 +1,52 @@
-import {conectar} from './base.js?v=20261226k';
-import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261226k';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261226k';
-import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261226k';
+import {conectar} from './base.js?v=20261227a';
+import {leer,revisar,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261227a';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261227a';
+import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261227a';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original del equipo es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://drvolibear.github.io/centro-flex-lan/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261226k';
-import {deBuild} from './opcionales.js?v=20261226k';
-import {fe,pulir,piezaRuna} from './confianza.js?v=20261226k';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna,copiaDe as copiaK} from './opciones.js?v=20261226k';
-import {anotaP,puesta as puestaP,olvida,ordenP as finB} from './puesta.js?v=20261226k';
-import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261226k';
-import {filas} from './mejorar.js?v=20261226k';
-import {suyas as misP} from './resumen.js?v=20261226k';
-import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261226k';
-import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261226k';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261226k';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261226k';
-import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261226k';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261226k';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261226k';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261226k';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261226k';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261226k';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261226k';
-import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261226k';
-import {plDe} from './pl.js?v=20261226k';
-import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261226k';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261226k';
-import {sonido, prepara as traeSon} from './laminas.js?v=20261226k';
-import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261226k';
-import {ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261226k';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261226k';
-import {SERVIDOR} from './config.js?v=20261226k';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261226k';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261226k';
-import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261226k';
-import {planear,frases,copia as copiaPlan} from './plan.js?v=20261226k';
-import {cambio as cambioT,empieza,cuadra} from './turnos.js?v=20261226k';
-import {linea as tuLinea,historial,deja as dejaLinea} from './linea.js?v=20261226k';
-import {rivales} from './rivales.js?v=20261226k';
-import {guia,cierraGuia} from './guia.js?v=20261226k';
-import {BAJA,LISTA} from './bajar.js?v=20261226k';
-import {sigueRuta} from './tutorial.js?v=20261226k';
-import {avisa as avisaNov} from './novedades.js?v=20261226k';
-import {jugandoH} from './jugando.js?v=20261226k';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261226k';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261227a';
+import {deBuild} from './opcionales.js?v=20261227a';
+import {fe,pulir,piezaRuna} from './confianza.js?v=20261227a';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna,copiaDe as copiaK} from './opciones.js?v=20261227a';
+import {anotaP,puesta as puestaP,olvida,ordenP as finB} from './puesta.js?v=20261227a';
+import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261227a';
+import {filas} from './mejorar.js?v=20261227a';
+import {suyas as misP} from './resumen.js?v=20261227a';
+import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261227a';
+import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261227a';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261227a';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261227a';
+import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261227a';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261227a';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261227a';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261227a';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261227a';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261227a';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261227a';
+import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227a';
+import {plDe} from './pl.js?v=20261227a';
+import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261227a';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261227a';
+import {sonido, prepara as traeSon} from './laminas.js?v=20261227a';
+import {SOB,desde,SONIDOS,VOLS,CADAS,suenaS,CSE,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261227a';
+import {ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261227a';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261227a';
+import {SERVIDOR} from './config.js?v=20261227a';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261227a';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261227a';
+import {pantalla,pieP,tarjetas} from './sobrevista.js?v=20261227a';
+import {planear,frases,copia as copiaPlan} from './plan.js?v=20261227a';
+import {cambio as cambioT,empieza,cuadra} from './turnos.js?v=20261227a';
+import {linea as tuLinea,historial,deja as dejaLinea} from './linea.js?v=20261227a';
+import {rivales} from './rivales.js?v=20261227a';
+import {contras} from './contras.js?v=20261227a';
+import {guia,cierraGuia} from './guia.js?v=20261227a';
+import {BAJA,LISTA} from './bajar.js?v=20261227a';
+import {sigueRuta} from './tutorial.js?v=20261227a';
+import {avisa as avisaNov} from './novedades.js?v=20261227a';
+import {jugandoH} from './jugando.js?v=20261227a';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261227a';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -692,6 +693,10 @@ function picksFor(p,r,otros){rec(p,'');const no=c=>s.out.includes(c)||s.en.inclu
  const pf=perfil(s.en,TG),e=s.en[r],J=juntos(),busy=c=>s.out.includes(c)||s.en.includes(c)||s.pick.includes(c);
  return l.map(c=>{const x=split(p,c),t=TI2(r,c);return{...puntuar({c,r,ajeno:p===AJENO,ma:ma[c],solo:x.s,flex:x.f,jun:enVivo&&esSolo(s.pl)&&[...s.pl].filter(q=>q!==AJENO).length<2?null:J.c[p+c],tier:t,pts:t?PTS[t.t]:0,rival:e,rivalTier:e&&TI2(r,e),duelo:e&&duel(p,r,e),cara:cara(c),juntos:Bs.map((B,i)=>{const d=B&&dato(nu(s.pick[i]),i,nu(c),r,B,null);return d&&{c:s.pick[i],...d}}).filter(Boolean),libres:e||!t?[]:t.g.filter(k=>!busy(k)&&(TI2(r,k)?.p||0)>=2),
   otros:s.pick.map((k,i)=>i===r?'':k),parejas:s.pick.filter((k,i)=>{if(!k||i===r)return false;const q=s.pl[i],[a,b]=IDS.indexOf(p)<IDS.indexOf(q)?[[p,c],[q,k]]:[[q,k],[p,c]],y=J.d[[...a,...b].join('|')];return y&&y[0]>=2&&y[0]>y[1]}),p:pf,T:TG,nombre:P[p],linea:low(r)}),t}}).sort((a,b)=>b.bruto-a.bruto)}
+/* counters de lo que eligió el rival, sin los que ya no se pueden elegir */
+const suyosR=(p,r)=>{if(p===AJENO)return[];const ma=maDe(p);rec(p,'');return[...new Set([...poolOf(p,r),...Object.keys(RC[p]||{}).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3),...Object.keys(ma).filter(c=>ma[c][1]>=1e5&&prime(r,c))])]};
+const contraDe=(e,r)=>{const o=enVivo?opciones({c:NUM[ALL.indexOf(e)],r,k:rgo,cola:'ranked',reg:'global',vs:0},redP):false;return contras({cu:o===null?null:o&&o.cu,g:(TI2(r,e)?.g||[]).map(c=>({c,...dueloB(c,r,e,null)})),nom:i=>ALL[NUM.indexOf(i)],libre:c=>!s.out.includes(c)&&!s.en.includes(c)&&!s.pick.some((k,i)=>k===c&&i!==r),suyos:suyosR(s.pl[r],r)})};
+const contraH=(l,e,r)=>'<div class="cts"><small>'+(l===null?'Buscando quién le gana…':l.length?'Le ganan':'Nadie libre le gana con claridad')+'</small>'+(l?.length?'<ul aria-label="Le ganan a '+esc(e)+' en '+low(r)+'">'+l.map(x=>'<li'+(x.mio?' class="mio"':'')+' title="'+esc(x.c)+(x.w?', gana '+Math.round(x.w)+'% contra '+esc(e):'')+'">'+pic(x.c,30)+'<span class="vh">'+esc(x.c)+(x.mio?', de los que ya juega quien va en esa línea':'')+'</span>'+(x.w?'<b>'+Math.round(x.w)+'%</b>':'')+'</li>').join('')+'</ul>':'')+'</div>';
 /* cuando llegan los números de un rival o de una pareja se repasa todo una sola vez */
 let redPT=0;const redP=()=>{clearTimeout(redPT);redPT=setTimeout(()=>{if(enVivo)quiet()},120)};
 /* qué cambió en las recomendaciones con los últimos campeones elegidos, y por qué. pkA = el tablero de antes, pkB = el de ahora, pkU = el último cambio que se explicó */
@@ -728,7 +733,8 @@ function drawVivo(){
  $('pkl').innerHTML=l.map((x,i)=>{const on=s.pick[r]===x.c;return '<button type="button" class="pk" id="pk-'+r+'-'+i+'" data-pk="'+r+'" data-c="'+esc(x.c)+'" aria-pressed="'+on+'"><span class="ph">'+pic(x.c,52)+'<span><b>'+esc(x.c)+' '+(x.t?tb(x.t.t):'')+'</b><small>'+(p===AJENO?R[r]:esc(recTxt(p,x.c)))+'</small></span><b class="pv">'+x.v+'</b></span><span class="pr">'+x.pro.slice(0,3).map(t=>'<span class="ok">'+esc(t)+'</span>').join('')+x.con.slice(0,2).map(t=>'<span class="no">'+esc(t)+'</span>').join('')+'</span><small class="pe">'+(on?'Elegido. Tocar para quitar':'Tocar para elegir')+'</small></button>'}).join('')||'<p class="note">No quedan campeones disponibles para este rol.</p>';
  $('outs').innerHTML=s.out.length?'<span>Baneados o tomados:</span>'+s.out.map((c,i)=>'<button type="button" id="ox-'+i+'" data-ox="'+esc(c)+'" aria-label="Quitar '+esc(c)+' de los baneados">'+pic(c,28)+esc(c)+' ×</button>').join(''):'';
  document.querySelectorAll('#eak button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ek===ek));$('eaL').textContent=ek==='us'?'Se agrega a nuestro '+low(act)+'.':ek==='out'?'Se agrega a los baneados.':vsel>=0?'Va a la línea que tocaron: '+low(vsel)+'.':'Se acomoda solo en su línea más probable.';
- $('vfoes').innerHTML=R.map((n,i)=>{const c=s.en[i],u=c&&duel(s.pl[i],i,c);return '<div class="lin riv'+(vsel===i?' on':'')+(c?'':' va')+'">'+(c?'<img class="la" src="'+arte(c,'centered')+'" alt="" decoding="async" loading="lazy" onerror="this.remove()">':'')+'<button type="button" id="vf-'+i+'" data-vf="'+i+'" aria-pressed="'+(vsel===i)+'" aria-label="Rival en '+low(i)+': '+(esc(c)||'sin elegir')+'">'+LI[i]+'<span><b>'+(esc(c)||'Sin elegir')+'</b><small>'+(u?esc(P[s.pl[i]])+' le va '+u.w+'\u2011'+u.l:n)+'</small></span></button>'+(c?'<button type="button" class="sx" id="vx-'+i+'" data-fx="'+i+'" title="Quitar" aria-label="Quitar '+esc(c)+' del rival">×</button>':'')+'</div>'}).join('');$('foeclr2').disabled=!s.en.some(Boolean);
+ const CO=s.en.map((c,i)=>c?contraDe(c,i):null);
+ $('vfoes').innerHTML=R.map((n,i)=>{const c=s.en[i],u=c&&duel(s.pl[i],i,c);return '<div class="lin riv'+(vsel===i?' on':'')+(c?'':' va')+'">'+(c?'<img class="la" src="'+arte(c,'centered')+'" alt="" decoding="async" loading="lazy" onerror="this.remove()">':'')+'<button type="button" id="vf-'+i+'" data-vf="'+i+'" aria-pressed="'+(vsel===i)+'" aria-label="Rival en '+low(i)+': '+(esc(c)||'sin elegir')+'">'+LI[i]+'<span><b>'+(esc(c)||'Sin elegir')+'</b><small>'+(u?esc(P[s.pl[i]])+' le va '+u.w+'\u2011'+u.l:n)+'</small></span></button>'+(c?'<button type="button" class="sx" id="vx-'+i+'" data-fx="'+i+'" title="Quitar" aria-label="Quitar '+esc(c)+' del rival">×</button>'+contraH(CO[i],c,i):'')+'</div>'}).join('')+(CO.some(l=>l?.some(x=>x.mio))?'<p class="note">Con borde dorado, los que ya juega quien va en esa línea.</p>':'');$('foeclr2').disabled=!s.en.some(Boolean);
  const no=[...s.out,...s.en,...s.pick],bl=[...(solo1?[]:myBans().map(b=>({c:b.c,w:b.w}))),...recBans(s.pl,solo1?s.pick.map((c,i)=>c||mis.includes(i)&&top(i)?.c||''):s.pick,s.en,6)].filter((b,i,l)=>ALL.includes(b.c)&&!no.includes(b.c)&&l.findIndex(y=>y.c===b.c)===i).slice(0,6);$('vbanb').hidden=hay>1||!bl.length;$('vbans').innerHTML=bl.map((b,i)=>'<button type="button" id="vb-'+i+'" data-vb="'+esc(b.c)+'" title="'+esc(b.w)+'">'+pic(b.c,40)+esc(b.c)+'</button>').join('');
  drawRq();drawPlan();drawLol();drawAu();encT=all;drawEnc();drawVB();drawEa();drawPa()}
 /* el plan del equipo, cuando ya están los cinco: quién inicia, a quién cuidar y qué objetivo va primero */
