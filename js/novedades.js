@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227l';
+const VER = '?v=20261227m';
 export const NOV = [
+  {id: '2026-12-27-14', f: '27 de diciembre', l: [
+    {t: 'Qué tienen en común tus mejores peleas', x: 'El resumen de la semana junta hasta ocho de tus mejores peleas en un mapa. Si algo se repite, te dice qué jugada buscar más. Si no, te lo dice también.', d: 'En Perfil, en «Informe», dentro de «Esta semana». Con tres peleas ya sale.', ve: '#yo/informe', img: ['peleas', 490, 435, 0, 0, 'Ejemplo: ocho peleas en el mapa; seis fueron antes del minuto 14']}
+  ]},
   {id: '2026-12-27-13', f: '27 de diciembre', l: [
     {t: 'Tu mejor momento', x: 'Cada partida te enseña la pelea en la que más pesaste: a quién mataste, dónde fue, qué ganó tu equipo después y qué hiciste bien. Si no hubo ninguna que destacar, no sale.', d: 'En Perfil, al abrir una partida del historial, y en «Review» al terminar. En la app puedes verlo en la repetición.', ve: '#yo', img: ['momento', 863, 297, 623, 321, 'Ejemplo: dos bajas en una pelea, el lugar en el mapa y la torre que cayó después']}
   ]},
