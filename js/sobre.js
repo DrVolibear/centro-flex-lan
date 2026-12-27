@@ -1,8 +1,8 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import {crear, pintaEn} from './tablero.js?v=20261227d';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS, guardaT} from './sobreop.js?v=20261227d';
-import {revisa} from './avisos.js?v=20261227d';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227d';
+import {crear, pintaEn} from './tablero.js?v=20261227e';
+import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, estilo, TRANS, guardaT} from './sobreop.js?v=20261227e';
+import {revisa} from './avisos.js?v=20261227e';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227e';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -16,7 +16,7 @@ const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
 const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, cambio: () => pinta()});
 let pz = null; // la pieza abierta en «Tu build»: null cerrado, 0 la que sigue
-const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: ['Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => T.muerto() && !tab, fin: () => !!T.termino()};
+const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: ['Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
 /* el tamaño acompaña al alto de la pantalla, para que se lea igual en 1080 y en 1440 */
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) agranda(e, mide(e.id.replace('p-', ''))); };
 let AJ = 1, sinO = false, cl0 = ''; // cuánto se achican los paneles para no pisarse, y si «Orden de habilidades» deja su lugar a las piezas de la build
@@ -31,6 +31,8 @@ function lugar(k) {
   const abajo = Math.min(h * .68, h * .86 - Math.max(d.height, b.height));
   // de fábrica: oro y objetivos a la izquierda; tu partida a la derecha; habilidades y build juntas, debajo de la tabla del juego
   const fab = {oro: [w * .008, h * .05], obj: [w * .008, h * .05 + o.height + 8], orden: [iz, abajo], build: [iz + d.width + 8, abajo], ritmo: [w * .992 - r.width, h * .15], una: [(w - r.width) / 2, h * .012], mu: [w * .992 - r.width, h * .15], fin: [(w - r.width) / 2, h * .16]}[k], q = p ? [p[0] * w, p[1] * h] : fab;
+  // «Mientras vuelves» y «Tu partida» comparten lugar de fábrica: si salen juntos, va debajo, o al lado si no cabe
+  if (k === 'mu' && !p) { const t = $('p-ritmo').getBoundingClientRect(); if (t.width && t.right > q[0] && t.left < q[0] + r.width && t.top < q[1] + r.height && t.bottom > q[1]) { if (t.bottom + 8 + r.height < h * .74) q[1] = t.bottom + 8; else q[0] = t.left - r.width - 8; } }
   const x = Math.max(0, Math.min(w - r.width, q[0])), y = Math.max(0, Math.min(h - r.height, q[1])); const z = mide(k); e.style.left = x / z + 'px'; e.style.top = y / z + 'px';
 }
 /* los paneles que siguen en su lugar de fábrica no se pisan: primero cede el orden de habilidades si están abiertas las piezas, y si no alcanza se achican todos un poco */
@@ -46,11 +48,11 @@ function acomoda(sale) {
 }
 const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el tamaño"></i>`;
 function pinta() {
-  if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
+  if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta;
   if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z); /* si con todo lo que trae no cabe de alto, se achica lo justo */ for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
-  for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0]}</span>${SOLOS[k] ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
-  if (hay && !ajusta && !mueve) acomoda(sale);
+  for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
+  if (hay && !ajusta && !mueve) acomoda(sale); else if (ajusta && !mueve && !$('p-mu').hidden) { agranda($('p-mu'), mide('mu')); lugar('mu'); }
   const ps = libre && !tab; if (ps !== p0) { p0 = ps; W.postMessage({op: 'pasa', d: ps}); } // sin Tab, los clics pasan de largo al juego
   $('mapa').hidden = !hay || !ajusta; if (hay && ajusta) marco();
   zonas(); chapas();

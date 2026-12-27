@@ -1,12 +1,12 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261227d';
+import {RCS} from './envivo.js?v=20261227e';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
 export const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'tecla'], ['vo', 'Oro y objetivos', '', 'tecla'],
   ['cs', 'CS por minuto', 'Arriba a la derecha, con tu meta. En soporte no sale', 'panel'], ['una', 'Meta de la partida', 'Al empezar, cuando cambia y con Tab', 'panel'], ['ritmo', 'Tu partida', 'CS contra tu rival, KDA y visión', 'panel'], ['oro', 'Oro de cada jugador', '', 'panel'], ['obj', 'Objetivos', 'Dragón, Barón e inhibidores', 'panel'], ['orden', 'Orden de habilidades', '', 'panel'], ['build', 'Tu build', 'Con sus piezas', 'panel'],
   ['pv', 'Puntos de visión', 'Dónde poner centinelas, según tu línea y el objetivo que viene. En dorado, las Luxfeéricas de LoL', 'panel'],  ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
-  ['mu', 'Mientras vuelves', 'Al morir: qué te alcanza y qué objetivo sigue', 'si'], ['fin', 'Cierre de partida', 'Tu KDA, tus CS y si cumpliste la meta', 'si'],
+  ['mu', 'Mientras vuelves', 'Qué te alcanza y qué objetivo sigue', 'mu'], ['fin', 'Cierre de partida', 'Tu KDA, tus CS y si cumpliste la meta', 'si'],
   ['al', 'Plan del equipo', 'Al empezar: quién inicia, a quién cuidar y qué objetivo va primero', 'si'], ['ah', 'Tu línea', 'Al empezar: qué cuidar de tu rival directo', 'si'], ['ap', 'Prepárate', '1 minuto y 20 segundos antes de cada objetivo', 'si'], ['ad', 'Objetivo por salir', '30 segundos antes: dragón, larvas, Heraldo y Barón', 'si'], ['as', 'Punto de alma', 'Cuando el próximo dragón decide el alma', 'si'], ['ai', 'Inhibidores y torres del nexo', '30 segundos antes de que vuelvan', 'si'],
   ['av', 'Centinelas', 'Cuando llevas rato sin visión puesta', 'si'], ['ab', 'Volver a base', 'Llevas más de 1.500 de oro sin gastar', 'si'], ['ao', 'Ya te alcanza', 'Cuando tu oro alcanza para el objeto que sigue', 'si'], ['ar', 'Rival muy fuerte', 'Qué objeto te sirve contra esa persona. Es opcional', 'si'], ['ae', 'Se adapta al rival', 'Si compran armadura, resistencia, vida o curación, o cambian de tipo de daño: qué objeto responde. Es opcional', 'si'], ['ac', 'Tus CS', 'Cómo vas con tu meta en los minutos 5, 10 y 15', 'si'],
   ['vm', 'Modo mínimo', 'Esconde todo menos los avisos, hasta que la aprieten otra vez', 'tecla']];
@@ -20,7 +20,7 @@ export const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
 export const leeS = () => { let q; try { q = JSON.parse(localStorage.getItem('flex-sobre')); } catch {} q ||= {}; return {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; };
 export const guardaS = q => { try { localStorage.setItem('flex-sobre', JSON.stringify(q)); } catch {} };
 /* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
-export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|mu|fin|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
+export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|fin|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
 /* las líneas donde se apagó la tarjeta de CS: hay que decirlo junto a «Siempre», o parece un fallo */
 export const sinCS = q => LINEAS.filter((_, i) => q.lin?.[i]).join(', ').replace(/, ([^,]*)$/, ' y $1');
 /* si la tarjeta de CS salió en la última partida y, si no, por qué: así se sabe si fue un ajuste o un fallo. si = desde qué minuto; por = motivo. Sin nombres ni datos de la partida */
@@ -43,4 +43,4 @@ export const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A
 /* tema: el del juego. pag: el de Quinteto, '' = original. No dependen uno del otro. temaj y temaq son de antes, cuando era uno solo con dos interruptores: se leen para no perder lo elegido */
 const uno = t => /^[ABC]$/.test(t) ? t : '';
 export const estilo = q => q.temaj === '' ? 'C' : uno(q.tema) || 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
-export const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']];
+export const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']];

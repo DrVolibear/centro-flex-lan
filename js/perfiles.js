@@ -1,26 +1,27 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261227d';
-import {deEquipo,tier} from './tier.js?v=20261227d';
-import {dia,pieDia} from './portada.js?v=20261227d';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227d';
-import {jugandoH} from './jugando.js?v=20261227d';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227d';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227d';
-import {TIPOS,valida} from './metas.js?v=20261227d';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227d';
-import {plDe,camino} from './pl.js?v=20261227d';
-import {racha,unaCosa,ids as idsPaso} from './practica.js?v=20261227d';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227d';
-import {listo,cargar} from './builds.js?v=20261227d';
-import {contraRango} from './comparar.js?v=20261227d';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227d';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227d';
-import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261227d';
-import {SERVIDOR} from './config.js?v=20261227d';
-import {NUM} from './lol.js?v=20261227d';
-import {conLineas,mira,repite,aciertos,marcas} from './informe.js?v=20261227d';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227d';
+import {HAY} from './bajar.js?v=20261227e';
+import {deEquipo,tier} from './tier.js?v=20261227e';
+import {dia,pieDia} from './portada.js?v=20261227e';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227e';
+import {jugandoH} from './jugando.js?v=20261227e';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227e';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227e';
+import {TIPOS,valida} from './metas.js?v=20261227e';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227e';
+import {plDe,camino} from './pl.js?v=20261227e';
+import {racha,unaCosa,ids as idsPaso} from './practica.js?v=20261227e';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227e';
+import {listo,cargar} from './builds.js?v=20261227e';
+import {contraRango} from './comparar.js?v=20261227e';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227e';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227e';
+import {elige as eligeM,guarda,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO} from './objetivo.js?v=20261227e';
+import {SERVIDOR} from './config.js?v=20261227e';
+import {NUM} from './lol.js?v=20261227e';
+import {conLineas,mira,repite,aciertos,marcas} from './informe.js?v=20261227e';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227e';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227e';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -52,7 +53,13 @@ const CTS=()=>load('quinteto-cuentas',[]).filter(x=>x?.k&&x.n),mismaC=(x,j)=>x.r
 function anota(){const j=yo?.j;if(!llave||!j)return;const r=j.rg?.SOLORANKED,m={k:llave,reg:j.reg,n:j.n,t:j.t,ic:j.ic,r:r?r[0]+'|'+r[1]:''},L=CTS().filter(x=>x.k!==llave||mismaC(x,j)),i=L.findIndex(x=>mismaC(x,j));if(i<0)L.push(m);else L[i]=m;keep('quinteto-cuentas',L)}
 /* con el perfil propio a la vista, su ícono y su rango quedan al día en la lista */
 function anotaF(F){const L=CTS(),x=L.find(x=>x.k===llave),r=F.rg?.SOLORANKED,q=r?r[0]+'|'+r[1]:'';if(!x||!mismaC(x,F)||x.ic===(F.ic??null)&&x.r===q)return;x.ic=F.ic??null;x.r=q;keep('quinteto-cuentas',L)}
-function usaC(x){const d=x.reg==='la1'&&dueno(x.n,x.t);keep('quinteto-llave',x.k);keep('quinteto-casa',!!d);if(d)keep('flex-yo',d);history.replaceState(null,'','#yo');location.reload()}
+/* sola: la cambió Quinteto porque es la cuenta abierta en LoL, así que se queda en la misma página. Si la persona eligió otra a mano, se respeta hasta cerrar la app */
+function usaC(x,sola){const h=location.hash;try{if(sola)sessionStorage['quinteto-sigue']=x.n+'#'+x.t;else if(C.lol()&&!enLol(x))sessionStorage['quinteto-mano']=plano(C.lol());else delete sessionStorage['quinteto-mano']}catch{}const d=x.reg==='la1'&&dueno(x.n,x.t);keep('quinteto-llave',x.k);keep('quinteto-casa',!!d);if(d)keep('flex-yo',d);history.replaceState(null,'',sola&&/^#(vivo|draft|builds|tier|partida)/.test(h)?h:'#yo');location.reload()}
+/* la cuenta abierta en LoL manda: si está guardada aquí y hay otra puesta, se cambia sola */
+export function sigueLol(n){let m='';try{m=sessionStorage['quinteto-mano']||''}catch{}if(!llave||!n||m===plano(n))return false;const x=CTS().find(x=>plano(x.n+'#'+x.t)===plano(n));if(!x||x.k===llave)return false;usaC(x,true);return true}
+setTimeout(()=>{try{const n=sessionStorage['quinteto-sigue'];if(n){delete sessionStorage['quinteto-sigue'];di('Ahora estás con '+n+', la cuenta abierta en LoL.')}}catch{}},900);
+/* si la de LoL no está guardada, se ofrece agregarla. Con «Ahora no» no vuelve a preguntar por esa */
+const ofreceC=()=>{const n=C.lol(),j=yo?.j;return!llave||!n||!j||plano(j.n+'#'+j.t)===plano(n)||CTS().some(x=>plano(x.n+'#'+x.t)===plano(n))||load('quinteto-lolno',[]).includes(plano(n))?'':'<div class="ctl" role="group" aria-label="Cuenta abierta en LoL"><span>En LoL tienes abierta '+esc(n)+'</span><a class="btn main" href="#cuenta/otra">Agregar esta cuenta</a><button type="button" data-lno="1">Ahora no</button></div>'};
 const enLol=x=>!!C.lol()&&plano(C.lol())===plano(x.n+'#'+x.t),cuentaB=(x,i)=>'<button type="button" class="ctb" data-cam="'+i+'">'+(x.ic!==null&&listo()?ico(x.ic,34):LET(x.n))+'<span><b>'+esc(x.n)+'<i>#'+esc(x.t)+'</i></b><small>'+(enLol(x)?'Abierta en LoL ahora':(x.r?rangoT(x.r)+', ':'')+(REG[x.reg]?.[1]||''))+'</small></span></button>';
 /* las otras cuentas guardadas aquí, para pasar a ellas con un toque */
 const otrasC=t=>{const L=CTS(),o=L.map((x,i)=>x.k===llave?'':cuentaB(x,i)).join('');return o?'<div class="ctl" role="group" aria-label="'+t+'"><span>'+t+'</span>'+o+'</div>':''};
@@ -159,6 +166,17 @@ async function traeMin(S){if(S.mn||S.falta||S.cargando||sinL()||!S.X.length)retu
  for(let n=0;n<14&&F0===S;n++){let j;try{j=await pide('minutos',q)}catch(x){S.mn={de:0,falta:0,av:x.message==='noexiste'?'':x.t};break}
   Object.assign(TM,j.t);S.mn={de:j.de,falta:j.faltan,sin:j.sin,av:j.aviso?j.aviso.c==='espera'?'Riot pide esperar unos segundos; el resto llega solo.':ERR[j.aviso.c]||ERR.riot:''};if(F0===S&&(vistaP!=='h'||abN.size||S.mia&&!(j.faltan&&!j.aviso)))pintaPerfil();if(!j.faltan||j.aviso&&j.aviso.c!=='espera')break;await sg(j.aviso?Math.min(90,j.aviso.seg||20)*1000:200)}
  if(F0!==S&&S.mn?.falta)S.mn=null}
+/* el diario de quien entró: los números de sus partidas quedan en este dispositivo para poder comparar después */
+function anotaD(S){if(!S.mia||!S.X.length)return;const k=[S.X.length,S.X[0].id,S.mn?.falta,Object.keys(TM).length].join();if(S.dk!==k){S.dk=k;S.dia=apunta(S.j,filas(misP(S.X,-1),TM))}}
+export const miDiario=()=>{const j=yo?.j||CTS().find(x=>x.k===llave);return j&&llave?diario(j):[]};
+/* el Draft lo usa sin abrir el perfil: se pone al día una vez por hora */
+let diaT=0;export async function traeDiario(){if(!llave||Date.now()-diaT<36e5)return false;diaT=Date.now();const q={cola:'todas',n:20},j=await pide('perfil',q),X=j.g.map(m=>abre(m,i=>i===m.yo?'Y':''));try{Object.assign(TM,(await pide('minutos',q)).t)}catch{}apunta(j.j,filas(misP(X,-1),TM));return true}
+/* qué mejoró, qué empeoró y qué sigue igual, siempre en la misma línea */
+function progH(S,O){const mia=S.mia,q={...QM,recluta:'RECLUTA'}[cola],T=(mia&&S.dia?S.dia:O.map(apunte).filter(Boolean)).filter(x=>!q||x.q===q),r=lin>=0?lin:suLinea(T),L=T.filter(x=>x.r===r),c=compara(L,r),en=r===3?'ADC':R[r].toLowerCase(),su=t=>mia?t:t.replace(/\btu\b/g,'su'),cab='<section class="card prg"><h2>¿'+(mia?'Estás':'Está')+' mejorando?</h2>';if(!L.length)return'';
+ if(c.falta)return cab+'<p class="lead">Con '+cu(c.falta,'partida más','partidas más')+' de '+en+' se '+(c.falta===1?'compara':'comparan')+' las nuevas con las de antes.'+(mia?' Se guardan solas en este dispositivo.':'')+'</p></section>';
+ const li=(l,p)=>'<ul>'+l.slice(0,4).map(x=>'<li><b>'+su(x.n)+(x.claro?'':'<i>Por confirmar</i>')+'</b><p><span>Antes '+x.antes+'</span><strong>Ahora '+x.ahora+'</strong></p>'+(p&&mia?'<small>'+esc(x.e)+'</small>':'')+'</li>').join('')+'</ul>',caja=(l,k,t)=>l.length?'<div class="'+k+'"><h3>'+t+'</h3>'+li(l,k==='dn')+'</div>':'';
+ return cab+'<p class="lead">'+(mia?'Tus':'Sus')+' últimas '+c.a+' partidas de '+en+' ('+c.wa+'-'+(c.a-c.wa)+') contra las '+c.b+' de antes ('+c.wb+'-'+(c.b-c.wb)+').</p>'+(c.mejor.length+c.peor.length?'<div class="prc">'+caja(c.mejor,'up',mia?'Mejoraste':'Mejoró')+caja(c.peor,'dn',mia?'Empeoraste':'Empeoró')+'</div>':'<p>Todavía nada cambió lo suficiente para asegurarlo.</p>')
+ +(c.igual.length?'<p class="pri"><b>Sigue igual</b> '+c.igual.map(x=>'<span>'+su(x.n)+': '+x.ahora+'</span>').join('')+'</p>':'')+(S.mn?.falta?leyendo(S):'')+'<p class="note">Al ganar casi todos los números suben. Eso se descuenta, para que una buena racha no parezca una mejora.</p></section>'}
 const leyendo=S=>S.mn?.falta?'<p class="lee" role="status"><span>Leyendo tus partidas minuto a minuto'.replace('tus',S.mia?'tus':'sus')+(S.mn.de?': '+(S.mn.de-S.mn.falta)+' de '+S.mn.de:'')+'</span><i style="--w:'+(S.mn.de?(S.mn.de-S.mn.falta)/S.mn.de*100:4)+'%"></i></p>':S.mn?.sin?'<p class="note">Riot no entregó el minuto a minuto de '+cu(S.mn.sin,'partida','partidas')+'. Se prueba otra vez mañana.</p>':S.mn?.av?'<p class="note">'+esc(S.mn.av)+'</p>':'';
 /* cada cosa por mejorar: el dato, contra quién, cómo corregirlo y la meta */
 function fallos(m,mia){const V=x=>voz(x,mia),n=(v,x)=>x.d?de(v,x.d):mil(v);return'<ol class="fal">'+m.mal.map((x,i)=>{const mx=x.rec?1:Math.max(x.a,x.b,.01),ba=(q,v,c)=>'<div class="'+c+'"><span>'+q+'</span><i style="--w:'+Math.max(1,v/mx*100)+'%"></i><b>'+n(v,x)+'</b></div>';
@@ -252,14 +270,14 @@ function miaH(S,x,X,K){const mia=S.mia,y=revisar(X,K.P).jug[K.yo],e=y.e,tu=mia?t
 function pfInf(S,O){const mia=S.mia,V=O.map(o=>mira(o.x)).filter(Boolean),su=mia?'tus':'sus',tu=t=>mia?t:t.replace(/\btu\b/g,'su'),va=([w,l])=>'<b class="'+(w>l?'up':w<l?'dn':'')+'">'+w+'-'+l+'</b>',ver=x=>baseP()+'/review/'+x.id,ro=(n,d,c)=>'<p class="cor'+c+'">'+(d<=20?'<span aria-hidden="true">'+Array.from({length:d},(_,i)=>'<i class="'+(i<n?'s':'')+'"></i>').join('')+'</span>':'')+'En '+n+' de '+d+'</p>';
  if(V.length<3)return poco(S)||'<p class="note">'+(sinL()?'En ARAM no hay líneas, así que no hay informe. Elige otra cola arriba.':'Con tres partidas con línea sale '+(mia?'tu':'su')+' informe. '+(mia?'Llevas ':'Lleva ')+V.length+' con este filtro.')+'</p>'+masB(S);
  const E=repite(V),A=aciertos(V),M=marcas(V),w=V.filter(v=>v.w).length;
- return'<section class="card cos inf"><h2>Lo que más se repite</h2><p class="lead">'+(mia?'Tus':'Sus')+' últimas '+V.length+' partidas con línea: '+w+' ganadas y '+(V.length-w)+' perdidas.</p>'+(E.length?'<ol>'+E.map(f=>'<li>'+pic(f.ej.nos.p.find(z=>z.p==='Y').c,46)+'<div><b>'+f.t.replace('Quedarte',mia?'Quedarte':'Quedarse')+'</b><p>'+tu(f.q)+'. '+(mia?f.c:'')+'</p><p class="cua"><span>Cuando pasa '+va(f.con)+'</span>'+(f.sin[0]+f.sin[1]?'<span>Cuando no '+va(f.sin)+'</span>':'')+'<a href="'+ver(f.ej)+'">Ver la última</a></p></div>'+ro(f.n,f.de,'')+'</li>').join('')+'</ol>':'<p class="note">Ningún error se repite lo suficiente para señalarlo. Sigue así.</p>')+'</section>'
+ return progH(S,filas(O,TM))+'<section class="card cos inf"><h2>Lo que más se repite</h2><p class="lead">'+(mia?'Tus':'Sus')+' últimas '+V.length+' partidas con línea: '+w+' ganadas y '+(V.length-w)+' perdidas.</p>'+(E.length?'<ol>'+E.map(f=>'<li>'+pic(f.ej.nos.p.find(z=>z.p==='Y').c,46)+'<div><b>'+f.t.replace('Quedarte',mia?'Quedarte':'Quedarse')+'</b><p>'+tu(f.q)+'. '+(mia?f.c:'')+'</p><p class="cua"><span>Cuando pasa '+va(f.con)+'</span>'+(f.sin[0]+f.sin[1]?'<span>Cuando no '+va(f.sin)+'</span>':'')+(f.hoy?'<span>Antes en '+f.ayer.join(' de ')+', ahora en '+f.hoy.join(' de ')+'</span>':'')+'<a href="'+ver(f.ej)+'">Ver la última</a></p></div>'+ro(f.n,f.de,'')+'</li>').join('')+'</ol>':'<p class="note">Ningún error se repite lo suficiente para señalarlo. Sigue así.</p>')+'</section>'
  +'<div class="dosc">'+(mia?planH(S):'')+(A.length?'<section class="card cos inf bn"><h2>'+(mia?'Lo que ya haces bien':'Lo que ya hace bien')+'</h2><ol>'+A.map(a=>'<li><div><b>'+(mia?a.t:a.t.replace(/^Mueres/,'Muere').replace(/^Le sacas/,'Le saca').replace(/^Estás/,'Está').replace(/^Farmeas/,'Farmea').replace(/^Pegas/,'Pega').replace(/^Ganas/,'Gana').replace(/^Pesas/,'Pesa').replace('tu rival','su rival'))+'</b><p>'+tu(a.q)+'</p></div>'+ro(a.n,a.de,' bi')+'</li>').join('')+'</ol></section>':'')+'</div>'
  +'<section class="card"><h2>Partida por partida</h2><table class="tca pxp"><thead><tr><th>Campeón</th><th>Resultado</th><th>KDA</th><th>Nota</th><th>Oro contra su rival</th><th>Qué corregir</th><th></th></tr></thead><tbody>'.replace('su rival',(mia?'tu':'su')+' rival')+V.map(v=>{const y=v.y,p=y.pasos[0],n=v.x.nos.p.find(z=>z.p==='Y').s;return'<tr><td>'+pic(y.c,34)+'<b>'+esc(y.c)+'</b></td><td data-l="Resultado"><b class="'+(v.w?'up':'dn')+'">'+(v.w?'Victoria':'Derrota')+'</b></td><td data-l="KDA">'+y.k+'/'+y.d+'/'+y.a+'</td><td data-l="Nota">'+(n?de(n):'Sin nota')+'</td><td data-l="Oro contra '+(mia?'tu':'su')+' rival"><span class="'+(y.dg>300?'up':y.dg<-300?'dn':'')+'">'+sg(y.dg)+'</span></td><td data-l="Qué corregir">'+esc((mia?tuteo:z=>z)(p.t))+'</td><td><a class="rvl" href="'+ver(v.x)+'">Ver review</a></td></tr>'}).join('')+'</tbody></table></section>'
  +(M.length?'<h2 class="h">'+(mia?'Tus':'Sus')+' mejores marcas</h2><div class="recs">'+M.map(m=>'<a class="card rc" href="'+ver(m.x)+'">'+pic(m.c,52)+'<span><small>'+tu(m.t)+'</small><b>'+m.v+'</b><small>con '+esc(m.c)+', '+hace(m.x.id)+'</small></span></a>').join('')+'</div>':'')+'<div class="pie2"><p class="note"></p>'+masB(S)+'</div>'}
 /* en el celular las pestañas se deslizan: la elegida siempre queda a la vista */
 const pestV=()=>{const b=$('pfb')?.querySelector('.pft [aria-pressed=true]'),c=b?.parentNode;if(c&&c.scrollWidth>c.clientWidth+1)c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2};
-export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;requestAnimationFrame(pestV);S.X.forEach(notaU);const F=S.j,O=misP(S.X,lin);
- $('pfb').innerHTML='<header class="pfh"><div class="ico">'+(F.ic!==null&&listo()?ico(F.ic,84):'<span class="bi vac"></span>')+(F.nv?'<b>'+F.nv+'</b>':'')+'</div><div><h1>'+esc(F.n)+' <span>#'+esc(F.t)+'</span></h1><p>'+REG[F.reg][1]+(F.at?'. Actualizado '+hace(F.at):'')+'</p></div><div class="row"><button type="button" class="main" data-act="1">Actualizar</button><button type="button" data-cop="'+esc(CASA+aPerfil(F.reg,F.n,F.t))+'">Copiar enlace</button></div></header>'+(baseP()==='#yo'?(anotaF(F),otrasC('Cambiar de cuenta')):'')
+export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;requestAnimationFrame(pestV);S.X.forEach(notaU);anotaD(S);const F=S.j,O=misP(S.X,lin);
+ $('pfb').innerHTML='<header class="pfh"><div class="ico">'+(F.ic!==null&&listo()?ico(F.ic,84):'<span class="bi vac"></span>')+(F.nv?'<b>'+F.nv+'</b>':'')+'</div><div><h1>'+esc(F.n)+' <span>#'+esc(F.t)+'</span></h1><p>'+REG[F.reg][1]+(F.at?'. Actualizado '+hace(F.at):'')+'</p></div><div class="row"><button type="button" class="main" data-act="1">Actualizar</button><button type="button" data-cop="'+esc(CASA+aPerfil(F.reg,F.n,F.t))+'">Copiar enlace</button></div></header>'+(baseP()==='#yo'?(anotaF(F),ofreceC()+otrasC('Cambiar de cuenta')):'')
  +vivoH(S)+(vistaP==='h'?unoH(S,O):'')+'<div class="tabs pft" role="group" aria-label="Qué ver">'+PEST.map(([k,t])=>'<button type="button" id="pv-'+k+'" data-pvi="'+k+'" aria-pressed="'+(k===vistaP)+'">'+t+'</button>').join('')+'</div>'
  +'<div class="modos"><div class="row" role="group" aria-label="Modo de juego">'+Object.entries(MODOS).map(([k,t])=>'<button type="button" id="mo-'+k+'" data-mo="'+k+'" aria-pressed="'+(k===cola)+'">'+t+'</button>').join('')+'</div>'
  +(['caos','aram'].includes(cola)?'':'<div class="seg lns" role="group" aria-label="Línea">'+['Todas',...R].map((n,i)=>'<button type="button" id="ln-'+i+'" data-lin="'+(i-1)+'" aria-pressed="'+(i-1===lin)+'" aria-label="'+(i?n:'Todas las líneas')+'" title="'+(i?n:'Todas las líneas')+'">'+(i?LI[i-1]:'Todas')+'</button>').join('')+'</div>')+'</div>'
@@ -450,9 +468,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.qx button');if(
  else if(d.fij){const l=load('quinteto-bus',[]),x=l[+d.fij];if(!x)return;x[5]=x[5]?0:1;keep('quinteto-bus',[...l.filter(y=>y[5]),...l.filter(y=>!y[5])]);vBuscar();document.querySelector('[data-fij="'+load('quinteto-bus',[]).findIndex(y=>y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2])+'"]')?.focus()}
  else if(d.eti){const[n,t]=d.eti.split('#');$('buI').value=d.eti;abreJ('',n,t)}
  else if(d.llave)intenta(b,async()=>{await copia(CASA+'#llave/'+llave);di('Copiado. Guárdalo: es la única forma de entrar en otro dispositivo.')});
+ else if(d.lno){keep('quinteto-lolno',[...load('quinteto-lolno',[]),plano(C.lol())].slice(-8));pintaPerfil()}
  else if(d.cam){const x=CTS()[+d.cam];if(x)usaC(x)}
- else if(d.sal){if(confirm('¿Ya guardaste tu enlace privado? Sin él no podrás volver a esta cuenta.'+(CTS().length>1?' Tus otras cuentas siguen guardadas aquí.':''))){olvida();llave=yo=null;keep('quinteto-llave',null);keep('quinteto-casa',null);for(const k in PF)delete PF[k];E=null;location.hash=CASAH()}}
- else if(d.bor){if(confirm('¿Borrar tu cuenta? No se puede deshacer.'))intenta(b,async()=>{await pide('borrarme');olvida();llave=yo=null;keep('quinteto-llave',null);keep('quinteto-casa',null);keep('quinteto-bus',null);for(const k in PF)delete PF[k];E=null;if(location.hash==='#'+CASAH())ir();else location.hash=CASAH();di('Cuenta borrada.')})}
+ else if(d.sal){if(confirm('¿Ya guardaste tu enlace privado? Sin él no podrás volver a esta cuenta.'+(CTS().length>1?' Tus otras cuentas siguen guardadas aquí.':''))){if(yo?.j)olvidaD(yo.j);olvida();llave=yo=null;keep('quinteto-llave',null);keep('quinteto-casa',null);for(const k in PF)delete PF[k];E=null;location.hash=CASAH()}}
+ else if(d.bor){if(confirm('¿Borrar tu cuenta? No se puede deshacer.'))intenta(b,async()=>{await pide('borrarme');if(yo?.j)olvidaD(yo.j);olvida();llave=yo=null;keep('quinteto-llave',null);keep('quinteto-casa',null);keep('quinteto-bus',null);for(const k in PF)delete PF[k];E=null;if(location.hash==='#'+CASAH())ir();else location.hash=CASAH();di('Cuenta borrada.')})}
  else if(d.saca){const mio=d.saca===E.yo;if(confirm(mio?'¿Salir de '+E.nom+'?':'¿Quitar a '+nm(d.saca)+' del equipo?'))intenta(b,async()=>{const j=await pide('salir',{eq:E.id,quien:d.saca});yo=await pide('yo');if(j.id){E=j;pintaEquipo()}else{E=null;location.hash='equipos'}})}
  else if(d.ren){const n=prompt('Nombre nuevo del equipo',E.nom);if(n)intenta(b,async()=>{E.nom=(await pide('nombre',{eq:E.id,nom:n})).nom;yo=await pide('yo');pintaEquipo()})}
  else if(d.cod){if(confirm('La invitación anterior dejará de servir. ¿Crear otra?'))intenta(b,async()=>{E.cod=(await pide('codigo',{eq:E.id})).cod;pintaEquipo();di('Listo. Copia la invitación nueva.')})}

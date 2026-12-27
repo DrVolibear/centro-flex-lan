@@ -1,7 +1,7 @@
 // El review y el informe de una sola persona: qué se repite en sus partidas, qué le sale bien y sus mejores marcas. Lógica pura: recibe partidas ya leídas.
-import {leer, revisar, META, de, mil} from './analisis.js?v=20261227d';
-import {aDetalle} from './partidas.js?v=20261227d';
-import {ids} from './practica.js?v=20261227d';
+import {leer, revisar, META, de, mil} from './analisis.js?v=20261227e';
+import {aDetalle} from './partidas.js?v=20261227e';
+import {ids} from './practica.js?v=20261227e';
 
 /* solo las partidas completas y con las cinco líneas se pueden revisar; en ARAM no hay rival directo */
 export const conLineas = x => !x.r && x.d >= 300 && [x.nos, x.riv].every(e => e.p.length === 5 && e.p.every((y, i) => y.r === i));
@@ -27,9 +27,11 @@ const ACIERTOS = [
   ['Pesas en las peleas', v => (v.y.k + v.y.a) / Math.max(1, v.y.d) >= 4, 'KDA de 4 o más']
 ];
 const marca = l => [l.filter(v => v.w).length, l.filter(v => !v.w).length];
+/* con doce partidas o más: en cuántas pasó en la mitad más nueva y en cuántas en la de antes */
+const antes = l => { if (l.length < 12) return {}; const k = Math.min(10, l.length >> 1), a = l.slice(0, k), b = l.slice(k, k * 2), n = q => q.filter(Boolean).length; return {hoy: [n(a), k], ayer: [n(b), k]}; };
 /* lo que falla en al menos dos partidas y en tres de cada diez. con / sin: cómo termina cuando pasa y cuando no */
 export function repite(V, k = 4) {
-  return Object.entries(FALLOS).map(([id, [t, vale, q, c]]) => { const l = V.filter(vale), si = l.filter(v => v.ids.includes(id)), no = l.filter(v => !v.ids.includes(id)); return {id, t, q, c, n: si.length, de: l.length, con: marca(si), sin: marca(no), ej: si[0]?.x}; })
+  return Object.entries(FALLOS).map(([id, [t, vale, q, c]]) => { const l = V.filter(vale), si = l.filter(v => v.ids.includes(id)), no = l.filter(v => !v.ids.includes(id)); return {id, t, q, c, n: si.length, de: l.length, con: marca(si), sin: marca(no), ej: si[0]?.x, ...antes(l.map(v => v.ids.includes(id)))}; })
     .filter(f => f.de >= 3 && f.n >= 2 && f.n / f.de >= .3).sort((a, b) => b.n / b.de - a.n / a.de || b.n - a.n).slice(0, k);
 }
 export const aciertos = (V, k = 3) => ACIERTOS.map(([t, f, q]) => ({t, q, n: V.filter(f).length, de: V.length})).filter(a => a.de >= 3 && a.n >= 2 && a.n / a.de >= .3).sort((a, b) => b.n - a.n).slice(0, k);
