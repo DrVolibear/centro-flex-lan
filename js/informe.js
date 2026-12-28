@@ -1,7 +1,9 @@
 // El review y el informe de una sola persona: qué se repite en sus partidas, qué le sale bien y sus mejores marcas. Lógica pura: recibe partidas ya leídas.
-import {leer, revisar, META, de, mil} from './analisis.js?v=20261227u';
-import {aDetalle} from './partidas.js?v=20261227u';
-import {ids} from './practica.js?v=20261227u';
+import {leer, revisar, META, de, mil} from './analisis.js?v=20261227v';
+import {aDetalle} from './partidas.js?v=20261227v';
+import {ids} from './practica.js?v=20261227v';
+import {muertes, temprana, sola, antesObj} from './mejorar.js?v=20261227v';
+import {primera} from './objetivo.js?v=20261227v';
 
 /* solo las partidas completas y con las cinco líneas se pueden revisar; en ARAM no hay rival directo */
 export const conLineas = x => !x.r && x.d >= 300 && [x.nos, x.riv].every(e => e.p.length === 5 && e.p.every((y, i) => y.r === i));
@@ -40,4 +42,27 @@ export function marcas(V) {
   const kda = y => (y.k + y.a) / Math.max(1, y.d);
   return [['Mejor KDA', v => kda(v.y), v => v.y.k + '/' + v.y.d + '/' + v.y.a], ['Más daño a campeones', v => v.y.dm, v => mil(v.y.dm)], ['Más bajas', v => v.y.k, v => String(v.y.k)], ['Más CS por minuto', v => v.y.r === 4 ? 0 : v.y.cm, v => de(v.y.cm)], ['Más oro sobre tu rival', v => v.y.dg, v => '+' + mil(v.y.dg)], ['Más asistencias', v => v.y.a, v => String(v.y.a)]]
     .map(([t, f, m]) => { const v = V.reduce((a, b) => !a || f(b) > f(a) ? b : a, null); return v && f(v) > 0 ? {t, v: m(v), x: v.x, c: v.y.c} : null; }).filter(Boolean);
+}
+/* ---------- qué se repite al perder ---------- */
+/* [paso de «Tu camino» que lo corrige, cómo se dice, si pasó]. Con null no se puede saber en esa partida */
+const van = f => o => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, si = (f, n) => (o, v) => { const q = f(o, v); return q === null ? null : q >= n; };
+const PIERDE = [
+  ['tem', '[moriste|murió] tres veces o más antes del minuto 14', si(van(temprana), 3)],
+  ['obj', '[moriste|murió] justo antes de que el rival tomara un objetivo', si(van(antesObj), 1)],
+  ['pos', '[caíste|cayó] primero dos veces o más, sin nada a cambio', si(van(primera), 2)],
+  ['sola', '[moriste|murió] a solas dos veces o más', si(van(sola), 2)],
+  ['', 'iban ganando al minuto 15', o => { const c = String(o.t?.c ?? '').split(',')[15]; return c === undefined || c === '' ? null : +c * (o.i < 5 ? 1 : -1) >= 1500; }],
+  ['mu', '[moriste|murió] seis veces o más', (o, v) => v.ids.includes('mue')],
+  ['cs', '[quedaste|quedó] lejos de la meta de CS de esa línea', (o, v) => META[v.y.r] > 0 ? v.ids.includes('cs') : null],
+  ['ctl', '[compraste|compró] uno o ningún centinela de control', (o, v) => v.y.r !== 4 && v.mn > 20 ? v.ids.includes('ctl') : null],
+  ['vi', '[pusiste|puso] bastante menos visión que el soporte rival', (o, v) => v.y.r === 4 ? v.ids.includes('vis') : null],
+  ['kp', '[estuviste|estuvo] en menos del 40% de las bajas', (o, v) => v.y.r !== 0 && v.y.r !== 4 ? v.ids.includes('kp') : null]
+];
+/* F = filas con su minuto a minuto, de la más nueva a la más vieja. Solo se señala lo que pasa en tres de cada cinco derrotas y bastante menos al ganar */
+export function derrotas(F) {
+  const Q = F.filter(o => o.m >= 15).map(o => ({o, v: mira(o.x)})).filter(q => q.v), L = Q.filter(q => !q.v.w).slice(0, 5), G = Q.filter(q => q.v.w).slice(0, 10); if (L.length < 3) return null;
+  const mide = (l, f) => l.map(q => f(q.o, q.v)), n = l => l.filter(Boolean).length;
+  const R = PIERDE.map(([paso, t, f]) => { const l = mide(L, f), a = l.filter(z => z !== null), b = mide(G, f).filter(z => z !== null), p = a.length ? n(a) / a.length : 0, g = b.length ? n(b) / b.length : 0; return {paso, t, l, n: n(a), de: a.length, w: n(b), wd: b.length, p, d: p - g}; })
+    .filter(z => z.n >= 3 && z.p >= .6 && (z.wd >= 3 ? z.d >= .2 : z.p >= .8)).sort((a, b) => b.d - a.d || b.n - a.n)[0];
+  return {de: L.length, q: R || null, l: L.map((q, i) => ({id: q.o.x.id, c: q.v.y.c, si: !!R?.l[i]}))};
 }

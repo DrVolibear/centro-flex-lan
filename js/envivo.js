@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261227u';
-import {objeto} from './partidas.js?v=20261227u';
-import {perfil, repartir} from './recomendar.js?v=20261227u';
-import {reparto} from './adaptar.js?v=20261227u';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261227v';
+import {objeto} from './partidas.js?v=20261227v';
+import {perfil, repartir} from './recomendar.js?v=20261227v';
+import {reparto} from './adaptar.js?v=20261227v';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -48,18 +48,11 @@ export function parejas(E) {
   const A = E.nos.filter(p => !ya.has(p)), B = E.riv.filter(p => !ya.has(p)); for (let i = 0; i < Math.max(A.length, B.length); i++) F.push([A[i] || null, B[i] || null, -1]);
   const l = f => f[2] >= 0 ? f[2] : f[0]?.r ?? f[1].r; return F.sort((x, y) => l(x) - l(y));
 }
-/* el juego da los CS de 10 en 10. Cuando la decena cambia, ese es el número justo. Entre un cambio y otro, los tuyos se cuentan con el oro que entra (cada súbdito paga)
-   y los de los demás siguen al mismo paso; nunca pasan de 9 más. M = memoria de la partida; oro = el tuyo, o nada si es otra persona */
-const PASIVO = 2.04, PAGA = d => d < 12 ? 0 : d < 28 ? 1 : d < 45 ? 2 : d < 53 ? 3 : d < 73 ? 1 : Math.round(d / 20);
-export function cuentaCS(M, p, t, oro) {
-  const k = p.eq + p.i, n = p.cs || 0, ko = (p.k || 0) + (p.a || 0); let q = M[k];
-  if (!q || n !== q.n) q = M[k] = {n, t: q || t < 30 ? t : 0, mas: 0, oro, ko, ut: t, si: !!q || t < 30};
-  else if (oro !== undefined) {
-    const dt = t - q.ut, sube = oro - q.oro - PASIVO * dt; // una baja o una asistencia también paga: ese segundo no se cuenta
-    if (dt > 0) { if (dt < 4 && ko === q.ko && oro >= q.oro) q.mas = Math.min(9, q.mas + PAGA(sube)); q.oro = oro; q.ko = ko; q.ut = t; }
-    if (q.si) return n + q.mas;
-  }
-  return !n && !q.mas ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
+/* el juego da los CS de 10 en 10, y así se enseñan. Solo para el ritmo por minuto se supone que entre un cambio y otro siguen al mismo paso: si no, bajaría y saltaría sin motivo. Nunca pasa de 9 más. M = memoria de la partida */
+const PASIVO = 2.04;
+export function cuentaCS(M, p, t) {
+  const k = p.eq + p.i, n = p.cs || 0; let q = M[k]; if (!q || n !== q.n) q = M[k] = {n, t: q || t < 30 ? t : 0};
+  return !n ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
 }
 /* LoL no cuenta lo que un rival farmea sin que lo vean, sobre todo en la jungla, y después no lo corrige. Se nota porque sus objetos valen mucho más de lo que explican esos CS:
    lo que lleva encima, menos el oro que llega solo y el de bajas y asistencias. Un CS da unos 20 de oro; con más de 34 por cada uno, faltan. Medido en una partida entera: solo salta con quien de verdad le faltaban. Una vez que falta, falta hasta el final: por eso se recuerda durante la partida, porque se nota justo después de que compra y en otros ratos no */
@@ -126,11 +119,11 @@ export function objetivos(x) {
 }
 /* lo que toca en la fosa de arriba: larvas, después heraldo y después barón */
 export const arriba = o => !o ? null : o.larvas.en > 0 ? o.larvas : o.heraldo.en !== null && o.larvas.en === null ? o.heraldo : o.larvas.en === 0 ? o.larvas : o.baron;
-/* lo que lleva cada equipo: Barón 3 minutos y Dragón Anciano 2:30. Se pierde al morir: van = cuántos siguen con vida desde entonces */
+/* lo que lleva cada equipo: Barón 3 minutos y Dragón Anciano 2:30. Se pierde al morir: van = cuántos siguen con vida desde entonces (0: ya nadie lo lleva, y se dice) */
 export function mejoras(x, muertos = {}) {
   if (!normal(x)) return []; const t = x.t || 0, ev = x.ev || [], es = (p, n) => p.n === n || p.n + '#' + p.t === n, sabe = ev.some(e => e.n === 'ChampionKill') || (x.j || []).some(p => p.mu !== undefined);
-  return [['BaronKill', 'Barón', 180, 'ba'], ['DragonKill', 'Dragón Anciano', 150, 'dr']].flatMap(([n, nom, dura, k]) => { const e = ev.filter(e => e.n === n && (n === 'BaronKill' || /elder/i.test(e.dr || ''))).at(-1); if (!e || t - e.t >= dura) return []; const eq = equipoDe(x, e); if (!eq) return [];
-    const van = !sabe ? null : (x.j || []).filter(p => p.eq === eq && !p.mu && !(muertos[n + e.t] || []).includes(p.n + p.raw) && !ev.some(m => m.n === 'ChampionKill' && m.t >= e.t && es(p, m.v))).length; return van === 0 ? [] : [{n: nom, eq, en: e.t + dura - t, van, k}]; });
+  return [['BaronKill', 'Barón', 180, 'ba'], ['DragonKill', 'Dragón Anciano', 150, 'dr']].flatMap(([n, nom, dura, k]) => { const e = ev.filter(e => e.n === n && (n === 'BaronKill' || /elder/i.test(e.dr || ''))).at(-1); if (!e || t - e.t >= dura) return []; const eq = equipoDe(x, e); if (!eq) return [{n: nom, eq, en: e.t + dura - t, van: null, k}];
+    const quien = !sabe ? [] : (x.j || []).filter(p => p.eq === eq && !p.mu && !(muertos[n + e.t] || []).includes(p.n + p.raw) && !ev.some(m => m.n === 'ChampionKill' && m.t >= e.t && es(p, m.v))).map(p => p.n + p.raw); return [{n: nom, eq, en: e.t + dura - t, van: sabe ? quien.length : null, quien, k}]; });
 }
 /* quién estaba muerto cuando cayó el Barón o el Anciano: hay que anotarlo en ese momento */
 export function anota(M, x) { for (const e of x.ev || []) if ((e.n === 'BaronKill' || e.n === 'DragonKill') && x.t - e.t < 5) M[e.n + e.t] ??= (x.j || []).filter(p => p.mu).map(p => p.n + p.raw); }

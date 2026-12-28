@@ -1,5 +1,5 @@
 // «Elegir qué se ve en el juego»: una pantalla de ejemplo con las piezas reales del overlay en su lugar, y una tarjeta con imagen para cada una. Lógica pura.
-import {SOB, VERP, VERM, AVI, estado, estilo, sinCS, dijoT} from './sobreop.js?v=20261227u';
+import {SOB, VERP, VERM, AVI, estado, estilo, sinCS, dijoT} from './sobreop.js?v=20261227v';
 const W = 1920, H = 1080, img = (k, e, cero) => 'img/sobre/' + (cero ? (k === 'mapa' ? 'C' : e) + '0/' : e !== 'C' && k !== 'mapa' ? e + '/' : '') + k + '.webp';
 /* ancho y alto de cada pieza en una pantalla de 1920 por 1080. Las imágenes salen del propio overlay, con la partida de ejemplo */
 export const TAMP = {oro: [398, 548], obj: [398, 260], orden: [548, 209], build: [554, 451], ritmo: [349, 371], mis: [349, 225], una: [339, 132], vj: [1534, 908], vb: [1517, 1040], vo: [1363, 602], cs: [210, 74], nivel: [475, 251], mapa: [148, 108], pv: [205, 205], mu: [356, 312], fin: [410, 325], ao: [299, 106], ar: [585, 106], ae: [587, 106], ad: [395, 106], av: [435, 106], ap: [432, 106], al: [555, 106], ah: [457, 106], as: [472, 106], ai: [527, 106], ab: [524, 106], ac: [344, 106], vm: [488, 106]};
@@ -17,6 +17,8 @@ export function lugares(q) {
     P[k] = [Math.max(0, Math.min(W - w, x)), Math.max(0, Math.min(H - h, y)), w, h]; if (es === 'T' && !/^(mapa|pv|cs|nivel|vm|a[a-z])$/.test(k)) { const [a, b] = P[k], i = Math.max(0, a - 18), j = Math.max(0, b - 18); P[k] = [i, j, a + w + 18 - i, b + h + 18 - j]; } /* el papel rasgado de Tinta sobresale 18 */ }
   return P;
 }
+/* una pantalla pequeña con lo que trae cada modo: lo fijo, lo que sale con Tab (más tenue) y un aviso de ejemplo */
+export const mini = q => { const es = estilo(q), P = lugares(q), pc = (v, t) => (v / t * 100).toFixed(2) + '%'; return '<span class="sbp" aria-hidden="true"><i class="hud"></i><i class="mm"></i>' + SOB.filter(([k]) => k === 'ad' || !RATO.test(k) && estado(q, k)).map(([k]) => { const [x, y, w] = P[k]; return '<span class="' + (estado(q, k) === 't' ? 'tab' : 'si') + '" style="left:' + pc(x, W) + ';top:' + pc(y, H) + ';width:' + pc(w, W) + '"><img src="' + img(k, es) + '" alt="" loading="lazy"></span>'; }).join('') + '</span>'; };
 /* lo que no está siempre: se enseña solo al mirar su tarjeta */
 const RATO = /^(v.|mu|fin|a[a-z])$/, CUANDO = {mu: 'sale al morir y se quita al volver', fin: 'sale al terminar la partida', ao: 'sale unos segundos, una vez por objeto', ar: 'sale unos segundos, una vez por rival', ae: 'sale unos segundos, una vez por cada cosa que cambia', al: 'sale una vez, al empezar', ah: 'sale una vez, al empezar', ap: 'sale 1:20 antes de cada objetivo', ad: 'sale 30 segundos antes de cada objetivo', as: 'sale una vez, cuando alguien junta tres dragones', ai: 'sale 30 segundos antes de que vuelva', av: 'sale otra vez mientras sigas sin visión', ab: 'sale una vez cada que juntas mucho oro', ac: 'sale en los minutos 5, 10 y 15', vm: 'se enciende y se apaga con su tecla'};
 const nom = Object.fromEntries(SOB.map(x => [x[0], x[1]]));

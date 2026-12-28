@@ -1,8 +1,8 @@
 // Una meta por partida: sale de su error principal, se sigue mientras juega y se revisa al terminar. Lógica pura.
-import {de, mil} from './analisis.js?v=20261227u';
-import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227u';
-import {lunes, sugerida, valida} from './metas.js?v=20261227u';
-import {porMin, metaYa} from './envivo.js?v=20261227u';
+import {de, mil} from './analisis.js?v=20261227v';
+import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227v';
+import {lunes, sugerida, valida} from './metas.js?v=20261227v';
+import {porMin, metaYa} from './envivo.js?v=20261227v';
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), una = (n, a, b) => n === 1 ? 'Una ' + a : n + ' ' + b;
 const lado5 = i => i < 5 ? 0 : 1, cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
 /* t: la meta en palabras; va: lo que hizo en una partida (null: no se puede saber o no aplica); menos: se cumple con ese número o menos; q: lo que hizo, dicho corto; e: ejercicio de la semana */
@@ -88,7 +88,7 @@ export function enVivo(g, E, x, M) {
   if (g.k === 'mu') return margen(p.d || 0);
   if (g.k === 'tem') return t < LINEA ? margen(p.d || 0) : M.de > LINEA ? luego : margen(M.tem, true);
   if (g.k === 'med') return t < LINEA ? {...luego, m: 'Empieza a contar en el minuto 14'} : M.de > LINEA ? luego : margen(Math.max(0, M.med - M.tem), t >= 1500);
-  if (g.k === 'c10') { const y = p.ce ?? p.cs; if (t < 600) return t < 120 ? {...luego, m: 'Empieza a contar en el minuto 2'} : paso(y, g.v * (t - 60) / 540, Math.round(y) + ' CS'); return M.de > 600 ? luego : {v: Math.round(M.c10) + ' CS', m: M.c10 >= g.v ? 'Cumplida' : 'Esta vez no salió', p: Math.min(1, M.c10 / g.v), s: M.c10 >= g.v ? 'b' : 'm', fin: 1}; }
+  if (g.k === 'c10') { const y = p.ce ?? p.cs; if (t < 600) return t < 120 ? {...luego, m: 'Empieza a contar en el minuto 2'} : paso(y, g.v * (t - 60) / 540, (p.cs || 0) + ' CS'); return M.de > 600 ? luego : {v: 'Unos ' + Math.round(M.c10) + ' CS', m: M.c10 >= g.v ? 'Cumplida' : 'Esta vez no salió', p: Math.min(1, M.c10 / g.v), s: M.c10 >= g.v ? 'b' : 'm', fin: 1}; }
   if (g.k === 'cs') { const y = porMin(p, t); return y === null ? {...luego, m: 'Empieza a contar en el minuto 2'} : paso(y, metaYa(g.v, t), de(y)); }
   if (g.k === 'cst') { if (t < 1080) return {...luego, m: 'Empieza a contar en el minuto 18'}; if (M.de > 900) return luego; const y = ((p.ce ?? p.cs) - M.c15) / (t - 900) * 60; return paso(y, g.v, de(y)); }
   if (g.k === 'kp') { const K = E.nos.reduce((a, q) => a + (q.k || 0), 0); if (K < 5) return {...luego, m: 'Todavía hay pocas bajas'}; const y = Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)); return {v: y + '%', m: y >= g.v ? 'Vas bien' : 'Vas por debajo', p: Math.min(1, y / g.v), s: y >= g.v ? 'b' : y >= g.v * .8 ? 'n' : 'm'}; }

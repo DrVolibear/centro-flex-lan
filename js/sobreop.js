@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261227u';
+import {RCS} from './envivo.js?v=20261227v';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -31,15 +31,24 @@ export const sinCS = q => LINEAS.filter((_, i) => q.lin?.[i]).join(', ').replace
 const PORQ = {o: 'estaba en «Oculto»', t: 'estaba en «Con Tab» y no se apretó', m: 'se escondió todo con el modo mínimo', p: 'jugaste de soporte', f: 'no se pudo dibujar'};
 export const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.stringify(d)); } catch {} };
 export const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
+/* cuánto se ve dentro del juego, de una sola vez. Completo es todo lo de siempre; cada pieza se sigue pudiendo cambiar aparte */
+export const CUANTO = [['b', 'Básico', 'Aviso antes de cada dragón y Barón, y tu build con Tab. Nada fijo en la pantalla.'], ['n', 'Normal', 'Tus CS, qué habilidad subir y los objetivos. Lo que más ayuda, sin tapar el juego.'], ['c', 'Completo', 'Todos los paneles y avisos: oro de cada jugador, misiones, visión y rivales.']];
+const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
+/* en cuál va; '' si cambió algo a mano */
+export const cuanto = q => ['c', 'n', 'b'].find(m => SOB.every(([k]) => estado(q, k) === (PRE[m][k] || ''))) || '';
+/* lo que alguien eligió pieza por pieza se guarda antes de cambiar, para poder volver */
+function ponCuanto(q, m) {
+  const de = () => ({no: {...q.no}, fijo: {...q.fijo}, cst: q.cst, chapas: q.chapas}); if (m === '') { if (q.mio && cuanto(q)) Object.assign(q, JSON.parse(JSON.stringify({cst: null, chapas: null, ...q.mio}))); for (const k of ['cst', 'chapas']) if (q[k] === null) delete q[k]; return q; }
+  if (!PRE[m]) return q; if (!cuanto(q)) q.mio = de(); for (const [k] of SOB) cambia(q, k, PRE[m][k] || ''); return q;
+}
 export function cambia(q, k, v) {
+  if (k === 'cuanto') return ponCuanto(q, v);
   if (k === 'lint') q.lin = {}; else if (k === 'temaE' || k === 'pag') { const p = enPagina(q), j = estilo(q); q.pag = k === 'pag' ? v : p; q.tema = k === 'pag' ? j : v; delete q.temaj; delete q.temaq; } else if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac') q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
   else if (/^mudo/.test(k)) { q.mudo ||= {}; if (v) delete q.mudo[k.slice(4)]; else q.mudo[k.slice(4)] = 1; }
   else if (/^lin\d$/.test(k)) { if (v) delete q.lin[k[3]]; else q.lin[k[3]] = 1; } else if (/^tec[jbom]$/.test(k)) q.tec[k[3]] = v; else q[k] = v;
   return q;
 }
 /* Alt + una letra. Las que LoL ya usa con Alt no se ofrecen */
-/* LoL entrega los CS de 10 en 10. 'x': solo ese dato, sin calcular lo de en medio */
-export const CSE = [['', 'De 1 en 1'], ['x', 'De 10 en 10']];
 export const VALE = /^Key[ACG-PSTU-Z]$/, teclas = q => { const t = {j: q.tec?.j || 'I', b: q.tec?.b || 'O', o: q.tec?.o || 'P'}, l = Object.values(t); return {...t, m: [q.tec?.m, 'M', 'U', 'L', 'N'].find(y => y && !l.includes(y))}; };
 export const cual = (q, e) => { if (!e.altKey || e.ctrlKey) return ''; const T = teclas(q); return ['j', 'b', 'o'].find(k => e.code === 'Key' + T[k] && !q.no['v' + k]) || ''; };
 /* los estilos: la ventana del juego usa siempre uno de los cinco; la página usa los tres primeros o el suyo, el original. «transparente»: desde esa versión de la app se aclara solo el fondo */

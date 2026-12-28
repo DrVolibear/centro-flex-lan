@@ -433,3 +433,5 @@ main>.band:first-child:not(#hero),#v-historial .band.top:first-child,#v-pf>.band
 
 .bajv{margin:14px 0;padding:14px 16px;border-left:3px solid var(--gold);background:var(--card2)}.bajv h4{margin:0;font-size:17px;color:var(--gold2)}.bajv p{margin:8px 0 0;font-size:15px;line-height:1.5}
 #bajd#bajd{width:min(640px,calc(100vw - 24px));max-width:none}
+.cua3{padding:14px 0 6px}.cua3 h3{margin:0 0 2px}.cua3 .note{margin:0 0 10px}.cua3 .sbp{display:block;width:100%;margin:0 0 6px;border-width:0 0 1px;border-radius:0}.cua3 .ests b,.cua3 .ests small{padding-inline:12px}.cua3 .sbp img{aspect-ratio:auto;object-fit:fill;margin:0}.cua3 .row{margin-top:10px}@media(max-width:560px){.cua3 .ests .sbp{grid-row:1/3;margin:0}}
+.cua3 [aria-pressed=true] small{color:inherit}

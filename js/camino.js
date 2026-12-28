@@ -1,9 +1,9 @@
 // «Tu camino»: un error a la vez, por línea. Elige el que más cuesta, lo sigue partida por partida y pasa al siguiente al cumplirlo en 7 de 10. Lógica pura, salvo guardar en este dispositivo.
-import {TIPO, ok, plano, grandes, primera, media2, donde} from './objetivo.js?v=20261227u';
-import {val, vale, suLinea, MIDE} from './progreso.js?v=20261227u';
-import {muertes, temprana, sola, antesObj, girar, LINEA} from './mejorar.js?v=20261227u';
-import {de, mil} from './analisis.js?v=20261227u';
-import {NOR} from './roles.js?v=20261227u';
+import {TIPO, ok, plano, grandes, primera, media2, donde} from './objetivo.js?v=20261227v';
+import {val, vale, suLinea, MIDE} from './progreso.js?v=20261227v';
+import {muertes, temprana, sola, antesObj, girar, LINEA} from './mejorar.js?v=20261227v';
+import {de, mil} from './analisis.js?v=20261227v';
+import {NOR} from './roles.js?v=20261227v';
 
 export const META = 7, DE = 10, MINC = 5;
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), reloj = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), may = t => t[0].toUpperCase() + t.slice(1);
@@ -136,10 +136,22 @@ export function partes(L, F, r) {
 const CON = ['', 'contra uno', 'contra dos', 'contra tres', 'contra cuatro', 'contra cinco'], MON = {d: 'el dragón', e: 'el Dragón Anciano', b: 'el Barón', h: 'el Heraldo'}, l5 = i => i < 5 ? 0 : 1;
 const zona = (x, y, i) => { const [a, b] = girar(x, y, i), s = a + b; return Math.abs(s - 100) <= 10 ? 'cerca del río' : s > 100 ? 'en su lado del mapa' : 'en tu lado del mapa'; };
 const oroEn = (o, s) => { const g = o.t?.d?.[o.i]?.g, m = Math.floor(s / 60); return g && g[m] !== undefined ? parseInt(g[m], 36) * 100 : null; };
+/* lo que costó una muerte: lo que el rival tomó en el minuto siguiente y la ventaja de oro que sacó en unos dos minutos. Es lo que pasó después, no todo es por esa muerte: en pantalla se dice */
+const VALOR = {b: 1500, e: 1500, d: 700, h: 500, g: 250}, une = l => l.join(', ').replace(/, ([^,]*)$/, ' y $1');
+export function costo(o, k) {
+  if (!o.t) return null; const l = l5(o.i), s = k[0], cae = L => (L || []).filter(z => z[z.length > 2 ? 2 : 1] !== l && z[0] >= s && z[0] - s <= 60), ob = cae(o.t.o).map(z => z[1]).filter(z => VALOR[z]), tr = cae(o.t.t).length, ih = cae(o.t.ih).length, la = ob.filter(z => z === 'g').length;
+  const C = String(o.t.c ?? '').split(',').map(Number), m = Math.floor(s / 60), d = (C[m] - C[Math.min(C.length - 1, m + 2)]) * (l ? -1 : 1), oro = d >= 500 ? Math.round(d / 100) * 100 : 0;
+  const q = [...new Set(ob.filter(z => z !== 'g'))].map(z => MON[z]).concat(la ? cu(la, 'larva', 'larvas').replace(/^1 /, 'una ') : [], tr ? cu(tr, 'torre', 'torres').replace(/^1 /, 'una ') : [], ih ? cu(ih, 'inhibidor', 'inhibidores').replace(/^1 /, 'un ') : [], oro ? 'unos ' + mil(oro) + ' de oro' : []);
+  return q.length ? {s, t: une(q), peso: oro + ob.reduce((a, z) => a + VALOR[z], 0) + ih * 500, ob: ob.some(z => z !== 'g')} : null;
+}
+/* de una lista ya ordenada, las primeras n que no sean de la misma pelea: el mismo dragón no se cuenta dos veces */
+const aparte = (l, n) => l.reduce((a, k) => a.length < n && !a.some(q => Math.abs(q.s - k.s) <= 60) ? [...a, k] : a, []);
+/* las muertes que más costaron de una partida, de la peor a la menos mala */
+export const costos = (o, n = 3) => aparte(muertes(o, o.i).map(k => costo(o, k)).filter(Boolean).sort((a, b) => b.peso - a.peso), n);
 /* lo que pasó en una muerte: dónde, contra cuántos y qué costó. Nunca dice si había visión: Riot no lo entrega */
 function muerte(o, k) {
-  const i = o.i, n = k[1] < 0 ? 0 : 1 + k[3].filter(a => l5(a) !== l5(i)).length, ob = o.t.o.find(([s, m, l]) => MON[m] && l !== l5(i) && s >= k[0] && s - k[0] <= 60), oro = oroEn(o, k[0]), pri = primera(o, k, i);
-  return {s: k[0], t: 'Moriste ' + zona(k[4], k[5], i) + (n ? ', ' + CON[Math.min(5, n)] : ', sin que te matara un rival'), x: [ob ? cu(Math.max(1, ob[0] - k[0]), 'segundo', 'segundos') + ' después el rival tomó ' + MON[ob[1]] + '.' : '', pri && !ob ? 'Caíste primero y tu equipo no se llevó a nadie a cambio.' : '', oro >= 1000 ? 'Tenías unos ' + mil(oro) + ' de oro sin gastar.' : ''].filter(Boolean).join(' '), oro, ob, rep: 1};
+  const i = o.i, n = k[1] < 0 ? 0 : 1 + k[3].filter(a => l5(a) !== l5(i)).length, c = costo(o, k), oro = oroEn(o, k[0]), pri = primera(o, k, i);
+  return {s: k[0], t: 'Moriste ' + zona(k[4], k[5], i) + (n ? ', ' + CON[Math.min(5, n)] : ', sin que te matara un rival'), x: [c ? 'Les costó ' + c.t + '.' : '', pri && !c ? 'Caíste primero y tu equipo no se llevó a nadie a cambio.' : '', oro >= 1000 ? 'Tenías unos ' + mil(oro) + ' de oro sin gastar.' : ''].filter(Boolean).join(' '), oro, peso: c?.peso || 0, rep: 1};
 }
 const FILTRO = {mu: () => true, tem: temprana, med: media2, sola: (o, k) => sola(o, k), pos: primera, obj: antesObj}, suma = (c, a, b) => [...c.slice(a, b)].reduce((s, z) => s + parseInt(z, 36), 0);
 /* el rato más largo sin poner un centinela, desde el minuto 3 */
@@ -149,11 +161,11 @@ export function mira(o, x) {
   const v = TIPO[x.k].va(o); if (!Number.isFinite(v) || o.m < 15) return null; const si = ok(x.k, v, x.v), l = [], i = o.i, D = o.t?.d?.[i], E = o.t?.d?.[o.j], fin = Math.floor(o.x.d / 60);
   if (o.t && !si) {
     if (FILTRO[x.k]) {
-      const K = muertes(o, i).filter(k => FILTRO[x.k](o, k, i)).map(k => muerte(o, k)), P = [...K].sort((a, b) => (b.ob ? 2 : 0) + (b.oro >= 1000 ? 1 : 0) - (a.ob ? 2 : 0) - (a.oro >= 1000 ? 1 : 0)).slice(0, 2).sort((a, b) => a.s - b.s); l.push(...P);
+      const K = muertes(o, i).filter(k => FILTRO[x.k](o, k, i)).map(k => muerte(o, k)), P = aparte([...K].sort((a, b) => b.peso + (b.oro >= 1000 ? 300 : 0) - a.peso - (a.oro >= 1000 ? 300 : 0)), 2).sort((a, b) => a.s - b.s); l.push(...P);
       const c = P.find(k => k.oro >= 1000), a = c && oroEn(o, c.s - 60); if (c && a >= 1000 && c.s > 120) l.push({s: c.s - 60, t: 'El momento de cambiarlo', x: 'Un minuto antes de esa muerte ya tenías unos ' + mil(a) + ' de oro. Era hora de volver a base.', cl: 1});
     } else if (PASO[x.k].g === 'farm' && D) {
       const a0 = x.k === 'cst' ? 15 : 3, b0 = x.k === 'c10' ? 10 : Math.min(D.c.length, fin); let m = null; for (let a = a0; a + 5 <= b0; a++) { const y = suma(D.c, a, a + 5); if (!m || y < m[1]) m = [a, y]; }
-      if (m) { const [a, y] = m, z = E ? suma(E.c, a, a + 5) : null, d = muertes(o, i).filter(k => k[0] >= a * 60 - 30 && k[0] < (a + 5) * 60).length; l.push({s: a * 60, t: 'Del ' + a + ' al ' + (a + 5) + ' sumaste ' + y + ' CS', x: (z !== null ? 'Tu rival, ' + z + '. ' : '') + (d ? 'En ese rato moriste ' + (d === 1 ? 'una vez' : d + ' veces') + ', y cada muerte te cuesta una o dos oleadas.' : 'Fue tu rato más flojo de la partida.')}); }
+      if (m) { const [a, y] = m, z = E ? suma(E.c, a, a + 5) : null, d = muertes(o, i).filter(k => k[0] >= a * 60 - 30 && k[0] < (a + 5) * 60).length; l.push({s: a * 60, t: 'Del ' + a + ' al ' + (a + 5) + ' sumaste ' + y + ' CS', x: (z !== null ? 'Tu rival, ' + z + '. ' + (z - y >= 8 ? 'Esa diferencia vale unos ' + mil(Math.round((z - y) * 20 / 50) * 50) + ' de oro. ' : '') : '') + (d ? 'En ese rato moriste ' + (d === 1 ? 'una vez' : d + ' veces') + ', y cada muerte te cuesta una o dos oleadas.' : 'Fue tu rato más flojo de la partida.')}); }
     } else if (x.k === 'est') { const G = grandes(o) || []; G.filter(g => !g.yo).slice(0, 3).forEach(g => { const p = donde(o, g.s), m = muertes(o, i).some(k => g.s - k[0] >= 0 && g.s - k[0] <= 45); l.push({s: g.s, t: (g.mio ? 'Tu equipo' : 'El rival') + ' tomó ' + MON[g.m] + ' sin ti', x: m ? 'Acababas de morir.' : p ? 'Estabas ' + zona(p[0], p[1], i) + ', lejos de ahí.' : ''}); }); }
     else if (PASO[x.k].g === 'vis' && D) {
       if (x.k === 'ctl') l.push({s: 0, t: 'Compraste ' + cu(v, 'centinela de control', 'centinelas de control'), x: 'Volviste a base a comprar ' + (D.b.length > 1 ? D.b.length - 1 + (D.b.length === 2 ? ' vez' : ' veces') + ': en cada una cabía otro.' : 'muy poco.')});

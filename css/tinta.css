@@ -71,3 +71,4 @@
 .lee.sT .pt .mg{text-shadow:0 0 3px #000,0 1px 5px #000}
 /* al abrir: el papel aparece como un brochazo */
 .sT .v{animation:tinta .3s ease-out}@keyframes tinta{from{opacity:0;clip-path:inset(-24px 100% -24px -24px)}60%{opacity:1}to{clip-path:inset(-24px)}}
+.sT .pt .mj.r::before{background:linear-gradient(90deg,#8f2f2c,#5c201f)}.sT .pt .mj.r b{color:#ffe0d6}
