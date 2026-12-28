@@ -1,15 +1,15 @@
 // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
-import {ALL, pic} from './campeones.js?v=20261228b';
-import {NUM} from './lol.js?v=20261228b';
-import {tubo, azar} from './tunel.js?v=20261228b';
-import {SERVIDOR} from './config.js?v=20261228b';
-import {marca as usoP} from './uso.js?v=20261228b';
-import {arte, interno} from './portada.js?v=20261228b';
-import * as TI from './timbre.js?v=20261228b';
-import {reflejo, PUEDE} from './espejo.js?v=20261228b';
+import {ALL, pic} from './campeones.js?v=20261228c';
+import {NUM} from './lol.js?v=20261228c';
+import {tubo, azar} from './tunel.js?v=20261228c';
+import {SERVIDOR} from './config.js?v=20261228c';
+import {marca as usoP} from './uso.js?v=20261228c';
+import {arte, interno} from './portada.js?v=20261228c';
+import * as TI from './timbre.js?v=20261228c';
+import {reflejo, PUEDE} from './espejo.js?v=20261228c';
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
-let g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
+let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
 /* el aviso con la pantalla apagada. avS: el de este celular; avP: pasos para iPhone a la vista */
 let avS = null, avP = false, avO = false, avK = null, siT = 0;
 /* la selección: ver, la parte a la vista (d Draft, e Elegir, b Build, q Equipo, k Aspecto); eT, cuándo llegó lo último de la PC; vistos, los cambios que ya sonaron */
@@ -23,7 +23,7 @@ else try { g = JSON.parse(localStorage.getItem(G)); } catch {}
 function abre() {
   if (!g?.s || !g.K || !(g.t || g.c)) { g = null; return pinta(); }
   T = tubo({base: SERVIDOR, sala: g.s, ficha: () => g.t ? 'tel.' + g.t : 'cod.' + g.c, K: g.K, yo: 'tel', recibe: async m => {
-    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
+    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
     else if (m.k === 'esp') { if (!await RF.recibe(m) && m.i === m.de - 1 && Date.now() - holaT > 1500) hola(); }
     else if (m.k === 'resp' && m.p === P) { const f = esperan.get(m.id); esperan.delete(m.id); f?.(m.r); }
   }, aviso: j => { if (j.ev === 'timbre') { avK?.(j.k); avK = null; } if (j.ev === 'llave') { g = {s: g.s, K: g.K, t: j.k}; guarda(g); } if (j.ev === 'pc') { pc = j.on; if (pc) { hola(); cuenta(); } else { E = X = null; suena(); } pinta(); } },
@@ -69,23 +69,49 @@ const LIN = {S: 's', A: 'a', B: 'b'}, letra = t => t ? '<i class="le ' + (t === 
 const carta = (c, t) => { const n = nom(c); return n ? '<button type="button" class="ca" data-c="' + c + '" aria-pressed="' + (+marca === +c) + '">' + pic(n, 72) + letra(t) + '<span>' + esc(n) + '</span></button>' : ''; };
 /* las cinco estrellas de Quinteto, una por jugador. va: se encienden de a una mientras busca */
 const ESTR = [[100, 22], [176, 78], [148, 168], [52, 168], [24, 78]], cielo = (va = '') => '<svg class="cie ' + va + '" viewBox="0 0 200 200" aria-hidden="true"><path class="li" d="M100 22L148 168 24 78H176L52 168Z"/><path class="bo" d="M100 22L176 78 148 168H52L24 78Z"/>' + ESTR.map(([x, y], i) => '<path class="es" style="--i:' + i + '" d="M' + x + ' ' + (y - 13) + 'L' + (x + 13) + ' ' + y + ' ' + x + ' ' + (y + 13) + ' ' + (x - 13) + ' ' + y + 'Z"/>').join('') + '</svg>';
+/* ---------- la espera: tus campeones detrás y la insignia de cinco gemas delante ---------- */
+/* arte: los más jugados, que manda la PC; la primera vez, uno por línea. Se recuerdan solo los nombres de los campeones */
+const AK = 'quinteto-mando-arte', DE5 = ['Ahri', 'Aatrox', 'Jinx', 'Lee Sin', 'Thresh'], limpia = l => (Array.isArray(l) ? l : []).filter(c => ALL.includes(c)).slice(0, 4); let AR = [], aI = 0, aT = 0;
+try { AR = limpia(JSON.parse(localStorage.getItem(AK))); } catch {}
+function mios(l) { l = limpia(l); if (!l.length || l.join() === AR.join()) return; const era = AR[aI]; AR = l; aI = Math.max(0, l.indexOf(era)); try { localStorage.setItem(AK, JSON.stringify(l)); } catch {} }
+const deArte = () => AR.length ? AR : DE5;
+/* dos capas que se turnan: la nueva se enciende cuando su imagen ya llegó, así nunca queda un hueco */
+let puesta = '', cual = 0; function fondo(si) {
+  document.body.classList.toggle('esc', si); if (!si) return; const L = deArte(), c = L[aI % L.length]; if (c === puesta) return; puesta = c;
+  const u = arte(c, 'centered'), i = new Image(); i.onload = () => { if (puesta !== c) return; const f = $('fo').children; cual ^= 1; f[cual].style.backgroundImage = 'url(' + u + ')'; f[cual].className = 'si'; f[cual ^ 1].className = ''; document.documentElement.style.setProperty('--arte', 'url(' + u + ')'); }; i.src = u;
+}
+/* solo cambia de campeón mientras busca, y sin moverse para quien pidió menos movimiento */
+setInterval(() => { if (E?.f !== 'Matchmaking' || document.hidden || !document.body.classList.contains('esc') || Date.now() - aT < 9e3 || matchMedia('(prefers-reduced-motion:reduce)').matches) return; aT = Date.now(); aI = (aI + 1) % deArte().length; fondo(true); }, 1e3);
+const GE = [[120, 30], [205.6, 92.2], [172.9, 192.8], [67.1, 192.8], [34.4, 92.2]], PEN = 'M120 30L205.6 92.2 172.9 192.8H67.1L34.4 92.2Z', gema = (x, y, i, r = 19) => { const q = (a, b, c, d, k) => '<path class="g' + k + '" d="M' + x + ' ' + y + 'L' + (x + a) + ' ' + (y + b) + ' ' + (x + c) + ' ' + (y + d) + 'Z"/>'; return '<g class="ge" style="--i:' + i + '"><path class="ga" d="M' + x + ' ' + (y - r - 4) + 'L' + (x + r + 4) + ' ' + y + ' ' + x + ' ' + (y + r + 4) + ' ' + (x - r - 4) + ' ' + y + 'Z"/><g class="gl">' + q(-r, 0, 0, -r, 1) + q(0, -r, r, 0, 2) + q(-r, 0, 0, r, 3) + q(0, r, r, 0, 4) + '</g></g>'; };
+/* m: listo (todas encendidas), busca (se encienden por turnos), hay (son el reloj: se apagan una por una) */
+const insignia = (m, dentro = '') => '<div class="ins ' + m + '"><svg viewBox="0 0 240 240" aria-hidden="true"><path class="pf" d="' + PEN + '"/><path class="pl" d="M120 30L172.9 192.8 34.4 92.2H205.6L67.1 192.8Z"/><path class="pb" d="' + PEN + '"/><path class="pt" pathLength="100" d="' + PEN + '"/>' + (m === 'busca' ? '<path class="pc" pathLength="100" d="' + PEN + '"/>' : '') + GE.map(([x, y], i) => gema(x, y, i)).join('') + (dentro ? '' : '<g class="cr"><path d="M120 88L143 121H97Z"/><path d="M120 158L143 125H97Z"/></g>') + '</svg>' + dentro + '</div>';
+const metaH = () => { const p = X?.mi?.p; return p ? '<div class="met"><h2>Para esta partida: ' + esc(p[0][0].toLowerCase() + p[0].slice(1)) + '</h2>' + (p[1] ? '<p>' + esc(p[1]) + '</p>' : '') + '</div>' : ''; };
+const escena = (m, t, x, b = '', mas = '') => '<div class="esce">' + insignia(m, m === 'busca' && bus ? '<b id="busS" role="timer" aria-label="Tiempo buscando"></b>' : '') + '<h1>' + t + '</h1><p>' + x + '</p>' + mas + (b ? '<div class="ac">' + b + '</div>' : '') + '</div>';
 const nada = (t, x, b = '', va = '') => '<div class="nada">' + cielo(va) + '<h1>' + t + '</h1><p>' + x + '</p>' + (b ? '<div class="ac">' + b + '</div>' : '') + '</div>';
 function pinta() {
   $('red').textContent = !g ? 'Sin conectar' : red === 'otra' ? 'Abierto en otra pestaña' : red !== 'si' ? 'Conectando…' : !pc ? 'Tu PC no está conectada' : E?.sel ? faseT(E.sel) : 'Conectado a tu PC'; document.body.classList.toggle('sel', !!(pc && E?.sel && tab === 'p')); $('red').className = pc && red === 'si' ? 'si' : '';
   const v = $('v'), lol = pc && E && E.estado === 'ok'; $('tabs').hidden = !lol; for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab);
   if (!hayPartida()) $('lis').hidden = true; else pintaLis();
+  fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p'));
   if (!g) return pon(v, nada('Conecta este celular', 'En tu PC abre Quinteto, entra a Cuenta y toca «LoL desde tu celular». Sale un código: léelo con la cámara de este teléfono.') + '<p class="pie">El código sirve una sola vez. Si ya lo usaste o venció, pide otro en la PC.</p>');
   if (red === 'otra') return pon(v, nada('El control está abierto en otra pestaña', 'Usa esa, o sigue en esta.', '<button type="button" class="main" data-h="aqui">Usar esta</button>'));
   if (red !== 'si') return pon(v, nada('Conectando…', 'Si tarda, revisa el internet de este celular.')); if (!pc) return pon(v, nada('Abre Quinteto en tu PC', 'Tiene que estar abierta para que esto funcione. Se conecta sola.', '<button type="button" data-h="olvida">Desconectar este celular</button>'));
   if (!E) return pon(v, nada('Leyendo LoL…', '')); if (E.estado !== 'ok') return pon(v, nada('LoL está cerrado', 'Ábrelo en tu PC y entra a tu cuenta.'));
   if (tab === 'a') return chat ? pintaChat() : pintaAm(); if (E.sel) return pintaSel(v);
   const f = E.f, prueba = avB() + (avS ? '' : '<button type="button" data-h="prueba">Probar el sonido</button>');
-  pon(v, f === 'InProgress' || f === 'GameStart' || f === 'Reconnect' ? nada('Tu partida ya empezó', 'Hora de volver a la PC.') : f === 'Matchmaking' || f === 'ReadyCheck' ? nada(f === 'ReadyCheck' ? E.yo === 'Accepted' ? 'Aceptaste. Faltan los demás' : E.yo === 'Declined' ? 'Rechazaste la partida' : 'Partida encontrada' : 'Buscando partida', avS ? 'Puedes apagar la pantalla: te llega una notificación.' : 'Deja esta página abierta. Cuando aparezca, suena, vibra y sale el botón para aceptar.', prueba, f === 'Matchmaking' ? 'va' : 'to')
-    : nada(f === 'Lobby' ? 'Estás en la sala' : 'Todo listo', avS ? 'Cuando LoL encuentre partida te llega una notificación, aunque la pantalla esté apagada.' : 'Cuando LoL encuentre partida, aquí sale el botón para aceptarla. Deja esta página abierta y sube el volumen.', prueba, 'to'));
+  const como = avS ? 'Puedes apagar la pantalla: te llega una notificación.' : 'Deja esta página abierta. Suena, vibra y sale el botón para aceptar.';
+  pon(v, f === 'InProgress' || f === 'GameStart' || f === 'Reconnect' ? escena('listo', 'Tu partida ya empezó', 'Hora de volver a la PC.')
+    : f === 'ReadyCheck' ? escena('listo', E.yo === 'Declined' ? 'Rechazaste la partida' : E.yo === 'Accepted' ? 'Aceptaste' : 'Partida encontrada', E.yo === 'Declined' ? 'Para jugar, vuelve a buscar partida desde la PC.' : 'Faltan los demás. Si alguien no acepta, la búsqueda sigue sola.', '', E.yo === 'Accepted' ? metaH() : '')
+    : f === 'Matchmaking' ? escena('busca', 'Buscando partida', como, avB(), metaH())
+    : escena('listo', f === 'Lobby' ? 'Estás en la sala' : 'Todo listo', avS ? 'Cuando LoL encuentre partida te llega una notificación, aunque la pantalla esté apagada.' : 'Cuando LoL encuentre partida, aquí sale el botón para aceptarla.', prueba)); reloj();
 }
-function pintaLis() { const e = $('lis'); e.hidden = false; pon(e, '<h1 id="lisT">Partida encontrada</h1><button type="button" class="acepta" data-h="acepta"' + (ocup ? ' disabled' : '') + '><svg viewBox="0 0 200 200" aria-hidden="true"><path class="f" d="M100 6L194 100 100 194 6 100Z"/><path class="t" id="lisA" pathLength="100" d="M100 6L194 100 100 194 6 100Z"/></svg><b>' + (ocup === 'aceptar' ? 'Aceptando…' : 'Aceptar') + '</b><span id="lisS"></span></button><button type="button" data-h="rechaza"' + (ocup ? ' disabled' : '') + '>Rechazar</button>'); reloj(); }
+/* el botón va abajo, donde llega el pulgar; arriba, tu campeón y el reloj de cinco gemas */
+function pintaLis() { const e = $('lis'); e.hidden = false; fondo(true); pon(e, '<span class="ray" aria-hidden="true"></span>' + insignia('hay', '<b id="lisS" role="timer" aria-label="Segundos para aceptar"></b>') + '<h1 id="lisT">Partida encontrada</h1><div class="ac"><span class="bri"><button type="button" class="acepta" data-h="acepta"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'aceptar' ? 'Aceptando…' : 'Aceptar') + '</button></span><button type="button" class="rec" data-h="rechaza"' + (ocup ? ' disabled' : '') + '>Rechazar</button></div>'); reloj(); }
 let rjK = '', rjT = 0;
-function reloj() { const s = Math.max(0, (fin - Date.now()) / 1000), a = $('lisA'), b = $('lisS'), c = $('selS'), q = $('rjA'); if (a) a.style.strokeDasharray = Math.min(100, s / 12 * 100) + ' 100'; if (b) b.textContent = s > 0 ? Math.ceil(s) + ' s' : ''; $('rj').hidden = !E?.sel || !pc || !fin; c.textContent = Math.ceil(s); $('rj').className = s < 8 ? 'ya' : ''; const k = E?.sel ? E.sel.id + E.sel.fase + E.sel.turno : ''; if (k !== rjK || s > rjT + 1) { rjK = k; rjT = s; } q.style.strokeDasharray = Math.min(100, s / (rjT || 1) * 100) + ' 100'; }
+function reloj() { const s = Math.max(0, (fin - Date.now()) / 1000), b = $('lisS'), c = $('selS'), q = $('rjA'), z = $('busS');
+  if (b) { const p = Math.min(100, s / 12 * 100), e = b.parentNode; b.textContent = s > 0 ? Math.ceil(s) : ''; e.querySelector('.pt').style.strokeDasharray = p + ' 100'; e.querySelectorAll('.ge').forEach((x, i) => x.classList.toggle('no', p <= i * 20)); e.classList.toggle('ya', s < 4); }
+  if (z && bus) { const t = Math.max(0, Math.floor((Date.now() - bus) / 1000)); z.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  $('rj').hidden = !E?.sel || !pc || !fin; c.textContent = Math.ceil(s); $('rj').className = s < 8 ? 'ya' : ''; const k = E?.sel ? E.sel.id + E.sel.fase + E.sel.turno : ''; if (k !== rjK || s > rjT + 1) { rjK = k; rjT = s; } q.style.strokeDasharray = Math.min(100, s / (rjT || 1) * 100) + ' 100'; }
 setInterval(reloj, 250);
 
 let LK = '';

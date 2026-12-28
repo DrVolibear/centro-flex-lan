@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228b';
+const VER = '?v=20261228c';
 export const NOV = [
+  {id: '2026-12-28-3', f: '28 de diciembre', l: [
+    {t: 'Buscar y aceptar partida se ve épico en tu celular', x: 'Tus campeones más jugados salen a pantalla completa mientras esperas, con el tiempo que llevas buscando y tu meta para la partida. Al encontrarla, el botón «Aceptar» queda grande y cinco gemas se apagan para marcar cuánto te queda.', d: 'En tu celular, con la versión 6.0 de la app o más nueva. No tienes que actualizar nada.', ve: '#cuenta/celular', img: ['espera', 1200, 860, 800, 860, 'Tres pantallas del celular: en la sala, buscando partida y partida encontrada con el botón Aceptar']}
+  ]},
   {id: '2026-12-28-2', f: '28 de diciembre', l: [
     {t: 'Quinteto abre más rápido', x: 'La página ya no pide decenas de archivos para empezar, y cada pestaña se prepara cuando la abres. Antes, a veces se quedaba cargando sin terminar. Se nota más en celulares.', d: 'En la página, en la app y en el celular. No tienes que actualizar nada.', img: ['rapido', 1200, 560, 0, 0, 'Antes y ahora al abrir: de 87 archivos a 5, y de 1,2 a 0,9 segundos de trabajo en un celular lento']}
   ]},

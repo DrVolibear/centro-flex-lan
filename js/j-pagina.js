@@ -3643,12 +3643,12 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228b').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228c').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
 /* va en su propia caja (shadow DOM) para que los estilos de la página no la toquen y se vea igual que dentro del juego */
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228b"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228c"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
 /* con un estilo puesto en Quinteto, esta parte también lo lleva */
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228b">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228c">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
 /* la pestaña va junta con la ventana de dentro del juego: la que se cambie aquí cambia allá, y al revés */
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -3664,7 +3664,7 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261228b'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261228c'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -4579,6 +4579,10 @@ function arranca() {
 }
 function suelta() { T?.fin(); T = null; g = null; n = 0; red = 'no'; cod = null; clearInterval(codT); try { localStorage.removeItem(G); } catch {} mira(); }
 /* con un celular mirando, la app avisa cada cambio de LoL; sin celulares no se pregunta nada */
+/* desde cuándo busca partida. Solo se sabe si se vio empezar: si no, no se dice */
+let fA = null, bus = 0; const busca = f => { if (f === fA) return; bus = f === 'Matchmaking' ? fA === 'ReadyCheck' ? bus : fA === null ? 0 : Date.now() : f === 'ReadyCheck' ? bus : 0; fA = f; };
+/* sin celular mirando, lo cuenta lo que la página ya lee de LoL: así no se pierde si el celular se va y vuelve */
+const sinCel = j => { if (mirando || !j) return; const f = j.estado === 'cliente' ? j.flujo : j.estado === 'seleccion' ? 'ChampSelect' : j.estado === 'sin-cliente' ? 'None' : ''; if (f) busca(f); };
 let mirando = false; function mira() { const si = n > 0 || red === 'si' && !!g?.av?.length; if (si === mirando) return; mirando = si; celular({que: 'mira', si}).catch(() => { mirando = !si; }); if (si) trae(); }
 function aviso(j) {
   if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); ES.mira(); pinta(); }
@@ -4595,12 +4599,12 @@ function timbra() {
   if (u === avU) return; avU = u; toca(k, k === 'partida' ? 10 : 20, (g?.av || []).filter(x => !viendo.has(x.e)));
 }
 const trae = () => celular({que: 'ver'}).then(llega, () => {});
-function llega(d) { if (!d) return; E = d; eT = Date.now(); T?.late(); timbra(); manda(true); ES.mira(); }
+function llega(d) { if (!d) return; E = d; eT = Date.now(); if (d.f) busca(d.f); T?.late(); timbra(); manda(true); ES.mira(); }
 /* la build tarda en llegar: se manda otra vez solo si cambió */
 const repasa = () => { if (n > 0) manda(false); };
 async function manda(fuerza) {
   if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]); if (!fuerza && c === ult) return; ult = c;
-  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT))}, x}));
+  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT)), lleva: bus ? Date.now() - bus : -1}, x}));
 }
 const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x']}, MUEVE = ['aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
 /* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
@@ -4641,7 +4645,7 @@ function pinta() {
     + '<p class="note cel-m" role="status">' + esc(msg) + '</p></section><section>' + lista() + '<p class="note">Cada cosa pasa solo si tú la tocas. Los mensajes van cifrados de tu PC a tu celular: el servidor de Quinteto no puede leerlos y no guarda ninguno.</p></section></div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-ctl]'); if (!b || b.disabled) return; const k = b.dataset.ctl; if (k === 'crea') crea(); else if (k === 'quita') quita(); else if (k === 'no') { cod = null; msg = ''; pinta(); } else if (k === 'copia' && cod) H.copia(cod.u, 'Enlace copiado. Ábrelo solo en tu celular.'); });
-return {H, HAY, arranca, conectados, llega, puesto, repasa, vista}; })();
+return {H, HAY, arranca, conectados, llega, puesto, repasa, sinCel, vista}; })();
 /*» uso.js */
 $m.uso = (() => { // Qué pantallas se usan, sin saber quién: una vez al día por pantalla y por dispositivo se manda su nombre, y nada más. Sin cuenta, sin Riot ID y sin guardar la IP.
 // También lo que ve quien cuida la página: ese resumen y el respaldo de cuentas y equipos.
@@ -5677,8 +5681,11 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228b';
+const VER = '?v=20261228c';
 const NOV = [
+  {id: '2026-12-28-3', f: '28 de diciembre', l: [
+    {t: 'Buscar y aceptar partida se ve épico en tu celular', x: 'Tus campeones más jugados salen a pantalla completa mientras esperas, con el tiempo que llevas buscando y tu meta para la partida. Al encontrarla, el botón «Aceptar» queda grande y cinco gemas se apagan para marcar cuánto te queda.', d: 'En tu celular, con la versión 6.0 de la app o más nueva. No tienes que actualizar nada.', ve: '#cuenta/celular', img: ['espera', 1200, 860, 800, 860, 'Tres pantallas del celular: en la sala, buscando partida y partida encontrada con el botón Aceptar']}
+  ]},
   {id: '2026-12-28-2', f: '28 de diciembre', l: [
     {t: 'Quinteto abre más rápido', x: 'La página ya no pide decenas de archivos para empezar, y cada pestaña se prepara cuando la abres. Antes, a veces se quedaba cargando sin terminar. Se nota más en celulares.', d: 'En la página, en la app y en el celular. No tienes que actualizar nada.', img: ['rapido', 1200, 560, 0, 0, 'Antes y ahora al abrir: de 87 archivos a 5, y de 1,2 a 0,9 segundos de trabajo en un celular lento']}
   ]},
@@ -7010,7 +7017,9 @@ function celBuild(j,c){const am=modoDe(j);if(!c||!am&&j.mapa&&j.mapa!==11)return
 /* los que recomienda el Draft para su línea y, para banear, los más fuertes de esa línea ahora */
 function celSug(j){const r=linea(j.yo);if(r<0||!leido)return null;let l=[];try{l=picksFor(enVivo&&s.pl[r]||AJENO,r).slice(0,8).map(x=>[NUM[ALL.indexOf(x.c)],x.t?.t||''])}catch{}const no=new Set([...s.out,...s.pick]);
  return{sug:l,ban:ALL.map(c=>[c,TI2(r,c)]).filter(([c,t])=>t&&!no.has(c)).sort((a,b)=>PTS[b[1].t]-PTS[a[1].t]||b[1].w-a[1].w).slice(0,8).map(([c,t])=>[NUM[ALL.indexOf(c)],t.t]),lin:r===3?'ADC':low(r)}}
-MANDO.H.extra=E=>{const j=ultJ?.estado==='seleccion'?ultJ:null;if(!E.sel||!j)return null;const c=ALL[NUM.indexOf(E.sel.c)]||'',x=E.sel.fijo||E.sel.aram?{}:celSug(j)||{},b=c&&celBuild(j,c),L=listo();if(!L)return x;x.v=L.v;x.dk=L.pas?.[c]?.[2]||'';
+/* mientras espera partida, el celular enseña sus campeones más jugados y lo mismo que «Antes de jugar» */
+let celM=null,celT=0;const celMio=()=>{if(celM&&Date.now()-celT<6e4)return celM;celT=Date.now();const n={};if(hayYo())for(const x of miDiario().slice(0,40))n[x.c]=(n[x.c]||0)+1;const a=hayYo()&&!sinLineas(load('flex-cola',null))?antesQ():null;return celM={c:Object.keys(n).filter(c=>ALL.includes(c)).sort((a,b)=>n[b]-n[a]).slice(0,4),p:a?.para?null:a?.paso?[a.paso.t,a.paso.h]:a?.meta?[a.meta,'']:null}};
+MANDO.H.extra=E=>{if(!E.sel)return{mi:celMio()};const j=ultJ?.estado==='seleccion'?ultJ:null;if(!E.sel||!j)return null;const c=ALL[NUM.indexOf(E.sel.c)]||'',x=E.sel.fijo||E.sel.aram?{}:celSug(j)||{},b=c&&celBuild(j,c),L=listo();if(!L)return x;x.v=L.v;x.dk=L.pas?.[c]?.[2]||'';
  if(b){x.b={ru:b.d.runas?b.d.runas.p.map(i=>L.run[i]?.[1]||L.arb?.[i]?.[1]).filter(Boolean):[],hz:(b.d.hechizos||[]).map(i=>L.hz[i]?.[1]).filter(Boolean),it:finB(b.mia.z).slice(0,7)};x.pu=celP.k===celK(c)?celP.e:{}}return x};
 MANDO.H.draft=()=>{if(!enVivo)location.hash='#vivo'};
 MANDO.H.pon=async que=>{const j=ultJ?.estado==='seleccion'?ultJ:null,c=j&&miC(),b=c&&celBuild(j,c);if(!b)return null;const q=que==='todo'?['runas','hechizos','objetos']:[que],d=b.d,x=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:AUT.pag||0});
@@ -7080,7 +7089,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
 /* el estilo que se toca se ve y se oye al momento, sin entrar a una partida. El dibujo se trae hasta que hace falta */
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228b').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228c').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
@@ -7116,7 +7125,7 @@ function lolSwitch(){lolOn=!lolOn;keep('flex-lol',lolOn);lolSt='';turno=[];turno
 const lineaB=(j,c)=>{const r=linea(j.mio?.r||j.yo),i=enVivo&&j.fase==='final'?s.pick.indexOf(c):-1,h=roles()[c]?.sh||[];return r>=0?r:i>=0?i:h.length?h.indexOf(Math.max(...h)):lanesB(c)[0]??-1};
 let mbK='';function miaB(j){if(j.estado!=='seleccion'||!j.mio?.listo||j.banca||j.mapa&&j.mapa!==11||!listo())return;const c=ALL[NUM.indexOf(j.mio.c)],r=c?lineaB(j,c):-1,k=[j.id,c,r].join();if(!c||r<0||k===mbK)return;mbK=k;Object.assign(bs,{m:'',c,r,s:null,q:'',p:''});if(!$('v-builds').hidden){drawB();history.replaceState(null,'',urlB())}}
 /* pregunta una vez por segundo mientras «Draft en vivo» está abierto; la primera espera más, por si el navegador pide permiso */
-async function lolGo(){clearTimeout(lolT);if(!lolOn||!(enVivo||APP))return;if(lolRun){otraV=true;return}lolRun=true;otraV=false;let j=null,cAl=false;try{j=completa(await pedir(lolYa?4000:90000));lolYa=true}catch{}lolRun=false;if(!lolOn)return;if(j){ultJ=j;finVe(j);sigueC(j);colaVe(j);miaB(j);cAl=aliQ.lee(j,linea,letraDe);if(rivQ.lee(j,n=>n>0?ALL[NUM.indexOf(n)]||'':'')&&enVivo&&!vm)drawRq()}verLol(j?j.estado:'no');if(enVivo){const st=j?(LT[j.estado]?j.estado:'error'):'no',cam=st!==lolSt;lolSt=st;if(cAl&&!vm)redP();if(st==='seleccion'){if(dem)finDemo();lolIn(j)}else if(!dem){if(turno.length||cam){turno=[];turnoK='';quiet()}}}
+async function lolGo(){clearTimeout(lolT);if(!lolOn||!(enVivo||APP))return;if(lolRun){otraV=true;return}lolRun=true;otraV=false;let j=null,cAl=false;try{j=completa(await pedir(lolYa?4000:90000));lolYa=true}catch{}lolRun=false;if(!lolOn)return;if(j){ultJ=j;finVe(j);sigueC(j);colaVe(j);MANDO.sinCel(j);miaB(j);cAl=aliQ.lee(j,linea,letraDe);if(rivQ.lee(j,n=>n>0?ALL[NUM.indexOf(n)]||'':'')&&enVivo&&!vm)drawRq()}verLol(j?j.estado:'no');if(enVivo){const st=j?(LT[j.estado]?j.estado:'error'):'no',cam=st!==lolSt;lolSt=st;if(cAl&&!vm)redP();if(st==='seleccion'){if(dem)finDemo();lolIn(j)}else if(!dem){if(turno.length||cam){turno=[];turnoK='';quiet()}}}
  else if(j){const e=j.estado,ya=lolSt==='seleccion';if(e!=='seleccion')lolSt=e;else if(!ya){lolSt=e;location.hash='#vivo'}}
  MANDO.repasa();autoPasa();if(au.msg&&j?.estado!=='seleccion'&&au.k&&!au.oc){au.k=au.msg='';drawAu()}
  clearTimeout(lolT);lolT=setTimeout(lolGo,otraV?50:j&&enVivo?1000:3000)}

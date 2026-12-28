@@ -1,11 +1,11 @@
 // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
 // Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
-import {celular, AV} from './lol.js?v=20261228b';
-import {tubo, clave, azar, huella} from './tunel.js?v=20261228b';
-import {qrSvg} from './qr.js?v=20261228b';
-import {sella, vale} from './timbre.js?v=20261228b';
-import {SERVIDOR} from './config.js?v=20261228b';
-import {espejo, PUEDE} from './espejo.js?v=20261228b';
+import {celular, AV} from './lol.js?v=20261228c';
+import {tubo, clave, azar, huella} from './tunel.js?v=20261228c';
+import {qrSvg} from './qr.js?v=20261228c';
+import {sella, vale} from './timbre.js?v=20261228c';
+import {SERVIDOR} from './config.js?v=20261228c';
+import {espejo, PUEDE} from './espejo.js?v=20261228c';
 /* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
 export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 export const HAY = AV >= 6;
@@ -27,6 +27,10 @@ export function arranca() {
 }
 function suelta() { T?.fin(); T = null; g = null; n = 0; red = 'no'; cod = null; clearInterval(codT); try { localStorage.removeItem(G); } catch {} mira(); }
 /* con un celular mirando, la app avisa cada cambio de LoL; sin celulares no se pregunta nada */
+/* desde cuándo busca partida. Solo se sabe si se vio empezar: si no, no se dice */
+let fA = null, bus = 0; const busca = f => { if (f === fA) return; bus = f === 'Matchmaking' ? fA === 'ReadyCheck' ? bus : fA === null ? 0 : Date.now() : f === 'ReadyCheck' ? bus : 0; fA = f; };
+/* sin celular mirando, lo cuenta lo que la página ya lee de LoL: así no se pierde si el celular se va y vuelve */
+export const sinCel = j => { if (mirando || !j) return; const f = j.estado === 'cliente' ? j.flujo : j.estado === 'seleccion' ? 'ChampSelect' : j.estado === 'sin-cliente' ? 'None' : ''; if (f) busca(f); };
 let mirando = false; function mira() { const si = n > 0 || red === 'si' && !!g?.av?.length; if (si === mirando) return; mirando = si; celular({que: 'mira', si}).catch(() => { mirando = !si; }); if (si) trae(); }
 function aviso(j) {
   if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); ES.mira(); pinta(); }
@@ -43,12 +47,12 @@ function timbra() {
   if (u === avU) return; avU = u; toca(k, k === 'partida' ? 10 : 20, (g?.av || []).filter(x => !viendo.has(x.e)));
 }
 const trae = () => celular({que: 'ver'}).then(llega, () => {});
-export function llega(d) { if (!d) return; E = d; eT = Date.now(); T?.late(); timbra(); manda(true); ES.mira(); }
+export function llega(d) { if (!d) return; E = d; eT = Date.now(); if (d.f) busca(d.f); T?.late(); timbra(); manda(true); ES.mira(); }
 /* la build tarda en llegar: se manda otra vez solo si cambió */
 export const repasa = () => { if (n > 0) manda(false); };
 async function manda(fuerza) {
   if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]); if (!fuerza && c === ult) return; ult = c;
-  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT))}, x}));
+  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT)), lleva: bus ? Date.now() - bus : -1}, x}));
 }
 const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x']}, MUEVE = ['aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
 /* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
