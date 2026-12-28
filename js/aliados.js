@@ -1,6 +1,6 @@
 // Quién va en cada línea de tu equipo durante la selección, con el nombre que LoL enseña, y sus campeones más jugados para poder sugerirle. A quien LoL esconde (SoloQ) no se le busca.
 // Todo queda en memoria y se borra cuando termina la partida: ni se guarda ni se manda a nuestro servidor.
-import {traer} from './traer.js?v=20261228d';
+import {traer} from './traer.js?v=20261228e';
 const EN = ['ChampSelect', 'GameStart', 'InProgress', 'Reconnect'];
 /* jugador(n, t, que): lo que contesta la app; cambio(): volver a pintar; partes(): si la app sabe buscar a los compañeros (5.6) */
 export function aliados({jugador, cambio, partes = () => false}) {

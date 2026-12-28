@@ -1,36 +1,36 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261228d';
-import {deEquipo,tier} from './tier.js?v=20261228d';
-import {dia,pieDia} from './portada.js?v=20261228d';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228d';
-import {jugandoH} from './jugando.js?v=20261228d';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261228d';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261228d';
-import {TIPOS,valida,lunes} from './metas.js?v=20261228d';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261228d';
-import {plDe,camino} from './pl.js?v=20261228d';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261228d';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261228d';
-import {listo,cargar} from './builds.js?v=20261228d';
-import {contraRango} from './comparar.js?v=20261228d';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261228d';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261228d';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261228d';
-import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261228d';
-import {SERVIDOR} from './config.js?v=20261228d';
-import {NUM,AV,repeticion} from './lol.js?v=20261228d';
-import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261228d';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261228d';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261228d';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261228d';
-import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261228d';
-import * as CA from './camino.js?v=20261228d';
-import * as TK from './reportes.js?v=20261228d';
-import * as CT from './control.js?v=20261228d';
-import * as US from './uso.js?v=20261228d';
-import {antes as antesDe} from './antes.js?v=20261228d';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261228d';
+import {HAY} from './bajar.js?v=20261228e';
+import {deEquipo,tier} from './tier.js?v=20261228e';
+import {dia,pieDia} from './portada.js?v=20261228e';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228e';
+import {jugandoH} from './jugando.js?v=20261228e';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261228e';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261228e';
+import {TIPOS,valida,lunes} from './metas.js?v=20261228e';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261228e';
+import {plDe,camino} from './pl.js?v=20261228e';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261228e';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261228e';
+import {listo,cargar} from './builds.js?v=20261228e';
+import {contraRango} from './comparar.js?v=20261228e';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261228e';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261228e';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261228e';
+import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261228e';
+import {SERVIDOR} from './config.js?v=20261228e';
+import {NUM,AV,repeticion} from './lol.js?v=20261228e';
+import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261228e';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261228e';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261228e';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261228e';
+import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261228e';
+import * as CA from './camino.js?v=20261228e';
+import * as TK from './reportes.js?v=20261228e';
+import * as CT from './control.js?v=20261228e';
+import * as US from './uso.js?v=20261228e';
+import {antes as antesDe} from './antes.js?v=20261228e';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261228e';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -101,8 +101,8 @@ function tabla(x,reg,noms){const mx=Math.max(1,...[...x.nos.p,...x.riv.p].map(z=
 const marcador=(x,w,pl)=>{const v=!x.r&&x.d>=300;return'<span class="gr"><small>'+(COLAS[x.q]||'Otro modo')+', '+hace(x.id)+'</small>'+pl+'<b>'+(v?w?'Victoria':'Derrota':'Remake')+'</b><small>'+dur(x.d)+' min</small></span>'};
 /* o: {y: a quién se mira, pl: PL ya pintados, reg, ab, ins: destacados, tabla: detalle, k: atributo del botón} */
 /* la página principal corrige la nota de las partidas que ya tienen la de OP.GG y dice cuáles tienen review */
-let notaU=x=>x,revU=()=>'';
-export const ponNotas=(f,g)=>{notaU=f;revU=g};
+let notaU=x=>x;
+export const ponNotas=f=>{notaU=f};
 export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=300,id=String(x.id),k=o.k||'ab',ab=o.ab;
  return'<article class="pa '+(v?x.nos.w?'w':'l':'')+(ab?' pab':'')+'"><div class="pa1">'+marcador(x,x.nos.w,o.pl)
  +'<div class="pc1"><span class="niv">'+pic(y.c,58)+'<i>'+y.nv+'</i></span>'+(n[2]?'<span class="hr">'+hzI(n[2],27)+rnI(n[4],27)+hzI(n[3],27)+rnI(n[5],27)+'</span>':'')+'<span><b'+(y.c.split(' ').some(z=>z.length>10)?' class="lg"':'')+'>'+esc(y.c)+'</b><small>'+(y.r>=0?R[y.r]:COLAS[x.q]||'')+'</small></span></div>'
@@ -112,7 +112,7 @@ export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&
 /* una partida del historial, por dentro: qué salió bien, qué falló y qué hacer la próxima */
 function deUna(x,mia){if(!cabe(x)||[...x.nos.p,...x.riv.p].some((z,i)=>z.r!==i%5))return'';const i=x.nos.p.findIndex(z=>z.p==='Y'),r=i>=0&&revisar(leer(x.id,aDetalle(x)),{}).jug[i];if(!r)return'';const tu=mia?tuteo:z=>z,l=(q,c)=>q.length?'<ul class="'+c+'">'+q.slice(0,3).map(z=>'<li>'+esc(tu(z))+'</li>').join('')+'</ul>':'<p class="note">Nada que destacar.</p>';
  return'<div class="una"><section><h3>Lo que falló</h3>'+l(r.con,'mal2')+'</section><section><h3>Lo que salió bien</h3>'+l(r.pro,'bien2')+'</section><section><h3>La próxima vez</h3>'+r.pasos.slice(0,2).map(p=>'<p><b>'+esc(tu(p.t))+'.</b> '+esc(tu(p.c))+'</p>').join('')+'</section></div>'}
-const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(plF(F),x),reg:F.reg,ab,rev:verR(x)+revU(x),tabla:()=>momH(x,F0?.mia)+deUna(x,F0?.mia)+muerH(x,F0?.mia)+objH(x,F0?.mia)+tabla(x,F.reg,F0?.mia?'Tu equipo':'')});
+const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(plF(F),x),reg:F.reg,ab,rev:verR(x),tabla:()=>momH(x,F0?.mia)+deUna(x,F0?.mia)+muerH(x,F0?.mia)+objH(x,F0?.mia)+tabla(x,F.reg,F0?.mia?'Tu equipo':'')});
 /* «Ver»: la app abre en LoL la repetición de una partida propia, unos segundos antes de esa muerte. La página pregunta cómo va hasta que termina */
 let REP=null;const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),conRep=x=>AV>=5.8&&/^[A-Z0-9]{2,5}_\d+$/.test(x.m||'');
 const REPT={pide:'Buscando la repetición…',listo:'Lista: la repetición empieza 20 segundos antes.',jugando:'Ahora estás en una partida o en cola. Cuando termines, toca otra vez.',otra:'Ya hay una repetición abierta. Ciérrala y toca otra vez.',vieja:'Esta partida es de otro parche. LoL solo abre repeticiones del parche actual.',noesta:'LoL no tiene la repetición de esta partida.',limite:'LoL tiene demasiadas descargas a la vez. Espera un momento y toca otra vez.',region:'La cuenta abierta en LoL es de otra región.',parche:'LoL se está actualizando. Cuando termine, toca otra vez.','sin-cliente':'Abre League of Legends y toca otra vez.','solo-lectura':'La configuración de LoL está protegida y no se pudo cambiar. Abre la repetición desde el historial de LoL.',cerrada:'La repetición se cerró.'};
