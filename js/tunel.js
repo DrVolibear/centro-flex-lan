@@ -21,5 +21,5 @@ export function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
   };
   const luego = () => { clearTimeout(t); if (!fin) t = setTimeout(abre, espera[Math.min(va++, 4)]); }, ya = () => { if (!fin && !document.hidden && (!w || w.readyState > 1 || Date.now() - vivo > 3e4)) { va = 0; abre(); } };
   addEventListener('online', ya); document.addEventListener('visibilitychange', ya); abre();
-  return {manda: async x => { if (w?.readyState !== 1) return false; const b = await C.cierra(x); if (w?.readyState !== 1) return false; w.send(b); return true; }, pide: x => { if (w?.readyState === 1) w.send(JSON.stringify(x)); }, abierto: () => w?.readyState === 1, fin: () => { fin = true; cierra(); removeEventListener('online', ya); document.removeEventListener('visibilitychange', ya); }};
+  return {manda: async x => { if (w?.readyState !== 1) return false; const b = await C.cierra(x); if (w?.readyState !== 1) return false; w.send(b); return true; }, pide: x => { if (w?.readyState === 1) w.send(JSON.stringify(x)); }, late: () => { if (w?.readyState === 1 && Date.now() - vivo > 2e4) try { w.send('p'); } catch {} }, renueva: () => { va = 0; if (!fin) abre(); }, abierto: () => w?.readyState === 1, fin: () => { fin = true; cierra(); removeEventListener('online', ya); document.removeEventListener('visibilitychange', ya); }};
 }

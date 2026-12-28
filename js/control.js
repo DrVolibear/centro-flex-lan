@@ -1,28 +1,35 @@
 // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
 // Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
-import {celular, AV} from './lol.js?v=20261227y';
-import {tubo, clave, azar, huella} from './tunel.js?v=20261227y';
-import {qrSvg} from './qr.js?v=20261227y';
-import {sella, vale} from './timbre.js?v=20261227y';
-import {SERVIDOR} from './config.js?v=20261227y';
+import {celular, AV} from './lol.js?v=20261228a';
+import {tubo, clave, azar, huella} from './tunel.js?v=20261228a';
+import {qrSvg} from './qr.js?v=20261228a';
+import {sella, vale} from './timbre.js?v=20261228a';
+import {SERVIDOR} from './config.js?v=20261228a';
+import {espejo, PUEDE} from './espejo.js?v=20261228a';
 /* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
-export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}};
+export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 export const HAY = AV >= 6;
 const G = 'quinteto-celular', $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(G)); return x?.s && x.k && x.K ? x : null; } catch { return null; } };
 let g = lee(), T = null, red = 'no', n = 0, R = '', E = {estado: 'sin-cliente'}, eT = 0, ult = '', cod = null, codT = 0, msg = '', oc = false; const van = new Map();
 export const conectados = () => red === 'si' ? n : 0, puesto = () => !!g;
 
+/* ---------- el Draft en el celular ---------- */
+/* un celular dice en su saludo si puede enseñarlo. Se manda solo durante la selección */
+let quiere = false; const ES = espejo({manda: x => fila(() => T?.manda(x)), sigue: () => PUEDE && quiere && n > 0 && !!E.sel, abre: () => H.draft()});
+/* los mensajes salen uno tras otro: dos a la vez podían llegar cruzados, y el celular se quedaba con el viejo */
+let cola = Promise.resolve(); const fila = f => cola = cola.then(f, f).catch(x => { console.error('celular', x); return false; });
+
 /* ---------- el puente ---------- */
 export function arranca() {
   if (!HAY || !g || T) return; R = azar(16); van.clear();
-  T = tubo({base: SERVIDOR, sala: g.s, ficha: () => 'pc.' + g.k, K: g.K, yo: 'pc', recibe, aviso, cambio: e => { red = e; if (e !== 'si') n = 0; if (e === 'fuera') { suelta(); msg = 'Ese enlace ya no existe. Conecta tu celular otra vez.'; } if (e === 'otra') msg = 'El control está abierto en otra ventana de Quinteto.'; mira(); pinta(); }});
+  T = tubo({base: SERVIDOR, sala: g.s, ficha: () => 'pc.' + g.k, K: g.K, yo: 'pc', recibe, aviso, cambio: e => { red = e; if (e !== 'si') n = 0; ES.mira(); if (e === 'fuera') { suelta(); msg = 'Ese enlace ya no existe. Conecta tu celular otra vez.'; } if (e === 'otra') msg = 'El control está abierto en otra ventana de Quinteto.'; mira(); pinta(); }});
 }
 function suelta() { T?.fin(); T = null; g = null; n = 0; red = 'no'; cod = null; clearInterval(codT); try { localStorage.removeItem(G); } catch {} mira(); }
 /* con un celular mirando, la app avisa cada cambio de LoL; sin celulares no se pregunta nada */
 let mirando = false; function mira() { const si = n > 0 || red === 'si' && !!g?.av?.length; if (si === mirando) return; mirando = si; celular({que: 'mira', si}).catch(() => { mirando = !si; }); if (si) trae(); }
 function aviso(j) {
-  if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); pinta(); }
+  if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); ES.mira(); pinta(); }
   if (j.ev === 'codigo' && cod) { cod.ya = true; pinta(); }
   if (j.ev === 'aviso' && [400, 403, 404, 410].includes(j.cod)) avisos(l => l.filter(x => x.e !== j.u)); // ese celular quitó el permiso
 }
@@ -36,25 +43,26 @@ function timbra() {
   if (u === avU) return; avU = u; toca(k, k === 'partida' ? 10 : 20, (g?.av || []).filter(x => !viendo.has(x.e)));
 }
 const trae = () => celular({que: 'ver'}).then(llega, () => {});
-export function llega(d) { if (!d) return; E = d; eT = Date.now(); timbra(); manda(true); }
+export function llega(d) { if (!d) return; E = d; eT = Date.now(); T?.late(); timbra(); manda(true); ES.mira(); }
 /* la build tarda en llegar: se manda otra vez solo si cambió */
 export const repasa = () => { if (n > 0) manda(false); };
 async function manda(fuerza) {
   if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]); if (!fuerza && c === ult) return; ult = c;
-  await T.manda({k: 'estado', r: R, e: {...e, queda: Math.max(0, queda - (Date.now() - eT))}, x});
+  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT))}, x}));
 }
-const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x']}, MUEVE = ['aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'aspecto'];
+const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x']}, MUEVE = ['aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
 /* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
 async function recibe(m) {
-  if (m?.k === 'hola') { ult = ''; return E.estado === 'sin-cliente' ? trae() : manda(true); }
+  if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
   if (m?.k === 'av') { const e = String(m.s?.e || ''); if (m.quita) { viendo.delete(e); return avisos(l => l.filter(x => x.e !== e)); } if (!vale(m.s)) return; m.ve ? viendo.add(e) : viendo.delete(e); if (!g?.av?.some(x => x.e === e && x.p === m.s.p)) avisos(l => [...l.filter(x => x.e !== e), {e, p: m.s.p, a: m.s.a}]); return; }
-  if (m?.k !== 'orden' || typeof m.p !== 'string' || m.p.length > 20) return; const di = r => T?.manda({k: 'resp', p: m.p, id: m.id, r});
+  if (m?.k !== 'orden' || typeof m.p !== 'string' || m.p.length > 20) return; const di = r => fila(() => T?.manda({k: 'resp', p: m.p, id: m.id, r}));
   if (m.r !== R || !(m.n > (van.get(m.p) || 0))) return manda(true); if (van.size > 40) van.clear(); van.set(m.p, m.n);
   const d = m.d && typeof m.d === 'object' ? m.d : {};
   hace(m.op, d).then(async r => { await di(r); if (MUEVE.includes(m.op)) await trae(); if (m.op === 'poner') manda(true); }, () => di({estado: 'error'}));
 }
 async function hace(op, d) {
   if (op === 'poner') return await H.pon(['runas', 'hechizos', 'objetos'].includes(d.que) ? d.que : 'todo') || {estado: 'error'};
+  if (op === 'toca') return ES.toca(d);
   if (op === 'timbre') { const s = g?.av?.find(x => x.e === d.e); if (!s) return {estado: 'error'}; setTimeout(() => toca('prueba', 30, [s]), 6e3); return {estado: 'ok'}; }
   if (!Object.hasOwn(LOL, op)) return {estado: 'error'}; const q = {que: op}; for (const k of LOL[op]) if (['string', 'number'].includes(typeof d[k])) q[k] = d[k]; return celular(q);
 }
@@ -68,7 +76,7 @@ async function crea() {
   catch (x) { msg = x.t || 'No se pudo conectar. Revisa tu internet y prueba otra vez.'; } oc = false; pinta();
 }
 async function quita() { if (oc) return; oc = true; const era = g; suelta(); msg = 'Listo. Ningún celular puede controlar tu LoL.'; pinta(); try { await H.pide('celular', {quita: 1}); } catch { if (era) { g = era; try { localStorage.setItem(G, JSON.stringify(g)); } catch {} arranca(); } msg = 'No se pudo quitar. Revisa tu internet y prueba otra vez.'; } oc = false; pinta(); }
-const PASOS = [['Aceptar la partida', 'Te avisa aunque la pantalla esté apagada'], ['Banear y elegir', 'Con los recomendados de tu línea y buscador'], ['Poner la build', 'Runas, hechizos y objetos, como en la app'], ['Cambiar el aspecto', 'Solo salen los que tienes'], ['Escribir a tus amigos', 'Los de tu lista de LoL']];
+const PASOS = [['Aceptar la partida', 'Te avisa aunque la pantalla esté apagada'], ['Ver el mismo Draft', 'Tus opciones, el rival, y todas las runas y builds'], ['Banear y elegir', 'Con los recomendados de tu línea y buscador'], ['Cambiar el orden de selección, la línea o el campeón', 'Lo pides, lo aceptas o lo rechazas'], ['Cambiar el aspecto', 'Solo salen los que tienes'], ['Escribir a tus amigos', 'Los de tu lista de LoL']];
 const lista = () => '<ul class="cel-l">' + PASOS.map(([a, b]) => '<li><b>' + a + '</b><span>' + b + '</span></li>').join('') + '</ul>';
 export function vista(donde) { if (donde) donde.innerHTML = '<div id="celv" class="celv"></div>'; pinta(); }
 function pinta() {

@@ -1,6 +1,6 @@
 // Lo que compran los rivales, leído cada segundo, y qué objeto tuyo le responde. Lógica pura.
 // Solo usa los objetos, el nivel y el KDA que LoL ya enseña con Tab. Solo propone objetos que tu campeón ya compra en partidas reales, nunca más de uno a la vez, y nada cambia sin aceptarlo.
-import {choca} from './builds.js?v=20261227y';
+import {choca} from './builds.js?v=20261228a';
 /* se curan al pegar o al pelear */
 const CURAN = [3072, 3074, 3153, 2517, 3146, 4633, 6610], PORVIDA = [3153, 6653, 3302], PENF = [3071], PENM = [3135, 3137];
 const une = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', mil = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '.');

@@ -1,10 +1,11 @@
 QUINTETO: ALL CHANGES SINCE THE PRODUCTION KEY REQUEST
-App ID 929711. Updated 27 December 2026, Windows app 6.0.
+App ID 929711. Updated 28 December 2026, Windows app 6.1.
 Everything below is free. There are no ads or payments.
 
 1. LEAGUE CLIENT API (desktop app)
 - Phone control (new, optional). Players pair their own phone by QR code. From the phone they can accept or decline a found match, pick, ban, take a champion from the ARAM bench, choose a skin or chroma they own, choose summoner spells, apply the suggested runes, spells and item set, and read or answer messages from friends.
-  One tap does one action. There is no auto-accept, auto-pick or auto-ban. Up to 3 phones. Messages between phone and PC are end-to-end encrypted and are not stored.
+  New in 6.1: the phone shows the same draft screen as the desktop app, and the player can ask for, accept, decline or cancel a pick-order, position or champion swap, and use an ARAM reroll. Swap buttons appear only when the client itself offers that swap, and a teammate's name appears only when the client shows it.
+  One tap does one action. There is no auto-accept, auto-pick, auto-ban or auto-swap. Up to 3 phones. Messages between phone and PC are end-to-end encrypted and are not stored.
 - Screen-off alert (new, optional). The phone gets a notification when a match is found or it is the player's turn to ban or pick. The player still has to tap to do anything.
 - Correction: the first request said Quinteto never picks, bans or accepts the queue. With phone control it can, but only when the player taps it.
 - Champion select also shows: counters for each enemy pick, a suggestion to ask for a pick-order swap, what to watch for in the lane matchup, and the names of teammates when the client shows them. If the client hides a name, Quinteto does not try to find it.

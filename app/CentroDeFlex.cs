@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("6.0.0.0")]
-[assembly: AssemblyFileVersion("6.0.0.0")]
+[assembly: AssemblyVersion("6.1.0.0")]
+[assembly: AssemblyFileVersion("6.1.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -287,11 +287,12 @@ namespace CentroDeFlex {
       try {
         var r = await Task.Run(() => Celular.Ver()); if (IsDisposed || !conCel) return; object q; long queda = r.TryGetValue("queda", out q) ? Lol.N(q) : 0; r.Remove("queda"); var js = new JavaScriptSerializer(); var t = js.Serialize(r);
         // el reloj del turno solo cuenta como cambio si se movió más de lo que pasó
-        long fin = queda > 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + queda : 0; if (t == vistoC && Math.Abs(fin - finC) < 1800) return; vistoC = t; finC = fin; r["queda"] = queda;
+        long fin = queda > 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + queda : 0; // durante la selección se repite cada tres segundos, y fuera de ella cada quince: si un mensaje se pierde en el camino, el celular se pone al día solo
+        bool rato = (DateTime.UtcNow - dichoC).TotalSeconds >= (r.ContainsKey("sel") ? 3 : 15); if (t == vistoC && Math.Abs(fin - finC) < 1800 && !rato) return; vistoC = t; finC = fin; dichoC = DateTime.UtcNow; r["queda"] = queda;
         web.CoreWebView2.PostWebMessageAsJson(js.Serialize(new Mapa { { "ev", "celular" }, { "d", r } }));
       } catch { } finally { mirandoC = false; }
     }
-    long finC;
+    long finC; DateTime dichoC;
     void Parpadear() { if (ActiveForm == this) return; var a = new Nativo.Aviso { v = Handle, f = 2 | 12, n = 6 }; a.t = (uint)Marshal.SizeOf(a); Nativo.FlashWindowEx(ref a); }
     // queda encima de las demás ventanas sin quitarle el teclado a la que estén usando
     void AlFrente() {
