@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261228a';
+import {RCS} from './envivo.js?v=20261228b';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -30,7 +30,8 @@ const DICE = {vo: ['Oro y aumentos', ''], mu: ['Al morir', 'Todo lo que te alcan
 /* las piezas de cada modo, con el nombre que les toca ahí */
 export const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && DICE[y[0]] ? [y[0], ...DICE[y[0]], y[3]] : y);
 export const pestM = m => m ? [TABS[0], TABS[1], ['o', DICE.vo[0]]] : TABS;
-let MO = ''; export const ponModo = m => { const c = m !== MO; MO = m; return c; };
+let MO = '';
+export const ponModo = m => { const c = m !== MO; MO = m; return c; };
 const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 /* avisos que llegaron después: quien ya estaba en Básico no los recibe sin pedirlos */
 const NUE = ['aq', 'ay', 'ak'];

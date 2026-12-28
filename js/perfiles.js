@@ -1,36 +1,36 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261228a';
-import {deEquipo,tier} from './tier.js?v=20261228a';
-import {dia,pieDia} from './portada.js?v=20261228a';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228a';
-import {jugandoH} from './jugando.js?v=20261228a';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261228a';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261228a';
-import {TIPOS,valida,lunes} from './metas.js?v=20261228a';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261228a';
-import {plDe,camino} from './pl.js?v=20261228a';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261228a';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261228a';
-import {listo,cargar} from './builds.js?v=20261228a';
-import {contraRango} from './comparar.js?v=20261228a';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261228a';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261228a';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261228a';
-import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261228a';
-import {SERVIDOR} from './config.js?v=20261228a';
-import {NUM,AV,repeticion} from './lol.js?v=20261228a';
-import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261228a';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261228a';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261228a';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261228a';
-import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261228a';
-import * as CA from './camino.js?v=20261228a';
-import * as TK from './reportes.js?v=20261228a';
-import * as CT from './control.js?v=20261228a';
-import * as US from './uso.js?v=20261228a';
-import {antes as antesDe} from './antes.js?v=20261228a';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261228a';
+import {HAY} from './bajar.js?v=20261228b';
+import {deEquipo,tier} from './tier.js?v=20261228b';
+import {dia,pieDia} from './portada.js?v=20261228b';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228b';
+import {jugandoH} from './jugando.js?v=20261228b';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261228b';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261228b';
+import {TIPOS,valida,lunes} from './metas.js?v=20261228b';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261228b';
+import {plDe,camino} from './pl.js?v=20261228b';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261228b';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261228b';
+import {listo,cargar} from './builds.js?v=20261228b';
+import {contraRango} from './comparar.js?v=20261228b';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261228b';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261228b';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261228b';
+import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261228b';
+import {SERVIDOR} from './config.js?v=20261228b';
+import {NUM,AV,repeticion} from './lol.js?v=20261228b';
+import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261228b';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261228b';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261228b';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261228b';
+import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261228b';
+import * as CA from './camino.js?v=20261228b';
+import * as TK from './reportes.js?v=20261228b';
+import * as CT from './control.js?v=20261228b';
+import * as US from './uso.js?v=20261228b';
+import {antes as antesDe} from './antes.js?v=20261228b';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261228b';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -101,7 +101,8 @@ function tabla(x,reg,noms){const mx=Math.max(1,...[...x.nos.p,...x.riv.p].map(z=
 const marcador=(x,w,pl)=>{const v=!x.r&&x.d>=300;return'<span class="gr"><small>'+(COLAS[x.q]||'Otro modo')+', '+hace(x.id)+'</small>'+pl+'<b>'+(v?w?'Victoria':'Derrota':'Remake')+'</b><small>'+dur(x.d)+' min</small></span>'};
 /* o: {y: a quién se mira, pl: PL ya pintados, reg, ab, ins: destacados, tabla: detalle, k: atributo del botón} */
 /* la página principal corrige la nota de las partidas que ya tienen la de OP.GG y dice cuáles tienen review */
-let notaU=x=>x,revU=()=>'';export const ponNotas=(f,g)=>{notaU=f;revU=g};
+let notaU=x=>x,revU=()=>'';
+export const ponNotas=(f,g)=>{notaU=f;revU=g};
 export function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=300,id=String(x.id),k=o.k||'ab',ab=o.ab;
  return'<article class="pa '+(v?x.nos.w?'w':'l':'')+(ab?' pab':'')+'"><div class="pa1">'+marcador(x,x.nos.w,o.pl)
  +'<div class="pc1"><span class="niv">'+pic(y.c,58)+'<i>'+y.nv+'</i></span>'+(n[2]?'<span class="hr">'+hzI(n[2],27)+rnI(n[4],27)+hzI(n[3],27)+rnI(n[5],27)+'</span>':'')+'<span><b'+(y.c.split(' ').some(z=>z.length>10)?' class="lg"':'')+'>'+esc(y.c)+'</b><small>'+(y.r>=0?R[y.r]:COLAS[x.q]||'')+'</small></span></div>'
@@ -204,7 +205,8 @@ const dejaV=(j,L)=>keep('flex-vas',{id:idM(j.n+'#'+j.t),l:vas(L).map(x=>({k:x.k,
 export const miDiario=()=>{const j=yo?.j||CTS().find(x=>x.k===llave);return j&&llave?diario(j):[]};
 /* la meta guardada, solo si es de la cuenta abierta */
 export const miMeta=()=>{const j=yo?.j||CTS().find(x=>x.k===llave),g=j&&llave?guardada():null;return g&&(!g.ids||g.ids.includes(idM(j.n+'#'+j.t)))?g:null};/* parar o seguir se decide con la última partida ya leída: si Riot todavía no la entrega, no se dice nada */
-let diaT=0,ultJ=+load('flex-ultj',0)||0;export const faltaU=()=>Date.now()-ultJ<6*36e5&&!(miDiario()[0]?.i>ultJ-6e5);
+let diaT=0,ultJ=+load('flex-ultj',0)||0;
+export const faltaU=()=>Date.now()-ultJ<6*36e5&&!(miDiario()[0]?.i>ultJ-6e5);
 export const antesQ=()=>{const L=miDiario(),j=llave?yo?.j||CTS().find(x=>x.k===llave):null;return antesDe(L,miMeta(),Date.now()-diaT<36e5&&!faltaU()?descanso(racha(deDiario(L)),Date.now()):null,j&&leeC(j),j&&masN(j,Date.now()-SEMANA,Date.now()+864e5))};
 /* el Draft lo usa sin abrir el perfil: se pone al día una vez por hora */
 export async function traeDiario(){if(!llave||Date.now()-diaT<(faltaU()?3e4:36e5))return false;diaT=Date.now();const q={cola:'todas',n:20},j=await pide('perfil',q),X=j.g.map(m=>notaU(abre(m,i=>i===m.yo?'Y':'')));let ls=false;try{const u=await pide('minutos',q);Object.assign(TM,u.t);ls=u.de&&!u.faltan&&!u.aviso;if(ls)dejaR(j.j,X);ls=ls&&!u.mas}catch{}const F=filas(misP(X,-1),TM),L=apunta(j.j,F);dejaV(j.j,L);if(!valida(yo?.me)){const E=sigueC(j.j,L,F,ls);if(E&&L.length)pasoG(E,L,[j.j.n+'#'+j.j.t])}return true}
@@ -526,7 +528,8 @@ function vOtra(){const l=C.lol(),v=l&&!CTS().some(x=>plano(x.n+'#'+x.t)===plano(
 /* enlaces de la beta cerrada: solo los ven las cuentas del equipo de la casa, y el servidor lo comprueba otra vez */
 const deCasa=()=>yo?.j?.reg==='la1'&&!!dueno(yo.j.n,yo.j.t);
 /* si esta cuenta es del equipo Flex LAN: sí, no, o null mientras no se sabe. Se recuerda para no preguntar en cada visita */
-let casaT=null;export const cuentaCasa=()=>yo?deCasa():casaT??load('quinteto-casa',null);
+let casaT=null;
+export const cuentaCasa=()=>yo?deCasa():casaT??load('quinteto-casa',null);
 export async function sabeCasa(){try{yo??=await pide('yo');anota();miraF();TK.avisa(yo.av);keep('quinteto-casa',deCasa())}catch{casaT=!!load('flex-yo','')}}
 /* la partida más nueva de esta cuenta, para el review al terminar */
 export async function ultimaMia(){const j=await pide('perfil',{cola:'todas',n:20});return Math.max(0,...j.g.map(m=>m.at))}

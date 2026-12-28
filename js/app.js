@@ -1,63 +1,63 @@
-import './mudanza.js?v=20261228a';
-import './fallos.js?v=20261228a';
-import {conectar} from './base.js?v=20261228a';
-import {leer,revisar,alReves,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261228a';
-import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261228a';
-import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261228a';
+import './mudanza.js?v=20261228b';
+import './fallos.js?v=20261228b';
+import {conectar} from './base.js?v=20261228b';
+import {leer,revisar,alReves,minuto,tendencias,lineas,sugerir,mil,sg,ESTILO,PTS} from './analisis.js?v=20261228b';
+import {desglose,cuadrar,PRUEBA} from './notas.js?v=20261228b';
+import {perfil,consejos,puntuar,cambios,repartir,deAntes} from './recomendar.js?v=20261228b';
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
 const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://quinteto.app/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
-import {listo,cargar,armar,niveles} from './builds.js?v=20261228a';
-import {deBuild} from './opcionales.js?v=20261228a';
-import {mejoras as mejorasS,inicioS,CUANDO as CUANDOS} from './soporte.js?v=20261228a';
-import {fe,pulir,piezaRuna} from './confianza.js?v=20261228a';
-import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna,copiaDe as copiaK} from './opciones.js?v=20261228a';
-import {anotaP,puesta as puestaP,olvida,ordenP as finB} from './puesta.js?v=20261228a';
-import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261228a';
-import {filas} from './mejorar.js?v=20261228a';
-import {suyas as misP} from './resumen.js?v=20261228a';
-import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261228a';
-import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261228a';
-import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261228a';
-import {modo,otraVez,RAREZA} from './aram.js?v=20261228a';
-import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261228a';
-import {dia,pieDia,arte,cinco} from './portada.js?v=20261228a';
-import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261228a';
-import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261228a';
-import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261228a';
-import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261228a';
-import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261228a';
-import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228a';
-import {plDe} from './pl.js?v=20261228a';
-import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261228a';
-import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261228a';
-import {sonido, prepara as traeSon} from './sonidos.js?v=20261228a';
-import {sobM,MODOS,desde,SONIDOS,VOLS,CADAS,suenaS,NSON,sonN,sonA,cuantoM,cuanto,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261228a';
-import {conLineas} from './informe.js?v=20261228a';
-import {repaso as repasoC,tipoRival} from './progreso.js?v=20261228a';
-import {avisaE} from './avances.js?v=20261228a';
-import {sinLineas} from './antes.js?v=20261228a';
-import {voz as vozM} from './mejorar.js?v=20261228a';
-import {antesQ,miMeta,miDiario,traeDiario,faltaU,sigueLol,cuentaCasa,sabeCasa,ultimaMia,ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261228a';
-import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261228a';
-import {SERVIDOR} from './config.js?v=20261228a';
-import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261228a';
-import {abrirPlantel,preparaPlantel} from './editor.js?v=20261228a';
-import {pantalla,pieP,tarjetas,mini} from './sobrevista.js?v=20261228a';
-import {planear,frases,copia as copiaPlan} from './plan.js?v=20261228a';
-import {cambio as cambioT,empieza,cuadra} from './turnos.js?v=20261228a';
-import {linea as tuLinea,historial,deja as dejaLinea} from './linea.js?v=20261228a';
-import {rivales} from './rivales.js?v=20261228a';
-import {aliados} from './aliados.js?v=20261228a';
-import {contras} from './contras.js?v=20261228a';
-import {guia,cierraGuia} from './guia.js?v=20261228a';
-import {BAJA,LISTA} from './bajar.js?v=20261228a';
-import * as MANDO from './control.js?v=20261228a';
-import {marca as usoP} from './uso.js?v=20261228a';
-import {sigueRuta} from './tutorial.js?v=20261228a';
-import {avisa as avisaNov} from './novedades.js?v=20261228a';
-import {jugandoH} from './jugando.js?v=20261228a';
-import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261228a';
+import {listo,cargar,armar,niveles} from './builds.js?v=20261228b';
+import {deBuild} from './opcionales.js?v=20261228b';
+import {mejoras as mejorasS,inicioS,CUANDO as CUANDOS} from './soporte.js?v=20261228b';
+import {fe,pulir,piezaRuna} from './confianza.js?v=20261228b';
+import {RANGOS,RN,REG,estilo,opciones,clave,deCopia,rutas,afin,juego,usadas,paraGuardar,esFavorita,conFavorita,rutaFavorita, conRuna,copiaDe as copiaK} from './opciones.js?v=20261228b';
+import {anotaP,puesta as puestaP,olvida,ordenP as finB} from './puesta.js?v=20261228b';
+import {elige as eligeM,guarda as guardaM,revisa,avance,tres,texto as metaTx,ejercicio,rolDe} from './objetivo.js?v=20261228b';
+import {filas} from './mejorar.js?v=20261228b';
+import {suyas as misP} from './resumen.js?v=20261228b';
+import {AJENO,esSolo,okVivo,deUno,deGrupo} from './modo.js?v=20261228b';
+import {NUM,pedir,aplicar,completa,linea,PC,AV,poner,listas,alAvisar,paginas,ajustes,quien,parpadea,jugador,actualiza,reinicia} from './lol.js?v=20261228b';
+import {adaptar,adaptarRutas,conserva} from './adaptar.js?v=20261228b';
+import {modo,otraVez,RAREZA} from './aram.js?v=20261228b';
+import {modoDe,colaDe,deLol,orden,frase,falta} from './mesa.js?v=20261228b';
+import {dia,pieDia,arte,cinco} from './portada.js?v=20261228b';
+import {marcador as marcR,duelos,cronica,deQuien} from './cronica.js?v=20261228b';
+import {oroPromedio,alQuince,oroJugadores,leeMinuto} from './graficas.js?v=20261228b';
+import {tier,deEquipo,margen,copia,parche} from './tier.js?v=20261228b';
+import {NIVEL,dato,parejas,sinergia,mejores,contra} from './encaje.js?v=20261228b';
+import {CEL,puesta,pinta,instala,prepara,sinInternet} from './celular.js?v=20261228b';
+import {L,ALL,LI,pic,emblema,ROL,BOTH,NONE,PHYS,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228b';
+import {plDe} from './pl.js?v=20261228b';
+import {racha,descanso,unaCosa,ids as idsPaso} from './practica.js?v=20261228b';
+import {conPartida,llega,pinta as pintaVivo,deja,enJuego} from './partida.js?v=20261228b';
+import {sonido, prepara as traeSon} from './sonidos.js?v=20261228b';
+import {sobM,MODOS,desde,SONIDOS,VOLS,CADAS,suenaS,NSON,sonN,sonA,cuantoM,cuanto,RCS,LINEAS,TAMS,LETRAS,ABRE,VERP,CLAROS,VALE,leeS,guardaS,estado,cambia,teclas,ESTILOS,TRANS,estilo as estJ,enPagina,sinCS} from './sobreop.js?v=20261228b';
+import {conLineas} from './informe.js?v=20261228b';
+import {repaso as repasoC,tipoRival} from './progreso.js?v=20261228b';
+import {avisaE} from './avances.js?v=20261228b';
+import {sinLineas} from './antes.js?v=20261228b';
+import {voz as vozM} from './mejorar.js?v=20261228b';
+import {antesQ,miMeta,miDiario,traeDiario,faltaU,sigueLol,cuentaCasa,sabeCasa,ultimaMia,ponNotas,pintaPerfil,conoce,C as PF,ir as irPf,sal as salPf,hayYo,trasPartida,filaP,marcador,plT,nomL,marca,tira} from './perfiles.js?v=20261228b';
+import {TIPOS,valida,suyas,sugerida,semanas,cumple} from './metas.js?v=20261228b';
+import {SERVIDOR} from './config.js?v=20261228b';
+import {lee as leePl,escribe as escPl,cuentas as cuPl,DE_FABRICA} from './plantel.js?v=20261228b';
+import {abrirPlantel,preparaPlantel} from './editor.js?v=20261228b';
+import {pantalla,pieP,tarjetas,mini} from './sobrevista.js?v=20261228b';
+import {planear,frases,copia as copiaPlan} from './plan.js?v=20261228b';
+import {cambio as cambioT,empieza,cuadra} from './turnos.js?v=20261228b';
+import {linea as tuLinea,historial,deja as dejaLinea} from './linea.js?v=20261228b';
+import {rivales} from './rivales.js?v=20261228b';
+import {aliados} from './aliados.js?v=20261228b';
+import {contras} from './contras.js?v=20261228b';
+import {guia,cierraGuia} from './guia.js?v=20261228b';
+import {BAJA,LISTA} from './bajar.js?v=20261228b';
+import * as MANDO from './control.js?v=20261228b';
+import {marca as usoP} from './uso.js?v=20261228b';
+import {sigueRuta} from './tutorial.js?v=20261228b';
+import {avisa as avisaNov} from './novedades.js?v=20261228b';
+import {jugandoH} from './jugando.js?v=20261228b';
+import {CUENTAS,ponCuentas,dueno,TOPE,leerVivo,texto,indice,partida,abrir,misma,esEquipo,aDetalle} from './partidas.js?v=20261228b';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
@@ -279,8 +279,11 @@ const dirty=c=>c.pl!==s.pl||c.ch.some((x,i)=>x!==s.pick[i])||!!s.txt&&[c.n||'',c
 function startEdit(c){s.out=s.out.filter(x=>!c.ch.includes(x));s.en=s.en.map(x=>c.ch.includes(x)?'':x);useComp(c);s.ed=c.id;act=0;mode='pick';location.hash='draft';draw();say('');setTimeout(()=>{baja('edbar',{block:'start'});$('edt').focus({preventScroll:true})},80)}
 function drawEd(){const c=editing();$('edbar').hidden=!c;$('gosave').hidden=!!c;$('arm').classList.toggle('editing',!!c);if(!c)return;const d=dirty(c);$('edt').textContent='Editando: '+c.n;$('eds').textContent=d?'Hay cambios sin guardar.':'Cambien campeones, jugadores, el nombre o el plan.';$('edsave').disabled=!d;if(document.activeElement!==$('edn'))$('edn').value=$('f-n').value}
 async function delComp(c){lastDel=c;await put('comps',c.id,BASE.some(x=>x.id===c.id)?{del:true}:null);if(s.id===c.id){const n=comps().find(x=>x.pl===s.pl)||comps().find(x=>resting(x.pl)===resting(s.pl));if(n)useComp(n);else{s.id='';fields()}}const t='Eliminada: '+c.n+'. '+$('msg').textContent;draw();drawHome();say(t);$('hmsg').textContent=t;$('undo').hidden=$('undo2').hidden=false}
+/* lo de una pestaña cerrada no se dibuja: queda anotado y route() lo dibuja al abrirla. Lo que otras partes necesitan se calcula antes de preguntar */
+const PEND=new Set(),luego=(f,...v)=>v.every(x=>$('v-'+x).hidden)&&!!PEND.add(f),alDia=()=>{const l=[...PEND];PEND.clear();l.forEach(f=>f())};
 function draw(){
  if(enVivo){vistaM();if(vm)drawAr();else drawVivo();keep('flex-v',s);return}
+ if(luego(draw,'draft')){keep('flex-s',s);return}
  const c=cur(),rest=resting(s.pl),t=s.txt,j=judge(s.pl,s.pick,s.en);
  const seis=IDS.length===6;$('q1').textContent=seis?'¿Quién descansa?':'¿Quiénes juegan?';$('who').parentNode.hidden=IDS.length===5;
  $('who').innerHTML=IDS.map(p=>btn(`id="w-${p}" data-w="${p}"`,seis?p===rest:s.pl.includes(p),esc(P[p]))).join('');
@@ -337,7 +340,7 @@ function drawM(){
  if(!M.length){$('ptitle').textContent='Todavía no hay partidas';$('psub').textContent='Aparecerán aquí con la próxima lectura de OP.GG.';return}
  const lo=M.filter(m=>!m.w),wi=M.filter(m=>m.w),sh=(a,k)=>a.length?a.filter(m=>m.f.some(f=>f.k===k)).length:0;
  const ps=Object.keys(PAT).map(k=>({k,l:sh(lo,k),w:sh(wi,k)})).map(x=>({...x,d:(lo.length?x.l/lo.length:0)-(wi.length?x.w/wi.length:0)})).sort((a,b)=>b.d-a.d);
- peor=ps[0].k;
+ peor=ps[0].k;if(luego(drawM,'partidas','inicio'))return;
  $('ptitle').textContent=`Van ${wl(M)} en las últimas ${M.length}. Lo que más separa perder de ganar: ${PAT[ps[0].k].toLowerCase()}`;
  $('hteam').textContent=$('ptitle').textContent;
  $('psub').textContent='Cada barra muestra en cuántas partidas apareció el problema. Si sale igual al ganar que al perder, no es la causa.';
@@ -375,6 +378,7 @@ function todo(p){const o=solo(p),t=[],b=lowT(p)[0],h=hard(p)[0],q=pats(p)[0];
  return t}
 const meter=(a,cls,f)=>'<ul class="meter '+cls+'">'+a.map(x=>'<li><b>'+pic(x.c,34)+esc(x.c)+'</b><b>'+x.w+'-'+x.l+'</b><i><i style="width:'+pct(x.w,x.l)+'%"></i></i><small>'+pct(x.w,x.l)+'% de victorias'+(f?f(x):'')+'</small></li>').join('')+'</ul>';
 function drawHome(){
+ if(luego(drawHome,'inicio')){drawYo();return}
  const all=IDS.map(solo).filter(o=>o.ok);$('tot').textContent=all.length?all.reduce((a,o)=>a+o.w+o.l,0).toLocaleString('es')+' partidas de SoloQ analizadas':'';
  $('home').innerHTML=IDS.map(p=>{const o=solo(p),a=o.ac[0],b=topT(p)[0],w=lowT(p)[0],u=ultR(p,20,1),uw=u.filter(z=>z.w).length;
   return '<a class="card" href="#jugadores/'+p+'"><h3>'+P[p]+'</h3><span class="rank">'+(a?rangos(p).join('<br>'):'Sin datos de SoloQ')+'</span>'+(a?'<div class="kv"><div><span>SoloQ</span><span>'+o.w+'-'+o.l+' ('+pct(o.w,o.l)+'%)</span></div>'+(u.length>=5?'<div><span>Últimas '+u.length+' clasificatorias</span><span class="'+(uw*2>u.length?'up':uw*2<u.length?'dn':'')+'">'+uw+'-'+(u.length-uw)+' ('+pct(uw,u.length-uw)+'%)</span></div>':'')+(b?'<div><span>Mejor campeón</span><span>'+esc(b.c)+' '+b.w+'-'+b.l+'</span></div>':'')+(w?'<div><span>Le cuesta</span><span>'+esc(w.c)+' '+w.w+'-'+w.l+'</span></div>':'')+metaL(p)+'</div>':'')+'</a>'}).join('');
@@ -382,6 +386,7 @@ function drawHome(){
  $('hcomps').innerHTML=cs.map(({c})=>compCard(c,'h-'+esc(c.id),false,none,true)).join('')||'<p class="note">Todavía no hay composiciones guardadas.</p>';
  $('hbest').textContent='';drawHoy();drawYo()}
 function drawP(){
+ if(luego(drawP,'jugadores'))return;
  $('pick').innerHTML=IDS.map(p=>btn('id="j-'+p+'" data-j="'+p+'"',p===who,P[p])).join('');
  const p=who,o=solo(p),a=o.ac[0];if(!o.ok||!a){$('panel').innerHTML='<h2>'+P[p]+'</h2><p class="lead">Todavía no hay datos de SoloQ.</p>';return}
  const fx=M.filter(m=>m.t.some(x=>x.p===p)),ch=change(p),pt=pats(p),g=o.g,T=topT(p).slice(0,6),B=lowT(p).slice(0,6),tt=totC(p).reduce((z,x)=>[z[0]+x.w,z[1]+x.l],[0,0]),ur=ultR(p,20,1),uw=ur.filter(z=>z.w).length,us=k=>ur.reduce((z,q)=>z+q.y[k],0),rr=rolesR(p),va=o.ac.length>1,E=easy(p).slice(0,5),H=hard(p).slice(0,5),rp=D.reports[p],td=todo(p);
@@ -421,6 +426,7 @@ function filT(){$('tcol').innerHTML=MODB.map(([k,n])=>btn('id="tk-'+k+'" data-tk
  $('tl').innerHTML=R.map((n,r)=>btn('id="tl-'+r+'" data-l="'+r+'"',r===tl,LI[r]+'<span>'+n+'</span>')).join('');$('tvi').innerHTML=[['fichas','Por tier'],['tabla','Tabla']].map(([k,n])=>btn('id="tw-'+k+'" data-tw="'+k+'"',k===tv,n)).join('')}
 const hora=at=>{const m=Math.round((Date.now()-at)/6e4);return m<2?'ahora mismo':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(at)};
 function drawT(){
+ if(luego(drawT,'tier'))return;
  filT();if(mt)return drawTM();$('tusT').textContent='Para ustedes en '+low(tl);
  const v=vistaV(),viva=!!v,d=v||D.tier.copia?.[colB==='flex'?'flex':'solo'],a=v?v.L[tl]:v===false?lineas(d)[tl]||[]:[];
  $('tus').innerHTML=D.tier.actual&&casa()?IDS.filter(p=>rolesOf(p).includes(tl)).map(p=>{const q=sugP(p,tl);return'<div class="sp"><h3><a href="#jugadores/'+p+'">'+P[p]+'</a></h3>'+(q.nuevos.slice(0,2).map((y,i)=>sgCard(p,tl,{...y,e:{...y.e,n:ESTILO[y.e.k].n}},'ts-'+p+i)).join('')||'<p class="note">'+(q.tot<8?'Tiene muy pocas partidas en esta línea para sugerirle algo.':q.mal?'Aquí pierde más de lo que gana con todo lo que juega. Mejor afianzar su lista antes de sumar otro.':'Su lista ya cubre lo fuerte de su estilo.')+'</p>')+'</div>'}).join(''):'';
@@ -555,6 +561,7 @@ let RVS={};const rvDe=(x,K)=>K?K.V[x.id]??=revisar(x,K.P):(RVS[x.id]??=revisar(x
 const vecesT=q=>q.n>1?'Le pasó en '+q.n+' de sus últimas '+q.de+' con el equipo.':'';
 function cosas(x,jug,K){const l=jug.filter(y=>y.nm).map(y=>({y,q:cosaDe(x,y,K)})).filter(z=>z.q);return l.length?'<section class="card cos"><h3>Una cosa para cada quien</h3><p class="note">De lo que falló en esta partida, lo que más se repite en sus últimas partidas con el equipo.</p><ol>'+l.map(({y,q})=>'<li>'+pic(y.c,46)+'<div><small>'+esc(y.nm)+'</small><b>'+esc(q.t)+'</b><p>'+esc(q.c)+'</p></div>'+(q.n>1?'<p class="cor"><span aria-hidden="true">'+Array.from({length:q.de},(_,i)=>'<i class="'+(i<q.n?'s':'')+'"></i>').join('')+'</span>En '+q.n+' de '+q.de+'</p>':'')+'</li>').join('')+'</ol></section>':''}
 function drawR(){
+ if(luego(drawR,'review'))return;
  $('rpick').innerHTML=XS.map(x=>'<button type="button" id="rv-'+x.id+'" data-rv="'+x.id+'" aria-pressed="'+(x.id===rid)+'" class="'+(x.w?'':'l')+'"><b>'+(x.w?'Victoria':'Derrota')+'</b><small>'+fdia.format(x.id)+', '+fhora.format(x.id)+'</small></button>').join('');
  const x=curX();if(!x){$('rbody').innerHTML='<h2>Todavía no hay partidas para revisar</h2><p class="lead">Aparecerán con la próxima lectura de OP.GG.</p>';return}
  const r=revisar(x,P);$('rbody').innerHTML=revH(x,r);
@@ -579,6 +586,7 @@ function revOn(R,x,r){const q=i=>R.querySelector('#'+i);
 let vozK=null;const voz=(t,K=vozK)=>K?.uno?[['ustedes iban ','tu equipo iba '],['Ustedes ganaron ','Tu equipo ganó '],['Ustedes tomaron ','Tu equipo tomó '],['muertes de ustedes','muertes en tu equipo'],['Cayeron de ustedes','Cayeron de tu equipo'],['Ustedes','Tu equipo']].reduce((s,[a,b])=>s.split(a).join(K.mia?b:b.replace('Tu ','Su ').replace('tu ','su ')),t):t;
 PF.revista=(R,x,K)=>{vozK=K;const r=rvDe(x,K);R.innerHTML=voz(revH(x,r,K));revOn(R,x,r)};PF.revTxt=(x,K)=>shareTxt(x,K);
 function drawTd(){
+ if(luego(drawTd,'partidas','inicio'))return;
  const x=XS[0];$('hrev').hidden=!x;if(!x){$('tdT').textContent='Qué se repite';return}
  const r=revisar(x,P),t=tendencias(XS,P),k=t.soltadas.length;$('hrev').href='#review/'+x.id;
  $('hrev').innerHTML='<div><p class="eye">Última partida: '+(x.w?'victoria':'derrota')+'</p><h3>'+esc(r.titulo)+'</h3><p>'+esc(r.hist)+'</p></div><span class="cp">'+x.A.map(y=>pic(y.c,44)).join('')+'</span><b>Ver el review</b>';
@@ -836,7 +844,7 @@ const setsOf=(r,c)=>listo()?.b[r]?.[c]||null,lanesB=c=>[0,1,2,3,4].filter(r=>set
 /* el rival: el que escriban aquí o, si no tocaron nada, el de «Draft en vivo» */
 const enB=()=>bs.m?[]:bs.en||(enVivo?s:sV).en.filter(Boolean),rivB=()=>bs.m?P0:bs.en?{...perfil(bs.en,TG),sop:''}:perfil((enVivo?s:sV).en,TG);
 const urlB=()=>'#builds/'+(bs.m||LK[bs.r])+(bs.c?'/'+norm(bs.c):'');
-function goB(h){const r=LK.indexOf(h[1]);if(h[2])bs.ver=1;if(h[1]==='aram'||h[1]==='caos')bs.m=h[1];else if(r>=0){bs.m='';bs.r=r}const c=ALL.find(x=>norm(x)===h[2]);if(c){if(c!==bs.c)bs.s=null;bs.c=c}else if(h.length>1&&!h[2])bs.c='';drawB();if(!listo())cargar().then(drawB,()=>{$('blist').innerHTML='<p class="lead">No se pudieron cargar las builds. Revisen su internet y recarguen la página.</p>'})}
+function goB(h){const r=LK.indexOf(h[1]);if(h[2])bs.ver=1;if(h[1]==='aram'||h[1]==='caos')bs.m=h[1];else if(r>=0){bs.m='';bs.r=r}const c=ALL.find(x=>norm(x)===h[2]);if(c){if(c!==bs.c)bs.s=null;bs.c=c}else if(h.length>1&&!h[2])bs.c='';drawB();if(!listo())cargar().then(drawB,()=>{$('blist').ya='',$('blist').innerHTML='<p class="lead">No se pudieron cargar las builds. Revisen su internet y recarguen la página.</p>'})}
 const listaB=()=>{const r=bs.r,q=norm(bs.q),t=Object.fromEntries((vistaT(r)||TL(r)).map(x=>[x.c,x])),l=Object.keys(listo().b[r]).filter(c=>(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q))&&(!bs.p||poolOf(bs.p,r).includes(c)||(rec(bs.p,c)||[0,0]).reduce((a,b)=>a+b)>=3));return l.map(c=>({c,t:t[c]})).sort((a,b)=>(PTS[b.t?.t]??-2)-(PTS[a.t?.t]??-2)||(b.t?.w||0)-(a.t?.w||0))};
 /* íconos propios: las líneas del mapa y un cristal por rango */
 
@@ -920,12 +928,12 @@ function contraB(c,r,o,n){const S=setsOf(r,c)||[];
 function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  $('bmod').innerHTML=MODB.map(([k,n])=>btn('id="bz-'+k+'" data-bz="'+k+'"',k===(bs.m||colB),n)).join('');$('bl').hidden=!!bs.m;$('bp').hidden=!!bs.m||!casa();if(!casa())bs.p='';
  if(!bs.m){$('bl').innerHTML=R.map((n,r)=>btn('id="bl-'+r+'" data-bl="'+r+'" aria-label="'+n+'" title="'+n+'"',r===bs.r,LI[r]+'<span>'+(r===4?'Sop':r===1?'Jg':n)+'</span>')).join('');$('bp').innerHTML='<option value="*">De todos</option>'+IDS.map(p=>'<option value="'+p+'"'+(p===bs.p?' selected':'')+'>De '+P[p]+'</option>').join('')}
- const B=listo();if(!B){$('blist').innerHTML='<p class="lead">Cargando builds…</p>';$('bdet').innerHTML='';return}
+ const B=listo();if(!B){$('blist').ya='',$('blist').innerHTML='<p class="lead">Cargando builds…</p>';$('bdet').innerHTML='';return}
  let l,Mo=null;
- if(bs.m){Mo=modo(bs.m,redB);if(!Mo){$('blist').innerHTML='<p class="note">'+(Mo===false?'No se pudo cargar la lista.':'Cargando campeones…')+'</p>';$('bdet').innerHTML='<div class="zw" role="status"><div>'+(Mo===false?'<p>OP.GG no respondió.</p><button type="button" class="main" data-bre="1">Intentar otra vez</button>':'Cargando…')+'</div></div>';lolQ[1]=null;return}
+ if(bs.m){Mo=modo(bs.m,redB);if(!Mo){$('blist').ya='',$('blist').innerHTML='<p class="note">'+(Mo===false?'No se pudo cargar la lista.':'Cargando campeones…')+'</p>';$('bdet').innerHTML='<div class="zw" role="status"><div>'+(Mo===false?'<p>OP.GG no respondió.</p><button type="button" class="main" data-bre="1">Intentar otra vez</button>':'Cargando…')+'</div></div>';lolQ[1]=null;return}
   for(const i in Mo.obj)B.obj[i]??=Mo.obj[i];l=listaM(Mo);if(!Mo.ch[NUM[ALL.indexOf(bs.c)]])bs.c=(l[0]||listaM({ch:Mo.ch})[0]).c}
  else{l=listaB().map(({c,t})=>({c,d:t?.d,t:t&&PTS[t.t]>=.75?t.t:''}));if(!setsOf(bs.r,bs.c)){const o=bs.c&&lanesB(bs.c);if(o?.length){bs.r=o[0];return drawB()}bs.c=l[0]?.c||Object.keys(B.b[bs.r])[0]}}
- $('blist').innerHTML=fichasB(l)||'<p class="note">'+(bs.p&&!bs.m?P[bs.p]+' no tiene campeones con ese nombre en '+low(bs.r)+'.':'Ningún campeón coincide'+(bs.m?'':' en '+low(bs.r))+'.')+'</p>';$('bnota').hidden=bs.m==='caos';
+ {const h=fichasB(l)||'<p class="note">'+(bs.p&&!bs.m?P[bs.p]+' no tiene campeones con ese nombre en '+low(bs.r)+'.':'Ningún campeón coincide'+(bs.m?'':' en '+low(bs.r))+'.')+'</p>',e=$('blist');if(e.ya!==h){e.innerHTML=h;e.ya=h}}$('bnota').hidden=bs.m==='caos';
  /* al llegar por un enlace, la lista se mueve hasta ese campeón */
  if(bs.ver){bs.ver=0;const L=$('blist'),q=L.querySelector('[aria-pressed=true]');if(q)L.scrollTop=q.offsetTop-L.clientHeight/2+q.offsetHeight/2}
  if(bs.m==='caos')return drawC(Mo);
@@ -1217,7 +1225,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
 /* el estilo que se toca se ve y se oye al momento, sin entrar a una partida. El dibujo se trae hasta que hace falta */
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./muestra.js?v=20261228a'),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./muestra.js?v=20261228b'),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
@@ -1363,6 +1371,7 @@ function teamPanel(p){
  return '<div class="card" id="tmp"><h3>En equipo: sus últimas '+g.length+' partidas</h3><p class="note" style="margin:4px 0 0">Oro que sacó o perdió contra su rival directo en cada una. Toquen una barra para abrir el review.</p><div class="db">'+[...g].reverse().map(({x,y})=>'<a href="#review/'+x.id+'" title="'+esc(fdia.format(x.id)+', '+(x.w?'victoria':'derrota')+' con '+y.c+': '+sg(y.dg)+' de oro, '+y.k+'/'+y.d+'/'+y.a)+'" aria-label="'+esc(fdia.format(x.id)+', '+(x.w?'victoria':'derrota')+' con '+y.c+', '+sg(y.dg)+' de oro')+'"><span class="u"><i style="height:'+(y.dg>0?Math.max(3,y.dg/mx*100):0)+'%"></i></span><span class="n"><i style="height:'+(y.dg<=0?Math.max(3,-y.dg/mx*100):0)+'%"></i></span><small>'+(x.w?'V':'D')+'</small></a>').join('')+'</div>'
  +'<div class="cmp c'+(k?4:2)+'"><span class="h">Promedio</span>'+(k?'<span class="h">Anteriores</span><span class="h">Últimas 5</span><span class="h">Cambio</span>':'<span class="h">En equipo</span>')+rows.map(([t,f,w,s,d])=>{const u=m(b,f),v=m(a,f);return'<span>'+t+'</span>'+(k?'<span>'+w(u)+'</span><b>'+w(v)+'</b>'+mv((v-u)*s>=d?1:(v-u)*s<=-d?-1:0):'<b>'+w(u)+'</b>')}).join('')+'</div></div>'}
 function drawRec(){
+ if(luego(drawRec,'partidas'))return;
  const a=XS.flatMap(x=>x.A.filter(y=>P[y.p]).map(y=>({...y,x})));$('recs').parentElement.hidden=!a.length;if(!a.length)return;
  const top=(t,f,w,q=a)=>{const y=q.reduce((m,z)=>f(z)>f(m)?z:m);return{t,y,v:w(y)}},mvp={};a.filter(y=>y.pos==='1').forEach(y=>mvp[y.p]=(mvp[y.p]||0)+1);const mp=Object.entries(mvp).sort((x,y)=>y[1]-x[1]),far=a.filter(y=>y.r!==4);
  const l=[top('Más bajas en una partida',y=>y.k,y=>y.k+' bajas'),top('Más daño',y=>y.dm,y=>mil(y.dm)),top('Más oro sobre su rival',y=>y.dg,y=>sg(y.dg)),...(far.length?[top('Mejor farmeo',y=>y.cm,y=>de(y.cm)+' por minuto',far)]:[]),top('Más asistencias',y=>y.a,y=>y.a+' asistencias'),top('Más daño aguantado',y=>y.tk,y=>mil(y.tk)),top('Más visión',y=>y.wa+y.wk,y=>(y.wa+y.wk)+' centinelas'),top('Más muertes',y=>y.d,y=>y.d+' muertes')];
@@ -1394,7 +1403,7 @@ let quT=0;function quienEs(){if(base?.jugador)return true;if(hayYo())return cuen
 function casa(){return !!quienEs()}
 const conBase0=()=>{try{conBase()}catch{}}; // antes de que la página termine de armarse todavía no existe
 function route(){conBase0();openShared();{const h0=location.hash.slice(1).split('/')[0],eq=DELEQ.includes(h0)||h0&&!DEPF.includes(h0)&&!V.includes(h0);if(quienEs()===null){(hayYo()?sabeCasa():quienSoy().finally(()=>{quT=1})).then(route);if(eq)return}else if(eq&&!casa()){history.replaceState(null,'','#equipos')}}
- usoP();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);{const q={conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')};/* quien instala la app por primera vez empieza en Normal; a quien ya la usaba no se le cambia nada */if(AV>=4&&!q.conocida&&['quinteto-tour','flex-sobre'].every(k=>{try{return localStorage.getItem(k)===null}catch{return false}}))guardaS(cambia(sbL(),'cuanto','n'));sigueRuta(q);avisaNov(q)}if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==2||!casa();$('team').classList.toggle('no',m!==2||!casa());$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+ usoP();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);alDia();delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);{const q={conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')};/* quien instala la app por primera vez empieza en Normal; a quien ya la usaba no se le cambia nada */if(AV>=4&&!q.conocida&&['quinteto-tour','flex-sobre'].every(k=>{try{return localStorage.getItem(k)===null}catch{return false}}))guardaS(cambia(sbL(),'cuanto','n'));sigueRuta(q);avisaNov(q)}if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==2||!casa();$('team').classList.toggle('no',m!==2||!casa());$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
  /* por dónde pasó el toque: sirve aunque ese botón ya se haya vuelto a pintar */const b=e.target.closest('button'),ca=e.composedPath().map(n=>n.id);if(!b||b.disabled||ca.some(i=>i==='v-pf'||i==='elige'||i==='v-partida')&&!ca.includes('ajw'))return;const d=b.dataset,id=b.id;

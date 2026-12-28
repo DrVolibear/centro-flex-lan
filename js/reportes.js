@@ -1,8 +1,8 @@
 // «Reportar o sugerir»: la gente cuenta qué falla, qué dato está mal o qué le gustaría, y ve en qué va. Quien cuida la página tiene la lista completa en #cuenta/reportes.
 // perfiles.js le presta la cuenta y los pedidos al servidor (R). El servidor comprueba todo otra vez.
-import {ALL} from './campeones.js?v=20261228a';
-import {AV} from './lol.js?v=20261228a';
-import {nave} from './fallos.js?v=20261228a';
+import {ALL} from './campeones.js?v=20261228b';
+import {AV} from './lol.js?v=20261228b';
+import {nave} from './fallos.js?v=20261228b';
 export const R = {pide: null, yo: () => null, llave: () => null, cuida: () => false, di: () => {}, copia: () => {}, cambio: () => {}};
 const V = import.meta.url.match(/v=(\w+)/)?.[1] || '', $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), cu = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const hace = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + cu(Math.round(m / 1440), 'día', 'días'); };
@@ -101,7 +101,8 @@ document.addEventListener('click', async e => {
   else if (tk === 'borra') { if (confirm('¿Borrar este reporte? No se puede deshacer y no se le avisa a nadie.')) await casos({id: v, borra: 1}); }
   else if (tk === 'copia' || tk === 'copiat') { const G = grupos().filter(g => tk === 'copia' ? g.a.id === v : g.e === ver); try { await R.copia(G.map(texto).join('\n\n')); R.di('Copiado.'); } catch (x) { R.di(x.t || 'No se pudo copiar.'); } }
 });
-let irA = 0; export const baja = () => { if (irA) { irA = 0; $('tkM')?.scrollIntoView({block: 'center'}); } };
+let irA = 0;
+export const baja = () => { if (irA) { irA = 0; $('tkM')?.scrollIntoView({block: 'center'}); } };
 document.addEventListener('submit', async e => { const f = e.target; if (f.id === 'tkF') { e.preventDefault(); manda(); } else if (f.dataset.tkr) { e.preventDefault(); const r = $('tkR').value; cierra = ''; await casos({id: f.dataset.tkr, e: 'l', r}); R.di('Listo. Les avisamos.'); } else if (f.dataset.tkj) { e.preventDefault(); junta = ''; const o = $('tkJ').value; await casos({id: f.dataset.tkj, junta: o}); R.di('Juntados.'); } });
 document.addEventListener('change', e => { if (e.target.id === 'tki') foto(e.target.files[0]); });
 document.addEventListener('paste', e => { if (!$('tkd')?.open || !B) return; const f = [...e.clipboardData?.files || []].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); foto(f); } });

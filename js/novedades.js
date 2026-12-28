@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228a';
+const VER = '?v=20261228b';
 export const NOV = [
+  {id: '2026-12-28-2', f: '28 de diciembre', l: [
+    {t: 'Quinteto abre más rápido', x: 'La página ya no pide decenas de archivos para empezar, y cada pestaña se prepara cuando la abres. Antes, a veces se quedaba cargando sin terminar. Se nota más en celulares.', d: 'En la página, en la app y en el celular. No tienes que actualizar nada.', img: ['rapido', 1200, 560, 0, 0, 'Antes y ahora al abrir: de 87 archivos a 5, y de 1,2 a 0,9 segundos de trabajo en un celular lento']}
+  ]},
   {id: '2026-12-28-1', f: '28 de diciembre', l: [
     {t: 'El Draft completo, ahora en tu celular', x: 'Es el mismo Draft de la PC: recomendados, tu equipo, el rival y la build entera, con todas las opciones de runas, hechizos y objetos. Lo que tocas en el celular cambia en la PC, y al revés.', d: 'En tu celular, durante la selección. Desde la versión 6.1 de la app sale todo.', ve: '#cuenta/celular', img: ['celdraft', 1400, 736, 686, 728, 'Cuatro pantallas del celular: los recomendados, un cambio de orden, las runas y el equipo']},
     {t: 'Acepta o pide cambios desde el celular', x: 'Orden de selección, línea y campeón. Si un compañero te lo pide, suena y salen los botones para aceptar o rechazar. En ARAM también eliges tu carta, tomas de la banca y relanzas.', d: 'En tu celular, en «Equipo». Desde la versión 6.1 de la app.', ve: '#cuenta/celular'},
