@@ -1,7 +1,11 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228g';
+const VER = '?v=20261228h';
 export const NOV = [
+  {id: '2026-12-28-8', f: '28 de diciembre', l: [
+    {t: 'Invita a tus amigos desde el celular', x: 'En la sala, toca «Invitar amigos». Salen los que tienen LoL abierto en la PC, con lo que hacen ahora. Ves a quién invitaste, quién ya entró y quién dijo que no.', d: 'En tu celular, en la sala. Desde la versión 6.3 de la app.', ve: '#cuenta/celular', img: ['invitar', 1046, 736, 686, 728, 'Tres pantallas del celular: el botón para invitar en la sala, la lista de amigos y la sala con una invitación enviada']},
+    {t: 'Arreglado: las cartas de campeón en ARAM', x: 'Los campeones que te ofrece LoL al empezar un ARAM ahora sí le llegan a Quinteto, en la PC y en el celular.', d: 'En Draft y en tu celular. Desde la versión 6.3 de la app.', ve: '#vivo'}
+  ]},
   {id: '2026-12-28-7', f: '28 de diciembre', l: [
     {t: 'Busca partida desde tu celular', x: 'Elige SoloQ, Flex, reclutamiento, casual, ARAM, ARAM: Caos o Arena, pon tus líneas y busca. También cancelas, cambias de modo o vuelves a la sala al terminar. Si LoL pone cola de baja prioridad, ves a quién hace esperar y cuánto falta.', d: 'En tu celular, desde la versión 6.2 de la app.', ve: '#cuenta/celular', img: ['cola', 1400, 736, 686, 728, 'Cuatro pantallas del celular: los modos de juego, la sala con tus líneas, la cola de baja prioridad y el chat del equipo']},
     {t: 'El chat de la sala y el de tu equipo, en el celular', x: 'Lee y escribe mientras buscas partida y durante la selección. Te marca los mensajes nuevos y, si te toca elegir, un botón te lleva al Draft. Si LoL esconde un nombre, dice «Tu jungla» o la línea que sea.', d: 'En tu celular, en «Sala» y «Equipo». Desde la versión 6.2 de la app.', ve: '#cuenta/celular'}

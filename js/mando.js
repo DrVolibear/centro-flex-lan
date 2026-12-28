@@ -1,12 +1,12 @@
 // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
-import {ALL, pic} from './campeones.js?v=20261228g';
-import {NUM} from './lol.js?v=20261228g';
-import {tubo, azar} from './tunel.js?v=20261228g';
-import {SERVIDOR} from './config.js?v=20261228g';
-import {marca as usoP} from './uso.js?v=20261228g';
-import {arte, interno} from './portada.js?v=20261228g';
-import * as TI from './timbre.js?v=20261228g';
-import {reflejo, PUEDE} from './espejo.js?v=20261228g';
+import {ALL, pic} from './campeones.js?v=20261228h';
+import {NUM} from './lol.js?v=20261228h';
+import {tubo, azar} from './tunel.js?v=20261228h';
+import {SERVIDOR} from './config.js?v=20261228h';
+import {marca as usoP} from './uso.js?v=20261228h';
+import {arte, interno} from './portada.js?v=20261228h';
+import * as TI from './timbre.js?v=20261228h';
+import {reflejo, PUEDE} from './espejo.js?v=20261228h';
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
 let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
@@ -14,8 +14,8 @@ let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = n
 let avS = null, avP = false, avO = false, avK = null, siT = 0;
 /* la selección: ver, la parte a la vista (d Draft, e Elegir, b Build, q Equipo, k Aspecto); eT, cuándo llegó lo último de la PC; vistos, los cambios que ya sonaron */
 let ver = 'd', eT = 0, espT = 0, holaT = 0, vistos = new Set();
-/* la sala: MD, los modos abiertos; eli, si está escogiendo modo; LP, las líneas recién tocadas; pF, cuándo acaba la espera que pone LoL; vC, hasta dónde leyó el chat */
-let MD = null, mdT = 0, eli = false, LP = null, sigL = null, pF = 0, vC = {id: 0, o: 0};
+/* la sala: MD, los modos abiertos; eli, si está escogiendo modo; invi, si está invitando; LP, las líneas recién tocadas; pF, cuándo acaba la espera que pone LoL; vC, hasta dónde leyó el chat */
+let MD = null, mdT = 0, eli = false, invi = false, LP = null, sigL = null, pF = 0, vC = {id: 0, o: 0};
 const RF = reflejo({toca: tocaD, listo: () => { tinte(); pinta(); }}), hola = () => { holaT = Date.now(); return T?.manda({k: 'hola', z: PUEDE}); };
 
 /* ---------- conexión ---------- */
@@ -25,13 +25,13 @@ else try { g = JSON.parse(localStorage.getItem(G)); } catch {}
 function abre() {
   if (!g?.s || !g.K || !(g.t || g.c)) { g = null; return pinta(); }
   T = tubo({base: SERVIDOR, sala: g.s, ficha: () => g.t ? 'tel.' + g.t : 'cod.' + g.c, K: g.K, yo: 'tel', recibe: async m => {
-    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; pF = E.pena?.queda > 0 ? Date.now() + E.pena.queda : 0; if (ocup !== 'lineas') LP = null; if (E.f !== 'Lobby') eli = false; if (tab === 'c' && (!E.ch || E.sel && E.sel.id !== s)) { tab = 'p'; $('v').dataset.s = ''; } leido(); if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
+    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; pF = E.pena?.queda > 0 ? Date.now() + E.pena.queda : 0; if (ocup !== 'lineas') LP = null; if (E.f !== 'Lobby') eli = invi = false; if (tab === 'c' && (!E.ch || E.sel && E.sel.id !== s)) { tab = 'p'; $('v').dataset.s = ''; } leido(); if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
     else if (m.k === 'esp') { if (!await RF.recibe(m) && m.i === m.de - 1 && Date.now() - holaT > 1500) hola(); }
     else if (m.k === 'resp' && m.p === P) { const f = esperan.get(m.id); esperan.delete(m.id); f?.(m.r); }
   }, aviso: j => { if (j.ev === 'timbre') { avK?.(j.k); avK = null; } if (j.ev === 'llave') { g = {s: g.s, K: g.K, t: j.k}; guarda(g); } if (j.ev === 'pc') { pc = j.on; if (pc) { hola(); cuenta(); } else { E = X = null; suena(); } pinta(); } },
   cambio: e => { red = e; if (e === 'fuera') { TI.apaga(); avS = null; } if (e !== 'si') { pc = false; E = X = null; suena(); } if (e === 'fuera') { guarda(null); g = null; } pinta(); }});
 }
-const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos', 'modo', 'modos', 'buscar', 'otra'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
+const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos', 'modo', 'modos', 'buscar', 'otra', 'invita'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
 /* si la PC se queda callada en plena selección, la conexión está muerta aunque parezca viva: se abre otra. La app manda algo cada tres segundos desde la 6.1 */
 setInterval(() => { if (E?.sel?.eq && pc && !document.hidden && Date.now() - eT > 1e4) { eT = Date.now(); T?.renueva(); } }, 2e3);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !pc || red !== 'si') return; const de = eT; hola(); setTimeout(() => { if (eT === de && !document.hidden && red === 'si' && pc) T?.renueva(); }, 2500); });
@@ -94,7 +94,7 @@ function pinta() {
   $('red').textContent = !g ? 'Sin conectar' : red === 'otra' ? 'Abierto en otra pestaña' : red !== 'si' ? 'Conectando…' : !pc ? 'Tu PC no está conectada' : E?.sel ? faseT(E.sel) : 'Conectado a tu PC'; document.body.classList.toggle('sel', !!(pc && E?.sel && tab === 'p')); $('red').className = pc && red === 'si' ? 'si' : '';
   const v = $('v'), lol = pc && E && E.estado === 'ok'; $('tabs').hidden = !lol; for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab); $('tabs').children[1].hidden = !E?.ch; $('tcT').textContent = E?.sel ? 'Equipo' : 'Sala'; const nu = nuevos(); $('tcN').hidden = !nu; $('tcN').textContent = nu > 9 ? '9+' : nu; $('tcN').title = nu + (nu === 1 ? ' mensaje nuevo' : ' mensajes nuevos');
   if (!hayPartida()) $('lis').hidden = true; else pintaLis();
-  fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p' && !enModos()));
+  fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p' && !enModos() && !invi));
   if (!g) return pon(v, nada('Conecta este celular', 'En tu PC abre Quinteto, entra a Cuenta y toca «LoL desde tu celular». Sale un código: léelo con la cámara de este teléfono.') + '<p class="pie">El código sirve una sola vez. Si ya lo usaste o venció, pide otro en la PC.</p>');
   if (red === 'otra') return pon(v, nada('El control está abierto en otra pestaña', 'Usa esa, o sigue en esta.', '<button type="button" class="main" data-h="aqui">Usar esta</button>'));
   if (red !== 'si') return pon(v, nada('Conectando…', 'Si tarda, revisa el internet de este celular.')); if (!pc) return pon(v, nada('Abre Quinteto en tu PC', 'Tiene que estar abierta para que esto funcione. Se conecta sola.', '<button type="button" data-h="olvida">Desconectar este celular</button>'));
@@ -138,15 +138,29 @@ async function ponL(l) { LP = l; pinta(); if (!l.length) return; if (ocup === 'l
 function pintaCola(v) {
   const s = E.sala; traeM();
   if (enModos()) return pon(v, '<div class="cab"><h1>¿Qué quieres jugar?</h1>' + (eli ? '<button type="button" data-h="noeli" aria-label="Volver a la sala">‹</button>' : '') + '</div>' + (FINAL.includes(E.f) ? '<button type="button" class="main otra" data-h="otra"' + (ocup ? ' disabled' : '') + '>Volver a la sala</button>' : '') + (!MD ? '<p>Leyendo los modos abiertos…</p>' : GRU.map((g, i) => { const l = MD.filter(x => (MODO[x.q]?.[3] ?? 2) === i); return l.length ? '<h2>' + g + '</h2><div class="mos">' + l.map(x => { const m = MODO[x.q] || ['', '', 'Ryze']; return '<button type="button" data-q="' + x.q + '"' + (s?.q === x.q ? ' aria-current="true"' : '') + (ocup ? ' disabled' : '') + ' style="--u:url(' + esc(arte(m[2])) + ')"><b>' + esc(m[0] || x.n) + '</b><small>' + (ocup === 'modo' && queM === x.q ? 'Abriendo…' : esc(m[1])) + '</small></button>'; }).join('') + '</div>' : ''; }).join('')) + '<div class="ac2">' + avB().replace(' class="main"', '') + '</div>');
+  if (invi) return pintaInv(v, s);
   const l = lineasL(), falta = s.pos && !listaL(l), p = E.pena, no = p?.t === 'espera' && pF, solo = s.m.length < 2;
   pon(v, '<div class="sa"><div class="sat"><div><h1>' + esc(s.perso ? 'Partida personalizada' : nomM(s.q)) + '</h1><p>' + (solo ? 'Solo tú en la sala.' : 'Son ' + s.m.length + ' en la sala.') + '</p></div>' + (s.lid || solo ? '<button type="button" data-h="eli">Cambiar modo</button>' : '') + '</div>'
     + penaH(p) + (solo ? '' : '<ul class="gen">' + s.m.map(m => '<li class="' + (m.yo ? 'yo' : '') + '"><b>' + esc(m.yo ? 'Tú' : m.n || 'Invitado') + '</b><small>' + (s.pos ? m.a ? [m.a, m.b].filter(Boolean).map((r, i) => i && r === 'fill' ? 'cualquiera' : nL(r)).join(' o ') : 'Sin línea' : '') + '</small>' + (m.lid ? '<i>Lleva la sala</i>' : '') + '</li>').join('') + '</ul>')
+    + (libres(s) ? enviadas(s).map(x => '<p class="env"><b>' + esc(x.n || 'Tu amigo') + '</b><small>Invitación enviada</small></p>').join('') + '<button type="button" class="invb" data-h="invi"><b>Invitar amigos</b><small>' + (libres(s) === 1 ? 'Queda 1 lugar' : 'Quedan ' + libres(s) + ' lugares') + '</small></button>' : '')
     + (s.pos ? '<h2 id="lnT">' + (l.length && !falta ? 'Tus líneas' : l.length ? 'Falta tu segunda línea' : 'Elige dos líneas') + '</h2><div class="lns" role="group" aria-labelledby="lnT">' + LINS.map(r => { const i = l.indexOf(r); return '<button type="button" data-ln="' + r + '" aria-pressed="' + (i >= 0) + '">' + nL(r) + (i >= 0 ? '<i>' + (i + 1) + '.ª</i>' : '') + '</button>'; }).join('') + '</div>' : '')
     + (s.q === 480 ? '<h2>Tus campeones</h2>' + (s.sl.length ? '<div class="cas">' + s.sl.map(x => '<span>' + pic(nom(x.c), 44) + '<b>' + esc(nom(x.c)) + '</b><small>' + nL(x.r) + '</small></span>').join('') + '</div><p class="pie">LoL guarda los últimos que pusiste. Se cambian en la PC.</p>' : '<p>En este modo se eligen antes de buscar, en la PC.</p>') : '')
     + '<div class="ac2">' + avB().replace(' class="main"', '') + '<button type="button" class="sinb" data-h="salir"' + (ocup ? ' disabled' : '') + '>Salir de la sala</button></div>'
     + '<div class="fijo">' + (s.perso ? '<p>Esta partida se empieza desde la PC.</p>' : s.lid ? '<button type="button" class="main fij" data-h="busca"' + (ocup || falta || no ? ' disabled' : '') + '>' + (ocup === 'buscar' ? 'Un momento…' : falta ? 'Primero elige tus líneas' : 'Buscar partida') + '</button>' : '<p>Solo ' + esc(s.m.find(m => m.lid)?.n || 'quien creó la sala') + ' puede buscar partida.</p>') + '</div></div>'); reloj();
 }
 let queM = 0;
+/* ---------- invitar amigos ---------- */
+/* env: los recién invitados, mientras LoL lo confirma */
+const env = new Map(), libres = s => E.k >= 3 && s.inv && !s.perso ? Math.max(0, s.max - s.m.length) : 0, enviadas = s => (s.ip || []).filter(x => x.e === 'Pending' && !s.m.some(m => m.id && m.id === x.id));
+const JUEGO = [[/^inGame|^tutorial/, 'En partida'], [/^championSelect|^teamSelect/, 'Eligiendo campeón'], [/^inQueue/, 'Buscando partida'], [/^hosting/, 'En una sala'], [/^spectating/, 'Viendo una partida']], esta = x => (x.e === 'dnd' || x.e === 'chat') && JUEGO.find(j => j[0].test(x.g || ''))?.[1] || EST[x.e] || 'Desconectado';
+function pintaInv(v, s) {
+  const l = (AM || []).filter(x => x.inv), hay = libres(s), fuera = (AM || []).length - l.length;
+  pon(v, '<div class="cab"><button type="button" data-h="noinvi" aria-label="Volver a la sala">‹</button><h1>Invitar amigos</h1></div><p>' + esc(nomM(s.q)) + '. ' + (hay ? hay === 1 ? 'Queda 1 lugar.' : 'Quedan ' + hay + ' lugares.' : s.inv ? 'La sala está llena.' : 'Solo quien lleva la sala puede invitar.') + '</p>'
+    + (!AM ? '<p>Leyendo tu lista de amigos…</p>' : l.length ? '<ul class="inv">' + l.map(x => { const d = s.m.some(m => m.id === x.id), i = s.ip?.find(y => y.id === x.id)?.e, p = !d && (i === 'Pending' || Date.now() - (env.get(x.id) || 0) < 4e3);
+      return '<li><div><b>' + esc(x.n) + '</b><small class="' + esc(x.e) + '">' + (i === 'Declined' && !p && !d ? 'Rechazó la invitación' : esta(x)) + '</small></div>' + (d ? '<i>En la sala</i>' : p ? '<i>Invitado</i>' : hay ? '<button type="button" data-inv="' + esc(x.id) + '"' + (ocup ? ' disabled' : '') + ' aria-label="Invitar a ' + esc(x.n) + '">' + (ocup === 'invita' && aQ === x.id ? 'Un momento…' : i === 'Declined' ? 'Otra vez' : 'Invitar') + '</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p>Ninguno de tus amigos tiene LoL abierto en la PC ahora.</p>')
+    + (AM && fuera ? '<p class="pie">Solo salen los que tienen LoL abierto en la PC.</p>' : ''));
+}
+let aQ = '';
 /* ---------- el chat de la sala y el del equipo ---------- */
 const nuevos = () => E?.ch ? Math.max(0, E.ch.o - (vC.id === E.ch.id ? vC.o : 0)) : 0; function leido() { if (tab === 'c' && E?.ch && !document.hidden) vC = {id: E.ch.id, o: E.ch.o}; }
 function pintaCS(v) {
@@ -222,9 +236,9 @@ const col = x => /^#[0-9a-f]{6}$/i.test(x || '') ? x : '#aeb8d6';
 
 /* ---------- amigos ---------- */
 const EST = {chat: 'En línea', dnd: 'Ocupado', away: 'Ausente', mobile: 'En el celular'}; let amT = 0;
-const traeAm = async () => { try { const r = await orden('amigos'); if (r?.estado === 'ok') AM = r.l; } catch {} if (tab === 'a' && !chat) pinta(); }, traeCh = async () => { const de = chat; try { const r = await orden('chat', {id: de}); if (r?.estado === 'ok' && chat === de) { CH = r.l; pinta(); } } catch {} };
-setInterval(() => { if (tab !== 'a' || document.hidden || !pc || E?.estado !== 'ok') return; if (chat) traeCh(); else if (++amT % 4 === 0) traeAm(); }, 3e3);
-function pintaAm() { const v = $('v'); v.dataset.s = ''; if (!AM) return pon(v, nada('Leyendo tu lista de amigos…', '')); const l = AM.filter(x => x.e !== 'offline' || x.s), o = AM.length - l.length; pon(v, '<div class="cab"><h1>Amigos</h1></div>' + (l.length ? '<ul class="am">' + l.map(x => '<li><button type="button" data-a="' + esc(x.id) + '"><b>' + esc(x.n) + '</b><small class="' + esc(x.e) + '">' + (EST[x.e] || 'Desconectado') + '</small>' + (x.s ? '<i>' + (x.s === 1 ? '1 nuevo' : x.s + ' nuevos') + '</i>' : '') + '</button></li>').join('') + '</ul>' : '<p>No hay nadie conectado ahora.</p>') + (o ? '<p class="pie">' + (o === 1 ? 'Otro está desconectado.' : 'Otros ' + o + ' están desconectados.') + '</p>' : '')); }
+const traeAm = async () => { try { const r = await orden('amigos'); if (r?.estado === 'ok') AM = r.l; } catch {} if (tab === 'a' && !chat || invi) pinta(); }, traeCh = async () => { const de = chat; try { const r = await orden('chat', {id: de}); if (r?.estado === 'ok' && chat === de) { CH = r.l; pinta(); } } catch {} };
+setInterval(() => { if (tab !== 'a' && !(invi && tab === 'p') || document.hidden || !pc || E?.estado !== 'ok') return; if (chat && tab === 'a') traeCh(); else if (++amT % 4 === 0) traeAm(); }, 3e3);
+function pintaAm() { const v = $('v'); v.dataset.s = ''; if (!AM) return pon(v, nada('Leyendo tu lista de amigos…', '')); const l = AM.filter(x => x.e !== 'offline' || x.s), o = AM.length - l.length; pon(v, '<div class="cab"><h1>Amigos</h1></div>' + (l.length ? '<ul class="am">' + l.map(x => '<li><button type="button" data-a="' + esc(x.id) + '"><b>' + esc(x.n) + '</b><small class="' + esc(x.e) + '">' + esta(x) + '</small>' + (x.s ? '<i>' + (x.s === 1 ? '1 nuevo' : x.s + ' nuevos') + '</i>' : '') + '</button></li>').join('') + '</ul>' : '<p>No hay nadie conectado ahora.</p>') + (o ? '<p class="pie">' + (o === 1 ? 'Otro está desconectado.' : 'Otros ' + o + ' están desconectados.') + '</p>' : '')); }
 function pintaChat() {
   const v = $('v'), a = AM?.find(x => x.id === chat); if (v.dataset.s !== chat || !$('cl')) { v.__h = ''; pon(v, '<div class="cab"><button type="button" data-h="atras" aria-label="Volver a Amigos">‹</button><h1>' + esc(a?.n || 'Mensajes') + '</h1></div><div id="cl" aria-live="polite"></div><form id="cf"><input id="cx" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="main">Enviar</button></form>'); v.dataset.s = chat; }
   const e = $('cl'), h = !CH ? '<p>Leyendo…</p>' : CH.length ? CH.map(m => '<p class="' + (m.yo ? 'yo' : '') + '">' + esc(m.x) + '</p>').join('') : '<p class="vac">Todavía no hay mensajes de esta sesión de LoL.</p>'; if (e.__h !== h) { pon(e, h); e.scrollTop = e.scrollHeight; } $('cf').lastChild.disabled = !!ocup;
@@ -241,6 +255,8 @@ document.addEventListener('click', async e => {
   else if (d.ct && s) haz('cambio', {t: d.ct, c: +d.ci, h: d.ch}, {tarde: 'Ese cambio ya no está disponible.', no: 'LoL no dejó hacer el cambio.'}, () => di({pedir: 'Pedido. Falta que acepte.', aceptar: 'Listo, cambiaron.', rechazar: 'Rechazado.', cancelar: 'Cancelado.'}[d.ch]));
   else if (d.q) { queM = +d.q; if (E?.sala?.q === queM) { eli = false; return pinta(); } haz('modo', {c: queM}, {lider: 'Solo quien creó la sala cambia el modo.', muchos: 'Son demasiados para ese modo.', cerrado: 'Ese modo acaba de cerrar.', tarde: 'Ahora no se puede cambiar de modo.', no: 'LoL no dejó abrir ese modo. Puede que falte nivel o rango.'}, () => { eli = false; scrollTo(0, 0); }); }
   else if (d.ln) tocaL(d.ln); else if (d.h === 'eli') { eli = true; pinta(); scrollTo(0, 0); } else if (d.h === 'noeli') { eli = false; pinta(); scrollTo(0, 0); }
+  else if (d.h === 'invi') { invi = true; traeAm(); pinta(); scrollTo(0, 0); } else if (d.h === 'noinvi') { invi = false; pinta(); scrollTo(0, 0); }
+  else if (d.inv) { const i = aQ = d.inv; haz('invita', {id: i}, {tarde: 'Ya no estás en la sala.', permiso: 'Solo quien lleva la sala puede invitar.', lleno: 'La sala está llena.', ya: 'Ya está en la sala.', fuera: 'Ya no tiene LoL abierto en la PC.', no: 'LoL no envió la invitación. Prueba otra vez.'}, () => { env.set(i, Date.now()); setTimeout(pinta, 4200); }); }
   else if (d.h === 'busca') haz('buscar', {}, {lider: 'Solo quien creó la sala puede buscar.', lineas: 'Elige tus líneas primero.', tarde: 'Ya no estás en la sala.', no: 'LoL no dejó buscar. Si da un motivo, sale en esta pantalla.'}, () => scrollTo(0, 0));
   else if (d.h === 'cancela') haz('cancelar', {}, {tarde: 'La búsqueda ya había terminado.'}); else if (d.h === 'salir') haz('salir', {}, {tarde: 'Ya no estás en la sala.'}); else if (d.h === 'otra') haz('otra', {}, {tarde: 'Ya no estás en esa partida.', no: 'LoL todavía no deja volver a la sala. Prueba en unos segundos.'}, () => scrollTo(0, 0));
   else if (d.h === 'dado') haz('relanzar', {});

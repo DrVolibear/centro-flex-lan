@@ -1,11 +1,11 @@
 // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
 // Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
-import {celular, AV} from './lol.js?v=20261228g';
-import {tubo, clave, azar, huella} from './tunel.js?v=20261228g';
-import {qrSvg} from './qr.js?v=20261228g';
-import {sella, vale} from './timbre.js?v=20261228g';
-import {SERVIDOR} from './config.js?v=20261228g';
-import {espejo, PUEDE} from './espejo.js?v=20261228g';
+import {celular, AV} from './lol.js?v=20261228h';
+import {tubo, clave, azar, huella} from './tunel.js?v=20261228h';
+import {qrSvg} from './qr.js?v=20261228h';
+import {sella, vale} from './timbre.js?v=20261228h';
+import {SERVIDOR} from './config.js?v=20261228h';
+import {espejo, PUEDE} from './espejo.js?v=20261228h';
 /* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
 export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 export const HAY = AV >= 6;
@@ -54,7 +54,7 @@ async function manda(fuerza) {
   if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]), ya = Date.now(), pena = e.pena?.fin ? {...e.pena, queda: Math.max(0, e.pena.fin - ya)} : e.pena, de = e.cola?.de || bus; if (!fuerza && c === ult) return; ult = c;
   await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, pena, queda: Math.max(0, queda - (ya - eT)), lleva: de ? ya - de : -1}, x}));
 }
-const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x'], modos: [], modo: ['c'], lineas: ['t', 'h'], buscar: [], cancelar: [], salir: [], otra: []}, MUEVE = ['modo', 'lineas', 'buscar', 'cancelar', 'salir', 'otra', 'escribe', 'aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
+const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x'], modos: [], modo: ['c'], lineas: ['t', 'h'], invita: ['id'], buscar: [], cancelar: [], salir: [], otra: []}, MUEVE = ['modo', 'lineas', 'invita', 'buscar', 'cancelar', 'salir', 'otra', 'escribe', 'aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
 /* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
 async function recibe(m) {
   if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
@@ -80,7 +80,7 @@ async function crea() {
   catch (x) { msg = x.t || 'No se pudo conectar. Revisa tu internet y prueba otra vez.'; } oc = false; pinta();
 }
 async function quita() { if (oc) return; oc = true; const era = g; suelta(); msg = 'Listo. Ningún celular puede controlar tu LoL.'; pinta(); try { await H.pide('celular', {quita: 1}); } catch { if (era) { g = era; try { localStorage.setItem(G, JSON.stringify(g)); } catch {} arranca(); } msg = 'No se pudo quitar. Revisa tu internet y prueba otra vez.'; } oc = false; pinta(); }
-const PASOS = [['Elegir el modo y buscar partida', 'SoloQ, Flex, reclutamiento, casual, ARAM o Arena. También cancelas la búsqueda'], ['Aceptar la partida', 'Te avisa aunque la pantalla esté apagada'], ['Ver el mismo Draft', 'Tus opciones, el rival, y todas las runas y builds'], ['Banear y elegir', 'Con los recomendados de tu línea y buscador'], ['Cambiar el orden de selección, la línea o el campeón', 'Lo pides, lo aceptas o lo rechazas'], ['Cambiar el aspecto', 'Solo salen los que tienes'], ['Escribir por el chat', 'A tu sala, a tu equipo en la selección y a tus amigos']];
+const PASOS = [['Elegir el modo y buscar partida', 'SoloQ, Flex, reclutamiento, casual, ARAM o Arena. También cancelas la búsqueda'], ['Invitar amigos a tu sala', 'Ves quién está en línea, a quién invitaste y quién ya entró'], ['Aceptar la partida', 'Te avisa aunque la pantalla esté apagada'], ['Ver el mismo Draft', 'Tus opciones, el rival, y todas las runas y builds'], ['Banear y elegir', 'Con los recomendados de tu línea y buscador'], ['Cambiar el orden de selección, la línea o el campeón', 'Lo pides, lo aceptas o lo rechazas'], ['Cambiar el aspecto', 'Solo salen los que tienes'], ['Escribir por el chat', 'A tu sala, a tu equipo en la selección y a tus amigos']];
 const lista = () => '<ul class="cel-l">' + PASOS.map(([a, b]) => '<li><b>' + a + '</b><span>' + b + '</span></li>').join('') + '</ul>';
 export function vista(donde) { if (donde) donde.innerHTML = '<div id="celv" class="celv"></div>'; pinta(); }
 function pinta() {
