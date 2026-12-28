@@ -1,15 +1,15 @@
 // Generado por herramientas/armar-junto.mjs. No editar: los cambios van en los archivos sueltos de js/.
 const $m = {};
 /*» campeones.js */
-$m.campeones = (() => { // Campeones: nombres, fotos, líneas en que se juegan y qué aporta cada uno. Lo usan la página del equipo y Quinteto.
+$m.campeones = (() => { 
 const L=t=>t.split('|');
 const ALL=L("Aatrox|Ahri|Akali|Akshan|Alistar|Ambessa|Amumu|Anivia|Annie|Aphelios|Ashe|Aurelion Sol|Aurora|Azir|Bard|Bel'Veth|Blitzcrank|Brand|Braum|Briar|Caitlyn|Camille|Cassiopeia|Cho'Gath|Corki|Darius|Diana|Dr. Mundo|Draven|Ekko|Elise|Evelynn|Ezreal|Fiddlesticks|Fiora|Fizz|Galio|Gangplank|Garen|Gnar|Gragas|Graves|Gwen|Hecarim|Heimerdinger|Hwei|Illaoi|Irelia|Ivern|Janna|Jarvan IV|Jax|Jayce|Jhin|Jinx|K'Sante|Kai'Sa|Kalista|Karma|Karthus|Kassadin|Katarina|Kayle|Kayn|Kennen|Kha'Zix|Kindred|Kled|Kog'Maw|LeBlanc|Lee Sin|Leona|Lillia|Lissandra|Locke|Lucian|Lulu|Lux|Malphite|Malzahar|Maokai|Master Yi|Mel|Milio|Miss Fortune|Mordekaiser|Morgana|Naafiri|Nami|Nasus|Nautilus|Neeko|Nidalee|Nilah|Nocturne|Nunu & Willump|Olaf|Orianna|Ornn|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rakan|Rammus|Rek'Sai|Rell|Renata Glasc|Renekton|Rengar|Riven|Rumble|Ryze|Samira|Sejuani|Senna|Seraphine|Sett|Shaco|Shen|Shyvana|Singed|Sion|Sivir|Skarner|Smolder|Sona|Soraka|Swain|Sylas|Syndra|Tahm Kench|Taliyah|Talon|Taric|Teemo|Thresh|Tristana|Trundle|Tryndamere|Twisted Fate|Twitch|Udyr|Urgot|Varus|Vayne|Veigar|Vel'Koz|Vex|Vi|Viego|Viktor|Vladimir|Volibear|Warwick|Wukong|Xayah|Xerath|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Yuumi|Zaahen|Zac|Zed|Zeri|Ziggs|Zilean|Zoe|Zyra");
-// cada foto está en campeones.webp en la misma posición que su campeón en ALL, 14 por fila
+
 const pic=(c,s=44)=>{const i=ALL.indexOf(c);return i<0?`<ch-pic class="no" style="--s:${s}px"></ch-pic>`:`<ch-pic style="--s:${s}px;--x:${i%14};--y:${i/14|0}"></ch-pic>`};
-/* el emblema de LoL de cada rango: 'PLATINUM II', 'Platinum' o 'platinum_plus'. Están en rangos.webp, en este orden */
+ 
 const EMBL=L('iron|bronze|silver|gold|platinum|emerald|diamond|master|grandmaster|challenger');
 const emblema=(t,s=40)=>{const i=EMBL.indexOf(String(t||'').toLowerCase().split(/[ _]/)[0]);return`<lol-rg aria-hidden="true"${i<0?' class="no"':''} style="--s:${s}px;--x:${Math.max(i,0)}"></lol-rg>`};
-// campeones que se juegan en cada rol según OP.GG, parche 26.24
+
 const ROL=["Malphite|Garen|Zaahen|Kayle|Camille|Sett|Fiora|Gangplank|Darius|Mordekaiser|Ornn|Shen|Aatrox|Teemo|Irelia|Sion|Renekton|Olaf|Singed|Nasus|Yone|Jax|Dr. Mundo|Urgot|Warwick|Cho'Gath|Illaoi|Pantheon|Akali|Kled|Gwen|Kennen|Tryndamere|Volibear|Anivia|Gragas|Gnar|Riven|Zed|Tahm Kench|Quinn|Yasuo|Yorick|Poppy|Ambessa|Zac|Jayce|Ryze|Vladimir|Vayne|Aurora|Lissandra|Sylas|K'Sante|Trundle","Sion|Jarvan IV|Lillia|Lee Sin|Wukong|Viego|Cho'Gath|Nocturne|Naafiri|Graves|Sylas|Bel'Veth|Shyvana|Zyra|Talon|Kayn|Ekko|Warwick|Zac|Kha'Zix|Shaco|Zaahen|Hecarim|Elise|Master Yi|Briar|Rek'Sai|Kindred|Vi|Taliyah|Evelynn|Xin Zhao|Sejuani|Fiddlesticks|Rammus|Diana|Ivern|Nidalee|Nunu & Willump|Darius|Udyr|Amumu|Aatrox|Gwen|Qiyana|Rengar|Skarner|Gragas|Dr. Mundo|Trundle|Volibear|Zed|Quinn|Karthus|Jax","Ahri|Ekko|Fizz|Katarina|Annie|Twisted Fate|Yasuo|Yone|Lissandra|Vex|Vladimir|Galio|Viktor|Xerath|Zed|Hwei|Akali|Lux|Diana|LeBlanc|Malzahar|Syndra|Sylas|Kassadin|Aurora|Locke|Veigar|Zoe|Akshan|Aurelion Sol|Gwen|Vel'Koz|Anivia|Taliyah|Talon|Ryze|Riven|Orianna|Irelia|Naafiri|Gragas|Pantheon|Mel|Qiyana|Swain|Kayle|Azir|Malphite|Ziggs|Sion|Cassiopeia|Ezreal|Brand","Jhin|Smolder|Jinx|Twitch|Zeri|Kog'Maw|Corki|Xayah|Vel'Koz|Kai'Sa|Yunara|Sivir|Miss Fortune|Hwei|Yasuo|Swain|Vayne|Karthus|Tristana|Ashe|Draven|Varus|Lucian|Aurelion Sol|Caitlyn|Aphelios|Samira|Mel|Viktor|Ezreal|Ziggs|Veigar|Kalista|Nilah|Katarina|Lux|Taliyah|Xerath|Syndra|Kennen","Thresh|Nami|Blitzcrank|Alistar|Senna|Leona|Braum|Lulu|Janna|Rell|Nautilus|Sona|Milio|Soraka|Zilean|Seraphine|Rakan|Vel'Koz|Taric|Pyke|Galio|Bard|Karma|Morgana|Poppy|Maokai|Zyra|Lux|Neeko|Renata Glasc|Elise|Yuumi|Amumu|Tahm Kench|Xerath|Brand|Swain|Hwei|Pantheon|Camille|LeBlanc|Sylas|Shaco|Zoe|Shen|Ashe"].map(L);
 const BOTH=L("Kai'Sa|Kog'Maw|Corki|Jax|Volibear|Udyr|Warwick"),NONE=L("Locke|Dr. Mundo|Shen|Ornn|Tahm Kench|Alistar|Taric|Rell"),
 PHYS=L("Aatrox|Akshan|Ambessa|Aphelios|Ashe|Bel'Veth|Briar|Caitlyn|Camille|Darius|Draven|Ezreal|Fiora|Gangplank|Garen|Gnar|Graves|Hecarim|Illaoi|Irelia|Jarvan IV|Jayce|Jhin|Jinx|K'Sante|Kalista|Kayn|Kha'Zix|Kindred|Kled|Lee Sin|Lucian|Master Yi|Miss Fortune|Naafiri|Nasus|Nilah|Nocturne|Olaf|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rek'Sai|Renekton|Rengar|Riven|Samira|Senna|Sett|Shaco|Sion|Sivir|Skarner|Smolder|Talon|Tristana|Trundle|Tryndamere|Twitch|Urgot|Varus|Vayne|Vi|Viego|Wukong|Xayah|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Zaahen|Zed|Zeri").concat(BOTH),
@@ -17,22 +17,22 @@ FRONT=L("Aatrox|Alistar|Ambessa|Amumu|Blitzcrank|Braum|Cho'Gath|Darius|Dr. Mundo
 INIT=L("Ahri|Alistar|Amumu|Anivia|Annie|Ashe|Bard|Blitzcrank|Briar|Camille|Diana|Elise|Fiddlesticks|Galio|Gnar|Gragas|Hecarim|Jarvan IV|K'Sante|Kennen|Kled|Lee Sin|Leona|Lillia|Lissandra|Lux|Malphite|Malzahar|Maokai|Morgana|Nami|Nautilus|Neeko|Nocturne|Nunu & Willump|Ornn|Pantheon|Pyke|Qiyana|Rakan|Rammus|Rek'Sai|Rell|Sejuani|Seraphine|Sett|Shen|Shyvana|Sion|Skarner|Sona|Syndra|Thresh|Twisted Fate|Varus|Vi|Warwick|Wukong|Xin Zhao|Zac|Zoe|Zyra"),
 HOOK=L("Blitzcrank|Thresh|Nautilus|Pyke"),DIVE=L("Nocturne|Kayn|Camille|Vi|Hecarim|Diana|Kha'Zix|Zed|Rengar|Talon|Akali|Irelia|Briar|Jarvan IV|Wukong|Fizz|Qiyana|Katarina|Naafiri|Evelynn"),STILL=L("Twitch|Ashe|Varus|Kog'Maw|Jhin|Jinx|Miss Fortune|Senna|Aphelios");
 const phys=c=>PHYS.includes(c),mag=c=>BOTH.includes(c)||(ALL.includes(c)&&!PHYS.includes(c)&&!NONE.includes(c));
-/* íconos propios de las cinco líneas */
+ 
 const LI=['<path d="M4 20V4h16l-4 4H8v8z"/><path d="M12 12h8v8h-8z" opacity=".35"/>','<path d="M12 3c2 4 2 10 0 18C9 16 9 8 12 3zM5 7c3 3 4 6 4 11C6 16 4 12 5 7zM19 7c1 5-1 9-4 11 0-5 1-8 4-11z"/>','<path d="M4 20l1-5L15 5l5-1-1 5L9 19z"/><path d="M4 4h8l-3 3H7v5l-3 3zM20 20h-8l3-3h2v-5l3-3z" opacity=".35"/>','<path d="M20 4v16H4l4-4h8V8z"/><path d="M4 4h8v8H4z" opacity=".35"/>','<path d="M12 3l3 4-3 3-3-3zM2 8h6l3 3-1 3-3-1 1-1zM22 8h-6l-3 3 1 3 3-1-1-1zM11 14h2l1 5-2 3-2-3z"/>'].map(p=>'<svg class="li" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>');
 return {ALL, BOTH, DIVE, FRONT, HOOK, INIT, L, LI, NONE, PHYS, ROL, STILL, emblema, mag, phys, pic}; })();
 /*» lol.js */
-$m.lol = (() => { // Conexión con el cliente de LoL: dentro de la app de PC, directo con ella; en el navegador, con el programa «Conectar LoL» (solo lectura).
+$m.lol = (() => { 
 const DIR = 'http://localhost:21337/draft';
-// número de cada campeón en el cliente, en el mismo orden que ALL
+
 const NUM = [266,103,84,166,12,799,32,34,1,523,22,136,893,268,432,200,53,63,201,233,51,164,69,31,42,122,131,36,119,245,60,28,81,9,114,105,3,41,86,150,79,104,887,120,74,910,420,39,427,40,59,24,126,202,222,897,145,429,43,30,38,55,10,141,85,121,203,240,96,7,64,89,876,127,805,236,117,99,54,90,57,11,800,902,21,82,25,950,267,75,111,518,76,895,56,20,2,61,516,80,78,555,246,133,497,33,421,526,888,58,107,92,68,13,360,113,235,147,875,35,98,102,27,14,15,72,901,37,16,50,517,134,223,163,91,44,17,412,18,48,23,4,29,77,6,110,67,45,161,711,254,234,112,8,106,19,62,498,101,5,157,777,83,804,350,904,154,238,221,115,26,142,143];
 const POS = {top: 0, jungle: 1, middle: 2, bottom: 3, utility: 4};
 const linea = p => POS[p] ?? -1;
 
-/* dentro de la app de PC se habla directo con ella, sin pasar por la red */
+ 
 const W = window.chrome?.webview, esperan = new Map();
 let turno = 0, avisa = null;
 const PC = !!W;
-/* versión de la app: la 2 avisa sola de los cambios, viene al frente y permite el modo automático */
+ 
 const AV = PC ? +new URLSearchParams(location.search).get('app') || 1 : 0;
 const alAvisar = f => { avisa = f; };
 W?.addEventListener('message', e => { const {id, r, ev, d} = e.data || {}; if (ev) { avisa?.(ev, d); return; } const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } });
@@ -41,9 +41,9 @@ const app = (op, d, espera) => new Promise((ok, no) => {
   setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, espera);
   W.postMessage({id, op, d});
 });
-/* con muchas listas guardadas LoL corta la conexión en vez de decir que no caben: eso es falta de espacio, no un fallo pasajero */
+ 
 const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
-/* que: 'ver', 'borrar' (con n, las que la persona vio) o 'devolver' */
+ 
 const listas = (que, n) => app('listas', {que, n}, 30000);
 const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), repeticion = d => app('repeticion', d, 25000), celular = d => app('celular', d, 12000), jugador = (n, t, que) => app('jugador', {n, t, que}, 60000);
 async function pedir(espera) {
@@ -54,15 +54,15 @@ async function pedir(espera) {
   if (j?.v !== 1) throw Error('formato');
   return j;
 }
-/* en una personalizada LoL no da línea a las personas, solo a los bots. Si a una sola persona le falta y queda una sola libre, esa es la suya */
+ 
 function completa(j) {
   if (j?.estado !== 'seleccion' || j.banca || !Array.isArray(j.nos) || j.nos.length !== 5) return j; const sin = j.nos.filter(x => linea(x.r) < 0), libre = Object.keys(POS).filter(k => !j.nos.some(x => x.r === k));
   if (sin.length !== 1 || libre.length !== 1) return j; const r = libre[0], yo = linea(j.yo) < 0;
   return {...j, nos: j.nos.map(x => x === sin[0] ? {...x, r} : x), ...(yo ? {yo: r, mio: j.mio && {...j.mio, r}, grupo: j.grupo?.map(g => g.yo ? {...g, r} : g)} : {})};
 }
-/* pasa al draft solo lo que cambió en el cliente desde la última lectura; lo que ustedes movieron a mano se respeta */
+ 
 function aplicar(s, j, nombre, repartir) {
-  // al arrancar la partida LoL vacía la selección un momento: lo que quedó elegido se queda en pantalla
+  
   if (s.lolu?.fin && j.fase !== 'final') return [];
   const u = s.lolu || {nos: ['', '', '', '', ''], riv: [], bans: []}, nos = ['', '', '', '', ''], sin = [], fuera = c => { s.pick = s.pick.map(x => x === c ? '' : x); };
   for (const x of j.nos || []) { const c = x.listo && nombre(x.c), r = linea(x.r); if (c) r >= 0 && !nos[r] ? nos[r] = c : sin.push(c); }
@@ -84,18 +84,18 @@ function aplicar(s, j, nombre, repartir) {
 }
 return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, parpadea, pedir, poner, quien, reinicia, repeticion}; })();
 /*» tunel.js */
-$m.tunel = (() => { // El puente entre la app de la PC y el celular. Todo lo que pasa va cifrado con una clave (K) que la PC hace y que viaja solo dentro del código QR: el servidor une los dos lados, pero no puede leer ni inventar nada.
+$m.tunel = (() => { 
 const aT = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), deT = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());
 const ABC = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const clave = () => aT(crypto.getRandomValues(new Uint8Array(32))), azar = n => { let s = ''; while (s.length < n) for (const x of crypto.getRandomValues(new Uint8Array(n))) if (x < 224 && s.length < n) s += ABC[x % 56]; return s; };
 const huella = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
-/* cada lado firma con su nombre: un mensaje de la PC no se puede devolver como si fuera del celular */
+ 
 async function cifra(K, yo) {
   const k = await crypto.subtle.importKey('raw', deT(K), 'AES-GCM', false, ['encrypt', 'decrypt']), de = l => new TextEncoder().encode('quinteto-' + l), otro = yo === 'pc' ? 'tel' : 'pc';
   return {cierra: async x => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: de(yo)}, k, new TextEncoder().encode(JSON.stringify(x)))), t = new Uint8Array(12 + c.length); t.set(iv); t.set(c, 12); return t; },
     abre: async b => { b = new Uint8Array(b); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12), additionalData: de(otro)}, k, b.slice(12)))); }};
 }
-/* la conexión, que se vuelve a abrir sola. cambio('si' | 'no' | 'fuera' | 'otra'): fuera = ese enlace ya no existe; otra = se abrió en otro lado */
+ 
 function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
   let w = null, va = 0, t = 0, pulso = 0, vivo = 0, fin = false, C = null, fila = Promise.resolve(); const espera = [500, 1500, 4000, 8000, 15000];
   const cierra = () => { clearInterval(pulso); clearTimeout(t); if (w) { w.onclose = w.onmessage = w.onopen = null; try { w.close(); } catch {} w = null; } };
@@ -111,22 +111,22 @@ function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
 }
 return {azar, cifra, clave, huella, tubo}; })();
 /*» config.js */
-$m.config = (() => { // Datos públicos del proyecto de Firebase (no son secretos: lo que protege la base son sus reglas).
+$m.config = (() => { 
 const firebaseConfig = {
   apiKey: 'AIzaSyAnIyyxjWb5VbKFhiWLSV4Q-4GzpK44OQY',
   authDomain: 'centro-flex-lan.firebaseapp.com',
   projectId: 'centro-flex-lan',
   appId: '1:764843590759:web:c7826188f63019c4c000c2'
 };
-// true solo para probar en esta computadora con el simulador de Firebase
+
 const emulador = false;
-// servidor que le pregunta a Riot al momento (carpeta servidor/); vacío = solo lo publicado
-// en quinteto.app contesta la misma dirección
+
+
 const SERVIDOR = globalThis.location?.hostname === 'quinteto.app' ? 'https://quinteto.app' : 'https://centro-flex-lan.drvolibear.workers.dev';
 return {SERVIDOR, emulador, firebaseConfig}; })();
 /*» uso.js */
-$m.uso = (() => { // Qué pantallas se usan, sin saber quién: una vez al día por pantalla y por dispositivo se manda su nombre, y nada más. Sin cuenta, sin Riot ID y sin guardar la IP.
-// También lo que ve quien cuida la página: ese resumen y el respaldo de cuentas y equipos.
+$m.uso = (() => { 
+
 const {SERVIDOR} = $m.config;
 const G = 'quinteto-uso', app = new URLSearchParams(location.search).has('app'), local = /^(localhost|127\.)/.test(location.hostname), hoy = () => new Date(Date.now() - 216e5).toISOString().slice(0, 10), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const lee = () => { try { return JSON.parse(localStorage[G] || '{}'); } catch { return {}; } };
@@ -139,7 +139,7 @@ function marca(w = pantalla(location.hash)) {
 function manda() { clearTimeout(T); if (!falta.length) return; const y = lee(), u = y.u ? 0 : 1; if (u) try { localStorage[G] = JSON.stringify({...y, u: 1}); } catch {} const l = falta; falta = []; fetch(SERVIDOR + '/q/usa', {method: 'POST', headers: {'content-type': 'application/json'}, keepalive: true, body: JSON.stringify({l, u, a: app ? 1 : 0, c: !app && matchMedia('(max-width:700px)').matches ? 1 : 0})}).catch(() => {}); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) manda(); }); addEventListener('pagehide', manda);
 
-/* ---------- solo para quien cuida la página ---------- */
+ 
 const NOM = {portada: 'Portada', perfil: 'Perfil', review: 'Review', progreso: 'Progreso', buscar: 'Buscar jugador', equipos: 'Lista de equipos', equipo: 'Un equipo', cuenta: 'Cuenta', draft: 'Preparar draft', vivo: 'Draft', builds: 'Builds', tier: 'Tier list', inicio: 'Inicio del equipo', jugadores: 'Jugadores', partida: 'Ejemplo de partida', celular: 'Conectar celular', mando: 'Control en el celular'}, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 async function resumen(e, r, pide, di) {
   if (r) r.innerHTML = '<h2 class="h0">Respaldo de cuentas y equipos</h2><p class="note">Un archivo con las cuentas, los equipos, sus drafts, baneos y metas. Trae nombres de personas: guárdalo en un lugar tuyo y no lo compartas. Sirve 30 días; borra los más viejos.</p><div class="row" style="margin-top:14px"><button type="button" class="main" data-resp="baja">Descargar respaldo</button><button type="button" data-resp="sube">Devolver lo que falte</button></div><p class="note" id="respM" role="status"></p><input type="file" id="respF" accept="application/json,.json" hidden>';
@@ -164,28 +164,28 @@ async function sube(f, pide) {
 }
 return {marca, pantalla, resumen}; })();
 /*» portada.js */
-$m.portada = (() => { // El quinteto del día: el campeón más fuerte de cada línea ahora mismo, dentro de los cinco rombos. Lógica pura.
+$m.portada = (() => { 
 const LK = ['top', 'jungla', 'mid', 'adc', 'soporte'], R = ['Top', 'Jungla', 'Mid', 'ADC', 'Soporte'], esc = t => String(t).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
-/* el nombre con que Riot guarda las ilustraciones de cada campeón */
+ 
 const RARO = {Wukong: 'MonkeyKing', 'Nunu & Willump': 'Nunu', 'Renata Glasc': 'Renata', LeBlanc: 'Leblanc', "Cho'Gath": 'Chogath', "Kai'Sa": 'Kaisa', "Kha'Zix": 'Khazix', "Vel'Koz": 'Velkoz', "Bel'Veth": 'Belveth'};
 const interno = c => RARO[c] || c.replace(/[^A-Za-z]/g, '');
 const arte = (c, tipo = 'tiles') => 'https://ddragon.leagueoflegends.com/cdn/img/champion/' + tipo + '/' + interno(c) + '_0.jpg';
-/* uno por línea, sin repetir y con partidas suficientes */
+ 
 function cinco(L) {
   const ya = new Set(); return L.map(l => { const x = l.find(y => !ya.has(y.c) && y.n >= 2000 && y.w >= 50) || l.find(y => !ya.has(y.c)); if (x) ya.add(x.c); return x; });
 }
 const norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
-const dia = t => '<figure class="qd"><div>' + cinco(t.L).map((x, r) => x ? '<a class="r' + r + '" href="#builds/' + LK[r] + '/' + norm(x.c) + '"><i><img src="' + arte(x.c) + '" alt="" decoding="async" onerror="this.remove()"></i><span><b>' + esc(x.c) + '</b><small>' + R[r] + ' ' + x.w.toFixed(1).replace('.', ',') + '%</small></span><span class="vh">. Ver su build</span></a>' : '').join('') + '</div>';
+const dia = t => '<figure class="qd"><div>' + cinco(t.L).map((x, r) => x ? '<a class="r' + r + '" href="#builds/' + LK[r] + '/' + norm(x.c) + '"><i><img src="' + arte(x.c) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()"></i><span><b>' + esc(x.c) + '</b><small>' + R[r] + ' ' + x.w.toFixed(1).replace('.', ',') + '%</small></span><span class="vh">. Ver su build</span></a>' : '').join('') + '</div>';
 const pieDia = (t, cola) => '<figcaption>El quinteto del día en ' + cola + ': lo más fuerte de cada línea en el parche ' + esc(t.p) + '. <a href="#tier">Ver el tier list</a></figcaption></figure>';
 return {arte, cinco, dia, interno, pieDia}; })();
 /*» timbre.js */
-$m.timbre = (() => { // El aviso que llega al celular con la pantalla apagada. La PC lo cifra para ese celular (RFC 8291), el servidor se lo entrega a Google, Apple, Mozilla o Microsoft, y ninguno de ellos puede leerlo.
+$m.timbre = (() => { 
 const aT = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), deT = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()), te = t => new TextEncoder().encode(t);
 const junta = (...l) => { const s = new Uint8Array(l.reduce((a, x) => a + x.length, 0)); let i = 0; for (const x of l) { s.set(x, i); i += x.length; } return s; }, EC = {name: 'ECDH', namedCurve: 'P-256'};
 const saca = async (sal, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt: sal, info}, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
 
-/* ---------- en la PC ---------- */
-/* s: {e: dirección, p: clave del celular, a: secreto}. fijo es solo para la prueba con el ejemplo de la norma */
+ 
+ 
 async function sella(s, x, fijo) {
   const mio = fijo?.par || await crypto.subtle.generateKey(EC, true, ['deriveBits']), sal = fijo?.sal || crypto.getRandomValues(new Uint8Array(16)), p = deT(s.p), yo = new Uint8Array(await crypto.subtle.exportKey('raw', mio.publicKey));
   const nos = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: await crypto.subtle.importKey('raw', p, EC, false, [])}, mio.privateKey, 256)), ikm = await saca(deT(s.a), nos, junta(te('WebPush: info\0'), p, yo), 32);
@@ -194,43 +194,43 @@ async function sella(s, x, fijo) {
 }
 const vale = s => !!s && typeof s.e === 'string' && /^https:\/\/[^\s]{10,900}$/.test(s.e) && /^[\w-]{87}$/.test(s.p) && /^[\w-]{22}$/.test(s.a);
 
-/* ---------- en el celular ---------- */
+ 
 const IOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, puesta = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const de = s => { const j = s.toJSON(); return {e: s.endpoint, p: j.keys?.p256dh, a: j.keys?.auth}; };
-/* 'no': este navegador no puede. 'inicio': iPhone, falta ponerlo en la pantalla de inicio */
+ 
 const puede = () => IOS() && !puesta() ? 'inicio' : 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window ? Notification.permission === 'denied' ? 'negado' : 'si' : 'no';
 const reg = async () => { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; };
 async function hay() { try { if (puede() !== 'si' || Notification.permission !== 'granted') return null; const s = await (await reg()).pushManager.getSubscription(); return s ? de(s) : null; } catch { return null; } }
-/* k: la clave pública de esta sala. Si el celular tenía el aviso de otra sala, se cambia */
+ 
 async function prende(k) {
   const r = await reg(), v = await r.pushManager.getSubscription(), b = v?.options?.applicationServerKey; if (v && b && aT(b) === k) return de(v); if (v) await v.unsubscribe();
   return de(await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: deT(k)}));
 }
 async function apaga() { try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); await s?.unsubscribe(); } catch {} }
 async function limpia() { try { const r = await navigator.serviceWorker?.getRegistration(); for (const n of await r?.getNotifications({tag: 'quinteto-lol'}) || []) n.close(); } catch {} }
-/* tocó «Aceptar» en la notificación: lo escribe sw.js, y vale quince segundos */
+ 
 async function tocado() { try { const c = await caches.open('quinteto-aviso'), r = await c.match('si'); if (!r) return 0; await c.delete('si'); const t = +await r.text(); return Date.now() - t < 15e3 ? t : 0; } catch { return 0; } }
 return {apaga, hay, limpia, prende, puede, sella, tocado, vale}; })();
 /*» espejo.js */
-$m.espejo = (() => { // El mismo Draft en el celular (app 6.0 o más nueva). La PC manda las partes de su Draft que cambian y el celular las enseña con los mismos estilos; lo que la persona toca allá se toca aquí.
-// Solo viaja lo que está en la pantalla «Draft», cifrado como todo lo demás, y desde el celular solo se pueden tocar los botones de esa misma pantalla.
-/* cada parte se manda por separado: así un cambio chico no obliga a mandar todo */
+$m.espejo = (() => { 
+
+ 
 const PIEZAS = ['pkh', 'pkn', 'pkx', 'trn', 'msg3', 'pkt', 'pkw', 'pkl', 'masB', 'pkc', 'rvq', 'vfoes', 'vbanb', 'plb', 'arh', 'arn', 'arl', 'are', 'arb', 'encb', 'vbox', 'autb'];
-/* lo que en el celular sobra o se hace de otra forma: conectar LoL, agregar o quitar campeones a mano, la lista completa y los enlaces a otras pantallas */
+ 
 const FUERA = '.vih,.mod,#plcp,#eab,#eam,#pka,#outs,#foeclr2,#arbox,.sx,.qs,.qb,a[href],script,iframe,object,datalist,#lpu1:empty,#lpu2:empty';
 const PARTE = 40000, $ = i => document.getElementById(i);
 const PUEDE = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
 const aB = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }, deB = t => Uint8Array.from(atob(t), c => c.charCodeAt()), pasa = (b, z) => new Response(new Blob([b]).stream().pipeThrough(z)).arrayBuffer();
 const encoge = async x => aB(new Uint8Array(await pasa(new TextEncoder().encode(JSON.stringify(x)), new CompressionStream('deflate-raw')))), estira = async t => JSON.parse(new TextDecoder().decode(await pasa(deB(t), new DecompressionStream('deflate-raw'))));
-/* con qué se reconoce el mismo botón en los dos lados: su nombre o, si no tiene, sus datos y su texto */
+ 
 const senal = b => b.id ? '#' + b.id : b.tagName + JSON.stringify({...b.dataset}) + b.textContent.trim().slice(0, 80);
 const SEL = 'button,input[type=checkbox],select,summary';
 
-/* ---------- en la PC ---------- */
-/* manda(x): se lo pasa a los celulares. sigue(): si hay alguno mirando una selección. abre(): vuelve a la pantalla del Draft */
+ 
+ 
 function espejo({manda, sigue, abre}) {
   let va = {}, n = 0, ojo = null, pend = false, toda = true, oc = false, ult = 0, sale = 0; const canal = new MessageChannel(), raiz = () => $('v-vivo');
-  // los relojes de una página tapada se atrasan hasta un minuto; los mensajes no
+  
   canal.port1.onmessage = () => { pend = false; pasaYa(); };
   const pide = () => { if (pend || !sigue()) return; pend = true; const f = 300 - (Date.now() - sale); f > 0 ? setTimeout(() => canal.port2.postMessage(0), f) : canal.port2.postMessage(0); };
   function saca() {
@@ -251,9 +251,9 @@ function espejo({manda, sigue, abre}) {
     } catch (x) { console.error('espejo', x); toda = true; } finally { oc = false; if (ult) { ult = 0; pide(); } }
   }
   return {
-    /* empieza o deja de mirar la pantalla según haya un celular en una selección */
+     
     mira() { const si = sigue(); if (si && !ojo && raiz()) { ojo = new MutationObserver(pide); ojo.observe(raiz(), {subtree: true, childList: true, attributes: true, characterData: true}); toda = true; if (raiz().hidden) abre(); pide(); } else if (!si && ojo) { ojo.disconnect(); ojo = null; va = {}; toda = true; } },
-    /* un celular recién llegado, o uno al que le faltó una parte, necesita todo */
+     
     todo() { toda = true; pide(); }, van: () => n,
     toca(d) {
       if (!sigue()) return {estado: 'tarde'}; const v = raiz(); if (v.hidden) abre(); if (typeof d.z !== 'string' || d.z.length > 400) return {estado: 'error'};
@@ -264,8 +264,8 @@ function espejo({manda, sigue, abre}) {
   };
 }
 
-/* ---------- en el celular ---------- */
-/* nada de lo que llega puede ejecutar algo: se quitan guiones, marcos, enlaces y órdenes escritas en las etiquetas, y la página tampoco los permite */
+ 
+ 
 function limpia(h) {
   const d = new DOMParser().parseFromString(h, 'text/html'); for (const e of d.querySelectorAll('script,style,link,meta,base,iframe,object,embed,form,a,template')) e.remove();
   for (const e of d.body.querySelectorAll('*')) for (const a of [...e.attributes]) if (/^on/i.test(a.name) || /^(srcdoc|formaction|action|href|xlink:href|srcset|ping)$/i.test(a.name) && !(e.namespaceURI.endsWith('svg') && /^#/.test(a.value)) || a.name === 'src' && !/^(img\/|https:\/\/ddragon\.leagueoflegends\.com\/)/.test(a.value)) e.removeAttribute(a.name);
@@ -273,7 +273,7 @@ function limpia(h) {
 }
 const AJUSTE = 'html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important;padding:0!important;background:none!important}html{background:transparent!important}main{display:block!important}#v-vivo .band{padding:0!important;border:0!important;background:none!important}#v-vivo .in{width:auto!important;max-width:none!important;padding:0 14px 8px!important;margin:0!important}'
   + 'body[data-ver=d] :is(#vbox,#autb),body[data-ver=d] #arb{display:none!important}body[data-ver=b] :is(.sel>:not(#vbox,#autb,#arv),#encb,.arp){display:none!important}body[data-ver=b] .sel{display:block!important;padding:0!important;border:0!important;background:none!important}body[data-ver=b] #arv{border:0;margin:0;padding:0}body[data-ver] #autb{margin-top:20px}button,select,summary{touch-action:manipulation}#v-vivo .pe{font-size:0}#v-vivo .pe::after{content:"Tocar para marcarlo en LoL";font-size:13px}#v-vivo [aria-pressed=true]>.pe::after{content:"Marcado"}img{max-width:100%}';
-/* toca(señal, botón): lo que se hace con cada toque. listo(): cambió algo */
+ 
 function reflejo({toca, listo}) {
   let P = {}, W = null, nu = 0, part = [], f = null, alto = null, ver = 'd', vivo = true; const doc = () => f?.contentDocument, ab = new Set();
   function marco() {
@@ -292,10 +292,10 @@ function reflejo({toca, listo}) {
     d.documentElement.className = W.h[0]; if (W.h[1]) d.documentElement.dataset.tema = W.h[1]; else delete d.documentElement.dataset.tema; d.body.className = W.b; d.body.dataset.ver = ver;
   }
   function pon(e, h) { const op = [...e.querySelectorAll('details')].map(x => [x.id || x.querySelector('summary')?.textContent, x.open]); e.innerHTML = limpia(h); for (const x of e.querySelectorAll('details')) { const k = x.id || x.querySelector('summary')?.textContent; if (ab.has(k) || op.some(([a, b]) => a === k && b)) x.open = true; } }
-  /* si el armazón es el mismo, solo se ponen al día sus atributos y textos: lo de adentro no se vuelve a dibujar */
+   
   function iguala(a, b) { const x = [...a.children], y = [...b.children]; if (PIEZAS.includes(b.id)) return true; if (x.length !== y.length) return false; if (!x.length) { if (a.textContent !== b.textContent) a.textContent = b.textContent; return true; }
     return x.every((e, i) => { const o = y[i]; if (e.tagName !== o.tagName || e.id !== o.id) return false; for (const k of [...e.attributes]) if (!o.hasAttribute(k.name) && k.name !== 'open') e.removeAttribute(k.name); for (const k of o.attributes) if (e.getAttribute(k.name) !== k.value) e.setAttribute(k.name, k.value); if (e.type === 'checkbox') e.checked = o.hasAttribute('checked'); return iguala(e, o); }); }
-  /* solo cambian las partes nuevas, así la página no salta mientras se lee */
+   
   function pinta(l) {
     const d = doc(); if (!d || !f.ya || !P['']) return; if (!l || !d.body.firstElementChild) { pon(d.body, P['']); l = Object.keys(P); } else if (l.includes('')) { const b = d.createElement('div'); b.innerHTML = limpia(P['']); if (!iguala(d.body, b)) { pon(d.body, P['']); l = Object.keys(P); } }
     for (const i of l) { const e = i && d.getElementById(i); if (e) pon(e, P[i]); } d.body.dataset.ver = ver;
@@ -306,14 +306,14 @@ function reflejo({toca, listo}) {
       if (!x.todo && nu && m.n !== nu + 1 || !x.todo && !nu) return false; nu = m.n; if (x.todo) P = {}; if (x.w) { W = x.w; viste(); } vivo = x.v; if (x.p) { Object.assign(P, x.p); pinta(Object.keys(x.p)); } listo(); return true;
     },
     va: () => nu, hay: () => !!P[''], vivo: () => vivo, olvida() { P = {}; nu = 0; part = []; ab.clear(); if (f?.ya) doc().body.textContent = ''; },
-    /* el marco se queda en su sitio: moverlo lo volvería a cargar */
+     
     en(caja, v) { if (ver !== v) { ver = v; if (doc()?.body) doc().body.dataset.ver = v; } if (!f || f.parentNode !== caja) { f?.remove(); marco(); caja.append(f); } },
     doc, trae: s => doc()?.querySelector(s)
   };
 }
 return {PUEDE, encoge, espejo, estira, reflejo, senal}; })();
 /*» mando.js */
-$m.mando = (() => { // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
+$m.mando = (() => { 
 const {ALL, pic} = $m.campeones;
 const {NUM} = $m.lol;
 const {tubo, azar} = $m.tunel;
@@ -325,14 +325,14 @@ const {reflejo, PUEDE} = $m.espejo;
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
 let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
-/* el aviso con la pantalla apagada. avS: el de este celular; avP: pasos para iPhone a la vista */
+ 
 let avS = null, avP = false, avO = false, avK = null, siT = 0;
-/* la selección: ver, la parte a la vista (d Draft, e Elegir, b Build, q Equipo, k Aspecto); eT, cuándo llegó lo último de la PC; vistos, los cambios que ya sonaron */
+ 
 let ver = 'd', eT = 0, espT = 0, holaT = 0, vistos = new Set();
 const RF = reflejo({toca: tocaD, listo: () => { tinte(); pinta(); }}), hola = () => { holaT = Date.now(); return T?.manda({k: 'hola', z: PUEDE}); };
 
-/* ---------- conexión ---------- */
-const cod = location.hash.slice(1).split('.'); if (cod.length === 4 && cod[3] === 'i' && /^[a-z0-9]{20}$/.test(cod[0]) && /^[A-Za-z0-9]{40}$/.test(cod[1]) && /^[\w-]{43}$/.test(cod[2])) { g = {s: cod[0], t: cod[1], K: cod[2]}; guarda(g); } // iPhone: el ícono de inicio no comparte nada con Safari, así que trae su llave
+ 
+const cod = location.hash.slice(1).split('.'); if (cod.length === 4 && cod[3] === 'i' && /^[a-z0-9]{20}$/.test(cod[0]) && /^[A-Za-z0-9]{40}$/.test(cod[1]) && /^[\w-]{43}$/.test(cod[2])) { g = {s: cod[0], t: cod[1], K: cod[2]}; guarda(g); } 
 else if (cod.length === 3 && /^[a-z0-9]{20}$/.test(cod[0]) && /^[A-Za-z0-9]{20,40}$/.test(cod[1]) && /^[\w-]{43}$/.test(cod[2])) { g = {s: cod[0], c: cod[1], K: cod[2]}; history.replaceState(null, '', location.pathname + location.search); }
 else try { g = JSON.parse(localStorage.getItem(G)); } catch {}
 function abre() {
@@ -345,10 +345,10 @@ function abre() {
   cambio: e => { red = e; if (e === 'fuera') { TI.apaga(); avS = null; } if (e !== 'si') { pc = false; E = X = null; suena(); } if (e === 'fuera') { guarda(null); g = null; } pinta(); }});
 }
 const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
-/* si la PC se queda callada en plena selección, la conexión está muerta aunque parezca viva: se abre otra. La app manda algo cada tres segundos desde la 6.1 */
+ 
 setInterval(() => { if (E?.sel?.eq && pc && !document.hidden && Date.now() - eT > 1e4) { eT = Date.now(); T?.renueva(); } }, 2e3);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !pc || red !== 'si') return; const de = eT; hola(); setTimeout(() => { if (eT === de && !document.hidden && red === 'si' && pc) T?.renueva(); }, 2500); });
-/* le dice a la PC si este celular quiere el aviso y si ya está viendo esta página */
+ 
 const cuenta = () => { if (avS && pc) T?.manda({k: 'av', s: avS, ve: !document.hidden}); };
 async function prende() {
   if (avO) return; if (TI.puede() === 'inicio') { avP = true; history.replaceState(null, '', location.pathname + '#' + [g.s, g.t, g.K, 'i'].join('.')); return pinta(); } avO = true; pinta();
@@ -359,46 +359,46 @@ const avB = () => { const p = TI.puede(); return avP && p === 'inicio' ? '<div c
   : p === 'no' ? '' : p === 'negado' ? '<p>Para avisarte con la pantalla apagada, permite las notificaciones de quinteto.app en los ajustes del navegador.</p>'
   : avS ? '<div class="avb"><button type="button" data-h="avprueba">Probar con la pantalla apagada</button><button type="button" data-h="avno">Quitar el aviso</button></div>' : '<button type="button" class="main" data-h="avsi"' + (avO ? ' disabled' : '') + '>' + (avO ? 'Un momento…' : 'Avisarme con la pantalla apagada') + '</button>'; };
 let dT = 0; const di = t => { const e = $('dice'); e.textContent = t; e.hidden = !t; clearTimeout(dT); dT = setTimeout(() => e.hidden = true, 5e3); };
-/* una orden a la vez por botón; dice con palabras lo que LoL contestó */
+ 
 async function haz(op, d, MAL, bien) { if (ocup) return null; ocup = op; pinta(); let r = null; try { r = await orden(op, d); } catch (x) { r = {estado: x.message === 'red' ? 'red' : 'tarde2'}; } ocup = ''; const e = r?.estado; if (e === 'ok') bien?.(r); else di({red: 'Se cortó la conexión. Prueba otra vez.', tarde2: 'La PC no contestó. Revisa si se hizo antes de repetir.', 'sin-cliente': 'LoL está cerrado en la PC.', despacio: 'Vas muy rápido. Espera unos segundos.', ...MAL}[e] || 'LoL no lo aceptó. Prueba otra vez.'); pinta(); return r; }
 
-/* ---------- aviso de partida encontrada ---------- */
+ 
 let ac = null, tono = 0, luz = null; const pita = () => { if (ac?.state !== 'running') return; const t = ac.currentTime; [[660, 0], [880, .16], [1175, .32]].forEach(([f, d]) => { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t + d); v.gain.linearRampToValueAtTime(.5, t + d + .02); v.gain.exponentialRampToValueAtTime(.001, t + d + .3); o.connect(v).connect(ac.destination); o.start(t + d); o.stop(t + d + .32); }); };
 const vibra = l => { try { navigator.vibrate?.(l); } catch {} };
 const hayPartida = () => E?.f === 'ReadyCheck' && E.va === 'InProgress' && E.yo === 'None';
 function suena() { const si = hayPartida(); if (si && !tono) { const f = () => { pita(); vibra([350, 150, 350]); }; f(); tono = setInterval(f, 1500); } else if (!si && tono) { clearInterval(tono); tono = 0; vibra(0); } pantalla(); }
-/* la pantalla no se apaga mientras busca partida o elige: si se apaga, el celular corta la conexión */
+ 
 async function pantalla() { const si = !document.hidden && (avS ? ['ReadyCheck', 'ChampSelect'] : ['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect']).includes(E?.f); try { if (si && !luz) { luz = await navigator.wakeLock?.request('screen') || null; luz?.addEventListener('release', () => luz = null); } else if (!si && luz) { await luz.release(); luz = null; } } catch {} }
 document.addEventListener('visibilitychange', () => { pantalla(); cuenta(); if (!document.hidden) mira(); });
 const mira = async () => { siT = await TI.tocado() || siT; if (siT && hayPartida()) { siT = 0; haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } }; navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'toco') mira(); });
  addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} });
 
-/* los colores del tema que tiene Quinteto en la PC también visten el celular; se guardan para la próxima vez */
+ 
 const TONO = ['--bg', '--card', '--line', '--ink', '--soft', '--gold', '--gold2', '--vio', '--blue', '--red', '--x1a2450', '--x141c44', '--x56639c'], TK = 'quinteto-mando-tono'; let tonoS = '';
 function viste(o) { for (const k of TONO) if (/^#[0-9a-f]{3,8}$/i.test(o?.[k] || '')) document.documentElement.style.setProperty(k, o[k]); const m = document.querySelector('meta[name=theme-color]'); if (o?.['--bg']) m.content = o['--bg']; }
 function tinte() { const d = RF.doc(); if (!d?.styleSheets.length) return; const c = d.defaultView.getComputedStyle(d.documentElement), o = Object.fromEntries(TONO.map(k => [k, c.getPropertyValue(k).trim()])), t = JSON.stringify(o); if (!o['--bg'] || t === tonoS) return; tonoS = t; viste(o); try { localStorage.setItem(TK, t); } catch {} }
 try { viste(JSON.parse(localStorage.getItem(TK))); } catch {}
-/* ---------- dibujo ---------- */
+ 
 const pon = (e, h) => { if (e.__h !== h) { e.__h = h; e.innerHTML = h; } }, img = (u, s, n = '') => '<img src="' + esc(u) + '" width="' + s + '" height="' + s + '" alt="' + esc(n) + '">';
 const LIN = {S: 's', A: 'a', B: 'b'}, letra = t => t ? '<i class="le ' + (t === 'S+' ? 'sp' : LIN[t] || '') + '">' + esc(t) + '</i>' : '';
 const carta = (c, t) => { const n = nom(c); return n ? '<button type="button" class="ca" data-c="' + c + '" aria-pressed="' + (+marca === +c) + '">' + pic(n, 72) + letra(t) + '<span>' + esc(n) + '</span></button>' : ''; };
-/* las cinco estrellas de Quinteto, una por jugador. va: se encienden de a una mientras busca */
+ 
 const ESTR = [[100, 22], [176, 78], [148, 168], [52, 168], [24, 78]], cielo = (va = '') => '<svg class="cie ' + va + '" viewBox="0 0 200 200" aria-hidden="true"><path class="li" d="M100 22L148 168 24 78H176L52 168Z"/><path class="bo" d="M100 22L176 78 148 168H52L24 78Z"/>' + ESTR.map(([x, y], i) => '<path class="es" style="--i:' + i + '" d="M' + x + ' ' + (y - 13) + 'L' + (x + 13) + ' ' + y + ' ' + x + ' ' + (y + 13) + ' ' + (x - 13) + ' ' + y + 'Z"/>').join('') + '</svg>';
-/* ---------- la espera: tus campeones detrás y la insignia de cinco gemas delante ---------- */
-/* arte: los más jugados, que manda la PC; la primera vez, uno por línea. Se recuerdan solo los nombres de los campeones */
+ 
+ 
 const AK = 'quinteto-mando-arte', DE5 = ['Ahri', 'Aatrox', 'Jinx', 'Lee Sin', 'Thresh'], limpia = l => (Array.isArray(l) ? l : []).filter(c => ALL.includes(c)).slice(0, 4); let AR = [], aI = 0, aT = 0;
 try { AR = limpia(JSON.parse(localStorage.getItem(AK))); } catch {}
 function mios(l) { l = limpia(l); if (!l.length || l.join() === AR.join()) return; const era = AR[aI]; AR = l; aI = Math.max(0, l.indexOf(era)); try { localStorage.setItem(AK, JSON.stringify(l)); } catch {} }
 const deArte = () => AR.length ? AR : DE5;
-/* dos capas que se turnan: la nueva se enciende cuando su imagen ya llegó, así nunca queda un hueco */
+ 
 let puesta = '', cual = 0; function fondo(si) {
   document.body.classList.toggle('esc', si); if (!si) return; const L = deArte(), c = L[aI % L.length]; if (c === puesta) return; puesta = c;
   const u = arte(c, 'centered'), i = new Image(); i.onload = () => { if (puesta !== c) return; const f = $('fo').children; cual ^= 1; f[cual].style.backgroundImage = 'url(' + u + ')'; f[cual].className = 'si'; f[cual ^ 1].className = ''; document.documentElement.style.setProperty('--arte', 'url(' + u + ')'); }; i.src = u;
 }
-/* solo cambia de campeón mientras busca, y sin moverse para quien pidió menos movimiento */
+ 
 setInterval(() => { if (E?.f !== 'Matchmaking' || document.hidden || !document.body.classList.contains('esc') || Date.now() - aT < 9e3 || matchMedia('(prefers-reduced-motion:reduce)').matches) return; aT = Date.now(); aI = (aI + 1) % deArte().length; fondo(true); }, 1e3);
 const GE = [[120, 30], [205.6, 92.2], [172.9, 192.8], [67.1, 192.8], [34.4, 92.2]], PEN = 'M120 30L205.6 92.2 172.9 192.8H67.1L34.4 92.2Z', gema = (x, y, i, r = 19) => { const q = (a, b, c, d, k) => '<path class="g' + k + '" d="M' + x + ' ' + y + 'L' + (x + a) + ' ' + (y + b) + ' ' + (x + c) + ' ' + (y + d) + 'Z"/>'; return '<g class="ge" style="--i:' + i + '"><path class="ga" d="M' + x + ' ' + (y - r - 4) + 'L' + (x + r + 4) + ' ' + y + ' ' + x + ' ' + (y + r + 4) + ' ' + (x - r - 4) + ' ' + y + 'Z"/><g class="gl">' + q(-r, 0, 0, -r, 1) + q(0, -r, r, 0, 2) + q(-r, 0, 0, r, 3) + q(0, r, r, 0, 4) + '</g></g>'; };
-/* m: listo (todas encendidas), busca (se encienden por turnos), hay (son el reloj: se apagan una por una) */
+ 
 const insignia = (m, dentro = '') => '<div class="ins ' + m + '"><svg viewBox="0 0 240 240" aria-hidden="true"><path class="pf" d="' + PEN + '"/><path class="pl" d="M120 30L172.9 192.8 34.4 92.2H205.6L67.1 192.8Z"/><path class="pb" d="' + PEN + '"/><path class="pt" pathLength="100" d="' + PEN + '"/>' + (m === 'busca' ? '<path class="pc" pathLength="100" d="' + PEN + '"/>' : '') + GE.map(([x, y], i) => gema(x, y, i)).join('') + (dentro ? '' : '<g class="cr"><path d="M120 88L143 121H97Z"/><path d="M120 158L143 125H97Z"/></g>') + '</svg>' + dentro + '</div>';
 const metaH = () => { const p = X?.mi?.p; return p ? '<div class="met"><h2>Para esta partida: ' + esc(p[0][0].toLowerCase() + p[0].slice(1)) + '</h2>' + (p[1] ? '<p>' + esc(p[1]) + '</p>' : '') + '</div>' : ''; };
 const escena = (m, t, x, b = '', mas = '') => '<div class="esce">' + insignia(m, m === 'busca' && bus ? '<b id="busS" role="timer" aria-label="Tiempo buscando"></b>' : '') + '<h1>' + t + '</h1><p>' + x + '</p>' + mas + (b ? '<div class="ac">' + b + '</div>' : '') + '</div>';
@@ -420,7 +420,7 @@ function pinta() {
     : f === 'Matchmaking' ? escena('busca', 'Buscando partida', como, avB(), metaH())
     : escena('listo', f === 'Lobby' ? 'Estás en la sala' : 'Todo listo', avS ? 'Cuando LoL encuentre partida te llega una notificación, aunque la pantalla esté apagada.' : 'Cuando LoL encuentre partida, aquí sale el botón para aceptarla.', prueba)); reloj();
 }
-/* el botón va abajo, donde llega el pulgar; arriba, tu campeón y el reloj de cinco gemas */
+ 
 function pintaLis() { const e = $('lis'); e.hidden = false; fondo(true); pon(e, '<span class="ray" aria-hidden="true"></span>' + insignia('hay', '<b id="lisS" role="timer" aria-label="Segundos para aceptar"></b>') + '<h1 id="lisT">Partida encontrada</h1><div class="ac"><span class="bri"><button type="button" class="acepta" data-h="acepta"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'aceptar' ? 'Aceptando…' : 'Aceptar') + '</button></span><button type="button" class="rec" data-h="rechaza"' + (ocup ? ' disabled' : '') + '>Rechazar</button></div>'); reloj(); }
 let rjK = '', rjT = 0;
 function reloj() { const s = Math.max(0, (fin - Date.now()) / 1000), b = $('lisS'), c = $('selS'), q = $('rjA'), z = $('busS');
@@ -434,26 +434,26 @@ const quien = () => {
   const s = E.sel, t = s.turno === 'ban' ? 'ban' : 'pick', k = t + [...s.eq || [], ...s.riv || []].map(x => x.c), pide = () => orden('lista', {t}).then(r => { if (r?.estado !== 'ok') throw 0; LI[t] = r.l; pinta(); });
   if (!LI[t] && LI[t] !== 0) { LI[t] = 0; LK = k; pide().catch(() => setTimeout(() => { LI[t] = undefined; pinta(); }, 3e3)); } else if (LI[t] && LK !== k) { LK = k; pide().catch(() => {}); } return LI[t] || [];
 };
-/* ---------- cambios con el equipo: de orden de selección, de línea y de campeón ---------- */
+ 
 const LN = {top: 'Top', jungle: 'Jungla', middle: 'Mid', bottom: 'ADC', utility: 'Soporte'}, NR = ['top', 'jungle', 'middle', 'bottom', 'utility'], CT = {turno: 'orden de selección', linea: 'línea', campeon: 'campeón'};
 const deQ = i => E.sel.eq?.find(x => x.i === i), nomQ = x => !x ? 'Tu compañero' : x.n || (LN[x.r] ? 'Tu ' + LN[x.r].toLowerCase().replace('adc', 'ADC') : nom(x.c) ? 'Quien lleva ' + nom(x.c) : 'Tu compañero'), puesto = x => E.sel.eq.indexOf(x) + 1 + '.º';
-/* qué ganas o pierdes con el cambio, con lo que ya enseña LoL */
+ 
 const trato = c => { const o = deQ(c.i), yo = E.sel.eq?.find(x => x.yo); return !o || !yo ? '' : c.t === 'turno' ? 'Elegirías ' + puesto(o) + ' en vez de ' + puesto(yo) : c.t === 'linea' ? 'Irías a ' + (LN[o.r] || 'su línea') + ' en vez de ' + (LN[yo.r] || 'la tuya') : 'Jugarías ' + (nom(o.c) || 'su campeón') + ' en vez de ' + (nom(yo.c) || 'el tuyo'); };
 function piden() { const l = (E.sel?.cam || []).filter(c => c.e === 'RECEIVED').map(c => c.t + c.id); if (l.some(x => !vistos.has(x))) { pita(); vibra([200, 100, 200]); } vistos = new Set(l); }
 const bC = (c, h, t, m = '') => '<button type="button"' + (m ? ' class="main"' : '') + ' data-ct="' + c.t + '" data-ci="' + c.id + '" data-ch="' + h + '"' + (ocup ? ' disabled' : '') + '>' + t + '</button>';
 const pideH = s => (s.cam || []).filter(c => c.e !== 'AVAILABLE').sort((a, b) => (b.e === 'RECEIVED') - (a.e === 'RECEIVED')).map(c => { const o = deQ(c.i), re = c.e === 'RECEIVED'; return '<div class="pid' + (re ? ' re' : '') + '" role="' + (re ? 'alert' : 'status') + '"><h2>' + (re ? esc(nomQ(o)) + ' quiere cambiar de ' + CT[c.t] + ' contigo' : 'Pediste cambio de ' + CT[c.t] + '. Falta que acepten') + '</h2><p>' + esc(trato(c)) + '</p><div>' + (re ? bC(c, 'aceptar', 'Aceptar', 1) + bC(c, 'rechazar', 'Rechazar') : bC(c, 'cancelar', 'Cancelar')) + '</div></div>'; }).join('');
 const equipoH = s => '<ol class="eq">' + s.eq.map((x, i) => { const c = x.c || x.q, l = (s.cam || []).filter(k => k.i === x.i && k.e === 'AVAILABLE'); return '<li' + ' class="' + (x.yo ? 'yo' : '') + (nom(c) ? ' ar' : '') + (x.l ? '' : ' q') + '"' + (nom(c) ? ' style="--u:url(' + esc(arte(nom(c), 'centered')) + ')"' : '') + '><i>' + (i + 1) + '</i>' + (nom(c) ? '<span class="ep' + (x.l ? '' : ' q') + '">' + pic(nom(c), 48) + '</span>' : '<span class="ep va"></span>') + '<div><b>' + esc(x.yo ? 'Tú' : x.n || nom(x.c) || LN[x.r] || 'Compañero') + '</b><small>' + [LN[x.r], x.b ? 'baneando' : x.p ? 'eligiendo' : x.l ? nom(x.c) : nom(c) ? 'quiere ' + nom(c) : 'sin elegir'].filter(Boolean).map(esc).join(', ') + '</small></div>' + (l.length ? '<p>' + l.map(k => bC(k, 'pedir', k.t === 'turno' ? 'Cambiar orden' : 'Cambiar ' + CT[k.t])).join('') + '</p>' : '') + '</li>'; }).join('') + '</ol><p class="pie">Van en el orden en que eligen. ' + ((s.cam || []).some(k => k.e === 'AVAILABLE') ? 'Tu compañero tiene que aceptar en su LoL.' : 'Los botones para cambiar salen cuando LoL los permite.') + '</p>';
-/* un toque en la copia del Draft. Tocar un campeón de tu línea lo marca en LoL; lo demás se toca en la PC */
+ 
 function tocaD(z, b, v) {
   const d = b.dataset, s = E?.sel; if (!s || ocup && ocup !== 'marcar') return;
   if (d.pk || d.vb) { const c = NUM[ALL.indexOf(d.c || d.vb)], ban = s.turno === 'ban'; if (d.vb ? !ban : ban) return di(ban ? 'Ahora te toca banear.' : 'Se banea en tu turno.'); if (s.fijo) return di('Ya bloqueaste campeón.'); if (d.pk && s.r && NR[+d.pk] !== s.r) return di('Ese es para otra línea. Toca la tuya para ver tus opciones.'); if (c) marcaC(c); return; }
   b.style.opacity = '.5'; const f = () => { b.style.opacity = ''; }; haz('toca', v === undefined ? {z} : {z, v}, {viejo: 'El Draft cambió. Toca otra vez.', tarde: 'La selección ya terminó.'}).then(f, f);
 }
-/* se puede tocar otro campeón sin esperar la respuesta del anterior: vale el último. Si LoL no lo acepta, vuelve a lo que tiene LoL */
+ 
 let sigueM = 0; const marcaL = () => E?.sel ? E.sel.turno ? E.sel.marca : E.sel.quiere || 0 : 0;
 async function marcaC(c) { marca = c; vibra(15); if (ocup === 'marcar') { sigueM = c; return pinta(); } const r = await haz('marcar', {t: E.sel.turno || 'pick', c}, {tarde: 'Tu turno ya pasó.', no: 'LoL no lo dejó: puede que ya esté elegido o baneado.'}), s = sigueM; sigueM = 0; if (s && s !== c && E?.sel && !E.sel.fijo) return marcaC(s); if (r?.estado !== 'ok') { marca = marcaL(); pinta(); } }
 const faseT = s => s.turno === 'ban' ? 'Te toca banear' : s.turno === 'pick' ? 'Te toca elegir' : s.fijo ? 'Campeón listo' : 'Espera tu turno';
-/* arriba, el campeón a lo grande, con el aspecto puesto, y los diez de la partida en rombos */
+ 
 function portadaH(s, ya, ban, me) {
   const c = ya ? s.c : marca || s.c, n = nom(c), sk = ya && s.sk && Math.floor(s.sk / 1000) === c ? SK?.l?.find(x => x.id === s.sk || x.ch.some(y => y.id === s.sk))?.id ?? (SK?.l ? c * 1000 : s.sk) : c * 1000, u = n && 'https://ddragon.leagueoflegends.com/cdn/img/champion/centered/' + interno(n) + '_' + sk % 1000 + '.jpg';
   const ro = (x, r) => { const k = x.c || x.q || 0; return '<i class="' + (r ? 'r' : 'a') + (x.yo ? ' yo' : '') + (x.b || x.p ? ' tu' : '') + (!x.c || !r && !x.l ? ' q' : '') + '">' + (nom(k) ? pic(nom(k), 34) : '') + '</i>'; };
@@ -466,7 +466,7 @@ function pintaSel(v) {
   pon($('sc'), portadaH(s, ya, ban, me)); reloj(); pon($('sr'), pideH(s));
   const L = [['d', 'Draft'], ...ya && !s.aram ? [] : [['e', s.aram && ya ? 'Banca' : 'Elegir']], ...c ? [['b', 'Build']] : [], ...me ? [['q', 'Equipo']] : [], ...c && ya ? [['k', 'Aspecto']] : []]; if (!L.some(x => x[0] === ver)) ver = ya && c ? 'b' : 'd';
   pon($('st'), L.map(([k, t]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (ver === k) + '">' + t + '</button>').join(''));
-  /* la copia del Draft y de la build */
+   
   const esp = (ver === 'd' || ver === 'b') && RF.hay(); if (esp) RF.en($('se'), ver); const vac = esp && ver === 'b' && RF.trae('#vbox')?.hidden !== false && !RF.trae('#arb')?.childElementCount; $('se').hidden = !esp || vac;
   if (ver !== 'e' || ya) pon($('sm'), '');
   if (ver === 'e' && !ya) {
@@ -481,7 +481,7 @@ function pintaSel(v) {
   else pon($('sg'), esp && !vac ? '' : buildH(B, c, n));
   const m = !ya && marca && nom(marca); pon($('sb'), ya || !m && (!s.turno || ver === 'e') ? '' : '<div class="fijo">' + (!m ? '<button type="button" class="main fij' + (ban ? ' ban' : '') + '" data-v="e">' + (ban ? 'Elegir a quién banear' : 'Elegir campeón') + '</button>' : s.turno ? '<button type="button" class="main' + (ban ? ' ban' : '') + ' fij" data-h="fija"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'fijar' ? 'Un momento…' : (ban ? 'Banear a ' : 'Bloquear a ') + esc(m)) + '</button>' : '<p>Tu equipo ve que quieres ' + esc(m) + '. El botón para bloquear sale en tu turno.</p>') + '</div>');
 }
-/* sin la copia de la PC, por lo menos la build que pondría */
+ 
 function buildH(B, c, n) {
   const pu = X?.pu || {}, est = (k, t) => { const e = pu[k]; return '<button type="button" class="pz" data-p="' + k + '"' + (ocup || !B ? ' disabled' : '') + '><b>' + t + '</b><small class="' + (e === 'ok' ? 'si' : '') + '">' + (e === 'ok' ? 'Listo en LoL' : e === 'lleno' ? 'Sin espacio' : 'Tocar para poner') + '</small></button>'; };
   return '<section>' + (B ? '<div class="bu">' + (B.ru.length ? '<p>' + B.ru.map((u, i) => img(DD + 'img/' + u, i ? 30 : 44)).join('') + '</p>' : '') + '<p>' + B.hz.map(u => img(DD + X.v + '/img/spell/' + u, 36)).join('') + '</p><p>' + B.it.map(i => img(DD + X.v + '/img/item/' + i + '.png', 36)).join('') + '</p></div><button type="button" class="main" data-p="todo"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'poner' ? 'Poniéndola…' : 'Poner todo en LoL') + '</button><div class="pzs">' + (B.ru.length ? est('runas', 'Runas') : '') + est('hechizos', 'Hechizos') + est('objetos', 'Objetos') + '</div>' : '<p>Buscando la mejor build de ' + esc(n) + '…</p>') + '</section>';
@@ -493,7 +493,7 @@ function pintaAsp(s, c) {
 }
 const col = x => /^#[0-9a-f]{6}$/i.test(x || '') ? x : '#aeb8d6';
 
-/* ---------- amigos ---------- */
+ 
 const EST = {chat: 'En línea', dnd: 'Ocupado', away: 'Ausente', mobile: 'En el celular'}; let amT = 0;
 const traeAm = async () => { try { const r = await orden('amigos'); if (r?.estado === 'ok') AM = r.l; } catch {} if (tab === 'a' && !chat) pinta(); }, traeCh = async () => { const de = chat; try { const r = await orden('chat', {id: de}); if (r?.estado === 'ok' && chat === de) { CH = r.l; pinta(); } } catch {} };
 setInterval(() => { if (tab !== 'a' || document.hidden || !pc || E?.estado !== 'ok') return; if (chat) traeCh(); else if (++amT % 4 === 0) traeAm(); }, 3e3);
@@ -503,7 +503,7 @@ function pintaChat() {
   const e = $('cl'), h = !CH ? '<p>Leyendo…</p>' : CH.length ? CH.map(m => '<p class="' + (m.yo ? 'yo' : '') + '">' + esc(m.x) + '</p>').join('') : '<p class="vac">Todavía no hay mensajes de esta sesión de LoL.</p>'; if (e.__h !== h) { pon(e, h); e.scrollTop = e.scrollHeight; } $('cf').lastChild.disabled = !!ocup;
 }
 
-/* ---------- toques ---------- */
+ 
 const LLENO = {lleno: 'LoL no tiene espacio para otra página de runas. Borra una en la PC.'};
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, s = E?.sel;

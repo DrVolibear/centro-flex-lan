@@ -1,8 +1,10 @@
 // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
 // los renueva sola la tarea .github/workflows/datos.yml. En quinteto.app los entrega su propio servidor
 export const VIVO = globalThis.location?.hostname === 'quinteto.app' ? '/vivo/' : 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
+/* index.html pide algunos datos antes de que llegue el programa; aquí se usa esa respuesta, una sola vez. Si falló, se pide como siempre */
+export const pide1 = (u, op) => { const P = globalThis.__pre, p = P?.[u]; if (!p) return fetch(u, op); delete P[u]; return p.catch(() => fetch(u, op)); };
 export async function leerVivo(archivo, sirve) {
-  try { const r = await fetch(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
+  try { const r = await pide1(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
   catch { const r = await fetch('datos/' + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }
 }
 export const CUENTAS = [['W', 'WeedmanCR', '4545'], ['T', 'THE C A N C E R', 'seak'], ['T', 'Duck Chuzz', 'PATOS'], ['K', 'FL Kervö', 'FEAR'], ['I', 'FL Îtry', 'FEAR'], ['R', 'Ruî', 'sago'], ['M', 'Maximus', '2304']];

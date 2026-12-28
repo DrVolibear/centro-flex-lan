@@ -42,12 +42,14 @@ const PRUEBA = {n: PESOS.n, cerca: PESOS.cerca};
 
 return {CLAVES, medir, cuadrar, desglose, calcular, PRUEBA};
 })();
-const {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, alReview, misma, abrir, esEquipo, aDetalle, recortar} = (() => {
+const {VIVO, pide1, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, alReview, misma, abrir, esEquipo, aDetalle, recortar} = (() => {
 // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
 // los renueva sola la tarea .github/workflows/datos.yml. En quinteto.app los entrega su propio servidor
 const VIVO = globalThis.location?.hostname === 'quinteto.app' ? '/vivo/' : 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
+/* index.html pide algunos datos antes de que llegue el programa; aquí se usa esa respuesta, una sola vez. Si falló, se pide como siempre */
+const pide1 = (u, op) => { const P = globalThis.__pre, p = P?.[u]; if (!p) return fetch(u, op); delete P[u]; return p.catch(() => fetch(u, op)); };
 async function leerVivo(archivo, sirve) {
-  try { const r = await fetch(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
+  try { const r = await pide1(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
   catch { const r = await fetch('datos/' + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }
 }
 const CUENTAS = [['W', 'WeedmanCR', '4545'], ['T', 'THE C A N C E R', 'seak'], ['T', 'Duck Chuzz', 'PATOS'], ['K', 'FL Kervö', 'FEAR'], ['I', 'FL Îtry', 'FEAR'], ['R', 'Ruî', 'sago'], ['M', 'Maximus', '2304']];
@@ -119,7 +121,7 @@ function recortar(G) {
   const c = {}, r = {}; for (const at of Object.keys(G).sort((a, b) => b - a)) { const q = [...new Set(G[at].p.map(x => x.split('|')[0]).filter(Boolean))]; if (q.some(p => (c[p] = (c[p] || 0) + 1) <= TOPE)) r[at] = G[at]; } return r;
 }
 
-return {VIVO, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, alReview, misma, abrir, esEquipo, aDetalle, recortar};
+return {VIVO, pide1, leerVivo, CUENTAS, TOPE, ponCuentas, dueno, cuantas, pideLista, pideDetalle, texto, objeto, indice, partida, alReview, misma, abrir, esEquipo, aDetalle, recortar};
 })();
 const {COLA, convertir, tiempo, CORTES, fondo, ordenar, girar} = (() => {
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
@@ -965,10 +967,10 @@ export default {
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     const cel = u.pathname.match(/^\/cel\/([a-z0-9]{20})$/); if (cel) return puertaCel(req, env, cel[1]);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261228c.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261228d.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
     const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|tier|tft)\.json)$/);
-    if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); return new Response(r.body, {headers: {...h, 'cache-control': 'public, max-age=300', 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }
+    if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); const et = (r.headers.get('etag') || '').replace(/^W\//, ''), c = {...h, 'cache-control': 'public, max-age=300', ...(et && {etag: 'W/' + et})}; if (et && (req.headers.get('if-none-match') || '').includes(et)) { r.body?.cancel(); return new Response(null, {status: 304, headers: c}); } /* si no cambió, no se manda otra vez */ return new Response(r.body, {headers: {...c, 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }
     catch (x) { console.log(x.message); return Response.json({v: 1, aviso: 'servidor'}, {status: 503, headers: h}); }

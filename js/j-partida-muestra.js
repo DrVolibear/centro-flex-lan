@@ -1,20 +1,20 @@
 // Generado por herramientas/armar-junto.mjs. No editar: los cambios van en los archivos sueltos de js/.
 export default $m => {
 /*» muestra.js */
-$m.muestra = (() => { // La muestra de un estilo: la animación de subir de nivel y un aviso, tal como salen en la partida, con su sonido. Se usa en Ajustes de la página y en Ajustes de la ventana del juego.
+$m.muestra = (() => { 
 const {nivel, aviso} = $m.laminas;
 const {foto} = $m.lienzo;
 const AN = 640, AL = 330, VER = {Q: 'Sube la Q', R: 'Sube la R', a: 'Aviso del dragón'};
 let turno = 0;
 const para = () => { turno++; };
-/* un pedazo de terreno y los botones de LoL, para ver la animación en su sitio */
+ 
 function suelo(g, s, im) {
   g.fillStyle = '#1d3a30'; g.fillRect(0, 0, AN * s, AL * s); for (const [x, y, r, c] of [[90, 60, 190, '#24483a'], [560, 250, 230, '#17302a'], [330, 40, 150, '#2b5140'], [600, 30, 120, '#1f4a55'], [70, 300, 150, '#4a4636']]) { const q = g.createRadialGradient(x * s, y * s, 0, x * s, y * s, r * s); q.addColorStop(0, c); q.addColorStop(1, c + '00'); g.fillStyle = q; g.fillRect(0, 0, AN * s, AL * s); }
   g.fillStyle = '#0b1115'; g.fillRect(204 * s, 276 * s, 232 * s, 54 * s); g.strokeStyle = '#6d5a33'; g.lineWidth = 1.5 * s; g.strokeRect(204 * s, 276 * s, 232 * s, 60 * s);
   im.forEach((m, i) => { const x = (239 + i * 54 - 23) * s, y = 282 * s, l = 46 * s; g.fillStyle = '#1c2730'; g.fillRect(x, y, l, l); if (m) { g.globalAlpha = .75; g.drawImage(m, x, y, l, l); g.globalAlpha = 1; } });
   g.font = `800 ${24 * s}px "Segoe UI",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; im.forEach((_, i) => { const x = (239 + i * 54) * s, y = 254 * s; g.fillStyle = '#c9973c'; g.fillRect(x - 15 * s, y - 15 * s, 30 * s, 30 * s); g.fillStyle = '#2b1c06'; g.fillText('+', x, y); }); g.textBaseline = 'alphabetic';
 }
-/* e: estilo; k: 'Q', 'R' (la grande) o 'a' (aviso); hab(q): {nom, img}; suena(): su sonido, junto con el primer cuadro. Termina cuando ya se vio completa */
+ 
 async function muestra(caja, {e, k, fa = 1, anima = true, hab, suena}) {
   const n = ++turno, c = caja.querySelector('canvas'), s = Math.max(.6, Math.min(2, (caja.clientWidth || AN) * devicePixelRatio / AN)); c.width = AN * s; c.height = AL * s; c.setAttribute('role', 'img'); c.setAttribute('aria-label', VER[k]);
   const im = await Promise.all([...'QWER'].map(q => foto(hab(q).img))), f = new OffscreenCanvas(c.width, c.height), g = c.getContext('2d'); suelo(f.getContext('2d'), s, im); if (n !== turno) return false; g.drawImage(f, 0, 0);

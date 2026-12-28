@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-if (!vm.SourceTextModule) process.exit(spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', fileURLToPath(import.meta.url), ...process.argv.slice(2)], {stdio: 'inherit'}).status);
+import {createRequire} from 'node:module';
+if (!vm.SourceTextModule) process.exit(spawnSync(process.execPath, ['--experimental-vm-modules', '--expose-internals', '--no-warnings', fileURLToPath(import.meta.url), ...process.argv.slice(2)], {stdio: 'inherit'}).status);
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const PAG = {'app.js': 'j-pagina', 'sobre.js': 'j-partida', 'mando.js': 'j-celular'}, mira = process.argv.includes('--mira'), dd = process.argv.indexOf('--donde');
 if (dd > 0) {
@@ -32,8 +33,15 @@ function envuelve(f, raiz, hechos) {
   if (/^\s*(?:import|export)\s*[{*\w]/m.test(t.replace(/^\s*import\(/gm, ''))) throw Error('quedó un import o export sin juntar en ' + f);
   return '/*» ' + f + ' */\n' + M(f) + ' = (() => { ' + t.replace(/\n*$/, '\n') + 'return {' + exporta[f].map(k => mas[k] && mas[k] !== k ? k + ': ' + mas[k] : k).join(', ') + '}; })();\n';
 }
+/* las notas del código no viajan: pesan cerca de una décima parte. Se quitan con el lector de JavaScript que trae Node, dejando cada línea en su sitio para --donde, y se comprueba que el programa quede igual */
+const acorn = createRequire(import.meta.url)('internal/deps/acorn/acorn/dist/acorn'), arbol = (t, op) => acorn.parse(t, {ecmaVersion: 'latest', sourceType: 'module', ...op}), forma = t => JSON.stringify(arbol(t), (k, v) => k === 'start' || k === 'end' ? undefined : typeof v === 'bigint' ? v + 'n' : v instanceof RegExp ? String(v) : v);
+function sinNotas(t) {
+  const q = []; arbol(t, {onComment: q}); let s = '', de = 0; for (const c of q) { const x = t.slice(c.start, c.end); if (c.start === 0 || x.startsWith('/*» ')) continue; s += t.slice(de, c.start) + (c.type === 'Block' ? ' ' + '\n'.repeat(x.split('\n').length - 1) : ''); de = c.end; }
+  s = s + t.slice(de); if (forma(s) !== forma(t)) throw Error('al quitar las notas cambió el programa'); return s;
+}
 const CAB = '// Generado por herramientas/armar-junto.mjs. No editar: los cambios van en los archivos sueltos de js/.\n', sale = {};
 for (const [r, n] of Object.entries(PAG)) { const o = orden(r); sale['js/' + n + '.js'] = CAB + 'const $m = {};\n' + o.map(f => envuelve(f, n, o)).join(''); }
+for (const f in sale) sale[f] = sinNotas(sale[f]);
 let mal = 0;
 for (const [f, t] of Object.entries(sale)) { new vm.SourceTextModule(t.replace(/import\(/g, 'void (')); const v = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '', ya = v === t; if (v && !v.startsWith(CAB)) throw Error(f + ' no lo hizo esta herramienta: no se toca'); if (mira) { if (!ya) { mal++; console.log('viejo: ' + f); } } else if (!ya) fs.writeFileSync(f, t); if (!mira) console.log(f, Math.round(t.length / 1024) + ' KB'); }
 process.exit(mal ? 1 : 0);

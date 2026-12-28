@@ -1,36 +1,36 @@
 // Generado por herramientas/armar-junto.mjs. No editar: los cambios van en los archivos sueltos de js/.
 const $m = {};
 /*» config.js */
-$m.config = (() => { // Datos públicos del proyecto de Firebase (no son secretos: lo que protege la base son sus reglas).
+$m.config = (() => { 
 const firebaseConfig = {
   apiKey: 'AIzaSyAnIyyxjWb5VbKFhiWLSV4Q-4GzpK44OQY',
   authDomain: 'centro-flex-lan.firebaseapp.com',
   projectId: 'centro-flex-lan',
   appId: '1:764843590759:web:c7826188f63019c4c000c2'
 };
-// true solo para probar en esta computadora con el simulador de Firebase
+
 const emulador = false;
-// servidor que le pregunta a Riot al momento (carpeta servidor/); vacío = solo lo publicado
-// en quinteto.app contesta la misma dirección
+
+
 const SERVIDOR = globalThis.location?.hostname === 'quinteto.app' ? 'https://quinteto.app' : 'https://centro-flex-lan.drvolibear.workers.dev';
 return {SERVIDOR, emulador, firebaseConfig}; })();
 /*» mudanza.js */
-$m.mudanza = (() => { // Quinteto vive en quinteto.app. Quien todavía entra por la dirección de GitHub pasa a la nueva con su cuenta, sus ajustes y su lugar en el equipo.
-// Lo guardado viaja cifrado en el propio enlace, que se borra al llegar. El servidor solo guarda la clave de ese viaje: diez minutos y para un solo uso.
+$m.mudanza = (() => { 
+
 const {SERVIDOR} = $m.config;
 const ANTES = 'https://drvolibear.github.io', AHORA = 'https://quinteto.app', TOPE = 60000, DB = 'firebaseLocalStorageDb', T = 'firebaseLocalStorage';
 const b64 = b => { let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const de64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const pide = async (op, d) => { const r = await fetch(SERVIDOR + '/q/' + op, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(d), signal: AbortSignal.timeout(9000)}); if (!r.ok) throw Error(op + ' ' + r.status); return r.json(); };
 const abre = (n, crea) => new Promise((si, no) => { const q = indexedDB.open(DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(T, {keyPath: 'fbase_key'}); q.onerror = no; q.onsuccess = () => { const d = q.result, w = d.transaction(T, crea ? 'readwrite' : 'readonly'), a = w.objectStore(T).getAll(); a.onsuccess = () => { if (crea && !a.result.length) n.forEach(x => w.objectStore(T).put(x)); }; w.onerror = no; w.oncomplete = () => { d.close(); si(a.result); }; }; });
-/* lo que tiene sentido llevar: todo menos las copias grandes, que se vuelven a leer solas */
+ 
 function guardado() {
   const l = {}; let n = 0;
   for (const k of Object.keys(localStorage).filter(k => /^(flex|quinteto)-/.test(k) && !/^(flex-(servidor|ver|v)|quinteto-(tier2.*|mudanza))$/.test(k)).sort((a, b) => localStorage[a].length - localStorage[b].length)) { const v = localStorage[k]; if (n + k.length + v.length > TOPE) break; n += k.length + v.length; l[k] = v; }
   return l;
 }
 async function lleva() {
-  await fetch(AHORA + '/riot.txt', {mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000)}); // si la nueva no abre aquí, se queda en esta
+  await fetch(AHORA + '/riot.txt', {mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000)}); 
   const l = guardado(); let f = []; try { f = await abre([], true); } catch {}
   if (!l['quinteto-llave'] && !l['flex-yo'] && !f.length) return location.replace(AHORA + '/' + location.hash);
   const k = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), ll = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt']);
@@ -39,7 +39,7 @@ async function lleva() {
 }
 async function recibe(c, t) {
   history.replaceState(null, '', location.pathname);
-  if (!document.referrer.startsWith(ANTES + '/')) return; // un enlace de otra parte no puede poner una cuenta aquí
+  if (!document.referrer.startsWith(ANTES + '/')) return; 
   const {k} = await pide('mudado', {c}), ll = await crypto.subtle.importKey('raw', de64(k), 'AES-GCM', false, ['decrypt']);
   const {l, f, h} = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: de64(t.slice(0, 16))}, ll, de64(t.slice(16)))));
   if (!localStorage['quinteto-mudanza']) {
@@ -52,7 +52,7 @@ async function recibe(c, t) {
 }
 const cartel = t => { const e = document.createElement('div'); e.className = 'mudz'; e.setAttribute('role', 'status'); e.innerHTML = t; document.body.append(e); return e; };
 if (location.origin === ANTES && window.top === window.self && !window.chrome?.webview && !new URLSearchParams(location.search).has('app')) {
-  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) { // instalada en el celular: esa copia no puede cambiar de dirección sola
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) { 
     const e = cartel('<div><b>Quinteto se mudó a quinteto.app</b><p>Ábrela ahí, con tu cuenta puesta, e instálala otra vez. Después borra esta copia.</p><button type="button" class="main">Abrir quinteto.app</button></div>'); e.classList.add('abajo');
     e.querySelector('button').onclick = async v => { v.target.disabled = true; try { await lleva(); } catch { location.href = AHORA + '/'; } };
   } else { const e = cartel('<div><b>Quinteto ahora está en quinteto.app</b><p>Pasando tu cuenta y tus ajustes…</p></div>'); lleva().catch(x => { console.warn('mudanza', x); e.remove(); }); }
@@ -61,14 +61,14 @@ const m = location.origin === AHORA && location.hash.match(/^#mudanza\/([a-z0-9]
 if (m) { const e = cartel('<div><b>Ya estás en quinteto.app</b><p>Poniendo tu cuenta y tus ajustes…</p></div>'); recibe(m[1], m[2]).catch(x => console.warn('mudanza', x)).finally(() => setTimeout(() => e.remove(), 400)); }
 return {lleva}; })();
 /*» fallos.js */
-$m.fallos = (() => { // Avisos de fallos propios: si algo se rompe en la página, llega al servidor de Quinteto qué fue, en qué archivo y con qué versión.
-// Sin cuenta, sin nombres y sin dirección IP. Lo escrito entre comillas se borra, por si trae algo de la persona.
+$m.fallos = (() => { 
+
 const {SERVIDOR} = $m.config;
 const V = import.meta.url.match(/v=(\w+)/)?.[1] || '', dentro = location.pathname.includes('overlay'), local = /^(localhost|127\.)/.test(location.hostname);
-/* sin internet, pedidos cortados y bloqueos del navegador no son fallos de la página */
+ 
 const COMUN = /failed to fetch|load failed|networkerror|network request|importing a module|dynamically imported|resizeobserver|script error|the operation was aborted|signal timed out|the play\(\) request|not allowed by the user|document is not focused/i;
 const limpia = t => String(t ?? '').replace(/"[^"]*"|«[^»]*»|“[^”]*”|`[^`]*`/g, '"…"').replace(/'(?![\w$.]{1,40}')[^']*'/g, "'…'").replace(/\S+#[\p{L}\p{N}]{2,5}/gu, '…').replace(/https?:\/\/\S+/g, 'enlace').replace(/\s+/g, ' ').trim().slice(0, 200);
-/* solo los archivos propios: js/app.js:12:30 */
+ 
 const lugares = s => [...String(s || '').matchAll(/\/(js\/[\w-]+\.js)(?:\?[^:\s)]*)?:(\d+):(\d+)/g)].slice(0, 3).map(m => m[1] + ':' + m[2] + ':' + m[3]);
 const nave = () => { const u = navigator.userAgent, n = u.match(/(Edg|Firefox|Chrome|Version)\/(\d+)/), s = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'otro'; return (n ? {Edg: 'Edge', Version: 'Safari'}[n[1]] || n[1] : 'otro') + ' ' + (n?.[2] || '') + ', ' + s; };
 let van = 0;
@@ -76,7 +76,7 @@ function informa(e, donde) {
   try {
     if (van >= 3 || local && !localStorage['quinteto-prueba']) return false; const m = limpia((e?.name && e.name !== 'Error' ? e.name + ': ' : '') + (e?.message ?? e)), p = lugares(e?.stack); if (!p.length && donde) p.push(...lugares(donde));
     if (!m || !p.length || e?.name === 'AbortError' || e?.name === 'TimeoutError' || COMUN.test(m)) return false;
-    /* el mismo, una vez al día por dispositivo */
+     
     const hoy = new Date().toISOString().slice(0, 10), k = m.slice(0, 60) + p[0]; let y = {}; try { y = JSON.parse(localStorage['quinteto-fallo'] || '{}'); } catch { } if (y.d !== hoy) y = {d: hoy, l: []}; if (y.l.includes(k)) return false; y.l.push(k); try { localStorage['quinteto-fallo'] = JSON.stringify(y); } catch { }
     van++; fetch(SERVIDOR + '/q/fallo', {method: 'POST', headers: {'content-type': 'application/json'}, keepalive: true, body: JSON.stringify({m, p, v: V, a: new URLSearchParams(location.search).get('app') || '', w: dentro ? 'juego' : (location.hash.match(/^#([a-z]+)/)?.[1] || 'portada'), n: nave()})}).catch(() => {}); return true;
   } catch { return false; }
@@ -85,13 +85,13 @@ addEventListener('error', e => { if (e instanceof ErrorEvent) informa(e.error ||
 addEventListener('unhandledrejection', e => informa(e.reason));
 return {informa, limpia, lugares, nave}; })();
 /*» base.js */
-$m.base = (() => { // Base de datos compartida (Firebase Firestore). Todos leen; para guardar hace falta el código del equipo.
+$m.base = (() => { 
 const {firebaseConfig, emulador} = $m.config;
 const CDN = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const DE_ANTES = ['W', 'T', 'K', 'I', 'R', 'M'];
 const COLECCIONES = ['comps', 'pools', 'config'];
 
-// alCambiar(coleccion, {id: datos}); alError(). Devuelve null si el sitio todavía no tiene base configurada.
+
 async function conectar(alCambiar, alError) {
   if (!firebaseConfig.projectId) return null;
   const [A, F, U] = await Promise.all([import(CDN + 'app.js'), import(CDN + 'firestore.js'), import(CDN + 'auth.js')]);
@@ -109,17 +109,17 @@ async function conectar(alCambiar, alError) {
   }
   const base = {
     jugador: null,
-    // el código se comprueba en las reglas de la base, no en esta página
+    
     async entrar(codigo, jugador) {
       const {user} = auth.currentUser ? {user: auth.currentUser} : await U.signInAnonymously(auth);
       const ref = F.doc(db, 'miembros', user.uid);
-      if (!codigo) codigo = (await F.getDoc(ref)).data()?.codigo || ''; // ya es del equipo: solo cambia de jugador
-      await F.setDoc(ref, {codigo, jugador: DE_ANTES.includes(jugador) ? jugador : 'W'}); // las reglas solo conocen estas letras; la de alguien nuevo se recuerda en este navegador
+      if (!codigo) codigo = (await F.getDoc(ref)).data()?.codigo || ''; 
+      await F.setDoc(ref, {codigo, jugador: DE_ANTES.includes(jugador) ? jugador : 'W'}); 
       try { localStorage.setItem('flex-miembro', jugador); } catch {}
       base.jugador = jugador;
     },
     async salir() { await U.signOut(auth); base.jugador = null; },
-    // 'ok' al confirmar el servidor; 'espera' si no hay internet y queda pendiente
+    
     async guardar(col, id, datos) {
       const ref = F.doc(db, col, id), envio = datos ? F.setDoc(ref, datos) : F.deleteDoc(ref);
       return Promise.race([envio.then(() => 'ok'), new Promise(r => setTimeout(r, 8000, 'espera'))]);
@@ -130,36 +130,36 @@ async function conectar(alCambiar, alError) {
     try {
       const m = await F.getDoc(F.doc(db, 'miembros', auth.currentUser.uid));
       if (m.exists()) { let l = ''; try { l = localStorage.getItem('flex-miembro') || ''; } catch {} base.jugador = /^[A-Z]$/.test(l) ? l : m.data().jugador; }
-    } catch { /* sin conexión: podrá entrar después */ }
+    } catch {   }
   }
   return base;
 }
 return {conectar}; })();
 /*» analisis.js */
-$m.analisis = (() => { // Análisis puro, sin tocar la página: detalle de partidas, tendencias y sugerencias de campeones.
+$m.analisis = (() => { 
 const L=t=>t.split('|'),ROL=['top','jungla','mid','ADC','soporte'];
 const de=(n,d=1)=>Number(n).toFixed(d).replace('.',','),mil=n=>Math.round(n).toLocaleString('es',{useGrouping:'always'}),sg=n=>(n>0?'+':n<0?'−':'')+mil(Math.abs(n));
-const META=[7,6,7,7.5,0];// CS por minuto que debería tener cada línea
-const ORO_CS=20,ORO_BAJA=300;// valores aproximados del juego
+const META=[7,6,7,7.5,0];
+const ORO_CS=20,ORO_BAJA=300;
 const OBJ={b:'el Barón',e:'el dragón anciano',d:'un dragón',h:'el Heraldo'};
 const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1),veces=n=>n===1?'1 vez':n+' veces';
 
-/* detalle.<id>: a y b = filas "jugador|campeón|puntaje|puesto|K/D/A|participación|daño|recibido|control|centinelas|limpiados|cs|oro";
-   o = "barón,dragón,heraldo,larvas,torres,inhibidores"; c = ventaja de oro por minuto; ev = "minuto,tipo,quién,víctima" (0-4 nosotros, 5-9 rival) */
+ 
+
 function leer(id,d){
  const mn=d.t/60,fila=(x,i)=>{const[p,c,s,pos,kda,kp,dm,tk,cw,wa,wk,cs,g]=L(x),[k,dd,a]=kda.split('/').map(Number);return{p,c,r:i,s:+s,pos,k,d:dd,a,kp:+kp,dm:+dm,tk:+tk,cw:+cw,wa:+wa,wk:wk===''?NaN:+wk,cs:+cs,cm:+cs/mn,g:+g}};
  const ob=t=>{const[b,d,h,g,t2,i]=t.split(',').map(Number);return{b,d,h,g,t:t2,i}};
  const ev=(d.ev||'').split(';').filter(Boolean).map(x=>{const[m,t,q,v]=x.split(',');return{m:+m,t,q:/\d/.test(q)?+q:-1,us:/\d/.test(q)?+q<5:t==='k'?+v>4:q==='a',v:v===''||v===undefined?-1:+v}});
  const A=d.a.map(fila),B=d.b.map(fila);A.forEach((x,i)=>{const e=B[i];x.e=e;x.dg=x.g-e.g;x.t14=ev.filter(y=>y.t==='k'&&y.v===i&&y.m<14).length});
  return{id:+id,rap:!!d.rap,nc:!!d.nc,w:d.w,mn,A,B,o:d.o.map(ob),g:d.g,c:d.c?d.c.split(',').map(Number):[],ev}}
-/* la misma partida vista desde el rival: así sus cinco reciben el mismo análisis */
+ 
 function alReves(x){const A=x.B.map(y=>({...y})),B=x.A.map(({e,dg,t14,...y})=>y),ev=x.ev.map(e=>({...e,us:!e.us,q:e.q<0?-1:(e.q+5)%10,v:e.v<0?-1:(e.v+5)%10}));
  A.forEach((y,i)=>{y.e=B[i];y.dg=y.g-B[i].g;y.t14=ev.filter(e=>e.t==='k'&&e.v===i&&e.m<14).length});
  return{...x,w:!x.w,A,B,ev,o:[x.o[1],x.o[0]],g:[x.g[1],x.g[0]],c:x.c.map(v=>-v)}}
 const baja=t=>/ lo mató |^KDA/.test(t)?t:t[0].toLowerCase()+t.slice(1);
 const suma=(a,k)=>a.reduce((s,x)=>s+x[k],0);
 const pico=c=>{let i=0;c.forEach((v,k)=>{if(v>c[i])i=k});return i},valle=c=>{let i=0;c.forEach((v,k)=>{if(v<c[i])i=k});return i};
-/* los 4 minutos donde más oro se ganó (signo 1) o se perdió (signo -1) */
+ 
 function tramo(c,s){let b=null;for(let i=0;i<c.length-1;i++){const j=Math.min(i+4,c.length-1),v=(c[j]-c[i])*s;if(!b||v>b.v)b={v,i,j}}return b}
 const faltaCS=x=>META[x.r]&&x.cm<META[x.r]-.3?Math.round((META[x.r]-x.cm)*x.mn):0;
 
@@ -167,7 +167,7 @@ function revisar(x,P){
  const n=i=>P[x.A[i].p]||x.A[i].c,{c,w,o:[o,q],ev,A,B}=x,mal=[],bien=[],oro=[],add=(l,peso,t)=>l.push({peso,t}),fin=c.at(-1)??x.g[0]-x.g[1];
  A.forEach(y=>y.mn=x.mn);
  const mu=(a,b,us)=>ev.filter(e=>e.t==='k'&&e.m>=a&&e.m<b&&e.us===us),i1=pico(c),i0=valle(c);
- /* historia */
+  
  let titulo,hist;
  if(!c.length){titulo=w?'Victoria':'Derrota';hist=x.rap?'Lectura rápida, recién traída. El oro minuto a minuto y lo que pasó en cada momento llegan con la lectura completa del día.':'OP.GG no dio la línea de tiempo de esta partida.'}
  else if(!w){
@@ -180,13 +180,13 @@ function revisar(x,P){
   if(c[i0]<=-1500){titulo='Remontada';hist=`Iban ${mil(-c[i0])} de oro abajo al minuto ${i0} y ganaron ${mil(fin)} arriba.`}
   else if(c[15]>=2000&&Math.min(...c.slice(15))>0){titulo='Ganada desde temprano';hist=`Al minuto 15 ya iban ${mil(c[15])} de oro arriba y no la soltaron.`}
   else{titulo=`Se decidió en el minuto ${Math.min(p+1,c.length-1)}`;hist=`Hasta ahí iba pareja. Desde entonces no bajaron de 2.000 de ventaja y cerraron ${mil(fin)} arriba.`}}
- /* momento clave */
+  
  let clave=null;
  if(c.length>6){const z=tramo(c,w?1:-1),dentro=ev.filter(e=>e.m>=z.i&&e.m<z.j),ks=dentro.filter(e=>e.t==='k'),mm=ks.filter(e=>!e.us),km=ks.filter(e=>e.us),cu={};mm.forEach(e=>cu[e.v]=(cu[e.v]||0)+1);
   const cae=(us)=>{const t=dentro.filter(e=>e.t==='t'&&e.us===us).length;return[...dentro.filter(e=>OBJ[e.t]&&e.us===us).map(e=>OBJ[e.t]),t&&(t===1?'una torre':t+' torres')].filter(Boolean)};
   const obj=cae(w);clave={i:z.i,j:z.j,v:w?z.v:-z.v,t:w?`Ganaron ${mil(z.v)} de oro: ${km.length} bajas a favor y ${mm.length} en contra${obj.length?', y tomaron '+lista(obj):''}.`
    :`Perdieron ${mil(z.v)} de oro: murieron ${veces(mm.length)}${mm.length?' ('+Object.entries(cu).sort((a,b)=>b[1]-a[1]).map(([i,k])=>n(i)+(k>1?' '+k:'')).join(', ')+')':''}${obj.length?' y el rival tomó '+lista(obj):''}.`}}
- /* equipo */
+  
  if(!w&&c[i1]>=2500){const m=mu(i1,99,false).length,t=ev.filter(e=>e.t==='t'&&e.us&&e.m>=i1).length;add(mal,20,`Con ${mil(c[i1])} de oro a favor murieron ${veces(m)} más y tumbaron ${t} torre${t===1?'':'s'}. Con ventaja se cierra tomando torres, no buscando peleas.`)}
  if(c[15]<=-1500)add(mal,12,`Salieron de la fase de líneas ${mil(-c[15])} de oro abajo (minuto 15).`);if(c[15]>=1500)add(bien,12,`Salieron de la fase de líneas ${mil(c[15])} de oro arriba (minuto 15).`);
  const e0=mu(0,14,false).length,e1=mu(0,14,true).length;if(e0>=9&&e0>=e1)add(mal,9,`Murieron ${veces(e0)} antes del minuto 14.`);else if(e0<=6&&ev.length)add(bien,7,`Solo murieron ${veces(e0)} antes del minuto 14.`);
@@ -197,7 +197,7 @@ function revisar(x,P){
  if(q.t-o.t>=4)add(mal,8,`Tumbaron ${o.t} torres y el rival ${q.t}.`);if(o.t-q.t>=4)add(bien,8,`Tumbaron ${o.t} torres contra ${q.t}.`);
  const va=suma(A,'wk'),vb=suma(B,'wk'),ca=suma(A,'cw'),cb=suma(B,'cw');if(va<vb*.75)add(mal,6,`Quitaron poca visión: ${va} centinelas limpiados contra ${vb}.`);if(ca>=cb*1.5&&ca>=15)add(bien,5,`Compraron más centinelas de control (${ca} contra ${cb}).`);
  if(w&&c.length>6){const z=tramo(c,-1);if(z.v>=4000)add(mal,14,`Casi la sueltan: del minuto ${z.i} al ${z.j} perdieron ${mil(z.v)} de oro.`)}
- /* jugadores */
+  
  const jug=A.map((y,i)=>{const m=[],b=[],h=[],e=y.e,nm=P[y.p],kill={};ev.forEach(z=>{if(z.t==='k'&&z.v===i&&z.q>4)kill[z.q]=(kill[z.q]||0)+1});const[k0,kn]=Object.entries(kill).sort((a,b)=>b[1]-a[1])[0]||[];
   const f=faltaCS(y),dg=y.dg;
   if(y.d>=8)add(m,8+y.d-8,`Murió ${y.d} veces`);else if(y.d<=3)add(b,7,`Solo murió ${veces(y.d)}`.replace('Solo murió 0 veces','No murió'));
@@ -217,7 +217,7 @@ function revisar(x,P){
   if(!h.length&&dg<=-1500)add(h,1,'Farmeó y murió normal, pero su rival sacó más oro de bajas y torres: pegarle a la torre cada vez que su rival vuelva a base.');
   if(!h.length)add(h,1,w?'Repetir esta partida: no hay nada que corregir en los números.':'Sus números no explican la derrota: buscar cómo pasar su ventaja al resto.');
   const ord=l=>l.sort((a,b)=>b.peso-a.peso).map(z=>z.t);
-  /* pros y contras de su nota: lo de arriba más cómo quedó frente a los otros nueve */
+   
   const pro=[...b],con=[...m],todos=[...A,...B],pd=y.dm/Math.max(1,suma(A,'dm')),kda=(y.k+y.a)/Math.max(1,y.d);
   if(kda>=4)add(pro,6.5,`KDA de ${de(kda)}: ${y.k+y.a} bajas y asistencias por ${y.d===1?'1 muerte':y.d+' muertes'}`);else if(kda<1.5)add(con,7.5,`KDA de ${de(kda)}: ${y.k+y.a} bajas y asistencias por ${y.d===1?'1 muerte':y.d+' muertes'}`);
   if(y.d>=6&&todos.every(z=>z===y||z.d<y.d))add(con,8.5,'Fue quien más murió de los diez');
@@ -225,12 +225,12 @@ function revisar(x,P){
   if((i<2||i===4)&&y.tk&&todos.every(z=>z===y||z.tk<y.tk))add(pro,5,`Fue quien más daño aguantó (${mil(y.tk)})`);
   if(dg>=500&&dg<1500)add(pro,4,`Sacó ${mil(dg)} de oro más que ${e.c}`);else if(dg<=-500&&dg>-1500)add(con,4,`Quedó ${mil(-dg)} de oro debajo de ${e.c}`);
   if(i===0&&y.kp<30)add(con,4,`Estuvo en el ${y.kp}% de las bajas`);
-  /* si un lado queda vacío: su mejor o su peor número frente a su rival directo */
+   
   if(!pro.length||!con.length){const met=[['daño',y.dm,e.dm],['bajas y asistencias',y.k+y.a,e.k+e.a],['oro',y.g,e.g],['centinelas puestos',y.wa,e.wa],...(i===4?[]:[['CS',y.cs,e.cs]])].map(([t,u,v])=>({t:`${t} (${mil(u)} contra ${mil(v)})`,r:(u+1)/(v+1)})).concat([{t:`muertes (${y.d} contra ${e.d})`,r:(e.d+1)/(y.d+1),d:1}]).sort((a,b)=>b.r-a.r),hi=met[0],lo=met.at(-1);
    if(!pro.length&&hi.r>1.02)add(pro,1,`Lo mejor: ${hi.d?'menos':'más'} ${hi.t} que ${e.c}`.replace(/ \((.*)\) que (.*)$/,' que $2 ($1)'));
    if(!con.length&&lo.r<.98)add(con,1,`Lo más flojo: ${lo.d?'más':'menos'} ${lo.t} que ${e.c}`.replace(/ \((.*)\) que (.*)$/,' que $2 ($1)'))}
   if(nm){m.filter(z=>z.peso>=9).slice(0,1).forEach(z=>add(mal,z.peso-1,nm+': '+baja(z.t)+'.'));b.filter(z=>z.peso>=9.5).slice(0,1).forEach(z=>add(bien,z.peso-2,nm+': '+baja(z.t)+'.'))}
-  /* qué hacer la próxima, con el dato y el cómo. Si no hubo fallos: lo que menos le salió frente a su rival y lo que hay que repetir */
+   
   const meta=de(META[i],META[i]%1?1:0),pasos=[],paso=(id,peso,t,c)=>pasos.push({id,peso,t,c,k:'mej'});
   if(f>=15)paso('cs',f*ORO_CS,`Recoger ${f} CS más`,`Farmeó ${de(y.cm)} por minuto y la meta es ${meta}. Son unos ${mil(f*ORO_CS)} de oro. ${i===1?'Entre un gank y otro, limpiar los campamentos que ya salieron.':'Después de cada pelea, limpiar la oleada más cercana antes de volver a base.'}`);
   if(y.t14>=3)paso('t14',y.t14*ORO_BAJA,'Morir menos en la fase de líneas',`Murió ${y.t14} veces antes del minuto 14${kn>=2?`, y ${B[k0-5].c} lo mató ${kn} en total`:''}. Sin visión del jungla rival, quedarse de su lado del río.`);
@@ -244,7 +244,7 @@ function revisar(x,P){
    pasos.push(fl.r<.95?{t:fl.q[3],c:'No hubo fallos graves; esto fue lo menos fuerte. '+fl.q[4],k:'mej'}:{t:'Usar esa ventaja antes',c:`Superó a ${e.c} en todos los números. Con esa ventaja, ir a ayudar a otra línea o a tomar torres apenas la tenga.`,k:'mej'})}
   const re=ord([...pro]).slice(0,2);if(!pasos.some(q=>q.peso)&&re.length)pasos.push({t:'Repetir lo que salió bien',c:re[0]+(re[1]?(/^hi/i.test(re[1])?' e ':' y ')+baja(re[1]):'')+'. '+(w?'Así ayudó a ganar.':'No alcanzó esta vez, pero es el camino.'),k:'rep'});
   return{...y,nm,f,pasos:pasos.slice(0,2),todos:pasos,mal:ord(m).slice(0,3),bien:ord(b).slice(0,2),pro:ord(pro).slice(0,4),con:ord(con).slice(0,4),hacer:ord(h)[0]}});
- /* oro */
+  
  jug.filter(y=>y.nm&&y.f>=20).forEach(y=>add(oro,y.f*ORO_CS,`${y.nm} farmeó ${de(y.cm)} por minuto. Con ${de(META[y.r],META[y.r]%1?1:0)} habría sumado ${y.f} CS, unos ${mil(y.f*ORO_CS)} de oro.`));
  const md=suma(A,'d'),mr=suma(B,'d');if(md>mr)add(oro,(md-mr)*ORO_BAJA,`Murieron ${md-mr} veces más que el rival: unos ${mil((md-mr)*ORO_BAJA)} de oro regalados, sin contar rachas.`);
  {const t=jug.filter(y=>y.nm&&y.d>=8).sort((a,b)=>b.d-a.d)[0];if(t)add(oro,(t.d-4)*ORO_BAJA,`${t.nm} murió ${t.d} veces. Con 4, el rival recibe unos ${mil((t.d-4)*ORO_BAJA)} de oro menos.`)}
@@ -254,13 +254,13 @@ function revisar(x,P){
  const top=(l,k)=>l.sort((a,b)=>b.peso-a.peso).slice(0,k).map(z=>z.t);
  return{titulo,hist,clave,mal:top(mal,6),bien:top(bien,5),oro:top(oro,4),jug,vs:[['Oro',x.g[0],x.g[1]],['Daño a campeones',suma(A,'dm'),suma(B,'dm')],['Bajas',suma(A,'k'),suma(B,'k')],['Torres',o.t,q.t],['Dragones',o.d,q.d],['Barones',o.b,q.b],['CS',suma(A,'cs'),suma(B,'cs')],['Centinelas de control',ca,cb],['Centinelas limpiados',va,vb]].filter(z=>!isNaN(z[1]))}}
 
-/* qué pasa en un minuto, para la gráfica */
+ 
 function minuto(x,m,P){const nom=i=>i<5?P[x.A[i].p]||x.A[i].c:x.B[i-5].c,e=x.ev.filter(y=>y.m===m),t=[];
  const N={b:'Barón',e:'Dragón anciano',d:'Dragón',h:'Heraldo',g:'Larvas',t:'Torre',i:'Inhibidor'};
  for(const us of[true,false]){const c={};e.filter(y=>y.us===us&&N[y.t]).forEach(y=>c[y.t]=(c[y.t]||0)+1);const s=Object.entries(c).map(([k,v])=>N[k]+(v>1?' x'+v:''));if(s.length)t.push([us,s.join(', ')])}
  const k=e.filter(y=>y.t==='k');if(k.length)t.push([null,k.map(y=>y.q<0?nom(y.v)+' murió por una torre o un monstruo':nom(y.q)+' mató a '+nom(y.v)).join('; ')]);return t}
 
-/* todas las partidas con detalle */
+ 
 function tendencias(X,P){
  const lo=X.filter(x=>!x.w),con=X.filter(x=>x.c.length>15),soltadas=lo.filter(x=>x.c.length&&Math.max(...x.c)>=3000),pr=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
  const ab=con.filter(x=>x.c[15]>0),jug={};
@@ -270,7 +270,7 @@ function tendencias(X,P){
    const sub=s?(d>=5?['mu','Morir menos: cada muerte de más es oro y visión que pierde el equipo']:['ok','Va bien: mantener visión y pocas muertes']):f<500&&md<500?['ok','Va bien: convertir su ventaja en torres']:f>=md?['cs',`Farmear: le faltan unos ${mil(f)} de oro por partida en súbditos`]:['mu',`Morir menos: regala unos ${mil(md)} de oro por partida`];
    return{p,n:a.length,gm:pr(a.map(y=>y.dg/y.mn)),cs,meta:con.length?pr(con.map(y=>META[y.r])):null,d,t14:t,sub:sub[1],k:sub[0]}}).sort((a,b)=>b.n-a.n)}}
 
-/* ---------- estilos de campeón ---------- */
+ 
 const E={
  T:['tanques',"Amumu|Cho'Gath|Dr. Mundo|Galio|Gragas|K'Sante|Malphite|Maokai|Nautilus|Nunu & Willump|Ornn|Poppy|Rammus|Sejuani|Shen|Singed|Sion|Skarner|Tahm Kench|Zac|Jarvan IV|Udyr|Leona|Alistar|Braum|Rell"],
  L:['luchadores de pelea',"Aatrox|Ambessa|Briar|Darius|Garen|Gangplank|Gnar|Hecarim|Illaoi|Jarvan IV|Kled|Lee Sin|Mordekaiser|Nasus|Olaf|Pantheon|Rek'Sai|Renekton|Rumble|Sett|Shyvana|Skarner|Trundle|Udyr|Urgot|Vi|Volibear|Warwick|Wukong|Xin Zhao|Yorick|Zaahen"],
@@ -286,11 +286,11 @@ const E={
  I:['soportes que inician',"Alistar|Bard|Blitzcrank|Braum|Leona|Maokai|Morgana|Nautilus|Neeko|Poppy|Pyke|Rakan|Rell|Tahm Kench|Taric|Thresh"]};
 const ESTILO=Object.fromEntries(Object.entries(E).map(([k,[n,c]])=>[k,{n,c:L(c)}]));
 const estilos=c=>Object.keys(ESTILO).filter(k=>ESTILO[k].c.includes(c));
-const EN={T:[0,1,2,4],L:[0,1],D:[0,1,2],A:[0,1,2],R:[2,4],C:[0,1,2,4],P:[2,3,4],H:[3],U:[3],M:[1,3],S:[4],I:[4]};// líneas donde cuenta cada estilo
+const EN={T:[0,1,2,4],L:[0,1],D:[0,1,2],A:[0,1,2],R:[2,4],C:[0,1,2,4],P:[2,3,4],H:[3],U:[3],M:[1,3],S:[4],I:[4]};
 const PTS={'S+':1,S:.75,A:.45,B:.1,C:-.4,D:-.8},adj=(w,l)=>(w+5)/(w+l+10);
-/* tier.actual.r[línea] = "campeón/tier/victorias/uso/baneo/partidas/counter+counter|…" */
+ 
 const lineas=t=>t?.L||(t?.r||[]).map(r=>L(r).map(x=>{const[c,k,w,p,b,n,q]=x.split('/');return{c,t:k,w:+w,p:+p,b:+b,n:+n,q:(q||'').split('+').filter(Boolean)}}));
-/* juega = [{c,w,l}] campeones que usa en esa línea; fila = tier list de la línea; lista = su lista de Flex; muere = muertes por partida */
+ 
 function sugerir({juega,fila,lista,muere,r:linea,sabe=()=>0}){
  const est=c=>estilos(c).filter(k=>EN[k].includes(linea));
  const tot=juega.reduce((s,x)=>s+x.w+x.l,0),st={};
@@ -307,23 +307,23 @@ function sugerir({juega,fila,lista,muere,r:linea,sabe=()=>0}){
  return{tot,per,mal:tot>=8&&!per.some(y=>y.n>=6&&adj(y.w,y.l)>=.47),nuevos:nuevos.slice(0,4),suyos:lista.map(c=>({c,x:T[c]||null,r:R[c]||null})).sort((a,b)=>(b.x?pts(b.x)+b.x.w/100:-2)-(a.x?pts(a.x)+a.x.w/100:-2))}}
 return {ESTILO, META, PTS, adj, alReves, de, estilos, leer, lineas, mil, minuto, revisar, sg, sugerir, tendencias}; })();
 /*» pesos.js */
-$m.pesos = (() => { // Generado por herramientas/calcular-pesos.mjs
+$m.pesos = (() => { 
 const PESOS = {"n":1981,"cerca":87,"l":[{"s":4.634,"b":{"w":0.581,"k":0.484,"a":0.341,"kp":0.963,"d":-0.677,"dm":0.959,"g":0.172},"m":{"w":0.503,"k":1.98,"a":1.734,"kp":0.363,"d":1.995,"dm":1.15,"g":0.01}},{"s":5.546,"b":{"w":0.441,"k":0.474,"a":0.477,"kp":0.934,"d":-0.994,"dm":0.83,"g":0.167},"m":{"w":0.501,"k":2.421,"a":2.651,"kp":0.503,"d":1.959,"dm":0.972,"g":0.003}},{"s":5.075,"b":{"w":0.635,"k":0.514,"a":0.394,"kp":0.932,"d":-0.756,"dm":1.039,"g":0.112},"m":{"w":0.504,"k":2.391,"a":2.159,"kp":0.446,"d":2.115,"dm":1.16,"g":0.009}},{"s":5.423,"b":{"w":0.49,"k":0.513,"a":0.428,"kp":0.73,"d":-0.829,"dm":0.847,"g":0.129},"m":{"w":0.501,"k":2.595,"a":2.245,"kp":0.478,"d":2.093,"dm":1.162,"g":0.009}},{"s":5.24,"b":{"w":0.518,"k":0.383,"a":0.499,"kp":1.022,"d":-0.944,"dm":1.123,"g":0.321},"m":{"w":0.503,"k":0.798,"a":4.582,"kp":0.527,"d":1.978,"dm":0.56,"g":0.006}}]};
 return {PESOS}; })();
 /*» notas.js */
-$m.notas = (() => { // De dónde salen los puntos de cada nota. Puro, sin tocar la página.
+$m.notas = (() => { 
 const {PESOS} = $m.pesos;
 const CLAVES = ['w', 'k', 'a', 'kp', 'd', 'dm', 'g'];
 const ROL = ['un top', 'un jungla', 'un mid', 'un ADC', 'un soporte'], de = (n, d = 1) => Number(n).toFixed(d).replace('.', ','), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
-/* y = jugador con k, d, a, kp (en %), dm; t = {w, mn: minutos, dm: daño del equipo, dg: oro sobre su rival} */
+ 
 const medir = (y, t) => ({w: +!!t.w, k: y.k / t.mn * 10, a: y.a / t.mn * 10, kp: y.kp / 100, d: y.d / t.mn * 10, dm: y.dm / Math.max(1, t.dm) * 5, g: t.dg / t.mn / 100});
-/* redondea a décimas sin que la suma deje de dar el total */
+ 
 function cuadrar(filas, total) {
   const d = filas.map(f => Math.floor(f.v * 10 + 1e-9)), falta = Math.round(total * 10) - d.reduce((s, v) => s + v, 0), orden = filas.map((f, i) => [f.v * 10 - d[i], i]).sort((a, b) => b[0] - a[0]);
   for (let i = 0; i < falta; i++) d[orden[i % orden.length][1]]++;
   return filas.map((f, i) => ({...f, v: d[i] / 10}));
 }
-/* la nota de OP.GG en partes: lo normal en su línea, lo que cada dato suma o resta y lo que estos datos no explican */
+ 
 function desglose(y, t) {
   const L = PESOS.l[y.r]; if (!L || !y.s || !t.mn) return null;
   const f = medir(y, t), p = k => L.b[k] * (f[k] - L.m[k]), x = t.mn / 10, nor = k => de(L.m[k] * x, 0), pc = v => Math.round(v * 20) + '%', q = ROL[y.r];
@@ -338,7 +338,7 @@ function desglose(y, t) {
   if (!t.nc) return cuadrar([...filas, {n: 'Lo demás', t: 'Lo que OP.GG cuenta y estos datos no explican', v: resto}], y.s);
   return cuadrar(Math.abs(resto) > .15 ? [...filas, {n: 'Tope', t: 'La nota va de 0 a 10', v: resto}] : filas, y.s);
 }
-/* la misma suma, para partidas que no traen nota de OP.GG */
+ 
 function calcular(y, t) {
   const L = PESOS.l[y.r]; if (!L || !t.mn) return 0;
   const f = medir(y, t); return Math.round(Math.max(.1, Math.min(10, CLAVES.reduce((s, k) => s + L.b[k] * (f[k] - L.m[k]), L.s))) * 100) / 100;
@@ -346,20 +346,20 @@ function calcular(y, t) {
 const PRUEBA = {n: PESOS.n, cerca: PESOS.cerca};
 return {CLAVES, PRUEBA, calcular, cuadrar, desglose, medir}; })();
 /*» confianza.js */
-$m.confianza = (() => { // Qué tan seguro es un porcentaje de victorias según cuántas partidas tiene. Lógica pura: n = partidas, w = ganadas.
+$m.confianza = (() => { 
 const Z = 1.96;
-/* lo que gana como mínimo, con 95% de confianza (límite inferior de Wilson), de 0 a 100: 8 de 10 vale menos que 560 de 1000 */
+ 
 function seguro(w, n) {
   if (!(n > 0)) return 0; const p = Math.min(1, w / n), z = Z * Z / n;
   return (p + z / 2 - Z * Math.sqrt(Math.max(0, p * (1 - p)) / n + z / n / 4)) / (1 + z) * 100;
 }
-/* a gana más que b y la diferencia no es casualidad. a y b: [n, w] */
+ 
 function claro([a, x], [b, y]) {
   if (!a || !b) return false; const p = x / a, q = y / b;
   return p - q > Z * Math.sqrt(p * (1 - p) / a + q * (1 - q) / b);
 }
-/* de mejor a peor por lo que gana como mínimo. Lo que casi nadie usa (min) va después; bono: puntos que suma el rival.
-   Si la primera empata con otra que se usa bastante más, manda la más usada */
+ 
+
 function ordenar(l, n, w, min = 0, bono = () => 0) {
   const raro = x => n(x) < min ? 1 : 0, r = l.map(x => ({x, r: raro(x), b: bono(x), s: seguro(w(x), n(x))})).sort((a, c) => a.r - c.r || c.s + c.b - a.s - a.b);
   if (r.length > 1 && !r[0].r) {
@@ -368,7 +368,7 @@ function ordenar(l, n, w, min = 0, bono = () => 0) {
   }
   return r.map(y => y.x);
 }
-/* la etiqueta de una opción frente a las demás. e: la elegida, l: todas, cada una [n, w] */
+ 
 function fe(e, l) {
   if (!e || !e[0]) return null; if (e[0] < 150) return ['po', 'Pocas partidas', 'Tiene menos de 150 partidas: el porcentaje todavía puede cambiar mucho.'];
   const o = l.filter(y => y !== e && y[0] >= 150); if (!o.length) return null;
@@ -376,16 +376,16 @@ function fe(e, l) {
   return o.every(y => claro(e, y)) ? ['si', 'Segura', 'Gana más que las demás y tiene partidas de sobra para asegurarlo.'] : ['pa', 'Pareja', 'Empata con otra opción: la diferencia es tan pequeña que puede ser casualidad.'];
 }
 
-/* ---------- el cruce exacto sumado a lo general ---------- */
-/* cuántas partidas «pesa» lo general: con menos que eso en el cruce manda lo general, con más manda el cruce */
+ 
+ 
 const PESO = 600, tot = l => l.reduce((a, x) => [a[0] + x.play, a[1] + x.win], [0, 0]);
 const idR = x => [x.id, x.primary_page_id, x.secondary_page_id].join(), idV = x => [x.primary_rune_ids, x.secondary_rune_ids, x.stat_mod_ids].join('/'), idL = x => (x.ids || []).join();
-/* v = las partidas contra ese rival, g = todas. Las partidas quedan las generales y las victorias se mueven según lo que diga el cruce */
+ 
 function suma(v, g, id, hondo) {
   if (!g?.length) return v || []; if (!v?.length) return g; const [vn, vw] = tot(v), [gn, gw] = tot(g), pg = gw / gn, base = (vw + 300 * pg) / (vn + 300) - pg, V = new Map(v.map(x => [id(x), x]));
   const mez = (x, y) => { const p = x.win / x.play + base, q = Math.max(.02, Math.min(.98, ((y?.win || 0) + PESO * p) / ((y?.play || 0) + PESO))); return Math.round(q * x.play); };
   const r = g.filter(x => x.play).map(x => { const y = V.get(id(x)); V.delete(id(x)); const s = {...x, win: mez(x, y)}; if (hondo && x.builds) { const B = new Map((y?.builds || []).map(z => [idV(z), z])); s.builds = x.builds.map(z => z.play ? {...z, win: mez(z, B.get(idV(z)))} : z); } return s; });
-  // lo que solo aparece en el cruce entra si tiene partidas
+  
   for (const y of V.values()) if (y.play >= 30) r.push({...y, win: Math.round((y.win + PESO * (pg + base)) / (y.play + PESO) * y.play)});
   return r;
 }
@@ -395,14 +395,14 @@ function mezcla(v, g) {
   r.cruce = {ru: tot(v.rune_pages || [])[0], co: tot(v.core_items || [])[0]}; return r;
 }
 
-/* ---------- runas pieza por pieza ---------- */
-/* cuánto gana cada runa menor comparada con las de su misma fila, siempre con la misma runa clave y el mismo árbol, y dentro de la misma página */
+ 
+ 
 const fila = (arb, t, i) => arb?.[t]?.findIndex((f, k) => k && f.includes(i)) ?? -1;
 function paginas(ru, v, lado) { return ru.filter(x => x.v[0]?.[1][0] === v[1][0] && x.a === v[0] && (!lado || x.b === v[2])); }
 const lleva = (q, lado, i) => q[lado ? 3 : 1].includes(i), junta = (P, lado, i) => P.reduce((a, x) => { for (const q of x.v) if (lleva(q, lado, i)) { a[0] += q[5]; a[1] += q[6]; } return a; }, [0, 0]);
-/* se comparan muchas runas a la vez y alguna sale mejor por suerte: por eso aquí se pide 99% de confianza y 500 partidas */
+ 
 const ZR = 2.58;
-/* b le gana a a: se compara página por página y se promedia, para no premiar a una runa por venir en una página mejor */
+ 
 function mejor(P, lado, a, b) {
   let s = 0, d = 0, e = 0, m = 0; for (const x of P) { const [n, w] = junta([x], lado, a), [k, y] = junta([x], lado, b); if (n < 20 || k < 20) continue; const h = n * k / (n + k), p = w / n, q = y / k; s += h; d += h * (q - p); e += h * h * (p * (1 - p) / n + q * (1 - q) / k); m += k; }
   return s && m >= 500 && d / s >= .01 && d > ZR * Math.sqrt(e) ? d / s * 100 : 0;
@@ -412,7 +412,7 @@ function piezaRuna(ru, v, arb, lado, i) {
   for (const j of arb[v[lado ? 2 : 0]][f]) if (j !== i && !lleva(v, lado, j)) { const g = mejor(P, lado, i, j); if (g > (o?.g || 0)) o = {i: j, g}; }
   return {n, w, o};
 }
-/* cambia hasta dos runas menores de cada página por la de su fila que gana más, solo si la diferencia es clara */
+ 
 function pulir(ru, arb) {
   if (!arb) return ru;
   return ru.map(x => {
@@ -427,14 +427,14 @@ function pulir(ru, arb) {
 }
 return {claro, fe, mezcla, ordenar, piezaRuna, pulir, seguro}; })();
 /*» adaptar.js */
-$m.adaptar = (() => { // Cómo cambian runas, hechizos, botas y objetos según los cinco rivales, no solo el de la línea. Lógica pura.
-// Las opciones salen siempre de partidas reales; aquí solo se decide cuál conviene más contra este rival y por qué.
+$m.adaptar = (() => { 
+
 const {ordenar, seguro, claro} = $m.confianza;
 const L = t => t.split('|');
 const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),
   molesta: L("Xerath|Ziggs|Vel'Koz|Lux|Jayce|Nidalee|Ezreal|Varus|Zoe|Karma|Hwei|Mel|Corki|Caitlyn|Zyra|Brand|Teemo|Gangplank|Heimerdinger|Kennen|Vladimir|Cassiopeia|Orianna|Viktor|Syndra|Ashe|Sona|Seraphine|Nami|Senna|Lulu|Quinn|Vayne|Rumble|Anivia"),
-  // solo lo que se puede limpiar o acortar: levantar por el aire no cuenta
+  
   control: L("Alistar|Amumu|Annie|Ashe|Bard|Braum|Cassiopeia|Elise|Fiddlesticks|Galio|Gnar|Leona|Lissandra|Lux|Malzahar|Maokai|Morgana|Nami|Nautilus|Neeko|Nocturne|Pantheon|Rakan|Rammus|Rell|Sejuani|Seraphine|Sion|Skarner|Sona|Syndra|Taric|Thresh|Twisted Fate|Udyr|Varus|Veigar|Warwick|Zoe|Zyra"),
   suprime: L('Malzahar|Skarner|Warwick'),
   curaMucho: L('Soraka|Yuumi|Aatrox|Dr. Mundo|Vladimir|Briar|Swain|Warwick|Sylas|Illaoi'),
@@ -447,20 +447,20 @@ const AMENAZAS = {
 const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', pl = (l, uno, mas) => l.length > 1 ? mas : uno;
 const n = l => l?.length || 0, tope = (v, m) => Math.max(-m, Math.min(m, v)), suave = (w, j, k) => (w + k * .5) / (j + k) * 100;
 
-/* las amenazas de una composición, para sumarlas a su perfil */
+ 
 function amenazas(e) {
   const de = k => e.filter(c => AMENAZAS[k].includes(c));
   return {explota: de('explota'), molesta: de('molesta'), control: de('control'), suprime: de('suprime'), curaMucho: de('curaMucho'), curaAlgo: de('curaAlgo'), escudo: de('escudo'), basicos: de('basicos'), critico: de('critico'), oculto: de('oculto')};
 }
-/* qué parte de su daño es físico: el soporte, los de frente y quien pega de los dos tipos pesan la mitad */
+ 
 function reparto(p) {
   const pega = l => l.reduce((a, c) => a + (c === p.sop || p.frente.includes(c) || p.fis.includes(c) && p.mag.includes(c) ? .5 : 1), 0), f = pega(p.fis), m = pega(p.mag);
   return {f, m, fis: p.casiFis || f >= 2.5 && f > m * 1.6 || f >= 1.5 && !m, mag: p.casiMag || m >= 2.5 && m > f * 1.6 || m >= 1.5 && !f};
 }
 
-/* ---------- objetos ---------- */
+ 
 const AGUANTA = [3157, 3026, 6673, 3053, 3156, 3110, 3143], PORVIDA = [3153, 6653, 3302], CORTAHECHIZO = [3102, 3814];
-/* cuánto conviene un objeto contra este rival, de -.4 a .8, y el motivo que más pesa */
+ 
 function pide(i, tag, p) {
   const m = [], si = (v, t) => m.push([v, t]), {fis, mag} = reparto(p), cu = n(p.cura), fr = n(p.frente), g = tag(i, 'g');
   if (g && cu > 1) si(cu > 2 ? .65 : .55, 'Corta las curaciones de ' + y(p.cura));
@@ -470,7 +470,7 @@ function pide(i, tag, p) {
   if (tag(i, 'p') || i === 3135 || i === 3137) fr > 1 ? si(fr > 2 ? .48 : .35, 'Atraviesa las defensas de ' + y(p.frente.slice(0, 3))) : p.sinFrente && si(-.12, '');
   else if (PORVIDA.includes(i) && fr > 1) si(fr > 2 ? .35 : .25, 'Quita según la vida: sirve contra ' + y(p.frente.slice(0, 3)));
   if (AGUANTA.includes(i)) {
-    // Fauces solo sirve contra daño mágico; Corazón de Hielo y Randuin, contra físico
+    
     const q = [...new Set([...p.salto, ...(p.explota || [])])].filter(c => i === 3156 ? p.mag.includes(c) : i === 3110 || i === 3143 ? p.fis.includes(c) : true);
     if (q.length) si([.14, .32, .42, .48][Math.min(3, q.length - 1)], 'Ayuda a aguantar a ' + y(q.slice(0, 3)));
   }
@@ -482,34 +482,34 @@ function pide(i, tag, p) {
   if (i === 6695 && n(p.escudo) > 1) si(.4, 'Rompe los escudos de ' + y(p.escudo.slice(0, 3)));
   if (fis && (tag(i, 'm') && !tag(i, 'a') || i === 3156) || mag && tag(i, 'a') && !tag(i, 'm') && i !== 3157) si(p.casiFis || p.casiMag ? -.4 : -.2, '');
   m.sort((a, b) => b[0] - a[0]);
-  // si hay un motivo con nombres, se muestra ese y no el general
+  
   const v = m.filter(q => q[0] >= .12 && q[1]), t = (v.find(q => !q[1].startsWith('Da ')) || v[0])?.[1] || '';
   return [Math.min(.8, m.reduce((a, q, k) => a + (k && q[0] > 0 ? q[0] * .4 : q[0]), 0)), t];
 }
 
-/* ---------- runas, hechizos y botas ---------- */
-/* puntos de porcentaje que se suman a lo que gana cada cosa, con su motivo. yo: {c, r, quieto, blando}; en: los cinco por línea */
+ 
+ 
 function pesos(p, yo, en) {
   const W = {ru: {}, sp: {}, bo: {}, st: {}, fr: {}}, si = (g, i, v, t) => { const x = W[g][i] ??= {v: 0, t: '', m: 0}; x.v += v; if (v > x.m) { x.m = v; x.t = t; } };
   const linea = (yo.r === 1 ? [] : yo.r > 2 ? [en[3], en[4]] : [en[yo.r]]).filter(Boolean), aqui = k => (p[k] || []).filter(c => linea.includes(c)), {fis, mag} = reparto(p);
   const asalto = [...new Set([...p.salto, ...p.explota])], pk = aqui('molesta'), ex = asalto.filter(c => linea.includes(c)), ct = p.control, fr = p.frente, medio = y(asalto.slice(0, 3));
-  // aguantar la línea y los asesinos
+  
   if (ex.length) si('ru', 8473, 1.3 * ex.length, 'Reduce el daño del primer golpe de ' + y(ex));
   if (asalto.length > ex.length) si('ru', 8473, .4 * (asalto.length - ex.length), 'Reduce el daño del primer golpe de ' + medio);
   if (pk.length) { si('ru', 8444, 1.2 * pk.length, 'Recupera vida cuando ' + y(pk) + pl(pk, ' molesta', ' molestan') + ' de lejos'); si('ru', 8345, .7 * pk.length, 'Ayuda a aguantar la línea contra ' + y(pk)); si('st', 1054, 1.6 * pk.length, 'Recupera vida en línea contra ' + y(pk)); si('sp', 12, .7 * pk.length, 'Permite volver a la línea contra ' + y(pk)); }
   if (asalto.length > 1) { si('ru', 8465, .7 * asalto.length, 'Protege a un compañero de ' + medio); si('ru', 8439, .4 * asalto.length, 'Aguanta la entrada de ' + medio); si('ru', 8351, .3 * asalto.length, 'Frena a ' + medio); }
-  // mucho control
+  
   if (ct.length > 2) { const t = y(ct.slice(0, 3)); si('ru', 8242, .6 * (ct.length - 1), 'Da tenacidad contra ' + t); si('fr', 5013, .6 * (ct.length - 1), 'Reduce el control de ' + t); }
-  // contra tanques, daño sostenido; contra blandos, explosión
+  
   if (fr.length > 1) { const t = y(fr.slice(0, 3)), k = fr.length - 1; si('ru', 8017, .9 * k, 'Pega más a los que tienen mucha vida: ' + t); for (const i of [8010, 8008]) si('ru', i, .7 * k, 'Daño sostenido contra ' + t); for (const i of [8112, 9923, 8128]) si('ru', i, -.5 * k, ''); }
   if (p.sinFrente) { si('ru', 8014, 1, 'Remata rápido: el rival no tiene frente'); for (const i of [8112, 9923, 8128]) si('ru', i, .8, 'Explota a un rival sin frente'); }
-  // hechizos
+  
   const cu = ct.filter(c => !p.suprime.includes(c));
   if (cu.length > 2 && (yo.blando || yo.quieto)) si('sp', 1, .9 * (cu.length - 1), 'Quita el control de ' + y(cu.slice(0, 3)));
   if (asalto.length) { const k = asalto.length + ex.length * .5; if (yo.blando) si('sp', 21, .8 * k, 'Absorbe la explosión de ' + medio); si('sp', 3, (yo.r === 4 ? 1.1 : .7) * k, 'Frena a ' + medio); }
   { const h = [...new Set([...aqui('curaMucho'), ...aqui('curaAlgo')])]; if (h.length) si('sp', 14, 1.1 * h.length, 'Corta las curaciones de ' + y(h) + ' en línea'); else if (n(p.curaMucho) > 1) si('sp', 14, .8, 'Corta las curaciones de ' + y(p.curaMucho)); }
   if (ct.length > 2) si('sp', 6, -.5 * (ct.length - 2), '');
-  // botas
+  
   if (ct.length > 1) si('bo', 3111, .7 * (ct.length - 1), 'Reducen el control de ' + y(ct.slice(0, 3)));
   if (mag) si('bo', 3111, 1.3, 'El rival pega sobre todo mágico');
   if (n(p.basicos) > 1) si('bo', 3047, .8 * (n(p.basicos) - 1), 'Reducen los ataques básicos de ' + y(p.basicos.slice(0, 3)));
@@ -518,8 +518,8 @@ function pesos(p, yo, en) {
   return W;
 }
 
-/* reordena las opciones leídas; cada una guarda su motivo. gana: false respeta el orden de «Más usadas» */
-// el ajuste tiene tope: decide entre opciones parecidas, no tapa a la que gana claramente más
+ 
+
 function adaptar(o, p, yo, en, gana = true) {
   if (!o || !p.n) return o;
   const W = pesos(p, yo, en), val = (g, i) => W[g][i]?.v || 0, mot = (g, i) => W[g][i]?.v >= .6 && W[g][i].t || '';
@@ -528,7 +528,7 @@ function adaptar(o, p, yo, en, gana = true) {
     const r = l.map(x => { const i = [...x[0]].sort((a, c) => val(g, c) - val(g, a))[0], t = mot(g, i); return [x[0], x[1], x[2], t ? [i, t] : null]; });
     return gana || g === 'bo' ? ordenar(r, x => x[1], x => x[2], Math.max(5, max * min), b) : r;
   };
-  // runas: primero la página entera, después el cambio más usado y, si hace falta, una runa por otra de la misma fila
+  
   const bru = v => tope([...v[1], ...v[3]].reduce((a, i) => a + val('ru', i), 0) + val('fr', v[4][2]), 3);
   let ru = o.ru.map(x => {
     const v = x.v.map(q => [...q]), max = Math.max(...v.map(q => q[5]), 1), pt = (q, i) => i && q[5] < Math.max(40, max * .05) ? -99 : seguro(q[6], q[5]) + bru(q);
@@ -545,7 +545,7 @@ function adaptar(o, p, yo, en, gana = true) {
   let st = lista(o.st, 'st', .02); if (st.length && !W.st[1054]) st = o.st; else st = [...st].sort((a, c) => (c[3] ? 1 : 0) * (c[1] >= pocas) - (a[3] ? 1 : 0) * (a[1] >= pocas) || c[1] - a[1]);
   return {...o, ad: 1, ru, sp: lista(o.sp, 'sp', .03), bo: lista(o.bo, 'bo', .04), st};
 }
-/* las rutas de objetos y su tercer objeto, con lo que pide el rival */
+ 
 function adaptarRutas(G, tag, p, gana = true) {
   if (!p.n || !G.length) return G;
   const pt = l => l.reduce((a, i) => a + pide(i, tag, p)[0], 0);
@@ -555,7 +555,7 @@ function adaptarRutas(G, tag, p, gana = true) {
   return ordenar(r, g => g.n, g => g.w, Math.max(max * .04, Math.min(60, max * .12)), g => bono.get(g));
 }
 
-/* ---------- lo que la persona eligió a mano se conserva aunque cambie el orden ---------- */
+ 
 const id = {ru: x => [x.a, x.b, x.v[0][1][0]].join(), sp: x => [...x[0]].sort().join(), bo: x => x[0].join(), st: x => x[0].join(), sk: x => x.mx}, rv = v => [v[1], v[3], v[4]].join('/');
 function conserva(e, a, Ga, o, G) {
   const r = {}; if (!a || !o) return r;
@@ -567,7 +567,7 @@ function conserva(e, a, Ga, o, G) {
 }
 return {AMENAZAS, adaptar, adaptarRutas, amenazas, conserva, pesos, pide, reparto}; })();
 /*» recomendar.js */
-$m.recomendar = (() => { // Qué elegir según el draft rival. Lógica pura: recibe datos ya leídos y devuelve puntos con sus motivos.
+$m.recomendar = (() => { 
 const {amenazas} = $m.adaptar;
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
@@ -577,7 +577,7 @@ const ARMADURA = L('Malphite|Rammus|Shen|Jax'), MAGICA = L('Galio|Kassadin|Dr. M
 const CURA = L('Soraka|Yuumi|Sona|Nami|Seraphine|Aatrox|Dr. Mundo|Vladimir|Sylas|Warwick|Swain|Briar|Illaoi');
 const adj = (w, l) => (w + 5) / (w + l + 10), y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l.at(-1) : l[0] || '';
 
-/* cómo es la composición rival; T trae las etiquetas de campeones que ya usa la página */
+ 
 function perfil(en, T) {
   const e = en.filter(Boolean), de = k => e.filter(c => T[k].includes(c));
   const p = {n: e.length, frente: de('FRONT'), inicio: de('INIT'), gancho: de('HOOK'), salto: de('DIVE'), quieto: de('STILL'), cura: e.filter(c => CURA.includes(c)), fis: e.filter(T.phys), mag: e.filter(T.mag), sop: en[4] || '', ...amenazas(e)};
@@ -601,29 +601,29 @@ function consejos(p) {
   if (p.oculto.length > 1) l.push(y(p.oculto) + ' se hacen invisibles: compren Centinelas de Control.');
   return l.slice(0, 5);
 }
-/* cuánto ayuda conocer un campeón de antes: cuenta menos mientras más partidas tenga esta temporada */
+ 
 const deAntes = (ma, tot) => !ma || ma[1] < 2e4 ? 0 : Math.min(10, 2 + Math.log2(ma[1] / 2e4) * 2) * (1 - Math.min(tot, 15) / 15);
-/* x = {c, r, ma: [nivel, puntos] de maestría, solo, flex, jun, tier, rival, rivalTier, duelo, libres, otros, parejas, p, T, nombre, linea, S} */
+ 
 function puntuar(x) {
   const {c, r, p, T, S} = x, m = [], n = a => a ? a[0] + a[1] : 0, si = (v, t, k = '') => m.push({v, t, k});
-  const s = n(x.solo), f = n(x.flex), j = n(x.jun), cola = x.junta ? 'clasificatoria' : 'SoloQ'; // de quien no es del equipo, OP.GG da SoloQ y Flex juntos
-  // 1. con qué es bueno cada uno
+  const s = n(x.solo), f = n(x.flex), j = n(x.jun), cola = x.junta ? 'clasificatoria' : 'SoloQ'; 
+  
   if (s) { const v = (adj(...x.solo) - .5) * 70; si(v, s < 3 ? '' : v >= 0 ? 'Le va bien en ' + cola + ': ' + x.solo.join('-') : 'En ' + cola + ' pierde más: ' + x.solo.join('-')); }
   if (f) { const v = (adj(...x.flex) - .5) * 80; si(v, f < 3 ? '' : v >= 0 ? 'Le va bien en Flex: ' + x.flex.join('-') : 'En Flex pierde más: ' + x.flex.join('-')); }
   if (j > 1) { const v = (adj(...x.jun) - .5) * 30; si(v, 'Jugando con ustedes va ' + x.jun.join('-')); }
   const tot = s + f; if (!x.ajeno) si(tot ? Math.min(tot, 15) / 15 * 13 - 10 : -14, tot ? tot < 5 ? 'Lo ha jugado muy poco esta temporada' : tot >= 20 ? 'Lo domina: ' + tot + ' partidas' : '' : x.junta ? 'No está entre sus más jugados' : 'No lo ha jugado esta temporada');
   if (!x.ajeno) { const v = deAntes(x.ma, tot); si(v, v >= 1 ? 'Lo conoce de antes: maestría ' + x.ma[0] : ''); }
-  // 2. parche
+  
   if (x.tier) si(x.pts * 7, 'Tier ' + x.tier.t + ' en ' + x.linea + ' este parche', 'tier');
-  // 3. rival directo
+  
   if (x.rival) {
-    // con el dato exacto de la línea se usa ese; si no, las listas de quién le gana a quién
+    
     if (x.cara?.n >= 100) { const {w, n} = x.cara, v = Math.max(-14, Math.min(14, (w - 50) * n / (n + 150) * 2.6)), d = w.toFixed(1).replace('.', ','); si(v, Math.abs(v) < 2 ? '' : v > 0 ? 'Le gana a ' + x.rival + ' en línea: ' + d + '%' : x.rival + ' le gana en línea: solo gana el ' + d + '%', 'rival'); }
     else { if (x.rivalTier?.g.includes(c)) si(11, 'Le gana a ' + x.rival + ' en ' + x.linea, 'rival');
       if (x.tier?.g.includes(x.rival)) si(-11, x.rival + ' le gana en ' + x.linea, 'rival'); }
     if (x.duelo) { const v = (adj(x.duelo.w, x.duelo.l) - .5) * 25; if (Math.abs(v) > 1) si(v, x.nombre + ' va ' + x.duelo.w + '-' + x.duelo.l + ' contra ' + x.rival + ' en SoloQ', 'duelo'); }
   } else if (x.libres.length > 2) si(-4, 'Todavía le pueden responder con ' + y(x.libres.slice(0, 2)), 'libres');
-  // 4. composición rival
+  
   if (T.STILL.includes(c)) {
     if (p.gancho.length) si(-6, 'No tiene escape contra el gancho de ' + y(p.gancho), 'gancho');
     if (p.salto.length) si(-3.5 * Math.min(3, p.salto.length), 'Sufre contra ' + y(p.salto) + (p.salto.length > 1 ? ', que le saltan encima' : ', que le salta encima'), 'salto');
@@ -639,7 +639,7 @@ function puntuar(x) {
   if (MAGICA.includes(c) && p.casiMag) si(7, 'Aguanta muy bien: el rival es casi todo mágico', 'casi');
   if (p.molesta.length > 2 && T.DIVE.includes(c)) si(4, 'Llega rápido a los que pegan de lejos', 'lejos');
   if (p.molesta.length > 2 && r === 4 && T.INIT.includes(c)) si(4, 'Puede iniciar contra los que pegan de lejos', 'lejos');
-  // 5. lo que le falta a nuestro equipo
+  
   const o = x.otros.filter(Boolean);
   if (o.length > 1) {
     if (T.INIT.includes(c) && !o.some(k => T.INIT.includes(k))) si(6, 'Les falta quien inicie', 'inicia');
@@ -653,15 +653,15 @@ function puntuar(x) {
   const v = 50 + m.reduce((a, b) => a + b.v, 0), t = m.filter(b => b.t);
   return {c, v: Math.max(1, Math.min(99, Math.round(v))), bruto: v, det: m, pro: t.filter(b => b.v >= 1).sort((a, b) => b.v - a.v).map(b => b.t), con: t.filter(b => b.v <= -1).sort((a, b) => a.v - b.v).map(b => b.t)};
 }
-/* por qué subió o bajó la nota de un campeón entre dos momentos del draft (dos resultados de puntuar): solo lo que de verdad cambió, lo que más pesa primero.
-   sube = se buscan las razones para subir (true) o para bajar (false) */
+ 
+
 const SEFUE = {libres: 'Quedan menos campeones que le respondan', inicia: 'Ya tienen quien inicie', frente: 'Ya tienen frente', entra: 'El rival ya tiene frente', casi: 'El rival ya reparte mejor su daño'};
 function cambios(a, b, sube) {
   if (!a?.det || !b?.det) return []; const A = {}, B = {}; for (const [o, l] of [[A, a.det], [B, b.det]]) for (const q of l) if (q.k) { const z = o[q.k] ??= {v: 0, t: ''}; z.v += q.v; z.t ||= q.t; }
   return [...new Set([...Object.keys(A), ...Object.keys(B)])].map(k => { const p = A[k], q = B[k], d = (q?.v || 0) - (p?.v || 0); return {d, t: q ? q.t && (q.v > 0) === sube ? q.t : '' : k === 'dano' ? p.v > 0 ? 'Ya tienen ese tipo de daño' : 'Ya no sería todo un mismo daño' : SEFUE[k] || ''}; })
     .filter(q => q.t && (sube ? q.d >= 1 : q.d <= -1)).sort((x, z) => Math.abs(z.d) - Math.abs(x.d)).slice(0, 2).map(q => q.t);
 }
-/* reparte a los rivales en su línea más probable; los que ya estaban puestos pesan para quedarse */
+ 
 function repartir(en, nuevo, share, fijos = []) {
   const E = en.map((c, r) => ({c, r})).filter(x => x.c); E.push({c: nuevo, r: -1});
   let best = null; const go = (i, used, v, a) => { if (i === E.length) { if (!best || v > best.v) best = {v, a}; return; }
@@ -670,17 +670,19 @@ function repartir(en, nuevo, share, fijos = []) {
 }
 return {cambios, consejos, deAntes, perfil, puntuar, repartir}; })();
 /*» partidas.js */
-$m.partidas = (() => { // Historial de partidas de OP.GG. Lógica pura: la usan la página y herramientas/leer-partidas.mjs.
-// los renueva sola la tarea .github/workflows/datos.yml. En quinteto.app los entrega su propio servidor
+$m.partidas = (() => { 
+
 const VIVO = globalThis.location?.hostname === 'quinteto.app' ? '/vivo/' : 'https://raw.githubusercontent.com/DrVolibear/centro-flex-lan/datos/';
+ 
+const pide1 = (u, op) => { const P = globalThis.__pre, p = P?.[u]; if (!p) return fetch(u, op); delete P[u]; return p.catch(() => fetch(u, op)); };
 async function leerVivo(archivo, sirve) {
-  try { const r = await fetch(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
+  try { const r = await pide1(VIVO + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(r.status); const j = await r.json(); if (!sirve(j)) throw Error('incompleto'); return j; }
   catch { const r = await fetch('datos/' + archivo, {cache: 'no-cache', signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }
 }
 const CUENTAS = [['W', 'WeedmanCR', '4545'], ['T', 'THE C A N C E R', 'seak'], ['T', 'Duck Chuzz', 'PATOS'], ['K', 'FL Kervö', 'FEAR'], ['I', 'FL Îtry', 'FEAR'], ['R', 'Ruî', 'sago'], ['M', 'Maximus', '2304']];
-const TOPE = 40; // partidas que se guardan por jugador
+const TOPE = 40; 
 const QUIEN = {};
-/* cambia las cuentas que se leen; las letras de antes se conservan para las partidas viejas */
+ 
 const ponCuentas = l => { CUENTAS.splice(0, CUENTAS.length, ...l); for (const [p, n, t] of l) QUIEN[n + '#' + t] = p; };
 ponCuentas([...CUENTAS]);
 const dueno = (n, t) => QUIEN[n + '#' + t] || '';
@@ -688,12 +690,12 @@ const CAMPOS = ['data.game_detail.{created_at,game_length_second,game_type,id}',
   'data.game_detail.teams[].game_stat.{baron_kill,dragon_kill,gold_earned,horde_kill,inhibitor_kill,is_win,rift_herald_kill,tower_kill}',
   'data.game_detail.teams[].participants[].{champion_name,position,items[]}', 'data.game_detail.teams[].participants[].summoner.{game_name,tagline}',
   'data.game_detail.teams[].participants[].stats.{assist,champion_level,death,gold_earned,kill,minion_kill,neutral_minion_kill,op_score,op_score_rank,result,total_damage_dealt_to_champions,total_damage_taken,vision_wards_bought_in_game,ward_place}'];
-// OP.GG repite la misma respuesta un buen rato si se pide igual: el límite cambia cada 5 minutos para ver lo recién jugado
+
 const cuantas = (t = Date.now()) => 15 + Math.floor(t / 3e5) % 6;
 const pideLista = (n, t) => ['lol_list_summoner_matches', {game_name: n, tag_line: t, region: 'LAN', limit: cuantas(), desired_output_fields: ['data.game_history']}];
 const pideDetalle = (id, at) => ['lol_get_summoner_game_detail', {region: 'LAN', game_id: id, created_at: new Date(at).toISOString().replace('.000', ''), desired_output_fields: CAMPOS}];
 
-/* OP.GG responde con texto del tipo Clase("a",1,[…]) y, arriba, los campos de cada clase */
+ 
 function texto(crudo) { const j = JSON.parse(crudo.replace(/^[^{]*?data: /, '')); if (j.error || j.result?.isError) throw Error('OP.GG: ' + (j.error?.message || j.result?.content?.[0]?.text || '').slice(0, 120)); return j.result.content[0].text; }
 function objeto(t) {
   const corte = t.search(/\n\s*\n/), K = {}; for (const m of t.slice(0, corte).matchAll(/^class (\w+): (.*)$/gm)) K[m[1]] = m[2].split(',');
@@ -712,8 +714,8 @@ function objeto(t) {
 const indice = t => (objeto(t).data.game_history || []).map(g => ({id: g.id, at: Date.parse(g.created_at), q: g.game_type}));
 
 const LIN = {TOP: 0, JUNGLE: 1, MID: 2, MIDDLE: 2, ADC: 3, BOTTOM: 3, SUPPORT: 4, UTILITY: 4}, n0 = x => +x || 0;
-/* una partida: o = "ganó,barón,dragón,heraldo,larvas,torres,inhibidores,oro" por equipo;
-   p = 10 filas "jugador|campeón|línea|K/D/A|cs|oro|daño|recibido|control|centinelas|nota|puesto|nivel|objetos". De los desconocidos no se guarda el nombre. */
+ 
+
 function partida(t) {
   const g = objeto(t).data.game_detail, T = g.teams, at = Date.parse(g.created_at);
   if (!at || T?.length !== 2) throw Error('partida incompleta');
@@ -722,11 +724,11 @@ function partida(t) {
     o: orden.map(({e: {game_stat: s}}) => [s.is_win ? 1 : 0, ...[s.baron_kill, s.dragon_kill, s.rift_herald_kill, s.horde_kill, s.tower_kill, s.inhibitor_kill, s.gold_earned].map(n0)].join(',')),
     p: orden.flatMap(({p}) => p.map(x => { const s = x.stats; return [QUIEN[x.summoner.game_name + '#' + x.summoner.tagline] || '', x.champion_name, LIN[x.position] ?? '', [s.kill, s.death, s.assist].map(n0).join('/'), n0(s.minion_kill) + n0(s.neutral_minion_kill), n0(s.gold_earned), n0(s.total_damage_dealt_to_champions), n0(s.total_damage_taken), n0(s.vision_wards_bought_in_game), n0(s.ward_place), n0(s.op_score), n0(s.op_score_rank), n0(s.champion_level), (x.items || []).filter(Boolean).join('+')].join('|'); }))}];
 }
-/* minuto a minuto visto desde nuestro equipo (n = 1 si somos el segundo) */
+ 
 const giro = (g, n) => !g.c ? {c: '', ev: ''} : !n ? {c: g.c, ev: g.ev || ''} : {c: g.c.split(',').map(v => -v || 0).join(), ev: (g.ev || '').split(';').filter(Boolean).map(e => { const [m, t, q, v] = e.split(','), f = x => /\d/.test(x) ? (+x + 5) % 10 : {a: 'b', b: 'a'}[x] || x; return [m, t, f(q), v === '' ? '' : f(v)].join(); }).join(';')};
-/* lo que guarda el servidor de los equipos (fondo, en js/riot.js) en el formato del review: oro por minuto y sucesos */
+ 
 const alReview = t => ({c: t.c, ev: [...t.k.map(([s, q, v]) => [s, 'k', q < 0 ? '?' : q, v]), ...t.o.map(([s, q, l]) => [s, q, l ? 'b' : 'a', '']), ...t.t.map(([s, l]) => [s, 't', l ? 'b' : 'a', '']), ...(t.ih || []).map(([s, l]) => [s, 'i', l ? 'b' : 'a', ''])].sort((a, b) => a[0] - b[0]).map(([s, ...x]) => [Math.floor(s / 60), ...x].join()).join(';')});
-/* la misma partida leída de dos lugares: OP.GG y Riot no le ponen la misma hora exacta */
+ 
 const misma = ([a, g], [b, h]) => Math.abs(a - b) < 15 * 6e4 && Math.abs(g.d - h.d) <= 5 && (l => l(g) === l(h))(x => x.p.map(y => { const z = y.split('|'); return z[1] + z[3]; }).sort().join());
 function abrir(at, g) {
   const eq = [0, 5].map((k, n) => { const [w, b, d, h, l, t, i, oro] = g.o[n].split(',').map(Number); return {w: !!w, b, d, h, l, t, i, oro, p: g.p.slice(k, k + 5).map(x => { const [p, c, r, kda, cs, o, dm, tk, cw, wa, s, pos, nv, it] = x.split('|'), [a, m, z] = kda.split('/').map(Number); return {p, c, r: r === '' ? -1 : +r, k: a, d: m, a: z, cs: +cs, g: +o, dm: +dm, tk: +tk, cw: +cw, wa: +wa, s: +s, pos: +pos, nv: +nv, it: (it || '').split('+').filter(Boolean).map(Number)}; })}; });
@@ -735,22 +737,22 @@ function abrir(at, g) {
   const n = eq.map(e => e.p.filter(x => x.p).length), s = n[1] > n[0] ? 1 : 0;
   return {id: +at, q: g.q, d: g.d, r: !!g.r, nc: !!g.nc, ...giro(g, s), nos: eq[s], riv: eq[1 - s], n: n[s], quien: [...new Set(eq.flatMap(e => e.p.map(x => x.p)).filter(Boolean))], de: p => eq.find(e => e.p.some(x => x.p === p))};
 }
-/* para el review: mismo formato que "detalle", con minuto a minuto y centinelas limpiados solo si vino de Riot */
+ 
 const esEquipo = x => x.n >= 3 && !x.r && (x.q === 'FLEXRANKED' || x.q === 'RANKED') && x.nos.p.every((y, i) => y.r === i) && x.riv.p.every((y, i) => y.r === i);
 function aDetalle(x) {
   const f = e => { const as = Math.min(...e.p.map(y => y.pos || 99)); return e.p.map(y => [e === x.nos ? y.p : '', y.c, y.s.toFixed(1), y.pos === 1 ? 1 : !e.w && y.pos === as ? 'A' : y.pos, y.k + '/' + y.d + '/' + y.a, y.kp, y.dm, y.tk, y.cw, y.wa, y.wk ?? '', y.cs, y.g].join('|')); };
   return {t: x.d, w: x.nos.w, o: [x.nos, x.riv].map(e => [e.b, e.d, e.h, e.l, e.t, e.i].join(',')), g: [x.nos.oro, x.riv.oro], a: f(x.nos), b: f(x.riv), c: x.c, ev: x.ev, rap: x.c ? 0 : 1, nc: x.nc ? 1 : 0};
 }
-/* deja las últimas TOPE de cada jugador */
+ 
 function recortar(G) {
   const c = {}, r = {}; for (const at of Object.keys(G).sort((a, b) => b - a)) { const q = [...new Set(G[at].p.map(x => x.split('|')[0]).filter(Boolean))]; if (q.some(p => (c[p] = (c[p] || 0) + 1) <= TOPE)) r[at] = G[at]; } return r;
 }
-return {CUENTAS, TOPE, VIVO, aDetalle, abrir, alReview, cuantas, dueno, esEquipo, indice, leerVivo, misma, objeto, partida, pideDetalle, pideLista, ponCuentas, recortar, texto}; })();
+return {CUENTAS, TOPE, VIVO, aDetalle, abrir, alReview, cuantas, dueno, esEquipo, indice, leerVivo, misma, objeto, partida, pide1, pideDetalle, pideLista, ponCuentas, recortar, texto}; })();
 /*» catalogo.js */
-$m.catalogo = (() => { // Nombres e íconos de objetos, runas y hechizos, sacados de los datos públicos de Riot (Data Dragon). Lógica pura: la usan la página y herramientas/leer-builds.mjs.
+$m.catalogo = (() => { 
 const limpiar = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-/* nombre, oro, marcas y receta de cada objeto de la Grieta que se puede comprar, más los que usen las builds.
-   Marcas: a armadura, m resistencia mágica, g corta curaciones, p penetración, l letalidad, v vida, f daño físico, h poder, c crítico, s velocidad de ataque, b botas. Al final, si aplica: [armadura, resistencia mágica, vida, oro al venderlo] */
+ 
+
 function catalogo(D, usados = new Set()) {
   const mal = [], obj = {}, corta = i => /Heridas Graves/i.test(limpiar(D[i]?.description || '')) || (D[i]?.from || []).some(corta);
   for (const [i, x] of Object.entries(D)) if (x.maps?.['11'] && x.gold.purchasable && x.gold.total && +i < 10000 && !x.requiredChampion && !x.requiredAlly) usados.add(+i);
@@ -760,27 +762,27 @@ function catalogo(D, usados = new Set()) {
     obj[i] = [x.name, x.gold.total, t.join(''), (x.from || []).map(Number)]; const e = [s.FlatArmorMod || 0, s.FlatSpellBlockMod || 0, s.FlatHPPoolMod || 0, x.gold.sell || 0]; if (e[0] || e[1] || e[2] || x.gold.total >= 2000) obj[i].push(e); }
   return {obj, mal};
 }
-/* run: nombre, ícono y qué hace; arb: las filas de cada árbol */
+ 
 function runasDe(runas) {
   const run = {}; runas.forEach(p => { run[p.id] = [p.name, p.icon]; p.slots.forEach(s => s.runes.forEach(x => run[x.id] = [x.name, x.icon, limpiar(x.shortDesc).slice(0, 170)])); });
   return {run, arb: Object.fromEntries(runas.map(p => [p.id, p.slots.map(s => s.runes.map(x => x.id))]))};
 }
 const hechizosDe = D => Object.fromEntries(Object.values(D).map(x => [x.key, [x.name, x.image.full]]));
-/* la mascota de jungla cuesta 450 y se empieza con 500: lo que sobra es una Poción de Vida. OP.GG a veces solo anota la mascota */
+ 
 const MASCOTA = [1101, 1102, 1103];
 const conPocion = l => l?.some(i => MASCOTA.includes(i)) && !l.some(i => i === 2003 || i === 2031) ? [...l, 2003] : l;
-/* [[ids, partidas, ganadas]] con la poción puesta; las que quedan iguales se suman */
+ 
 const inicios = L => { const m = new Map(); for (const y of L) { const i = conPocion(y[0]), k = [...i].sort().join(), a = m.get(k); if (a) { a[1] += y[1]; a[2] += y[2]; } else m.set(k, [i, y[1], y[2]]); } return [...m.values()]; };
 return {catalogo, conPocion, hechizosDe, inicios, runasDe}; })();
 /*» builds.js */
-$m.builds = (() => { // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-const {leerVivo} = $m.partidas;
+$m.builds = (() => { 
+const {leerVivo, pide1} = $m.partidas;
 const {pide, reparto} = $m.adaptar;
 const {catalogo, runasDe, hechizosDe} = $m.catalogo;
 let datos = null, viaje = null;
 const listo = () => datos;
-const DD = 'https://ddragon.leagueoflegends.com/', riot = async (u, ms) => { const r = await fetch(DD + u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error(r.status); return r.json(); };
-/* si Riot ya sacó un parche más nuevo que el de la copia, los nombres e íconos se leen de Riot; si falla, sirve la copia */
+const DD = 'https://ddragon.leagueoflegends.com/', riot = async (u, ms) => { const r = await pide1(DD + u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error(r.status); return r.json(); };
+ 
 async function alDia(j, v) {
   if (!v || v === j.v) return j;
   try {
@@ -793,29 +795,29 @@ async function alDia(j, v) {
 function cargar() {
   return viaje ||= Promise.all([leerVivo('builds.json', j => j?.v && j.b?.length === 5 && Object.keys(j.obj || {}).length > 50), riot('api/versions.json', 3000).then(l => l[0], () => '')]).then(([j, v]) => alDia(j, v)).then(j => datos = j).catch(e => { viaje = null; throw e; });
 }
-/* cuánta armadura, resistencia y vida da cada objeto. Si la copia guardada todavía no lo trae, se lee de Riot una sola vez, y solo dentro de la partida */
+ 
 let pedidas = 0;
 function conMedidas(al) {
   if (!datos || pedidas || Object.values(datos.obj).some(o => o[4])) return; pedidas = 1; const B = datos;
   riot(`cdn/${B.v}/data/es_MX/item.json`, 12000).then(j => { const {obj} = catalogo(j.data, new Set()); for (const i in obj) if (obj[i][4] && B.obj[i]) B.obj[i][4] = obj[i][4]; al(); }, () => setTimeout(() => pedidas = 0, 60000));
 }
-// objetos que no se pueden tener juntos o que cumplen lo mismo
+
 const GRUPOS = [[3036, 3033, 6694], [3135, 3137], [3156, 6673, 3053], [3074, 3748, 6698], [3078, 3100, 6662, 3508], [3003, 3004, 3119], [3068, 6664]];
 const choca = (i, l) => l.includes(i) || GRUPOS.some(g => g.includes(i) && l.some(x => g.includes(x)));
 const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l.at(-1) : l[0] || '';
 
-/* compra final: los tres principales y, para el resto, lo que más gana con el campeón más lo que pide el rival */
+ 
 function armar(set, otro, p) {
   const B = datos, tag = (i, t) => !!B.obj[i]?.[2].includes(t), por = {}, nuc = set.co?.[0] || [], pronto = nuc.filter(i => (B.obj[i]?.[1] || 0) < 1500).map(i => [i, '']), ruta = nuc.filter(i => (B.obj[i]?.[1] || 0) >= 1500), botas = set.bo?.[0]?.[0] || 0;
   const cu = p.cura.length > 1, {f, m, fis, mag} = reparto(p), quiere = i => { const [v, t] = pide(i, tag, p), q = parejo(i); return [v + q[0], q[1] || t]; };
-  // si pegan de los dos tipos, un tanque no puede llevar solo armadura o solo resistencia: lo que falta sube
+  
   const de = l => y(l.filter(c => c !== p.sop && !(p.fis.includes(c) && p.mag.includes(c))).slice(0, 2)), solo = (a, b) => [...ruta, botas].filter(i => tag(i, a) && !tag(i, b)).length;
   const parejo = i => {
     if (fis || mag || f < 1 || m < 1) return [0, '']; const d = solo('a', 'm') - solo('m', 'a'), [t, u, l, n] = d > 0 ? ['m', 'a', p.mag, 'resistencia mágica'] : ['a', 'm', p.fis, 'armadura'];
     if (Math.abs(d) < 2 || ruta.filter(j => tag(j, 'a') || tag(j, 'm')).length < 2) return [0, '']; const k = de(l);
     return tag(i, t) ? [.25 + .1 * (Math.abs(d) - 2), k && !ruta.includes(i) ? 'Da ' + n + ' contra ' + k : ''] : tag(i, u) ? [-.15, ''] : [0, ''];
   };
-  const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500 || i === 3041) continue; // Robaalmas solo se compra cuando ya van ganando: su porcentaje engaña
+  const op = {}, suma = (l, k) => { const t = (l || []).reduce((a, x) => a + (x?.[1] || 0), 0); for (const x of l || []) { if (!x) continue; const i = x[0][0]; if (tag(i, 'b') || B.obj[i]?.[1] < 1500 || i === 3041) continue; 
       const v = x[1] / t * k + ((x[2] + 15) / (x[1] + 30) - .5) * 1.5; (op[i] ??= {})[k === 1 ? 'a' : 'b'] = v; } };
   for (const i of ruta) { const t = quiere(i)[1]; if (t) por[i] = t; }
   const af = set.af || (() => 0), pasos = [set.i4, set.i5, set.i6], extra = otro ? [otro.i4, otro.i5, otro.i6] : [];
@@ -827,29 +829,29 @@ function armar(set, otro, p) {
     const v = Object.entries(op).map(([i, o]) => { i = +i; const [b, t] = quiere(i); return {i, t, v: Math.max(o.a ?? -9, o.b ?? -9) + b + af(i)}; }).filter(o => !choca(o.i, ruta)).sort((a, b) => b.v - a.v);
     if (!v.length) return; ruta.push(v[0].i); if (v[0].t) por[v[0].i] = v[0].t; lista.push(v.slice(1, 3).map(o => o.i));
   });
-  // si se curan mucho y nada de la build lo corta, entra uno acorde a lo que ya compra
+  
   if (cu && !ruta.some(i => tag(i, 'g'))) {
     const n = t => ruta.filter(i => tag(i, t)).length, clase = n('h') > n('f') ? 'h' : n('c') > 1 ? 'c' : n('f') ? 'f' : 'a';
     const g = Object.keys(B.obj).map(Number).filter(i => B.obj[i][1] > 1500 && tag(i, 'g') && tag(i, clase) && (clase !== 'f' || !tag(i, 'c')))[0];
     if (g) { const ya = x => ruta.includes(x); let k = ya(g) ? -1 : ruta.findIndex(x => GRUPOS.some(q => q.includes(g) && q.includes(x))); const cambia = k >= 0; if (!cambia) k = Math.min(3, ruta.length); const v = ruta[k]; delete por[v]; ruta[k] = g; por[g] = 'Corta las curaciones de ' + y(p.cura) + (v ? '. Entra en lugar de ' + B.obj[v][0] : ''); }
     else { const m = Object.keys(B.obj).map(Number).find(i => B.obj[i][1] <= 1500 && tag(i, 'g') && tag(i, clase === 'c' ? 'f' : clase)); if (m) pronto.push([m, 'Corta las curaciones de ' + y(p.cura) + ' por poco oro']); }
   }
-  // uno solo que se cura mucho: alcanza con el objeto barato
+  
   else if (!cu && p.curaMucho?.length && !ruta.some(i => tag(i, 'g'))) {
     const k = ruta.filter(i => tag(i, 'h')).length > ruta.filter(i => tag(i, 'f')).length ? 'h' : ruta.some(i => tag(i, 'f')) ? 'f' : 'a', m = Object.keys(B.obj).map(Number).find(i => B.obj[i][1] <= 1500 && tag(i, 'g') && tag(i, k));
     if (m) pronto.push([m, 'Corta las curaciones de ' + y(p.curaMucho) + ' por poco oro, si se cura demasiado']);
   }
   let bota = null;
-  // si las botas ya se eligieron contando a los cinco rivales, no se cambian aquí
+  
   if (botas && !set.ad) { if (fis && !mag && botas !== 3047) bota = [3047, 'El rival pega sobre todo físico']; else if ((mag && !fis || p.inicio.length > 3) && botas !== 3111) bota = [3111, mag && !fis ? 'El rival pega sobre todo mágico' : 'El rival tiene mucho control: ' + y(p.inicio.slice(0, 3))]; }
   return {ruta, pronto, por, otras: lista, botas, bota};
 }
-/* los 18 niveles: OP.GG da 15; los tres últimos salen de lo que falta subir */
+ 
 function niveles(set) {
-  const a = [...(set.sk?.[0] || '')].filter(k => 'QWER'.includes(k)).slice(0, 18), b = a.includes('R') ? 5 : 6, tope = {Q: b, W: b, E: b, R: b > 5 ? 0 : 3}, // Jayce no sube la R
+  const a = [...(set.sk?.[0] || '')].filter(k => 'QWER'.includes(k)).slice(0, 18), b = a.includes('R') ? 5 : 6, tope = {Q: b, W: b, E: b, R: b > 5 ? 0 : 3}, 
     n = k => a.filter(x => x === k).length;
   if (!a.length) return a;
-  // la evolución de Kha'Zix llega mezclada con los niveles: se rehace con sus tres primeros y su prioridad
+  
   if ((set.sk[0]).includes('-')) {
     a.length = 3;
     while (a.length < 18) { const v = a.length + 1; a.push(v % 5 === 1 ? 'R' : [...set.mx].find(q => n(q) < Math.min(5, Math.ceil(v / 2)))); }
@@ -859,27 +861,27 @@ function niveles(set) {
 }
 return {armar, cargar, choca, conMedidas, listo, niveles}; })();
 /*» opcionales.js */
-$m.opcionales = (() => { // Objetos opcionales de una partida: qué comprar si algo del rival se complica, y en lugar de qué. Lógica pura.
-// Solo propone objetos que ese campeón ya compra en partidas reales; aquí se decide cuál sirve contra estos cinco y por qué.
+$m.opcionales = (() => { 
+
 const {choca} = $m.builds;
 const {pide} = $m.adaptar;
 const SOPORTE = 'Leona|Nautilus|Alistar|Braum|Rell|Taric|Thresh|Blitzcrank|Rakan|Janna|Lulu|Milio|Soraka|Yuumi|Sona|Nami|Renata Glasc|Bard|Tahm Kench'.split('|');
 const AGUANTA = [3157, 3026, 6673, 3053, 3156], PORVIDA = [3153, 6653, 3302];
 const une = (l, c) => l.length > 1 ? l.slice(0, -1).join(', ') + (c === 'o' ? (/^h?o/i.test(l.at(-1)) ? ' u ' : ' o ') : /^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '';
 
-/* lo mismo, desde lo que ya leyó la página: o = opciones del campeón, x = lo elegido, z = la compra armada */
+ 
 function deBuild(O, o, x, z, p, tope = 3) {
   const fin = [...z.ruta]; fin.splice(1, 0, z.bota?.[0] || z.botas || 0);
   return opcionales({O, la: [...(o.lo || o.la), ...(x.i4 || []), ...(x.i5 || []), ...(x.i6 || [])].filter(Boolean).map(y => [[y[0]].flat()[0], y[1], y[2]]), bo: o.bo, fin: fin.filter(Boolean), p, af: x.af}, tope);
 }
-/* q = {O: objetos, la: [[id, partidas, ganadas]], bo: botas, fin: la compra final, p: perfil del rival, af: cuánto pega con la build} */
+ 
 function opcionales({O, la, bo, fin, p, af}, tope = 3) {
   const tag = (i, t) => !!O[i]?.[2].includes(t), M = new Map(), hay = p.n > 0, dos = l => l.slice(0, 2), v = (l, uno, mas) => l.length > 1 ? mas : uno;
   for (const [i, n, w] of la) if (O[i] && O[i][1] >= 2000 && !tag(i, 'b') && i !== 3041 && !fin.includes(i) && n >= 30 && !(M.get(i)?.[1] >= n)) M.set(i, [i, n, w]);
-  // ni objetos de mago para quien no lleva ninguno, ni de ataque para quien no pega con ataques
+  
   const lleva = t => fin.some(i => tag(i, t)), magia = lleva('h'), ataque = lleva('f') || lleva('c'); for (const i of [...M.keys()]) if (tag(i, 'h') && !magia || !tag(i, 'h') && (tag(i, 'f') || tag(i, 'c')) && !ataque) M.delete(i);
   const max = Math.max(...[...M.values()].map(x => x[1]), 1);
-  // quién pega de verdad: el soporte y quien mezcla los dos tipos solo cuentan si no hay otro
+  
   const pega = l => { const q = l.filter(c => c !== p.sop && !SOPORTE.includes(c)), r = q.filter(c => !(p.fis.includes(c) && p.mag.includes(c))); const d = (r.length ? r : q), s = d.filter(c => !p.frente.includes(c)); return s.length ? s : d; };
   const mag = pega(p.mag), fis = pega(p.fis), cura = [...new Set([...(p.curaMucho || []), ...p.cura])], asalto = [...new Set([...p.salto, ...(p.explota || [])])].filter(c => c !== p.sop && !SOPORTE.includes(c)), S = [];
   const si = (k, peso, t, f, c = []) => S.push({k, peso, t, f, c});
@@ -890,18 +892,18 @@ function opcionales({O, la, bo, fin, p, af}, tope = 3) {
   if (asalto.length) si('sal', 1.4 + asalto.length * .3, `Si ${une(dos(asalto), 'o')} te ${v(asalto, 'salta', 'saltan')} encima`, i => AGUANTA.includes(i), asalto);
   if ((p.escudo || []).length > 1) si('esc', 1.8, `Si los escudos de ${une(dos(p.escudo))} estorban`, i => i === 6695, p.escudo);
   const r = [], ya = new Set(), botas = fin.find(i => tag(i, 'b')), puede = i => i !== botas && (bo || []).find(x => x[0][0] === i && x[1] >= 20);
-  // las botas: tenacidad contra mucho control, armadura contra muchos básicos
+  
   const b = botas && hay && ((p.control || []).length > 2 && puede(3111) ? [3111, `Si el control de ${une(dos(p.control))} no te deja jugar`, p.control.length * .75, p.control] : (p.basicos || []).length > 1 && puede(3047) ? [3047, `Si ${une(dos(p.basicos))} te pegan mucho`, p.basicos.length * .75, p.basicos] : null);
   if (b) { const x = puede(b[0]); r.push({k: 'bot', t: b[1], i: b[0], por: botas, n: x[1], w: x[2], peso: b[2], mas: [], c: b[3]}); }
   for (const s of S.sort((a, c) => c.peso - a.peso)) {
     const nota = ([i, n, w]) => ((w + 40) / (n + 80) - .5) * 5 + Math.log10(n / max) * .35 + (af ? af(i) : 0) + (hay ? pide(i, (j, t) => tag(j, t), p)[0] : 0);
     const l = [...M.values()].filter(x => s.f(x[0]) && !ya.has(x[0]) && !fin.some(j => choca(x[0], [j]) && s.f(j))).sort((a, c) => nota(c) - nota(a)); if (!l.length) continue;
     const [i, n, w] = l[0]; ya.add(i);
-    // sale lo que no se puede tener junto; si no, de los últimos, el que menos hace falta
+    
     const gr = fin.filter(j => !tag(j, 'b') && (O[j]?.[1] || 0) >= 1500), jun = gr.find(j => choca(i, [j])), tarde = gr.slice(Math.min(3, Math.max(1, gr.length - 2))), falta = j => (s.k === 'mag' && tag(j, 'm') || s.k === 'fis' && tag(j, 'a') ? 2 : 0) + (tag(j, 'g') && cura.length ? 1 : 0) + (hay ? pide(j, (q, t) => tag(q, t), p)[0] : 0) - gr.indexOf(j) * .03;
     r.push({k: s.k, t: s.t, i, por: jun || [...tarde].sort((a, c) => falta(a) - falta(c))[0] || 0, n, w, peso: s.peso, mas: l.slice(1, 3).map(x => x[0]), c: s.c});
   }
-  // si hay pocos, la alternativa que mejor le va a este campeón con esta forma de armarlo
+  
   if (r.length < 2) {
     const sirve = ([i, n, w]) => !ya.has(i) && n >= Math.max(60, max * .02) && w / n >= .5 && !fin.some(j => choca(i, [j])) && (!af || af(i) >= 0);
     const l = [...M.values()].filter(sirve).map(x => [((x[2] + 40) / (x[1] + 80) - .5) * 5 + Math.log10(x[1] / max) * .35 + (af ? af(x[0]) : 0) + (hay ? pide(x[0], (j, t) => tag(j, t), p)[0] : 0), x]).sort((a, c) => c[0] - a[0]).map(x => x[1]);
@@ -911,19 +913,19 @@ function opcionales({O, la, bo, fin, p, af}, tope = 3) {
 }
 return {deBuild, opcionales}; })();
 /*» soporte.js */
-$m.soporte = (() => { // La mejora del objeto de soporte: cuál de las cinco conviene y por qué. Lógica pura.
-// Manda lo que ese campeón compra y gana en partidas reales; lo que pasa en la partida solo decide entre las que van parejas.
+$m.soporte = (() => { 
+
 const {ordenar} = $m.confianza;
 const {AMENAZAS} = $m.adaptar;
 const INICIAL = 3865, LISTO = 3867, CAMINO = [3865, 3866], MEJORAS = [3869, 3870, 3871, 3876, 3877];
-/* qué hace cada una, según LoL, y cuándo pensar en ella */
+ 
 const HACE = {3869: 'recibes menos daño al entrar', 3870: 'tus curaciones y escudos protegen y hacen pegar más', 3871: 'tus habilidades hacen más daño', 3876: 'al frenar a alguien, corren más tú y un aliado', 3877: 'a quien golpeas le duele más todo'};
 const CUANDO = {3869: 'Si te enfocan al entrar', 3870: 'Si tu equipo pega con básicos', 3871: 'Si falta daño', 3876: 'Para alcanzar o escapar', 3877: 'Contra quienes aguantan mucho'};
 const CUIDA = 'Janna|Karma|Lulu|Milio|Nami|Renata Glasc|Seraphine|Sona|Soraka|Yuumi|Taric|Ivern|Lux|Senna'.split('|');
 const une = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', pl = (l, a, b) => l.length > 1 ? b : a;
-/* sin partidas leídas: por lo que es el campeón. T = los grupos de campeones */
+ 
 const porTipo = (c, T) => CUIDA.includes(c) && c !== 'Lux' && c !== 'Senna' ? [3870, 3876] : T.FRONT.includes(c) ? [3869, 3876] : T.phys(c) ? [3877, 3869] : [3871, 3876];
-/* puntos que suma la partida a cada una, con su motivo. nos = tus aliados [{c, k, d}], riv = [{c, k, d}], va(p) = va fuerte */
+ 
 function pesos({c, nos, riv, T, va}) {
   const W = {}, si = (i, v, t) => { if (!W[i]) W[i] = [0, '']; W[i][0] += v; if (!W[i][1]) W[i][1] = t; };
   const entran = riv.filter(p => T.DIVE.includes(p.c) || AMENAZAS.explota.includes(p.c)).sort((a, b) => va(b) - va(a)), duros = riv.filter(p => T.FRONT.includes(p.c)), n = l => une(l.slice(0, 2).map(p => p.c));
@@ -934,32 +936,32 @@ function pesos({c, nos, riv, T, va}) {
   if (nos.length > 3 && nos.filter(p => T.mag(p.c)).length < 2 && T.mag(c)) si(3871, 1.2, 'tu equipo casi no tiene daño mágico');
   return W;
 }
-/* d = {la: [[id, partidas, ganadas]], c: tu campeón, nos, riv, T, va(p)}. Devuelve hasta dos: {i, pc: % de victorias o 0, n, por} */
+ 
 function mejoras(d) {
   const l = (d.la || []).filter(y => MEJORAS.includes(+y[0])).map(y => [+y[0], y[1], y[2]]), tot = l.reduce((a, y) => a + y[1], 0), va = d.va || (() => false), W = pesos({...d, nos: d.nos || [], riv: d.riv || [], va}), b = i => Math.min(2.5, W[i]?.[0] || 0);
   const r = tot < 60 ? porTipo(d.c, d.T).map(i => [i, 0, 0]).sort((x, y) => b(y[0]) - b(x[0]) > 1 ? 1 : 0) : (() => { const max = Math.max(...l.map(y => y[1])), min = Math.max(30, max * .1); return ordenar(l.filter(y => y[1] >= min), y => y[1], y => y[2], min, y => b(y[0])); })();
   return r.slice(0, 2).map(([i, n, w]) => ({i, n, pc: n >= 100 ? Math.round(w / n * 100) : 0, por: W[i]?.[1] || HACE[i], hay: !!W[i]}));
 }
-/* en qué punto va: 'va' (todavía no se puede), 'ya' (se cambia gratis en la tienda), 'fin' (ya la eligió) o '' (no lleva objeto de soporte) */
+ 
 const punto = it => { const t = i => it.some(y => +y[0] === i); return MEJORAS.some(t) ? 'fin' : t(LISTO) ? 'ya' : CAMINO.some(t) ? 'va' : ''; };
-/* el que lleva y ya da centinelas */
+ 
 const conCentinelas = it => it.map(y => +y[0]).find(i => i === 3866 || i === LISTO || MEJORAS.includes(i)) || 0;
-/* lo que se compra al empezar: OP.GG no cuenta el objeto de soporte */
+ 
 const inicioS = (l, r) => r === 4 && l && !l.some(i => i === INICIAL) ? [INICIAL, ...l] : l;
 return {CAMINO, CUANDO, HACE, INICIAL, LISTO, MEJORAS, conCentinelas, inicioS, mejoras, punto}; })();
 /*» opciones.js */
-$m.opciones = (() => { // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
+$m.opciones = (() => { 
 const {ordenar, mezcla} = $m.confianza;
 const {conPocion, inicios} = $m.catalogo;
-const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
-/* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
+const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; 
+ 
 const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
   ['Un solo rango', {challenger: 'Retador', grandmaster: 'Gran Maestro', master: 'Maestro', diamond: 'Diamante', emerald: 'Esmeralda', platinum: 'Platino', gold: 'Oro', silver: 'Plata', bronze: 'Bronce', iron: 'Hierro'}]];
 const RN = Object.assign({}, ...RANGOS.map(x => x[1]));
 const REG = {global: 'Todo el mundo', lan: 'LAN', las: 'LAS', br: 'Brasil', na: 'Norteamérica', euw: 'Europa Oeste', eune: 'Europa Este', kr: 'Corea'};
-/* cuántas partidas hacen falta para fiarse de cada parte */
+ 
 const MIN = {ru: 100, sp: 120, st: 60, bo: 100, co: 30, sk: 60, la: 200, cu: 1};
-/* a un rango suelto con pocas partidas lo completa el grupo que lo incluye */
+ 
 const SUBE = {gold: 'gold_plus', platinum: 'platinum_plus', emerald: 'emerald_plus', diamond: 'diamond_plus', master: 'master_plus', grandmaster: 'master_plus', challenger: 'master_plus'};
 const suma = l => (l || []).reduce((a, x) => a + x.play, 0);
 const CAMPO = {ru: 'rune_pages', sp: 'summoner_spells', st: 'starter_items', bo: 'boots', co: 'core_items', sk: 'skill_masteries', la: 'last_items', cu: 'counters'};
@@ -975,9 +977,9 @@ async function bajar(reg, cola, c, r, k, vs) {
     const j = await x.json(); if (!j?.data?.rune_pages) throw Error('formato'); return j.data;
   } catch (e) { if (n) throw e; }
 }
-/* lo pedido y, si a una parte le faltan partidas, esa parte se toma de un grupo más grande y se avisa en «de» */
+ 
 async function leer(p) {
-  // contra un rival se leen las dos cosas: el cruce y lo general; el cruce mueve los números según cuántas partidas tenga
+  
   const [cr, ge] = await Promise.all([bajar(p.reg, p.cola, p.c, p.r, p.k, p.vs).catch(e => { if (!p.vs) throw e; return null; }), p.vs ? bajar(p.reg, p.cola, p.c, p.r, p.k).catch(() => null) : null]);
   if (!cr && !ge) throw Error('sin datos'); const d = p.vs && ge ? mezcla(cr, ge) : cr, de = {}, P = Object.keys(CAMPO), falta = () => P.filter(k => !basta(de[k]?.d || d, k));
   const pasos = p.cola === 'aram' ? [] : [p.cola === 'flex' && [p.reg, 'ranked', p.k, 'SoloQ'], p.reg !== 'global' && ['global', 'ranked', p.k, 'todo el mundo'], SUBE[p.k] && ['global', 'ranked', SUBE[p.k], RN[SUBE[p.k]]], p.k !== 'all' && ['global', 'ranked', 'all', RN.all]].filter(Boolean);
@@ -995,24 +997,24 @@ async function leer(p) {
     sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: inicios(uso('st').map(x => [x.ids, x.play, x.win])), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
     sk: v('sk', .1).filter(x => x.builds?.[0]?.order?.length).map(x => ({mx: x.ids.join(''), n: x.play, w: x.win, o: [x.builds[0].order.join(''), x.builds[0].play, x.builds[0].win]})), cu: uso('cu').map(x => [x.champion_id, x.play, x.win])};
 }
-/* lo que ya se leyó se devuelve al instante; si no, se pide y «al» avisa cuando llega. null: en camino; false: no se pudo */
+ 
 function opciones(p, al) {
   const id = clave(p), g = guarda.get(id); if (g) { if (!('v' in g) && al) g.al.add(al); return g.v ?? null; }
   const x = {al: new Set(al ? [al] : [])}; guarda.set(id, x); if (guarda.size > 80) guarda.delete(guarda.keys().next().value);
   leer(p).then(v => x.v = v, () => { x.v = false; setTimeout(() => guarda.delete(id), 20000); }).then(() => x.al.forEach(f => f()));
   return null;
 }
-/* si OP.GG no responde: lo que haya en la copia diaria, juntando las runas y builds de todos los rangos guardados */
+ 
 function deCopia(S, x) {
   const unicos = (f, id) => { const m = new Map(); for (const y of [x, ...S]) { const v = f(y); if (v && !m.has(id(v))) m.set(id(v), v); } return [...m.values()]; }, l = k => unicos(y => y[k], v => v[0].join());
   return {de: {}, n: x.n, w: x.w, uso: 0, ban: 0, puesto: 0, tam: 0, copia: true, ru: unicos(y => y.ru, v => v[1][0] + '/' + v[2]).map(v => ({a: v[0], b: v[2], n: v[5], w: v[6], v: [v]})), sp: l('sp'), st: inicios(l('st')), bo: l('bo'), co: l('co'), la: [],
     sk: unicos(y => y.sk && {mx: y.mx, n: y.sk[1], w: y.sk[2], o: y.sk}, v => v.mx), cu: []};
 }
 
-/* ---------- builds distintas ---------- */
-/* de qué va un objeto: h poder, l letalidad, c crítico, s velocidad de ataque, f daño físico, t aguante */
+ 
+ 
 function clase(t) { return t.includes('h') ? 'h' : t.includes('l') ? 'l' : t.includes('c') ? 'c' : t.includes('f') ? 'f' : t.includes('s') ? 's' : /[amv]/.test(t) ? 't' : 'u'; }
-/* nombre de la build según lo que compra */
+ 
 function estilo(ids, O) {
   const T = ids.map(i => O[i]?.[2] || ''), n = f => T.filter(f).length, m = ids.length / 2, k = T.map(clase), q = c => k.filter(x => x === c).length;
   if (q('t') > m) return 'Tanque';
@@ -1024,12 +1026,12 @@ function estilo(ids, O) {
   if (n(t => /[amv]/.test(t)) >= m) return 'Peleador';
   return q('h') ? 'Mixta' : 'Daño físico';
 }
-/* primero lo que gana más como mínimo; lo que casi nadie usa va después */
+ 
 function porVictorias(l, n, w, piso = .03) {
   const max = Math.max(...l.map(n), 1), min = Math.max(max * piso, Math.min(100, max * .15));
   return ordenar(l, n, w, min);
 }
-/* las rutas que empiezan con los mismos dos objetos grandes son la misma build con otro tercero */
+ 
 function rutas(co, O, orden = 'gana') {
   const G = [], grande = i => (O[i]?.[1] || 0) >= 1500, tot = co.reduce((a, x) => a + x[1], 0) || 1;
   for (const x of co) {
@@ -1042,52 +1044,52 @@ function rutas(co, O, orden = 'gana') {
   const max = Math.max(...G.map(g => g.n), 0), l = G.filter(g => g.n >= Math.max(max > 400 ? 20 : 5, max * .01));
   l.forEach(g => { g.est = estilo(g.gr, O); g.pct = g.n / tot * 100; });
   l.sort((a, b) => b.n - a.n); if (orden === 'gana') l.splice(0, l.length, ...porVictorias(l, g => g.n, g => g.w));
-  // que las primeras no sean todas del mismo estilo: si hay otro, siempre sale
+  
   const r = l.slice(0, 6), vis = new Set(r.map(g => g.est)); for (const g of l.slice(6)) if (!vis.has(g.est) && r.length < 8) { vis.add(g.est); r.push(g); }
-  // el nombre es el estilo; si se repite, con el objeto (o los dos) que la distingue
+  
   const ya = {}, nom = new Set(); r.forEach(g => { g.v.sort((a, b) => b.n - a.n); const o = ya[g.est] ||= [], x = g.gr.find(i => !o.includes(i)); g.con = !o.length ? [] : x && !nom.has(g.est + x) ? [x] : g.gr.slice(0, 2); nom.add(g.est + g.con[0]); o.push(...g.gr); });
   return r;
 }
-/* runas clave que no van con cada estilo de build; se usa solo para no mezclar una página de daño mágico con una compra de tanque, o al revés */
+ 
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
 const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
-/* la primera página que va con la build y que se juega de verdad; si no hay otra, se queda la que estaba */
+ 
 function paginaDe(ru, g, G) {
   const no = NOVA[g?.est]; if (!no) return 0;
-  // con segundo árbol de Valor, una runa de daño sigue siendo página de tanque; en quien se juega de las dos formas, esa no es la de AP
+  
   const mixto = G.some(x => x.est === 'Tanque'), va = x => { const k = x.v[0][1][0]; return g.est === 'Tanque' ? !no.includes(k) || x.b === 8400 : !no.includes(k) && !(g.est === 'AP' && mixto && x.b === 8400); };
   const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * .03), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
   return Math.max(0, i);
 }
-/* las opciones con la página de esa build de primera; la favorita guardada no se toca */
+ 
 function conRuna(o, g, G, f) {
   if (!o?.ru.length || !g || f?.ru && (g.fav || !f.g)) return o;
   const i = paginaDe(o.ru, g, G); return i ? {...o, ru: alFrente(o.ru, i)} : o;
 }
-/* cuánto pega un objeto con el estilo de la ruta elegida, para completar los últimos espacios sin mezclar */
+ 
 function afin(ids, O) {
   const g = ids.filter(i => (O[i]?.[1] || 0) >= 1500), c = {}; g.forEach(i => { const k = clase(O[i][2]); c[k] = (c[k] || 0) + 1 / g.length; });
   return i => { const k = clase(O[i]?.[2] || ''); return .45 * (c[k] || 0) - (c[k] ? 0 : k === 't' || k === 'u' ? .05 : .25); };
 }
-/* lo mismo, con lo más jugado primero */
+ 
 const usadas = o => { const n = x => x.n ?? x[1], f = l => [...l].sort((a, b) => n(b) - n(a)); return {...o, ru: f(o.ru).map(x => ({...x, m: 0})), sp: f(o.sp), bo: f(o.bo), sk: f(o.sk)}; };
-/* de la copia guardada, la que toca según la cola y el rango del menú */
+ 
 const DE = {all: /^(all|silver|bronze|iron)$/, gold_plus: /^gold/, platinum_plus: /^plat/, emerald_plus: /^emer/, diamond_plus: /^diam/, master_plus: /^(master|grand|chall)/};
 const copiaDe = (S, cola, k) => S.find(y => cola === 'flex' && y.k === 'flex') || S.find(y => DE[y.k]?.test(k)) || S.find(y => y.k !== 'flex') || S[0];
-/* un juego de datos como los de la copia diaria, con lo que eligieron */
+ 
 function juego(o, e, base, G) {
   const g = G.find(x => x.id === e.g) || G[0], v = g?.v[e.v] || g?.v[0], p = o.ru[e.ru] || o.ru[0], sk = o.sk[e.sk] || o.sk[0];
   const ult = o.la.filter(x => x[1] >= 20).slice(0, 20).map(x => [[x[0]], x[1], x[2]]);
   return {...base, ad: o.ad, sp: e.hz?.length === 2 ? [e.hz, 0, 0] : o.sp[e.sp] || o.sp[0] || base.sp, st: o.st[e.st] || o.st[0] || base.st, bo: o.bo[e.bo] || o.bo[0] || base.bo, co: v ? [v.ids, v.n, v.w] : base.co, ru: p ? p.v[e.rv ?? p.m ?? 0] || p.v[0] : base.ru, sk: sk ? sk.o : base.sk, mx: sk ? sk.mx : base.mx, ult, g, v};
 }
 
-/* ---------- favorita: lo que cada quien guardó de un campeón ---------- */
+ 
 const iguales = (a, b) => (a || []).join() === (b || []).join(), alFrente = (l, i, nuevo) => i < 0 ? [nuevo, ...l] : [l[i], ...l.slice(0, i), ...l.slice(i + 1)];
 const mismaRuna = (a, b) => !!a && !!b && a[0] === b[0] && a[2] === b[2] && iguales(a[1], b[1]) && iguales(a[3], b[3]) && iguales(a[4], b[4]), parIgual = (a, b) => iguales([...(a || [])].sort(), [...(b || [])].sort());
-/* lo elegido, en pequeño, para guardarlo */
+ 
 const paraGuardar = x => ({ru: x.ru?.slice(0, 5) || null, sp: x.sp?.[0] || null, st: x.st?.[0] || null, bo: x.bo?.[0] || null, sk: x.sk ? [x.mx, x.sk[0]] : null, g: x.g ? [x.g.id, x.g.gr] : null, co: x.co?.[0] || null});
 const esFavorita = (x, f) => !!f && (!f.ru || mismaRuna(x.ru, f.ru)) && (!f.sp || parIgual(x.sp?.[0], f.sp)) && (!f.bo || iguales(x.bo?.[0], f.bo)) && (!f.st || iguales(conPocion(x.st?.[0]), conPocion(f.st))) && (!f.co || iguales(x.co?.[0], f.co)) && (!f.sk || f.sk[0] === x.mx);
-/* pone la favorita de primera; si con esos filtros nadie la jugó, sale igual, sin porcentaje (0 partidas) */
+ 
 function conFavorita(o, f) {
   if (!f || !o) return o; const r = {...o};
   if (f.ru) {
@@ -1108,19 +1110,19 @@ function rutaFavorita(G, f, O) {
 }
 return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCopia, esFavorita, estilo, juego, opciones, paginaDe, paraGuardar, porVictorias, rutaFavorita, rutas, usadas}; })();
 /*» puesta.js */
-$m.puesta = (() => { // La build que se puso en LoL, para que dentro de la partida salga esa misma y no otra calculada aparte. Se guarda solo en esta PC.
-/* una por campeón y línea (caos aparte), las 10 más nuevas */
-let txt = null, ult = {}; // se lee varias veces por segundo: solo se vuelve a armar si cambió
+$m.puesta = (() => { 
+ 
+let txt = null, ult = {}; 
 const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos ? 'caos' : p.r);
 const guarda = g => { try { localStorage.setItem('flex-puesta', JSON.stringify(Object.fromEntries(Object.entries(g).sort((a, b) => b[1].at - a[1].at).slice(0, 10)))); } catch {} };
 const olvida = () => { try { localStorage.removeItem('flex-puesta'); } catch {} };
-/* p = lo que se mandó, q = lo que LoL aceptó. Los objetos dicen cuál es la build; si solo cambiaron runas o hechizos, se cambian en la que ya estaba */
+ 
 function anotaP(p, q, ahora = Date.now()) {
   if (!p) return; const g = lee(), k = sitio(p), a = g[k];
   if (q.includes('objetos')) g[k] = {...p, at: ahora}; else if (a?.x && p.x) g[k] = {...a, x: {...a.x, ...(q.includes('runas') && p.x.ru ? {ru: p.x.ru} : {}), ...(q.includes('hechizos') && p.x.sp ? {sp: p.x.sp} : {})}}; else return;
   guarda(g);
 }
-/* la de este campeón en esta línea, de los últimos doce días; si LoL no dice la línea o se jugó otra, la última puesta en estas tres horas */
+ 
 function puesta({c, r, caos}, ahora = Date.now()) {
   const g = lee(), sirve = p => p?.c === c && ahora - p.at < 10368e5 && Array.isArray(p.z?.ruta) && p.z.ruta.length > 0, a = g[sitio({c, r, caos})]; if (sirve(a)) return a; if (caos || r === 5) return null;
   return Object.values(g).filter(p => sirve(p) && !p.caos && p.r !== 5 && ahora - p.at < 108e5).sort((a, b) => b.at - a.at)[0] || null;
@@ -1128,29 +1130,29 @@ function puesta({c, r, caos}, ahora = Date.now()) {
 const ordenP = z => { const f = [...z.ruta]; f.splice(1, 0, z.bota?.[0] || z.botas || 0); return f.filter(Boolean); };
 return {anotaP, olvida, ordenP, puesta}; })();
 /*» mejorar.js */
-$m.mejorar = (() => { // Qué mejorar, según las partidas de un jugador. Lógica pura.
-// Todo se mide contra quien tuvo enfrente en su misma línea: Riot empareja por nivel, así que esa es la medida de su rango.
-// Una diferencia solo cuenta si se repite: promedio, cuántas partidas y qué tan pareja es (t de Student de la diferencia).
+$m.mejorar = (() => { 
+
+
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, de = (n, d = 1) => n.toFixed(d).replace('.', ','), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
-const MINIMO = 5, LINEA = 840; // partidas para opinar, y fin de la fase de líneas (minuto 14)
-/* «[tuyo|de otra persona]»: el mismo texto sirve para el perfil propio y el ajeno */
+const MINIMO = 5, LINEA = 840; 
+ 
 const voz = (t, mia) => t.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => mia ? a : b);
 
-/* cada partida con su minuto a minuto (T[hora] de js/riot.js fondo). i y j: su lugar y el de su rival entre los diez */
+ 
 const filas = (O, T) => O.map(o => { const b = o.x.base || 0, t = T?.[o.x.id]; return {...o, t: t || null, i: b + o.nos.p.indexOf(o.y), j: o.e ? 5 - b + o.riv.p.indexOf(o.e) : -1}; });
 const en = (o, c, q) => { const f = o.t?.m[c]; return f && o.j >= 0 ? [f[o.i][q], f[o.j][q]] : null; };
 const lado = i => i < 5 ? 0 : 1, muertes = (o, i) => o.t.k.filter(k => k[2] === i), dos = (o, f) => o.t && o.j >= 0 ? [o.i, o.j].map(i => muertes(o, i).filter(k => f(o, k, i)).length) : null;
 const temprana = (o, k) => k[0] < LINEA;
-/* a solas: nadie más murió 15 segundos antes ni después, así que no fue una pelea */
+ 
 const sola = (o, k) => k[0] >= LINEA && k[1] >= 0 && o.t.k.every(z => z === k || Math.abs(z[0] - k[0]) > 15);
-/* en el minuto antes de que el otro equipo tomara un dragón, el Heraldo o el Barón */
+ 
 const antesObj = (o, k, i) => o.t.o.some(([s, m, l]) => m !== 'g' && l !== lado(i) && s >= k[0] && s - k[0] <= 60);
-/* el mapa visto siempre desde abajo a la izquierda, sin cambiar las líneas de lugar */
+ 
 const girar = (x, y, i) => i < 5 ? [x, y] : [100 - y, 100 - x];
 const pasaRio = (k, i) => { const [x, y] = girar(k[4], k[5], i); return x + y > 105; };
 
 const r5 = n => Math.ceil(n / 5) * 5;
-/* f: [lo suyo, lo del rival]; menos: gana quien tiene menos; min: diferencia desde la que importa; imp: cuánto pesa; de cada grupo sale uno solo */
+ 
 const REGLAS = [
   {k: 'cs10', g: 'farm', imp: 1.1, min: 4, d: 0, u: 'CS al minuto 10', va: r => r !== 4, f: o => en(o, 10, 2),
     t: 'Llega[s|] al minuto 10 con menos CS', si: 'Gana[s|] el farmeo de los primeros 10 minutos',
@@ -1176,11 +1178,11 @@ const REGLAS = [
   {k: 'mue', g: 'muertes', imp: .95, min: .5, d: 1, u: 'muertes por partida', menos: 1, f: o => o.e && [o.y.d, o.e.d],
     t: 'Muere[s|] más que [tu|su] rival', pd: 'En las derrotas muere[s|] mucho más', si: 'Muere[s|] menos que [tu|su] rival',
     c: () => 'Antes de avanzar, cuenta cuántos rivales ves en el mapa. Si faltan tres, retrocede.', m: x => Math.max(2, Math.round(x.b)) + ' muertes o menos'},
-  /* de Hierro a Gran Maestro (1.421 partidas, ver roles.js): en top la participación no cambia; en jungla y soporte es de lo que más sube */
+   
   {k: 'kp', g: 'peleas', imp: x => [.35, 1.15, .9, .9, 1.15][x], min: 5, d: 0, u: '% de las bajas del equipo', f: o => o.e && [o.y.kp, o.e.kp],
     t: 'Llega[s|] a menos peleas que [tu|su] rival', pd: 'En las derrotas llega[s|] a menos peleas', si: 'Está[s|] en más peleas que [tu|su] rival',
     c: x => x.r === 4 ? 'Con tu ADC a salvo en la torre, acompaña a tu jungla o a tu mid.' : 'Empuja tu oleada y muévete con tu equipo antes de que empiece la pelea, no cuando ya empezó.', m: x => Math.round(x.b) + '% de las bajas'},
-  /* en jungla el amuleto se cambia por el lente: poner menos centinelas ahí no es un error */
+   
   {k: 'vis', g: 'vision', imp: x => x === 4 ? 1.25 : .6, va: r => r !== 1, min: 1.2, d: 0, u: 'centinelas por partida', f: o => o.e && [o.y.wa, o.e.wa],
     t: 'Pone[s|] menos visión que [tu|su] rival', si: 'Pone[s|] más visión que [tu|su] rival',
     c: x => x.r === 4 ? 'Vacía tu objeto de soporte cada vez que vuelves a base y deja la visión un minuto antes de cada objetivo.' : 'Usa el amuleto cada vez que se carga: si lleva dos guardados, ya se perdió uno.', m: x => Math.ceil(x.b) + ' centinelas por partida'},
@@ -1191,14 +1193,14 @@ const REGLAS = [
     t: 'Hace[s|] menos daño que [tu|su] rival', pd: 'En las derrotas hace[s|] menos daño', si: 'Hace[s|] más daño que [tu|su] rival',
     c: () => 'Pega a quien tengas más cerca sin arriesgarte y no guardes habilidades para un blanco perfecto.', m: x => mil(Math.round(x.b / 10) * 10) + ' de daño por minuto'}
 ];
-/* de sus muertes tempranas: en cuántas estuvo el jungla rival y cuántas fueron pasando el río */
+ 
 function tempranas(q) {
   let n = 0, jg = 0, rio = 0; for (const o of q) for (const k of muertes(o, o.i)) if (temprana(o, k)) { n++; const b = o.i < 5 ? 5 : 0, x = o.riv.p.findIndex(z => z.r === 1) + b; if (k[1] === x || k[3].includes(x)) jg++; if (pasaRio(k, o.i)) rio++; }
   return {n, jgn: jg, jg: n ? jg / n : 0, rio: n ? rio / n : 0};
 }
 const moda = l => { const c = {}; l.forEach(x => c[x] = (c[x] || 0) + 1); return +Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
 
-/* F = filas(...). mal y bien: lo que se repite, de más a menos importante */
+ 
 function mejorar(F) {
   const g = F.filter(o => o.e), mal = [], bien = [], der = [];
   for (const R of REGLAS) {
@@ -1210,28 +1212,28 @@ function mejorar(F) {
     const it = {k: R.k, g: R.g, a, b, d: R.d, u: R.u, n: v.length, ve: m < 0 ? peor : mejor, claro: Math.abs(tt) >= 2, peso: Math.min(Math.abs(tt), 4) * (typeof R.imp === 'function' ? R.imp(r) : R.imp), wl, det: x.det};
     if (m < 0) { const i = D.reduce((k, z, i) => (z - (q[i].w ? 0 : .001)) < (D[k] - (q[k].w ? 0 : .001)) ? i : k, 0); mal.push({...it, t: R.t, c: R.c(x), m: R.m(x), ej: q[i]}); } else bien.push({...it, t: R.si});
   }
-  /* lo que cambia de sus victorias a sus derrotas: sale si contra el rival no hay tres cosas claras. Perder también empeora los números, así que pesa menos */
+   
   for (const R of REGLAS) if (R.pd) {
     const G = [], P = [], q = []; for (const o of g) if (!R.va || R.va(o.y.r)) { const z = R.f(o); if (z && Number.isFinite(z[0])) { (o.w ? G : P).push(z[0]); if (!o.w) q.push([z[0], o]); } } if (G.length < 4 || P.length < 4) continue;
     const s = R.menos ? -1 : 1, a = media(P), b = media(G), va = l => { const m = media(l); return l.reduce((x, y) => x + (y - m) ** 2, 0) / (l.length - 1) / l.length; }, tt = (b - a) * s / (Math.sqrt(va(G) + va(P)) || 1e9); if (tt < 1.7 || Math.abs(b - a) < R.min * 1.5) continue;
     const x = {r: moda(g.map(o => o.y.r)), a, b, n: P.length}; x.det = R.x ? R.x(q.map(z => z[1])) : {};
     der.push({k: R.k, g: R.g, a, b, d: R.d, u: R.u, n: P.length, ve: 0, der: 1, claro: tt >= 2.5, peso: Math.min(tt, 4) * .3, det: x.det, t: R.pd, c: R.c(x), m: R.m(x), ej: q.sort((x, y) => (y[0] - x[0]) * -s)[0][1]});
   }
-  /* sacar ventaja en la línea y no ganar */
+   
   const V = g.filter(o => { const f = en(o, 15, 0); return f && f[0] - f[1] >= 400; }), w = V.filter(o => o.w).length;
   if (V.length >= MINIMO && w / V.length < .45) mal.push({k: 'ven', g: 'ven', n: V.length, ve: V.length - w, claro: V.length >= 8, peso: 3.2, rec: [w, V.length - w], t: 'Saca[s|] ventaja y no se convierte en victorias', c: 'Con ventaja, empuja tu línea y ve a la torre o al objetivo más cercano. Otra pelea a solas solo la devuelve.', m: 'una torre o un dragón por cada pelea ganada', ej: V.find(o => !o.w)});
   if (V.length >= MINIMO && w / V.length >= .7) bien.push({k: 'ven', g: 'ven', n: V.length, ve: w, claro: V.length >= 8, peso: 3, rec: [w, V.length - w], t: 'Con ventaja en la línea, gana[s|]'});
   const uno = l => { const h = new Set(); return l.sort((a, b) => b.peso - a.peso).filter(x => !h.has(x.g) && h.add(x.g)); };
   return {n: g.length, con: g.filter(o => o.t).length, mal: uno([...mal, ...der]).slice(0, 3), bien: uno(bien).slice(0, 3)};
 }
-/* ventaja media de oro sobre su rival en cada corte */
+ 
 const etapas = F => [5, 10, 15, 20, 25, 30].map(c => { const l = F.map(o => en(o, c, 0)).filter(Boolean).map(([a, b]) => a - b); return {c, n: l.length, v: media(l)}; }).filter(x => x.n >= MINIMO);
-/* dónde murió, con el mapa siempre desde su base abajo a la izquierda */
+ 
 function mapa(F) {
   const l = F.filter(o => o.t).flatMap(o => muertes(o, o.i).map(k => { const [x, y] = girar(k[4], k[5], o.i); return {x, y, tem: k[0] < LINEA, rio: pasaRio(k, o.i), s: k[0], c: k[1] >= 0 ? o.riv.p[k[1] % 5]?.c : '', w: o.w}; }));
   return {n: l.length, juegos: F.filter(o => o.t).length, rio: l.filter(k => k.rio).length, tem: l.filter(k => k.tem).length, l};
 }
-/* quién le mata más y a quién mata más, por campeón rival */
+ 
 function cazas(F) {
   const A = {}, B = {}, mas = (C, c, id) => { const x = C[c] ??= {c, n: 0, p: new Set()}; x.n++; x.p.add(id); };
   for (const o of F) if (o.t) for (const k of o.t.k) { if (k[2] === o.i && k[1] >= 0 && lado(k[1]) !== lado(o.i)) mas(A, o.riv.p[k[1] % 5].c, o.x.id); if (k[1] === o.i) mas(B, o.riv.p[k[2] % 5].c, o.x.id); }
@@ -1239,10 +1241,10 @@ function cazas(F) {
 }
 return {LINEA, MINIMO, antesObj, cazas, dos, en, etapas, filas, girar, lado, mapa, mejorar, muertes, pasaRio, sola, temprana, voz}; })();
 /*» metas.js */
-$m.metas = (() => { // Metas por jugador y cómo van semana a semana. Lógica pura.
+$m.metas = (() => { 
 const {META, de} = $m.analisis;
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, entre = (v, a, b) => Math.max(a, Math.min(b, v));
-/* de cada tipo: qué se mide en una partida, si se cumplió y los valores que se pueden elegir */
+ 
 const TIPOS = {
   mu: {n: 'Morir menos', t: v => `${v} muertes o menos por partida`, f: y => y.d, ok: (x, v) => x <= v, pr: x => `${de(x)} muertes por partida`, op: [2, 3, 4, 5, 6, 7, 8]},
   cs: {n: 'Farmear más', t: v => `${de(v, v % 1 ? 1 : 0)} CS por minuto o más`, f: y => y.cm, ok: (x, v) => x >= v - .05, pr: x => `${de(x)} CS por minuto`, op: [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9]},
@@ -1251,12 +1253,12 @@ const TIPOS = {
 };
 const valida = m => !!m && !!TIPOS[m[0]] && TIPOS[m[0]].op.includes(m[1]);
 const COLAS = ['FLEXRANKED', 'RANKED', 'SOLORANKED'];
-/* sus clasificatorias completas, de la más nueva a la más vieja: x es la partida, y lo que hizo */
+ 
 const suyas = (PX, p) => PX.filter(x => !x.r && x.d >= 300 && COLAS.includes(x.q)).map(x => ({x, y: x.de(p)?.p.find(z => z.p === p)})).filter(o => o.y && o.y.r >= 0).sort((a, b) => b.x.id - a.x.id);
-/* el lunes a las 0:00 de esa semana, en la hora de esta PC */
+ 
 function lunes(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return +d; }
 const cerca = (v, op) => op.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
-/* la meta sugerida sale de lo jugado antes de esta semana, para que no se mueva mientras la cumplen */
+ 
 function sugerida(l, ahora = Date.now()) {
   const antes = l.filter(o => o.x.id < lunes(ahora)), g = (antes.length >= 5 ? antes : l).slice(0, 20); if (g.length < 3) return null;
   const d = media(g.map(o => o.y.d)), sin = g.filter(o => o.y.r !== 4), sop = sin.length < g.length / 2;
@@ -1266,10 +1268,10 @@ function sugerida(l, ahora = Date.now()) {
   if (cs < tope - .4) return ['cs', cerca(Math.min(tope, cs + .5), TIPOS.cs.op)];
   return ['kp', cerca(Math.min(70, media(g.map(o => o.y.kp)) + 5), TIPOS.kp.op)];
 }
-/* el CS no cuenta cuando jugó de soporte */
+ 
 const cuenta = (m, y) => m[0] !== 'cs' || y.r !== 4;
 const cumple = (m, y) => cuenta(m, y) ? TIPOS[m[0]].ok(TIPOS[m[0]].f(y), m[1]) : null;
-/* las últimas n semanas, desde la primera con partidas: cuántas cumplió y su promedio */
+ 
 function semanas(l, m, ahora = Date.now(), n = 6) {
   const T = TIPOS[m[0]], g = l.filter(o => cuenta(m, o.y)), r = []; let i = lunes(ahora);
   for (let k = 0; k < n; k++) { const fin = lunes(i + 8 * 864e5), q = g.filter(o => o.x.id >= i && o.x.id < fin); r.push({ini: i, n: q.length, ok: q.filter(o => T.ok(T.f(o.y), m[1])).length, pr: q.length ? T.pr(media(q.map(o => T.f(o.y)))) : ''}); i = lunes(i - 3 * 864e5); }
@@ -1278,15 +1280,15 @@ function semanas(l, m, ahora = Date.now(), n = 6) {
 }
 return {TIPOS, cumple, lunes, semanas, sugerida, suyas, valida}; })();
 /*» campeones.js */
-$m.campeones = (() => { // Campeones: nombres, fotos, líneas en que se juegan y qué aporta cada uno. Lo usan la página del equipo y Quinteto.
+$m.campeones = (() => { 
 const L=t=>t.split('|');
 const ALL=L("Aatrox|Ahri|Akali|Akshan|Alistar|Ambessa|Amumu|Anivia|Annie|Aphelios|Ashe|Aurelion Sol|Aurora|Azir|Bard|Bel'Veth|Blitzcrank|Brand|Braum|Briar|Caitlyn|Camille|Cassiopeia|Cho'Gath|Corki|Darius|Diana|Dr. Mundo|Draven|Ekko|Elise|Evelynn|Ezreal|Fiddlesticks|Fiora|Fizz|Galio|Gangplank|Garen|Gnar|Gragas|Graves|Gwen|Hecarim|Heimerdinger|Hwei|Illaoi|Irelia|Ivern|Janna|Jarvan IV|Jax|Jayce|Jhin|Jinx|K'Sante|Kai'Sa|Kalista|Karma|Karthus|Kassadin|Katarina|Kayle|Kayn|Kennen|Kha'Zix|Kindred|Kled|Kog'Maw|LeBlanc|Lee Sin|Leona|Lillia|Lissandra|Locke|Lucian|Lulu|Lux|Malphite|Malzahar|Maokai|Master Yi|Mel|Milio|Miss Fortune|Mordekaiser|Morgana|Naafiri|Nami|Nasus|Nautilus|Neeko|Nidalee|Nilah|Nocturne|Nunu & Willump|Olaf|Orianna|Ornn|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rakan|Rammus|Rek'Sai|Rell|Renata Glasc|Renekton|Rengar|Riven|Rumble|Ryze|Samira|Sejuani|Senna|Seraphine|Sett|Shaco|Shen|Shyvana|Singed|Sion|Sivir|Skarner|Smolder|Sona|Soraka|Swain|Sylas|Syndra|Tahm Kench|Taliyah|Talon|Taric|Teemo|Thresh|Tristana|Trundle|Tryndamere|Twisted Fate|Twitch|Udyr|Urgot|Varus|Vayne|Veigar|Vel'Koz|Vex|Vi|Viego|Viktor|Vladimir|Volibear|Warwick|Wukong|Xayah|Xerath|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Yuumi|Zaahen|Zac|Zed|Zeri|Ziggs|Zilean|Zoe|Zyra");
-// cada foto está en campeones.webp en la misma posición que su campeón en ALL, 14 por fila
+
 const pic=(c,s=44)=>{const i=ALL.indexOf(c);return i<0?`<ch-pic class="no" style="--s:${s}px"></ch-pic>`:`<ch-pic style="--s:${s}px;--x:${i%14};--y:${i/14|0}"></ch-pic>`};
-/* el emblema de LoL de cada rango: 'PLATINUM II', 'Platinum' o 'platinum_plus'. Están en rangos.webp, en este orden */
+ 
 const EMBL=L('iron|bronze|silver|gold|platinum|emerald|diamond|master|grandmaster|challenger');
 const emblema=(t,s=40)=>{const i=EMBL.indexOf(String(t||'').toLowerCase().split(/[ _]/)[0]);return`<lol-rg aria-hidden="true"${i<0?' class="no"':''} style="--s:${s}px;--x:${Math.max(i,0)}"></lol-rg>`};
-// campeones que se juegan en cada rol según OP.GG, parche 26.24
+
 const ROL=["Malphite|Garen|Zaahen|Kayle|Camille|Sett|Fiora|Gangplank|Darius|Mordekaiser|Ornn|Shen|Aatrox|Teemo|Irelia|Sion|Renekton|Olaf|Singed|Nasus|Yone|Jax|Dr. Mundo|Urgot|Warwick|Cho'Gath|Illaoi|Pantheon|Akali|Kled|Gwen|Kennen|Tryndamere|Volibear|Anivia|Gragas|Gnar|Riven|Zed|Tahm Kench|Quinn|Yasuo|Yorick|Poppy|Ambessa|Zac|Jayce|Ryze|Vladimir|Vayne|Aurora|Lissandra|Sylas|K'Sante|Trundle","Sion|Jarvan IV|Lillia|Lee Sin|Wukong|Viego|Cho'Gath|Nocturne|Naafiri|Graves|Sylas|Bel'Veth|Shyvana|Zyra|Talon|Kayn|Ekko|Warwick|Zac|Kha'Zix|Shaco|Zaahen|Hecarim|Elise|Master Yi|Briar|Rek'Sai|Kindred|Vi|Taliyah|Evelynn|Xin Zhao|Sejuani|Fiddlesticks|Rammus|Diana|Ivern|Nidalee|Nunu & Willump|Darius|Udyr|Amumu|Aatrox|Gwen|Qiyana|Rengar|Skarner|Gragas|Dr. Mundo|Trundle|Volibear|Zed|Quinn|Karthus|Jax","Ahri|Ekko|Fizz|Katarina|Annie|Twisted Fate|Yasuo|Yone|Lissandra|Vex|Vladimir|Galio|Viktor|Xerath|Zed|Hwei|Akali|Lux|Diana|LeBlanc|Malzahar|Syndra|Sylas|Kassadin|Aurora|Locke|Veigar|Zoe|Akshan|Aurelion Sol|Gwen|Vel'Koz|Anivia|Taliyah|Talon|Ryze|Riven|Orianna|Irelia|Naafiri|Gragas|Pantheon|Mel|Qiyana|Swain|Kayle|Azir|Malphite|Ziggs|Sion|Cassiopeia|Ezreal|Brand","Jhin|Smolder|Jinx|Twitch|Zeri|Kog'Maw|Corki|Xayah|Vel'Koz|Kai'Sa|Yunara|Sivir|Miss Fortune|Hwei|Yasuo|Swain|Vayne|Karthus|Tristana|Ashe|Draven|Varus|Lucian|Aurelion Sol|Caitlyn|Aphelios|Samira|Mel|Viktor|Ezreal|Ziggs|Veigar|Kalista|Nilah|Katarina|Lux|Taliyah|Xerath|Syndra|Kennen","Thresh|Nami|Blitzcrank|Alistar|Senna|Leona|Braum|Lulu|Janna|Rell|Nautilus|Sona|Milio|Soraka|Zilean|Seraphine|Rakan|Vel'Koz|Taric|Pyke|Galio|Bard|Karma|Morgana|Poppy|Maokai|Zyra|Lux|Neeko|Renata Glasc|Elise|Yuumi|Amumu|Tahm Kench|Xerath|Brand|Swain|Hwei|Pantheon|Camille|LeBlanc|Sylas|Shaco|Zoe|Shen|Ashe"].map(L);
 const BOTH=L("Kai'Sa|Kog'Maw|Corki|Jax|Volibear|Udyr|Warwick"),NONE=L("Locke|Dr. Mundo|Shen|Ornn|Tahm Kench|Alistar|Taric|Rell"),
 PHYS=L("Aatrox|Akshan|Ambessa|Aphelios|Ashe|Bel'Veth|Briar|Caitlyn|Camille|Darius|Draven|Ezreal|Fiora|Gangplank|Garen|Gnar|Graves|Hecarim|Illaoi|Irelia|Jarvan IV|Jayce|Jhin|Jinx|K'Sante|Kalista|Kayn|Kha'Zix|Kindred|Kled|Lee Sin|Lucian|Master Yi|Miss Fortune|Naafiri|Nasus|Nilah|Nocturne|Olaf|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rek'Sai|Renekton|Rengar|Riven|Samira|Senna|Sett|Shaco|Sion|Sivir|Skarner|Smolder|Talon|Tristana|Trundle|Tryndamere|Twitch|Urgot|Varus|Vayne|Vi|Viego|Wukong|Xayah|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Zaahen|Zed|Zeri").concat(BOTH),
@@ -1294,11 +1296,11 @@ FRONT=L("Aatrox|Alistar|Ambessa|Amumu|Blitzcrank|Braum|Cho'Gath|Darius|Dr. Mundo
 INIT=L("Ahri|Alistar|Amumu|Anivia|Annie|Ashe|Bard|Blitzcrank|Briar|Camille|Diana|Elise|Fiddlesticks|Galio|Gnar|Gragas|Hecarim|Jarvan IV|K'Sante|Kennen|Kled|Lee Sin|Leona|Lillia|Lissandra|Lux|Malphite|Malzahar|Maokai|Morgana|Nami|Nautilus|Neeko|Nocturne|Nunu & Willump|Ornn|Pantheon|Pyke|Qiyana|Rakan|Rammus|Rek'Sai|Rell|Sejuani|Seraphine|Sett|Shen|Shyvana|Sion|Skarner|Sona|Syndra|Thresh|Twisted Fate|Varus|Vi|Warwick|Wukong|Xin Zhao|Zac|Zoe|Zyra"),
 HOOK=L("Blitzcrank|Thresh|Nautilus|Pyke"),DIVE=L("Nocturne|Kayn|Camille|Vi|Hecarim|Diana|Kha'Zix|Zed|Rengar|Talon|Akali|Irelia|Briar|Jarvan IV|Wukong|Fizz|Qiyana|Katarina|Naafiri|Evelynn"),STILL=L("Twitch|Ashe|Varus|Kog'Maw|Jhin|Jinx|Miss Fortune|Senna|Aphelios");
 const phys=c=>PHYS.includes(c),mag=c=>BOTH.includes(c)||(ALL.includes(c)&&!PHYS.includes(c)&&!NONE.includes(c));
-/* íconos propios de las cinco líneas */
+ 
 const LI=['<path d="M4 20V4h16l-4 4H8v8z"/><path d="M12 12h8v8h-8z" opacity=".35"/>','<path d="M12 3c2 4 2 10 0 18C9 16 9 8 12 3zM5 7c3 3 4 6 4 11C6 16 4 12 5 7zM19 7c1 5-1 9-4 11 0-5 1-8 4-11z"/>','<path d="M4 20l1-5L15 5l5-1-1 5L9 19z"/><path d="M4 4h8l-3 3H7v5l-3 3zM20 20h-8l3-3h2v-5l3-3z" opacity=".35"/>','<path d="M20 4v16H4l4-4h8V8z"/><path d="M4 4h8v8H4z" opacity=".35"/>','<path d="M12 3l3 4-3 3-3-3zM2 8h6l3 3-1 3-3-1 1-1zM22 8h-6l-3 3 1 3 3-1-1-1zM11 14h2l1 5-2 3-2-3z"/>'].map(p=>'<svg class="li" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>');
 return {ALL, BOTH, DIVE, FRONT, HOOK, INIT, L, LI, NONE, PHYS, ROL, STILL, emblema, mag, phys, pic}; })();
 /*» envivo.js */
-$m.envivo = (() => { // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
+$m.envivo = (() => { 
 const {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} = $m.campeones;
 const {objeto} = $m.partidas;
 const {perfil, repartir} = $m.recomendar;
@@ -1307,17 +1309,17 @@ const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 let NOM = null;
-/* el juego da el nombre interno del campeón (game_character_displayname_LeeSin); pas = las pasivas de builds.json, que lo traen */
+ 
 function campeon(bruto, visible, pas) {
   if (!NOM && pas) { NOM = {}; for (const c of ALL) { NOM[plano(c)] = c; if (pas[c]) NOM[plano(pas[c][2])] = c; } }
   const m = NOM || Object.fromEntries(ALL.map(c => [plano(c), c]));
   return m[plano(String(bruto || '').split('_').pop())] || m[plano(visible)] || visible || '';
 }
 
-/* ---------- equipos ---------- */
-/* x = lo que manda la app; B = builds.json. Devuelve los dos equipos ordenados por línea, con el tuyo primero */
-/* LoL dice el campeón del disfraz: con Neeko aparece otro por un rato. El campeón de cada persona no cambia en la partida, así que vale el que más tiempo ha tenido.
-   Q = memoria de la partida, x = lo que manda la app. Devuelve los diez, cada quien con el suyo */
+ 
+ 
+ 
+
 function quienes(Q, x) {
   const t = x.t || 0; if (Q.t !== undefined && t < Q.t - 5) for (const k in Q) delete Q[k]; Q.t = t; Q.de ??= {};
   return (x.j || []).map(p => { const V = Q.de[p.n ? p.n + '#' + p.t : p.eq + p.pos] ??= {}, v = V[p.raw || p.c] ??= {n: 0, c: p.c, raw: p.raw}; v.n++; const m = Object.values(V).reduce((a, b) => b.n > a.n ? b : a); return m.raw === p.raw && m.c === p.c ? p : {...p, c: m.c, raw: m.raw}; });
@@ -1326,87 +1328,87 @@ function ordenar(x, B, share = () => 0) {
   const grieta = x.mapa === 11 || x.modo === 'CLASSIC', j = (x.j || []).map((p, i) => ({...p, i, c: campeon(p.raw, p.c, B?.pas), r: POS[p.pos] ?? -1, id: p.t ? p.n + '#' + p.t : '', yo: !!x.yo && (p.n + '#' + p.t === x.yo || p.n === x.yo), oro: valor(p.it, B?.obj)}));
   const yo = j.find(p => p.yo), mio = yo?.eq || 'ORDER', lado = eq => {
     const l = j.filter(p => p.eq === eq); if (!grieta) return l.map((p, i) => ({...p, r: i, lin: false}));
-    // sin líneas del juego (partidas personalizadas), cada quien va a la suya más probable
+    
     if (l.length <= 5 && new Set(l.map(p => p.r)).size !== l.length || l.some(p => p.r < 0)) { let a = ['', '', '', '', '']; for (const p of l.slice(0, 5)) a = repartir(a, p.c, share); l.forEach(p => { p.r = a.indexOf(p.c); }); }
     return l.sort((a, b) => a.r - b.r).map(p => ({...p, lin: true}));
   };
   const nos = lado(mio), riv = lado(mio === 'ORDER' ? 'CHAOS' : 'ORDER');
   return {grieta, clasica: normal(x) && grieta, azul: mio === 'ORDER', nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0};
 }
-/* la Grieta de siempre; la Herramienta de práctica tiene los mismos tiempos */
+ 
 const normal = x => x.modo === 'CLASSIC' || x.modo === 'PRACTICETOOL' && x.mapa === 11;
-/* lo que cuestan los objetos que lleva encima: es lo único del oro que el juego enseña de los diez */
+ 
 const valor = (it, O) => (it || []).reduce((a, [i, n]) => a + (O?.[i]?.[1] || 0) * (n || 1), 0);
 function oro(E) {
   const s = l => l.reduce((a, p) => a + p.oro, 0), a = s(E.nos), b = s(E.riv);
   return {a, b, d: a - b, filas: parejas(E)};
 }
-/* quién va contra quién: por línea y, si no coinciden (en práctica el juego no manda los roles), en orden. Nadie se queda sin fila: [nuestro o null, rival o null, línea o -1] */
+ 
 function parejas(E) {
   if (!E.grieta) return [...Array(Math.max(E.nos.length, E.riv.length)).keys()].map(i => [E.nos[i] || null, E.riv[i] || null, -1]);
   const F = [], ya = new Set(); for (let r = 0; r < 5; r++) { const a = E.nos.find(p => p.r === r), b = E.riv.find(p => p.r === r); if (a && b) { F.push([a, b, r]); ya.add(a).add(b); } }
   const A = E.nos.filter(p => !ya.has(p)), B = E.riv.filter(p => !ya.has(p)); for (let i = 0; i < Math.max(A.length, B.length); i++) F.push([A[i] || null, B[i] || null, -1]);
   const l = f => f[2] >= 0 ? f[2] : f[0]?.r ?? f[1].r; return F.sort((x, y) => l(x) - l(y));
 }
-/* el juego da los CS de 10 en 10, y así se enseñan. Solo para el ritmo por minuto se supone que entre un cambio y otro siguen al mismo paso: si no, bajaría y saltaría sin motivo. Nunca pasa de 9 más. M = memoria de la partida */
+ 
 const PASIVO = 2.04;
 function cuentaCS(M, p, t) {
   const k = p.eq + p.i, n = p.cs || 0; let q = M[k]; if (!q || n !== q.n) q = M[k] = {n, t: q || t < 30 ? t : 0};
   return !n ? 0 : q.t ? Math.min(n + 9, n * t / q.t) : n + 4.5;
 }
-/* LoL no cuenta lo que un rival farmea sin que lo vean, sobre todo en la jungla, y después no lo corrige. Se nota porque sus objetos valen mucho más de lo que explican esos CS:
-   lo que lleva encima, menos el oro que llega solo y el de bajas y asistencias. Un CS da unos 20 de oro; con más de 34 por cada uno, faltan. Medido en una partida entera: solo salta con quien de verdad le faltaban. Una vez que falta, falta hasta el final: por eso se recuerda durante la partida, porque se nota justo después de que compra y en otros ratos no */
+ 
+
 function faltanCS(M, p, t) {
   const k = 'f' + p.eq + p.i; if (M[k]) return true; if (t < 420 || p.cs === undefined || p.lin && p.r > 3) return false;
   const g = (p.oro || 0) - (500 + (t - 65) * PASIVO + (p.k || 0) * 300 + (p.a || 0) * 150); return M[k] = g > 600 && g / (p.cs + 5) > 34;
 }
-/* a quién le faltan CS en esta partida, por si el panel se abre o se recarga a la mitad. k = qué partida es, t = hasta qué segundo iba: si el reloj retrocede, es otra. Solo campeones, sin nombres */
+ 
 const leeF = (k, t) => { try { const g = JSON.parse(localStorage.getItem('flex-falta')); return g && g.k === k && Array.isArray(g.l) && t >= g.t - 60 ? g.l : []; } catch { return []; } };
 function marcaFalta(M, L, k, t) {
   const ya = leeF(k, t), l = L.filter(p => { if (ya.includes(p.eq + p.c)) M['f' + p.eq + p.i] = true; return p.falta = faltanCS(M, p, t); }).map(p => p.eq + p.c);
   if (l.some(c => !ya.includes(c))) try { localStorage.setItem('flex-falta', JSON.stringify({k, t: Math.round(t), l})); } catch {}
 }
-/* LoL tarda en decir los CS de un rival que no se ve. Segundos desde el último cambio, si ya son demasiados: 10 CS tardan menos de dos minutos y medio en cualquier línea. 0 = al día, o no se sabe */
+ 
 const sinDato = (M, p, t) => { const q = M[p.eq + p.i], h = q?.si ? t - Math.max(q.t, 90) : 0; return h > 150 ? h : 0; };
-/* CS por minuto; antes de los dos minutos todavía no dice nada */
+ 
 const porMin = (p, t) => p && !p.falta && t >= 120 && p.cs !== undefined ? (p.ce ?? p.cs) / (t / 60) : null;
-/* CS por minuto que se lleva en cada rango: top, jungla, mid y ADC. Promedio de 972 clasificatorias de LAN de 15 minutos o más, según OP.GG, 23 de diciembre de 2026 */
+ 
 const CSR = {IRON: [5.5, 5.7, 5.1, 5.2], BRONZE: [6.0, 6.0, 5.1, 5.7], SILVER: [6.0, 6.1, 5.9, 6.4], GOLD: [6.2, 6.1, 6.0, 6.4], PLATINUM: [6.5, 6.5, 6.3, 6.8], EMERALD: [6.8, 6.8, 6.7, 7.2], DIAMOND: [6.9, 7.0, 6.8, 7.6], MASTER: [7.2, 7.1, 7.2, 7.8], GRANDMASTER: [7.5, 7.3, 7.4, 8.0]};
-/* esos promedios son de partidas enteras (28 minutos), y el primer minuto no hay súbditos: temprano la meta tiene que ser más baja */
+ 
 const metaYa = (v, t) => t >= 1680 ? v : Math.max(0, v * 28 / 27 * (t - 60) / t);
 function metaCS(p, f, cola, el, t = 1680) {
   const pf = f?.pf, g = pf && (cola === 440 ? pf.flex || pf.solo : pf.solo || pf.flex), k0 = el || g?.k, k = k0 === 'CHALLENGER' ? 'GRANDMASTER' : k0, r = (p.hz || []).some(q => /Smite/i.test(q)) ? 1 : p.r, v = CSR[k]?.[r];
   return v ? {v: metaYa(v, t), fin: v, n: RCS[k], k, mio: !el} : null;
 }
-/* cómo vas tú: contra tu rival y contra lo tuyo de siempre. Con menos de 5 partidas de este campeón se mira tu línea en tus últimas partidas; nunca se mezclan líneas */
+ 
 function ritmo(E, f, cola, el) {
   const p = E.yo; if (!p) return null; const riv = parejas(E).find(q => q[0] === p)?.[1] || null, K = E.nos.reduce((a, q) => a + (q.k || 0), 0), c = (f?.pf?.ch || []).find(y => y.c === p.c && y.n >= 5 && y.min);
   const L = E.grieta && !c ? (f?.ul || []).filter(g => g.r === p.r && g.min >= 15) : [], m = L.reduce((a, g) => a + g.min, 0), s = c ? c.cs / c.min : L.length > 2 ? L.reduce((a, g) => a + g.cs, 0) / m : null;
   return {p, riv, me: E.clasica ? metaCS(p, f, cola, el, E.t) : null, m: porMin(p, E.t), mr: riv?.hace ? (riv.cs || 0) / ((E.t - riv.hace) / 60) : porMin(riv, E.t), mio: s && E.clasica ? metaYa(s, E.t) : s, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
 }
-/* mientras carga la partida LoL ya dice «nivel 1, sin habilidades», con el reloj quieto. Empezó cuando LoL lo anuncia (d.ini, desde la app 6.0) y el reloj avanza */
+ 
 function empezo() { let u = null, si = false; return d => { if (!d) { u = null; return si = false; } const t = d.t || 0; if (!si) si = t > 60 || d.ini !== false && u !== null && t >= 1 && t > u; u = t; return si; }; }
-/* puntos de habilidad que ya se gastaron. Elise, Jayce, Karma y Nidalee empiezan con la R puesta, y esa no cuenta */
+ 
 const RGRATIS = ['Elise', 'Jayce', 'Karma', 'Nidalee'];
 function gastados(x, p) { const h = x.hab || {}, n = p.nv || x.nivel || 1, v = ['Q', 'W', 'E', 'R'].map(k => h[k]); if (v.some(y => y === undefined)) return n; const s = v.reduce((a, y) => a + y, 0) - (RGRATIS.includes(p.c) && h.R > 0 ? 1 : 0); return Math.max(0, Math.min(18, s)); }
-/* cuál toca subir: el primer punto del orden que todavía no se ha puesto, aunque la persona se haya salido del plan. ya = casillas puestas; hay = le queda un punto por gastar */
+ 
 function toca(x, p, nivs) {
   const h = {...x.hab}, ya = nivs.map(() => false), n = gastados(x, p); if (['Q', 'W', 'E', 'R'].some(k => h[k] === undefined)) return {v: n, q: nivs[n] || '', ya: nivs.map((_, v) => v < n), hay: false};
   if (RGRATIS.includes(p.c) && h.R > 0) h.R--; let v = -1; nivs.forEach((q, i) => { if (h[q] > 0) { h[q]--; ya[i] = true; } else if (v < 0) v = i; });
   return {v, q: nivs[v] || '', ya, hay: v >= 0 && (p.nv || x.nivel || 1) > n && !(nivs[v] === 'R' && (p.nv || 1) < 6)};
 }
 
-/* ---------- piezas de un objeto ---------- */
-/* it = lo que lleva encima [[id, cantidad]]. Cada pieza: {i, ya, falta (oro que falta, descontando lo que ya tiene), h: piezas} */
+ 
+ 
 function piezas(i, it, O) {
   const hay = new Map(); for (const [k, n] of it || []) hay.set(k, (hay.get(k) || 0) + (n || 1));
   const nodo = k => { if (hay.get(k) > 0) { hay.set(k, hay.get(k) - 1); return {i: k, ya: true, falta: 0, h: []}; } const h = (O[k]?.[3] || []).map(nodo), p = O[k]?.[1] || 0; return {i: k, ya: false, h, falta: Math.max(0, p - h.reduce((a, y) => a + (O[y.i]?.[1] || 0), 0)) + h.reduce((a, y) => a + y.falta, 0)}; };
   return nodo(i);
 }
-/* lo más completo que alcanza con el oro que tiene */
+ 
 function alcanza(n, oro) { const l = []; (function ve(y) { if (y.ya) return; if (y.falta <= oro) { l.push(y); return; } y.h.forEach(ve); })(n); return l.sort((a, b) => b.falta - a.falta)[0] || null; }
 
-/* todo lo que se puede comprar de una vez hacia los objetos de la build, en orden y sin pasar de seis casillas. En ARAM solo se compra al morir, así que importa cada moneda. it = lo que lleva */
+ 
 function compra(van, it, O, oro) {
   const l = []; let m = (it || []).map(y => [y[0], y[1] || 1]), g = oro;
   for (const i of van) while (l.length < 4) {
@@ -1415,10 +1417,10 @@ function compra(van, it, O, oro) {
   return {l, resta: Math.max(0, Math.floor(g))};
 }
 
-/* ---------- objetivos ---------- */
-/* de qué equipo es quien mató: el juego da solo el nombre */
+ 
+ 
 const equipoDe = (x, e) => { const q = n => (x.j || []).find(p => p.n === n || p.n + '#' + p.t === n)?.eq; return q(e.k) || (e.as || []).map(q).find(Boolean) || ''; };
-/* faltan: segundos para que salga; 0 = ya está; null = no vuelve o no se sabe */
+ 
 function objetivos(x) {
   if (!normal(x)) return null;
   const t = x.t || 0, ev = x.ev || [], ult = l => l.length ? l.at(-1).t : null, f = v => v === null ? null : Math.max(0, v - t);
@@ -1428,17 +1430,17 @@ function objetivos(x) {
   return {dragon: {n: anc ? 'Dragón Anciano' : 'Dragón', en: f(sale)}, baron: {n: 'Barón', en: f(bar === null ? 1200 : bar + 360)},
     larvas: {n: 'Larvas', en: lar >= 3 || t >= 885 ? null : f(480)}, heraldo: {n: 'Heraldo', en: her !== null || t >= 1185 ? null : f(900)}, drag: n, cual};
 }
-/* lo que toca en la fosa de arriba: larvas, después heraldo y después barón */
+ 
 const arriba = o => !o ? null : o.larvas.en > 0 ? o.larvas : o.heraldo.en !== null && o.larvas.en === null ? o.heraldo : o.larvas.en === 0 ? o.larvas : o.baron;
-/* lo que lleva cada equipo: Barón 3 minutos y Dragón Anciano 2:30. Se pierde al morir: van = cuántos siguen con vida desde entonces (0: ya nadie lo lleva, y se dice) */
+ 
 function mejoras(x, muertos = {}) {
   if (!normal(x)) return []; const t = x.t || 0, ev = x.ev || [], es = (p, n) => p.n === n || p.n + '#' + p.t === n, sabe = ev.some(e => e.n === 'ChampionKill') || (x.j || []).some(p => p.mu !== undefined);
   return [['BaronKill', 'Barón', 180, 'ba'], ['DragonKill', 'Dragón Anciano', 150, 'dr']].flatMap(([n, nom, dura, k]) => { const e = ev.filter(e => e.n === n && (n === 'BaronKill' || /elder/i.test(e.dr || ''))).at(-1); if (!e || t - e.t >= dura) return []; const eq = equipoDe(x, e); if (!eq) return [{n: nom, eq, en: e.t + dura - t, van: null, k}];
     const quien = !sabe ? [] : (x.j || []).filter(p => p.eq === eq && !p.mu && !(muertos[n + e.t] || []).includes(p.n + p.raw) && !ev.some(m => m.n === 'ChampionKill' && m.t >= e.t && es(p, m.v))).map(p => p.n + p.raw); return [{n: nom, eq, en: e.t + dura - t, van: sabe ? quien.length : null, quien, k}]; });
 }
-/* quién estaba muerto cuando cayó el Barón o el Anciano: hay que anotarlo en ese momento */
+ 
 function anota(M, x) { for (const e of x.ev || []) if ((e.n === 'BaronKill' || e.n === 'DragonKill') && x.t - e.t < 5) M[e.n + e.t] ??= (x.j || []).filter(p => p.mu).map(p => p.n + p.raw); }
-/* inhibidores (5 minutos) y torres del nexo (3 minutos) que van a volver. l = línea: L arriba, C medio, R abajo */
+ 
 const LUGAR = {ORDER: {L: [.076, .76], C: [.216, .785], R: [.233, .917]}, CHAOS: {L: [.76, .081], C: [.783, .216], R: [.918, .24]}}, TORRE = {ORDER: [[.118, .847], [.147, .879]], CHAOS: [[.851, .121], [.881, .152]]};
 function vuelven(x) {
   if (!normal(x)) return []; const t = x.t || 0, l = new Map();
@@ -1451,9 +1453,9 @@ function vuelven(x) {
 }
 const reloj = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-/* ---------- cada jugador, con sus partidas públicas en OP.GG ---------- */
+ 
 const TI = {IRON: 'Hierro', BRONZE: 'Bronce', SILVER: 'Plata', GOLD: 'Oro', PLATINUM: 'Platino', EMERALD: 'Esmeralda', DIAMOND: 'Diamante', MASTER: 'Maestro', GRANDMASTER: 'Gran Maestro', CHALLENGER: 'Retador'};
-/* los rangos que se pueden elegir como meta */
+ 
 const RCS = {...TI, GRANDMASTER: 'Gran Maestro o Retador'}; delete RCS.CHALLENGER;
 const LIN = {TOP: 0, JUNGLE: 1, MID: 2, ADC: 3, SUPPORT: 4}, n0 = v => +v || 0;
 function leerPerfil(t) {
@@ -1465,9 +1467,9 @@ function leerUltimas(t, nombre, tag) {
   return G.map(g => { const p = (g.participants || []).find(y => plano2(y.summoner?.game_name + '#' + y.summoner?.tagline) === q); return p && /^(WIN|LOSE)$/.test(p.stats?.result) ? {at: Date.parse(g.created_at), w: p.stats.result === 'WIN', c: p.champion_name, cs: n0(p.stats.minion_kill) + n0(p.stats.neutral_minion_kill), min: n0(g.game_length_second) / 60, r: g.game_map === 'SUMMONERS_RIFT' ? LIN[p.position] ?? -1 : -1} : null; }).filter(Boolean);
 }
 const plano2 = t => String(t).normalize('NFC').toLowerCase().replace(/\s/g, '');
-/* junta lo de sus campeones para tener una idea cuando juega poco el de hoy */
+ 
 const promedio = l => { const n = l.reduce((a, y) => a + y.n, 0); if (!n) return null; const o = {n}; for (const k of ['min', 'k', 'd', 'a', 'cs', 'kp', 'dm', 'vi', 'solo']) o[k] = l.reduce((a, y) => a + y[k] * y.n, 0) / n; o.robo = l.reduce((a, y) => a + y.robo, 0); return o; };
-/* p = jugador de «ordenar»; f = {pf, ul}. Etiquetas: b bueno, m malo, n dato, r rol */
+ 
 function ficha(p, f, cola) {
   const {pf, ul = []} = f || {}, ch = pf?.ch.find(y => y.c === p.c), liga = pf ? cola === 440 ? pf.flex || pf.solo : pf.solo || pf.flex : null, tot = pf?.ch.reduce((a, y) => a + y.n, 0) || 0;
   const o = {ch, liga, ul: ul.slice(0, 10).map(g => g.w), rec: ul.length ? [ul.filter(g => g.w).length, ul.filter(g => !g.w).length] : null, et: []}, dato = [], b = [], m = [];
@@ -1479,7 +1481,7 @@ function ficha(p, f, cola) {
   }
   let r = 0; while (r < ul.length && ul[r].w === ul[0].w) r++;
   if (r >= 3) dato.push(ul[0].w ? ['Racha de ' + r + ' victorias', 'b'] : [r + ' derrotas seguidas', 'm']);
-  // con menos de 8 partidas de este campeón se mira cómo juega en general
+  
   const s = ch?.n >= 8 ? ch : promedio(pf?.ch || []);
   if (s && s.n >= 8) {
     const mn = s.min || 28, m30 = s.d / mn * 30, cs = s.cs / mn, vi = s.vi / mn, sop = p.r === 4 && p.lin, jg = p.r === 1 && p.lin, si = (l, c, t, v) => { if (c) l.push([t, v]); };
@@ -1494,8 +1496,8 @@ function ficha(p, f, cola) {
   o.et = [...dato.slice(0, 2), ...f2(b, 'b'), ...f2(m, 'm')].slice(0, 5); return o;
 }
 
-/* ---------- los dos equipos ---------- */
-/* du(c) = victorias por duración de OP.GG [[0,%],[25,%],[30,%],[35,%],[40,%]] */
+ 
+ 
 function equipo(l, du) {
   const c = ['', '', '', '', '']; l.forEach((p, i) => { c[p.lin ? p.r : i] = p.c; });
   const p = perfil(c, TG), {f, m} = reparto(p), D = l.map(j => du(j.c)).filter(d => d?.length > 3), v = q => { const x = D.flatMap(d => d.filter(y => q(y[0])).map(y => y[1])); return x.length >= D.length && D.length > 2 ? x.reduce((a, y) => a + y, 0) / x.length : null; };
@@ -1507,18 +1509,18 @@ function equipo(l, du) {
   if (p.salto.length > 1) e.push(['Entra a la línea de atrás', 'b']); if (p.molesta.length > 2) e.push(['Pega de lejos', 'b']);
   o.et = [...e.filter(y => y[1] === 'b').slice(0, 3), ...e.filter(y => y[1] === 'm').slice(0, 2)]; return o;
 }
-/* «A favor», «Parejo» o «Difícil» en la línea, con las partidas de OP.GG detrás */
+ 
 const cruce = q => !q || q[1] < 60 ? null : (w => ({w, n: q[1], t: w >= 51.5 ? 'A favor' : w <= 48.5 ? 'Difícil' : 'Parejo', k: w >= 51.5 ? 'b' : w <= 48.5 ? 'm' : 'n'}))(q[2] / q[1] * 100);
 return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, valor, vuelven}; })();
 /*» objetivo.js */
-$m.objetivo = (() => { // Una meta por partida: sale de su error principal, se sigue mientras juega y se revisa al terminar. Lógica pura.
+$m.objetivo = (() => { 
 const {de, mil} = $m.analisis;
 const {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} = $m.mejorar;
 const {lunes, sugerida, valida} = $m.metas;
 const {porMin, metaYa} = $m.envivo;
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), una = (n, a, b) => n === 1 ? 'Una ' + a : n + ' ' + b;
 const lado5 = i => i < 5 ? 0 : 1, cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
-/* t: la meta en palabras; va: lo que hizo en una partida (null: no se puede saber o no aplica); menos: se cumple con ese número o menos; q: lo que hizo, dicho corto; e: ejercicio de la semana */
+ 
 const TIPO = {
   mu: {menos: 1, t: v => una(v, 'muerte o ninguna', 'muertes o menos'), va: o => o.y.d, q: x => cu(x, 'muerte', 'muertes'), n: 'Muertes', e: 'Al terminar cada partida, abre tus tres primeras muertes en el mapa y busca a qué rival no estabas viendo.'},
   tem: {menos: 1, t: v => (v ? una(v, 'muerte o ninguna', 'muertes o menos') : 'Ninguna muerte') + ' antes del minuto 14', va: o => o.t ? cuenta(o, temprana) : o.t14 ?? null, q: x => cu(x, 'muerte', 'muertes') + ' antes del 14', n: 'Muertes antes del 14', e: 'En las próximas tres partidas, vuelve a base en cuanto tengas menos de media vida, aunque pierdas esa oleada.'},
@@ -1536,15 +1538,15 @@ const TIPO = {
   pos: {menos: 1, t: v => v ? 'Caer primero ' + (v === 1 ? 'una vez' : v + ' veces') + ' o menos' : 'No caer primero', va: o => cuenta(o, primera), q: x => x ? 'caíste primero ' + (x === 1 ? 'una vez' : x + ' veces') : 'nunca caíste primero', n: 'Veces que caes primero', e: 'En cada pelea, entra después de tu compañero más resistente. Si tú eres esa persona, entra solo cuando los demás estén a un paso.'},
   est: {t: v => 'Estar en el ' + v + '% de los dragones, Heraldos y Barones', va: o => { const l = grandes(o); return l && l.length >= 3 ? l.filter(z => z.yo).length / l.length * 100 : null; }, q: x => 'estuviste en el ' + Math.round(x) + '% de los objetivos', n: 'Presencia en objetivos', e: 'Un minuto antes de cada dragón o Barón, empuja la oleada que tengas y camina hacia allá. No esperes a que lo empiecen.'}
 };
-/* del minuto 14 al 25 es cuando se pelean los objetivos y se separan las partidas */
+ 
 const media2 = (o, k) => k[0] >= LINEA && k[0] < 1500;
-/* cayó antes que nadie de su equipo y no se llevaron a nadie a cambio: lo agarraron mal puesto. En partidas reales pasa el doble al perder; morir a cambio de una baja casi no cambia el resultado */
+ 
 const primera = (o, k, i) => k[1] >= 0 && !o.t.k.some(z => z !== k && (lado5(z[2]) !== lado5(i) ? z[0] >= k[0] - 15 && z[0] - k[0] <= 20 : z[0] < k[0] && k[0] - z[0] <= 20));
-/* dragones, Heraldos y Barones de los dos equipos, y si estuvo: participó o andaba cerca en ese minuto. null si falta el detalle por minuto */
+ 
 const FOSA = {d: [66, 30], e: [66, 30], b: [34, 70], h: [34, 70]};
 const donde = (o, s, i = o.i) => { const p = o.t?.d?.[i]?.p; if (!p) return null; const m = Math.min(p.length / 2 - 1, Math.round(s / 60)); return m < 0 ? null : [parseInt(p[m * 2], 36) / .35, parseInt(p[m * 2 + 1], 36) / .35]; };
 const grandes = o => { if (!o.t?.d?.[o.i]) return null; const l = o.t.o.filter(z => FOSA[z[1]] && z[3]); return l.map(z => { const p = donde(o, z[0]), [a, b] = FOSA[z[1]]; return {s: z[0], m: z[1], mio: z[2] === lado5(o.i), yo: z[3].includes(o.i) || !!p && Math.hypot(p[0] - a, p[1] - b) <= 22}; }); };
-/* la línea que más juega */
+ 
 const rolDe = F => { const n = [0, 0, 0, 0, 0]; F.slice(0, 40).forEach(o => n[o.y.r]++); return n.indexOf(Math.max(...n)); };
 const ENVIVO = ['mu', 'tem', 'sola', 'obj', 'c10', 'cs', 'cst', 'kp', 'med'];
 const DE = {cs10: 'c10', csm: 'cs', cst: 'cst', tem: 'tem', oro: 'oro', sola: 'sola', obj: 'obj', mue: 'mu', kp: 'kp', vis: 'vi', ctl: 'ctl', dan: 'dan'};
@@ -1552,39 +1554,39 @@ const ok = (k, x, v) => TIPO[k].ok ? TIPO[k].ok(x, v) : TIPO[k].menos ? x <= v :
 const red = {mu: x => Math.max(2, Math.round(x)), tem: x => Math.max(1, Math.floor(x)), sola: x => Math.max(0, Math.round(x)), obj: () => 0, c10: x => Math.ceil(x / 5) * 5, cs: x => Math.round(x * 10) / 10, cst: x => Math.round(x * 10) / 10, kp: x => Math.round(x), vi: x => Math.ceil(x), ctl: x => Math.max(1, Math.ceil(x)), dan: x => Math.round(x / 10) * 10, med: x => Math.max(1, Math.floor(x)), pos: x => Math.max(1, Math.round(x)), est: x => Math.round(x / 5) * 5};
 const cumplidas = (F, k, v) => { const l = F.map(o => TIPO[k].va(o)).filter(x => x !== null && Number.isFinite(x)); return l.length ? l.filter(x => ok(k, x, v)).length / l.length : 0; };
 
-/* la meta que pide un error. Si llegar a lo de su rival casi nunca le sale, esta semana se va a la mitad del camino */
+ 
 function desde(x, F) {
   const k = DE[x.k]; if (!k) return null;
   if (k === 'oro') return {k, v: Math.max(200, Math.round((x.b - x.a) / 200) * 100)};
   if (k === 'sola') return {k, v: red.sola(x.a - 1)};
   const v = red[k](x.b); if (k === 'obj' || cumplidas(F, k, v) >= .25) return {k, v};
-  // cada vez más cerca de lo que ya hace, hasta que le salga una de cada cinco
+  
   let m = v; for (const f of [.5, .25, 0]) { m = red[k](x.a + (x.b - x.a) * f); if (cumplidas(F, k, m) >= .2) break; } return m === v || !ok(k, x.b, m) ? {k, v} : {k, v: m, fin: v};
 }
-/* F = filas(...) de la persona. fija = la meta que eligió a mano. Sale de lo jugado antes de esta semana, para que no cambie a mitad de camino */
+ 
 function elige(F, fija, ahora = Date.now(), peor = null) {
   const sem = lunes(ahora), g = F.filter(o => o.e); if (valida(fija)) return {k: fija[0], v: fija[1], de: 'tuya', sem};
-  if (peor) return {...peor, sem, mn: 1}; // lo que empeoró va primero (js/avances.js)
+  if (peor) return {...peor, sem, mn: 1}; 
   const antes = g.filter(o => o.x.id < sem), B = antes.length >= 8 ? antes : g, m = mejorar(B), mn = B.some(o => o.t) ? 1 : 0;
   const l = m.mal.map(x => ({x, q: desde(x, B)})).filter(({q}) => q && cumplidas(B, q.k, q.v) < .85);
-  // si el primero no se puede seguir mientras juega y otro pesa casi lo mismo, va ese: la meta sirve más cuando se ve
+  
   const z = l.find(({x, q}) => ENVIVO.includes(q.k) && x.peso >= l[0].x.peso * .6) || l[0];
   if (z) { const {x, q} = z; return {...q, de: 'error', sem, mn, e: x.k, t: x.t, a: x.a, b: x.b, der: x.der ? 1 : 0}; }
   const s = sugerida(B); return s ? {k: s[0], v: s[1], de: 'sugerida', sem, mn} : null;
 }
 const texto = g => TIPO[g.k].t(g.v), ejercicio = (g, r) => r === 1 && TIPO[g.k].j || TIPO[g.k].e;
 const sirve = g => !!g && !!TIPO[g.k] && Number.isFinite(g.v);
-/* una partida ya jugada: {si, x, t}, o null si no aplica o falta el minuto a minuto */
+ 
 function revisa(g, o) { const x = TIPO[g.k].va(o); return x === null || x === undefined || !Number.isFinite(x) ? null : {si: ok(g.k, x, g.v), x, t: TIPO[g.k].q(x)}; }
-/* esta semana contra las 20 partidas de antes */
+ 
 function avance(g, F, ahora = Date.now()) {
   const L = F.map(o => ({o, z: revisa(g, o)})).filter(q => q.z).sort((a, b) => b.o.x.id - a.o.x.id), i = lunes(ahora), lado = l => ({n: l.length, ok: l.filter(q => q.z.si).length, pr: media(l.map(q => q.z.x)), l: l.map(q => [q.z.si, q.z.t, q.o.x.id, q.o.y.c])}), hoy = lado(L.filter(q => q.o.x.id >= i)), an = lado(L.filter(q => q.o.x.id < i).slice(0, 20));
   const d = hoy.n && an.n ? hoy.ok / hoy.n - an.ok / an.n : 0, s = TIPO[g.k].menos ? -1 : 1, mj = (hoy.pr - an.pr) * s;
   return {hoy, an, va: hoy.n < 3 || an.n < 5 ? '' : d >= .12 && mj >= 0 ? 'mejor' : d <= -.12 && mj <= 0 ? 'peor' : 'igual'};
 }
 
-/* ---------- mientras juega ---------- */
-/* M = memoria de la partida. El juego solo recuerda las bajas de los últimos cinco minutos, y los CS de los minutos 10 y 15 hay que anotarlos cuando pasan */
+ 
+ 
 function anota(M, E, x) {
   const p = E.yo, t = x.t || 0; if (!p) return M; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
   M.de ??= t; M.k ??= []; const cs = p.ce ?? p.cs, es = n => n && (n === p.n || n === p.n + '#' + p.t);
@@ -1593,7 +1595,7 @@ function anota(M, E, x) {
   M.t = t; return M;
 }
 const nombres = E => new Set([...E.nos, ...E.riv].flatMap(p => [p.n, p.n + '#' + p.t]));
-/* {v: lo que lleva, m: lo que dice, p: de 0 a 1, s: b va bien, n justo, m no se cumple, '' todavía no se sabe, fin: ya no cambia} */
+ 
 function enVivo(g, E, x, M) {
   const p = E.yo, t = x.t || 0, T = TIPO[g.k]; if (!p || !E.clasica || /^c(10|s|st)$/.test(g.k) && p.lin && p.r === 4) return null;
   const luego = {v: '', m: 'Se revisa al terminar', p: 0, s: ''}, margen = (n, fin) => n > g.v ? {v: n + ' de ' + g.v, m: 'Esta vez no salió. Que no sean más', p: 1, s: 'm', fin: 1} : fin ? {v: n + ' de ' + g.v, m: 'Cumplida', p: g.v ? n / g.v : 0, s: 'b', fin: 1} : {v: n + ' de ' + g.v, m: n === g.v ? g.v ? 'Ya sin margen' : 'Va bien' : 'Margen: ' + (g.v - n), p: g.v ? n / g.v : 0, s: n === g.v && g.v ? 'n' : 'b'};
@@ -1607,7 +1609,7 @@ function enVivo(g, E, x, M) {
   if (g.k === 'kp') { const K = E.nos.reduce((a, q) => a + (q.k || 0), 0); if (K < 5) return {...luego, m: 'Todavía hay pocas bajas'}; const y = Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)); return {v: y + '%', m: y >= g.v ? 'Vas bien' : 'Vas por debajo', p: Math.min(1, y / g.v), s: y >= g.v ? 'b' : y >= g.v * .8 ? 'n' : 'm'}; }
   if (g.k === 'sola' || g.k === 'obj') {
     if (M.de > (g.k === 'sola' ? LINEA + 290 : 590)) return luego; const N = nombres(E), mias = M.k.filter(k => k.mia);
-    // una muerte reciente todavía puede ser parte de una pelea: se espera un poco antes de contarla
+    
     if (g.k === 'sola') return margen(mias.filter(k => k.t >= LINEA && t - k.t > 15 && N.has(k.k) && M.k.every(z => z === k || Math.abs(z.t - k.t) > 15)).length);
     const riv = new Set(E.riv.flatMap(q => [q.n, q.n + '#' + q.t])), ob = (x.ev || []).filter(e => /^(Dragon|Baron|Herald)Kill$/.test(e.n) && (riv.has(e.k) || (e.as || []).some(a => riv.has(a))));
     return margen(mias.filter(k => ob.some(e => e.t >= k.t && e.t - k.t <= 60)).length);
@@ -1615,24 +1617,24 @@ function enVivo(g, E, x, M) {
   return {...luego, m: g.h || T.n + ': se revisa al terminar'};
 }
 
-/* la meta se guarda en esta PC con las cuentas de la persona: la ventana del juego la lee de ahí */
+ 
 const plano = t => String(t || '').normalize('NFC').toLowerCase().replace(/\s/g, '');
 const guardada = () => { try { const g = JSON.parse(localStorage.getItem('flex-obj')); return sirve(g) ? g : null; } catch { return null; } };
-/* se cambia al empezar la semana, al elegir otra a mano o cuando llega el minuto a minuto, que afina la primera */
-/* con «Tu camino», cada línea tiene su paso: en la partida se sigue el de la línea que tocó */
+ 
+ 
 const deLinea = (g, r) => { if (!g || g.de !== 'camino') return g; const x = g.R?.[r]; return r >= 0 && r !== g.r ? x && TIPO[x.k] && Number.isFinite(x.v) ? {...g, k: x.k, v: x.v, h: x.h} : null : g; };
 function guarda(g, ids) {
   const a = guardada(), sus = [...new Set((ids || []).map(plano).filter(Boolean))], suya = !!a && (a.ids || []).some(i => sus.includes(i)); if (!g) return suya ? a : null;
   if (suya && a.de === 'camino' && g.de !== 'tuya' && g.de !== 'camino') return a;
-  // la que eligieron en su perfil y la que fijó el equipo no se pisan entre sí
+  
   if (suya && a.de === 'tuya' && a.por !== g.por) return a;
   const misma = suya && a.sem === g.sem && (a.de === 'tuya') === (g.de === 'tuya');
   const n = {...(misma && g.de !== 'tuya' && g.de !== 'camino' && (a.mn || !g.mn) ? a : g), ids: misma ? [...new Set([...a.ids, ...sus])] : sus}; try { if (JSON.stringify(n) !== JSON.stringify(a)) localStorage.setItem('flex-obj', JSON.stringify(n)); } catch {} return n;
 }
 
-/* ---------- repaso de muertes ---------- */
+ 
 const MON = {d: 'dragón', e: 'Dragón Anciano', b: 'Barón', h: 'Heraldo'};
-/* o = una fila con su minuto a minuto. Cada muerte: cuándo, dónde (su base abajo a la izquierda), quién, con cuántos y qué tuvo de particular */
+ 
 function repaso(o) {
   if (!o?.t) return null; const i = o.i, b = i < 5 ? 5 : 0, jg = o.riv.p.findIndex(z => z.r === 1) + b;
   const l = muertes(o, i).map((k, n) => {
@@ -1646,26 +1648,26 @@ function repaso(o) {
   return {l, f: !l.length ? '' : f ? 'De ' + l.length + ', ' + f[2](cuantos(f[0])).replace(/^En/, 'en') : cn >= 3 ? cz + ' te mató ' + cn + ' veces: mira dónde está antes de avanzar.' : ''};
 }
 
-/* ---------- lo que se dice de una partida, hablándole a quien la jugó ---------- */
+ 
 const TU = [['Terminó con', 'Terminaste con'], ['de su línea', 'de tu línea'], ['Solo murió', 'Solo moriste'], ['No murió', 'No moriste'], ['Fue quien', 'Fuiste quien'], ['Puso y quitó', 'Pusiste y quitaste'], ['Farmeó y murió', 'Farmeaste y moriste'], ['aunque farmeó y murió', 'aunque farmeaste y moriste'], ['Murió', 'Moriste'], ['Farmeó', 'Farmeaste'], ['Estuvo', 'Estuviste'], ['Hizo', 'Hiciste'], ['Quedó', 'Quedaste'], ['Sacó', 'Sacaste'], ['Compró', 'Compraste'], ['Ganó', 'Ganaste'], ['Tuvo', 'Tuviste'], ['Puso', 'Pusiste'], ['Superó', 'Superaste'], ['Le dio', 'Le diste'], ['Así ayudó', 'Así ayudaste'], ['Si ve ', 'Si ves '], ['apenas la tenga', 'apenas la tengas'], ['cada vez que vuelva a base', 'cada vez que vuelvas a base'], ['a quien tenga cerca', 'a quien tengas cerca'], ['Sus números', 'Tus números'], ['su ventaja', 'tu ventaja'], ['que su rival', 'que tu rival'], ['de su rival', 'de tu rival'], ['Cuando su rival', 'Cuando tu rival'], ['que su rival vuelva', 'que tu rival vuelva'], [' lo mató ', ' te mató '], ['de su lado', 'de tu lado'], ['pero su rival', 'pero tu rival']];
 const tuteo = t => { let r = String(t).replace(/ (y|e) (solo murió|no murió|hizo|sacó|estuvo|farmeó|ganó|puso|fue quien|tuvo) /g, (_, y, v) => ' ' + y + ' ' + ({'solo murió': 'solo moriste', 'no murió': 'no moriste', hizo: 'hiciste', 'sacó': 'sacaste', estuvo: 'estuviste', 'farmeó': 'farmeaste', 'ganó': 'ganaste', puso: 'pusiste', 'fue quien': 'fuiste quien', tuvo: 'tuviste'})[v] + ' '); for (const [a, b] of TU) r = r.split(a).join(b); return r.replace(/^(\S.*?) el amuleto cada vez que carga, lo alcanza/, '$1 el amuleto cada vez que carga, lo alcanzas'); };
-/* y = jugador de revisar(...): lo mejor, lo que más costó y un solo paso para la próxima. Si la meta no se cumplió, el paso es la meta */
+ 
 function tres(y, w, g, z) {
   const p = y.pasos?.[0];
   return {bien: tuteo(y.pro[0] || 'Ningún número destacó esta vez'), mal: tuteo(y.con[0] || 'Ningún número quedó flojo').replace(/^Lo más flojo: (.)/, (_, l) => l.toUpperCase()), malT: w ? 'Lo que pudo costarla' : 'Lo que más costó', paso: z && !z.si ? [texto(g), ejercicio(g, y.r)] : p ? [tuteo(p.t), tuteo(p.c)] : null};
 }
 return {ENVIVO, TIPO, anota, avance, deLinea, desde, donde, ejercicio, elige, enVivo, grandes, guarda, guardada, media2, ok, plano, primera, red, repaso, revisa, rolDe, sirve, texto, tres, tuteo}; })();
 /*» resumen.js */
-$m.resumen = (() => { // Números de un perfil: últimas partidas, estadísticas de la cuenta y de cada campeón. Lógica pura: recibe partidas ya leídas.
-// Riot empareja por nivel, así que quien tuvo enfrente en su misma línea es la medida de su rango.
+$m.resumen = (() => { 
+
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, kda = y => (y.k + y.a) / Math.max(1, y.d);
 const MINIMO = 5;
 const cabe = x => !x.r && x.d >= 300;
-/* sus partidas completas, con quien tuvo enfrente. lin: 0 a 4 para quedarse con una sola línea */
+ 
 const suyas = (X, lin = -1, p = 'Y') => X.filter(cabe).map(x => { const nos = x.de(p), y = nos?.p.find(z => z.p === p), riv = nos === x.nos ? x.riv : x.nos; return y && {x, y, nos, riv, w: nos.w, m: x.d / 60, e: y.r >= 0 ? riv.p.find(z => z.r === y.r) : null}; }).filter(o => o && (lin < 0 || o.y.r === lin));
 const cuenta = O => { const s = k => O.reduce((a, o) => a + o.y[k], 0), w = O.filter(o => o.w).length; return {n: O.length, w, l: O.length - w, pct: O.length ? Math.round(w / O.length * 100) : 0, k: s('k'), d: s('d'), a: s('a'), cm: media(O.map(o => o.y.cm))}; };
 
-/* cada fila: qué se compara en una partida, lo suyo y lo del rival. menos: gana quien tiene menos. sin: línea a la que no se le mide */
+ 
 const GRUPOS = [
   ['Recursos', [
     {k: 'cs', n: 'CS', f: o => [o.y.cs, o.e.cs], sin: 4}, {k: 'oro', n: 'Oro', f: o => [o.y.g, o.e.g]}, {k: 'nivel', n: 'Nivel', f: o => [o.y.nv, o.e.nv]}]],
@@ -1676,7 +1678,7 @@ const GRUPOS = [
   ['Visión', [
     {k: 'wards', n: 'Centinelas puestos', f: o => [o.y.wa, o.e.wa]}, {k: 'control', n: 'Centinelas de control', f: o => [o.y.cw, o.e.cw]}, {k: 'limpia', n: 'Centinelas limpiados', f: o => o.y.wk === undefined || o.y.wk === '' ? null : [+o.y.wk, +o.e.wk]}]]
 ];
-/* en cuántas partidas le gana a su rival de línea (0 a 100); un empate cuenta la mitad y si nadie hizo nada no cuenta */
+ 
 function duelos(O) {
   const g = O.filter(o => o.e);
   const l = GRUPOS.map(([n, F, eq]) => {
@@ -1685,33 +1687,33 @@ function duelos(O) {
   }).filter(Boolean);
   return {n: g.length, l};
 }
-/* qué parte de lo que hace su equipo es suya, y la de quien tuvo enfrente en el suyo */
+ 
 function partes(O) {
   const g = O.filter(o => o.e), de = (y, T, k) => { const s = T.p.reduce((a, z) => a + z[k], 0); return s ? y[k] / s * 100 : 0; }; if (g.length < MINIMO) return [];
   return [['Daño a campeones', 'dm'], ['Daño recibido', 'tk'], ['Oro', 'g'], ['Bajas', 'k']].map(([n, k]) => ({n, a: media(g.map(o => de(o.y, o.nos, k))), b: media(g.map(o => de(o.e, o.riv, k)))}));
 }
-/* lo que cambia cuando gana y cuando pierde */
+ 
 function cambia(O) {
   const G = O.filter(o => o.w), P = O.filter(o => !o.w); if (G.length < 3 || P.length < 3) return [];
   const sop = O.filter(o => o.y.r === 4).length * 2 > O.length;
   return [['Muertes', o => o.y.d, 1], ['Participación', o => o.y.kp, 0, '%'], ['Daño por minuto', o => o.y.dm / o.m, 0], sop ? ['Centinelas', o => o.y.wa, 1] : ['CS por minuto', o => o.y.cm, 1]].map(([n, f, d, u = '']) => ({n, g: media(G.map(f)), p: media(P.map(f)), d, u}));
 }
-/* cómo le va según lo que dura la partida */
+ 
 const duran = O => [['Menos de 25 min', 0, 1500], ['De 25 a 32 min', 1500, 1920], ['Más de 32 min', 1920, 1e9]].map(([n, a, b]) => { const l = O.filter(o => o.x.d >= a && o.x.d < b), w = l.filter(o => o.w).length; return {n, w, l: l.length - w, pct: l.length ? Math.round(w / l.length * 100) : null}; });
 function campeones(O) {
   const C = {}; for (const o of O) { const c = C[o.y.c] ??= {c: o.y.c, w: 0, l: 0, k: 0, d: 0, a: 0, cm: 0, dm: 0, r: [0, 0, 0, 0, 0]}; c[o.w ? 'w' : 'l']++; for (const k of ['k', 'd', 'a', 'cm']) c[k] += o.y[k]; c.dm += o.y.dm / o.m; if (o.y.r >= 0) c.r[o.y.r]++; }
   return Object.values(C).map(c => ({...c, n: c.w + c.l, cm: c.cm / (c.w + c.l), dm: c.dm / (c.w + c.l)})).sort((a, b) => b.n - a.n || b.w - a.w);
 }
-/* contra qué campeones de su línea gana y pierde; hace falta haberlos visto dos veces */
+ 
 function rivales(O) {
   const C = {}; for (const o of O) if (o.e) { const c = C[o.e.c] ??= {c: o.e.c, w: 0, l: 0}; c[o.w ? 'w' : 'l']++; }
   const l = Object.values(C).filter(c => c.w + c.l > 1);
   return {bien: l.filter(c => c.w > c.l).sort((a, b) => b.w - b.l - a.w + a.l || b.w - a.w).slice(0, 4), mal: l.filter(c => c.l > c.w).sort((a, b) => b.l - b.w - a.l + a.w || b.l - a.l).slice(0, 4)};
 }
-/* con cuántos campeones se reparte. Los cortes son nuestros, para 20 partidas o más */
+ 
 const reparto = n => n <= 6 ? 0 : n <= 14 ? 1 : 2;
 
-/* un elogio o un regaño, siempre con su número de verdad */
+ 
 const FRASES = {
   cs: ['Los súbditos ya piden una orden de alejamiento.', 'Hay súbditos que siguen esperando a que alguien pase por ellos.'],
   oro: ['La tienda debería darle descuento de cliente frecuente.', 'El rival compra primero y encima deja propina.'],
@@ -1734,43 +1736,43 @@ function frase(D, buena, i = 0) {
 }
 return {MINIMO, cambia, campeones, cuenta, duelos, duran, frase, partes, reparto, rivales, suyas}; })();
 /*» modo.js */
-$m.modo = (() => { // Draft en vivo: con el equipo completo o solo/Flex con otra gente. Sale de con quién se buscó la partida, que lo dice la app. Lógica pura.
-/* la línea de quien no es del equipo: se le ve el campeón, pero no se le sugiere con récords que no tenemos */
+$m.modo = (() => { 
+ 
 const AJENO = '-';
 const esSolo = pl => pl.includes(AJENO);
-/* una alineación que sirve en vivo: cinco líneas, sin repetir a nadie del equipo */
+ 
 const okVivo = (pl, ids) => { if (typeof pl !== 'string' || pl.length !== 5) return false; const l = [...pl].filter(p => p !== AJENO); return l.every(p => ids.includes(p)) && new Set(l).size === l.length; };
-/* cada quien en la línea que le tocó; sin línea asignada, en la suya de siempre que quede libre */
+ 
 function ubica(l, main, base) {
   const pl = Array(5).fill(AJENO), sin = [];
   for (const {p, r} of l) if (r >= 0 && pl[r] === AJENO) pl[r] = p; else sin.push(p);
   for (const p of sin) { const b = base ? [...base].indexOf(p) : -1, r = [b, ...(main(p) || []), 0, 1, 2, 3, 4].find(r => r >= 0 && pl[r] === AJENO); if (r !== undefined) pl[r] = p; }
   return pl.join('');
 }
-/* solo la persona, en su línea */
+ 
 const deUno = (yo, r, main) => ubica(yo ? [{p: yo, r}] : [], main);
-/* g: [{n, r, yo}] de la app; letra(n): quién del equipo es esa cuenta. Devuelve {pl, eq, con}, o null si no se sabe */
+ 
 function deGrupo(g, {letra, linea, yo, yoR, main, base, cola}) {
   if (!Array.isArray(g) || !g.length) return cola === 420 ? {pl: deUno(yo, yoR, main), eq: false, con: []} : null;
   const l = [];
-  // la propia persona siempre cuenta, aunque juegue con una cuenta que no está anotada
+  
   for (const x of [...g].sort((a, b) => !!b.yo - !!a.yo)) { const p = letra(x.n) || (x.yo ? yo : ''), r = x.yo && yoR >= 0 ? yoR : linea(x.r); if (p && !l.some(y => y.p === p)) l.push({p, r, yo: !!x.yo}); }
   const eq = l.length === 5; return {pl: ubica(l, main, eq ? base : ''), eq, con: l.filter(x => !x.yo).map(x => x.p), n: g.length};
 }
 return {AJENO, deGrupo, deUno, esSolo, okVivo}; })();
 /*» lol.js */
-$m.lol = (() => { // Conexión con el cliente de LoL: dentro de la app de PC, directo con ella; en el navegador, con el programa «Conectar LoL» (solo lectura).
+$m.lol = (() => { 
 const DIR = 'http://localhost:21337/draft';
-// número de cada campeón en el cliente, en el mismo orden que ALL
+
 const NUM = [266,103,84,166,12,799,32,34,1,523,22,136,893,268,432,200,53,63,201,233,51,164,69,31,42,122,131,36,119,245,60,28,81,9,114,105,3,41,86,150,79,104,887,120,74,910,420,39,427,40,59,24,126,202,222,897,145,429,43,30,38,55,10,141,85,121,203,240,96,7,64,89,876,127,805,236,117,99,54,90,57,11,800,902,21,82,25,950,267,75,111,518,76,895,56,20,2,61,516,80,78,555,246,133,497,33,421,526,888,58,107,92,68,13,360,113,235,147,875,35,98,102,27,14,15,72,901,37,16,50,517,134,223,163,91,44,17,412,18,48,23,4,29,77,6,110,67,45,161,711,254,234,112,8,106,19,62,498,101,5,157,777,83,804,350,904,154,238,221,115,26,142,143];
 const POS = {top: 0, jungle: 1, middle: 2, bottom: 3, utility: 4};
 const linea = p => POS[p] ?? -1;
 
-/* dentro de la app de PC se habla directo con ella, sin pasar por la red */
+ 
 const W = window.chrome?.webview, esperan = new Map();
 let turno = 0, avisa = null;
 const PC = !!W;
-/* versión de la app: la 2 avisa sola de los cambios, viene al frente y permite el modo automático */
+ 
 const AV = PC ? +new URLSearchParams(location.search).get('app') || 1 : 0;
 const alAvisar = f => { avisa = f; };
 W?.addEventListener('message', e => { const {id, r, ev, d} = e.data || {}; if (ev) { avisa?.(ev, d); return; } const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } });
@@ -1779,9 +1781,9 @@ const app = (op, d, espera) => new Promise((ok, no) => {
   setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, espera);
   W.postMessage({id, op, d});
 });
-/* con muchas listas guardadas LoL corta la conexión en vez de decir que no caben: eso es falta de espacio, no un fallo pasajero */
+ 
 const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
-/* que: 'ver', 'borrar' (con n, las que la persona vio) o 'devolver' */
+ 
 const listas = (que, n) => app('listas', {que, n}, 30000);
 const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), repeticion = d => app('repeticion', d, 25000), celular = d => app('celular', d, 12000), jugador = (n, t, que) => app('jugador', {n, t, que}, 60000);
 async function pedir(espera) {
@@ -1792,15 +1794,15 @@ async function pedir(espera) {
   if (j?.v !== 1) throw Error('formato');
   return j;
 }
-/* en una personalizada LoL no da línea a las personas, solo a los bots. Si a una sola persona le falta y queda una sola libre, esa es la suya */
+ 
 function completa(j) {
   if (j?.estado !== 'seleccion' || j.banca || !Array.isArray(j.nos) || j.nos.length !== 5) return j; const sin = j.nos.filter(x => linea(x.r) < 0), libre = Object.keys(POS).filter(k => !j.nos.some(x => x.r === k));
   if (sin.length !== 1 || libre.length !== 1) return j; const r = libre[0], yo = linea(j.yo) < 0;
   return {...j, nos: j.nos.map(x => x === sin[0] ? {...x, r} : x), ...(yo ? {yo: r, mio: j.mio && {...j.mio, r}, grupo: j.grupo?.map(g => g.yo ? {...g, r} : g)} : {})};
 }
-/* pasa al draft solo lo que cambió en el cliente desde la última lectura; lo que ustedes movieron a mano se respeta */
+ 
 function aplicar(s, j, nombre, repartir) {
-  // al arrancar la partida LoL vacía la selección un momento: lo que quedó elegido se queda en pantalla
+  
   if (s.lolu?.fin && j.fase !== 'final') return [];
   const u = s.lolu || {nos: ['', '', '', '', ''], riv: [], bans: []}, nos = ['', '', '', '', ''], sin = [], fuera = c => { s.pick = s.pick.map(x => x === c ? '' : x); };
   for (const x of j.nos || []) { const c = x.listo && nombre(x.c), r = linea(x.r); if (c) r >= 0 && !nos[r] ? nos[r] = c : sin.push(c); }
@@ -1822,12 +1824,12 @@ function aplicar(s, j, nombre, repartir) {
 }
 return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, parpadea, pedir, poner, quien, reinicia, repeticion}; })();
 /*» aram.js */
-$m.aram = (() => { // ARAM y ARAM: Caos en Builds: la lista de campeones con su tier y, en Caos, los aumentos y objetos que lee herramientas/leer-caos.mjs cada día.
+$m.aram = (() => { 
 const {leerVivo} = $m.partidas;
 const LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'], letra = t => LETRA[Math.max(0, Math.min(5, t ?? 5))];
 const viaje = {}, hecho = {};
 const caos = () => viaje.datos ||= leerVivo('caos.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta).catch(e => { viaje.datos = null; throw e; });
-/* la lista de ARAM de OP.GG, al momento: tier, puesto, victorias, uso y partidas de cada campeón */
+ 
 function listaAram(j) {
   return Object.fromEntries(j.data.filter(x => x.average_stats?.play).map(({id, average_stats: a}) => [id, {t: letra(a.tier), n: a.rank, w: a.win_rate * 100, p: a.pick_rate * 100, j: a.play, d: a.tier_data?.rank_prev_patch ? a.tier_data.rank_prev_patch - a.rank : 0}]));
 }
@@ -1837,7 +1839,7 @@ async function leer(m) {
   if (!r.ok) throw Error(r.status); const ch = listaAram(await r.json()); if (Object.keys(ch).length < 100) throw Error('incompleto');
   return {ch, au: {}, obj: k?.obj || {}, at: Date.now()};
 }
-/* undefined: en camino («al» avisa); false: no se pudo */
+ 
 function modo(m, al) {
   if (m in hecho) return hecho[m];
   viaje[m] ||= leer(m).then(v => hecho[m] = v, () => hecho[m] = false).then(() => { viaje[m] = null; }); viaje[m].then(al); return undefined;
@@ -1846,16 +1848,16 @@ const otraVez = m => { delete hecho[m]; };
 const RAREZA = {1: 'Plata', 4: 'Oro', 8: 'Prismático'};
 return {RAREZA, listaAram, modo, otraVez}; })();
 /*» maestria.js */
-$m.maestria = (() => { // Maestría de campeones y partida en vivo (Champion-Mastery y Spectator de Riot). Lógica pura; la usan el servidor y la página.
-/* [número del campeón, nivel, puntos], de más a menos puntos */
+$m.maestria = (() => { 
+ 
 const maestrias = l => (Array.isArray(l) ? l : []).filter(x => x.championPoints > 0).sort((a, b) => b.championPoints - a.championPoints).slice(0, 180).map(x => [x.championId, x.championLevel || 0, x.championPoints]);
-/* la partida de ahora: cola, mapa, inicio y los diez. Riot no da el identificador de quien esconde su nombre: aquí tampoco se muestra */
+ 
 function partidaViva(j, pu) {
   const P = j?.participants || []; if (!P.length || !P.some(x => x.puuid === pu)) return null;
   const nom = x => { const [n = '', e = ''] = x.puuid && !x.bot ? String(x.riotId || '').split('#') : []; return n && e ? [n.slice(0, 16), e.slice(0, 5)] : ['', '']; };
   return {g: j.gameId || 0, q: j.gameQueueConfigId || 0, mapa: j.mapId || 0, ini: j.gameStartTime || 0, p: P.map(x => ({c: x.championId, e: x.teamId === 200 ? 1 : 0, n: nom(x), h: [x.spell1Id || 0, x.spell2Id || 0], ru: [x.perks?.perkIds?.[0] || 0, x.perks?.perkSubStyle || 0], ...(x.puuid === pu ? {yo: 1} : {})}))};
 }
-/* Riot no dice la línea de cada uno: se deduce de dónde se juega cada campeón y de quién lleva Aplastar (11). parte(campeón, línea) va de 0 a 1 */
+ 
 function lineasDe(l, parte) {
   if (l.length !== 5) return l.map((_, i) => i);
   let best = null; const go = (i, a, v) => { if (i === 5) { if (!best || v > best.v) best = {v, a}; return; } for (let r = 0; r < 5; r++) if (!a.includes(r)) go(i + 1, [...a, r], v + Math.log(parte(l[i].c, r) + .01) + (r === 1 ? l[i].h.includes(11) ? 4 : -4 : 0)); };
@@ -1865,31 +1867,31 @@ const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal'
 const puntos = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n);
 return {COLAVIVA, lineasDe, maestrias, partidaViva, puntos}; })();
 /*» mesa.js */
-$m.mesa = (() => { // Draft en vivo: qué se está jugando y, en ARAM y ARAM: Caos, lo que hay a mano (el tuyo, las cartas y la banca) del más fuerte al menos. Lógica pura.
+$m.mesa = (() => { 
 const {COLAVIVA} = $m.maestria;
 const CAOS = 'ARAM: Caos';
-/* '' es la Grieta; 'aram' y 'caos' no tienen líneas */
+ 
 const modoDe = j => !j || !(j.banca || j.mapa === 12) ? '' : COLAVIVA[j.cola] === CAOS ? 'caos' : 'aram';
-/* el nombre de lo que se juega, para decirlo en pantalla */
+ 
 function colaDe(j) {
   if (!j) return ''; const q = +j.cola || 0; if (j.propia || !q || q >= 3100 && q < 3200) return 'Personalizada';
   return COLAVIVA[q] || (modoDe(j) ? 'ARAM' : q === 480 ? 'Partida rápida' : j.mapa && j.mapa !== 11 ? 'Otro modo' : 'Grieta del Invocador');
 }
-/* lo que mandó LoL: {yo, eq: los otros cuatro, mano: [[campeón, de dónde]]} */
+ 
 function deLol(j, nombre) {
   const yo = nombre(j.mio?.c || 0), eq = (j.nos || []).map(x => nombre(x.c)).filter(Boolean), i = eq.indexOf(yo); if (i >= 0) eq.splice(i, 1);
   const vis = new Set(), mano = []; for (const [l, d] of [[[j.mio?.c || 0], 'yo'], [j.cartas || [], 'carta'], [j.banco || [], 'banca']]) for (const n of l) { const c = nombre(n); if (c && !vis.has(c)) { vis.add(c); mano.push([c, d]); } }
   return {yo, eq, mano};
 }
 const MIL = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : Math.round(n / 1e3) + ' mil';
-/* lo que le falta al equipo, cuando ya se ven al menos cuatro */
+ 
 function falta(l, T) { if (l.length < 4) return {}; return {fr: !l.some(c => T.FRONT.includes(c)), mag: !l.some(T.mag), fis: !l.some(T.phys)}; }
-/* mano: [[campeón, de dónde]]; ch(c): {t, n, w} del modo; ma(c): puntos de maestría. Con el otro equipo de la mano se mira qué aporta cada uno */
+ 
 function orden(mano, eq, ch, ma, T) {
   const f = falta([...eq, '-'].slice(0, 4).filter(c => c !== '-'), T);
   return mano.map(([c, d]) => { const x = ch(c), pro = [], p = ma(c) || 0; if (f.fr && T.FRONT.includes(c)) pro.push('Aguanta al frente: al equipo le falta'); if (f.mag && T.mag(c)) pro.push('Pega mágico: al equipo le falta'); if (f.fis && T.phys(c)) pro.push('Pega físico: al equipo le falta'); if (p >= 2e4) pro.push('Lo conoces: ' + MIL(p) + ' puntos de maestría'); return {c, d, x, pro}; }).sort((a, b) => (a.x?.n || 999) - (b.x?.n || 999));
 }
-/* la frase de arriba: compara lo tuyo con lo más fuerte que hay a mano */
+ 
 function frase(l, yo) {
   const a = l.find(x => x.x); if (!a) return '';
   if (!yo) return 'Lo más fuerte a mano: ' + a.c + '.'; if (a.c === yo) return l.length > 1 ? yo + ' es lo más fuerte que tienes a mano.' : 'Vas con ' + yo + '.';
@@ -1897,22 +1899,22 @@ function frase(l, yo) {
 }
 return {colaDe, deLol, falta, frase, modoDe, orden}; })();
 /*» portada.js */
-$m.portada = (() => { // El quinteto del día: el campeón más fuerte de cada línea ahora mismo, dentro de los cinco rombos. Lógica pura.
+$m.portada = (() => { 
 const LK = ['top', 'jungla', 'mid', 'adc', 'soporte'], R = ['Top', 'Jungla', 'Mid', 'ADC', 'Soporte'], esc = t => String(t).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
-/* el nombre con que Riot guarda las ilustraciones de cada campeón */
+ 
 const RARO = {Wukong: 'MonkeyKing', 'Nunu & Willump': 'Nunu', 'Renata Glasc': 'Renata', LeBlanc: 'Leblanc', "Cho'Gath": 'Chogath', "Kai'Sa": 'Kaisa', "Kha'Zix": 'Khazix', "Vel'Koz": 'Velkoz', "Bel'Veth": 'Belveth'};
 const interno = c => RARO[c] || c.replace(/[^A-Za-z]/g, '');
 const arte = (c, tipo = 'tiles') => 'https://ddragon.leagueoflegends.com/cdn/img/champion/' + tipo + '/' + interno(c) + '_0.jpg';
-/* uno por línea, sin repetir y con partidas suficientes */
+ 
 function cinco(L) {
   const ya = new Set(); return L.map(l => { const x = l.find(y => !ya.has(y.c) && y.n >= 2000 && y.w >= 50) || l.find(y => !ya.has(y.c)); if (x) ya.add(x.c); return x; });
 }
 const norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
-const dia = t => '<figure class="qd"><div>' + cinco(t.L).map((x, r) => x ? '<a class="r' + r + '" href="#builds/' + LK[r] + '/' + norm(x.c) + '"><i><img src="' + arte(x.c) + '" alt="" decoding="async" onerror="this.remove()"></i><span><b>' + esc(x.c) + '</b><small>' + R[r] + ' ' + x.w.toFixed(1).replace('.', ',') + '%</small></span><span class="vh">. Ver su build</span></a>' : '').join('') + '</div>';
+const dia = t => '<figure class="qd"><div>' + cinco(t.L).map((x, r) => x ? '<a class="r' + r + '" href="#builds/' + LK[r] + '/' + norm(x.c) + '"><i><img src="' + arte(x.c) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()"></i><span><b>' + esc(x.c) + '</b><small>' + R[r] + ' ' + x.w.toFixed(1).replace('.', ',') + '%</small></span><span class="vh">. Ver su build</span></a>' : '').join('') + '</div>';
 const pieDia = (t, cola) => '<figcaption>El quinteto del día en ' + cola + ': lo más fuerte de cada línea en el parche ' + esc(t.p) + '. <a href="#tier">Ver el tier list</a></figcaption></figure>';
 return {arte, cinco, dia, interno, pieDia}; })();
 /*» cronica.js */
-$m.cronica = (() => { // El review de equipo contado sin gráficas: marcador, línea por línea y los momentos que decidieron la partida.
+$m.cronica = (() => { 
 const {pic, LI} = $m.campeones;
 const {arte} = $m.portada;
 const {de, mil} = $m.analisis;
@@ -1922,11 +1924,11 @@ const PESO = {e: 3500, b: 3000, i: 1200, h: 900, d: 700, g: 400, t: 350};
 const COSA = {e: ['el dragón anciano', 'dragones ancianos'], b: ['el Barón', 'Barones'], i: ['un inhibidor', 'inhibidores'], h: ['el Heraldo', 'Heraldos'], d: ['un dragón', 'dragones'], g: ['las larvas', 'larvas'], t: ['una torre', 'torres']};
 const cosas = l => { const g = {}; l.forEach(e => g[e.t] = (g[e.t] || 0) + 1); return yy(Object.keys(COSA).filter(k => g[k]).map(k => g[k] > 1 && k !== 'g' ? g[k] + ' ' + COSA[k][1] : COSA[k][0])); };
 
-/* junta lo que pasó seguido (hasta tres minutos) y se queda con lo que más movió la partida */
+ 
 function momentos(x, clave, k = 5) {
   const c = x.c, n = c.length - 1; if (n < 5 || !x.ev.length) return [];
   const den = e => clave && e.m >= clave.i && e.m < clave.j, G = []; for (const e of x.ev.filter(e => !den(e)).sort((a, b) => a.m - b.m)) { const g = G.at(-1); if (g && e.m - g.j <= 1 && e.m - g.i < 3 && !(clave && g.i < clave.i && e.m >= clave.j)) { g.ev.push(e); g.j = e.m; } else G.push({i: e.m, j: e.m, ev: [e]}); }
-  /* el tramo decisivo es el mismo que se cuenta arriba, con sus mismos números */
+   
   const D = clave && x.ev.filter(den); if (D?.length) G.push({i: clave.i, j: clave.j, ev: D, gira: true});
   for (const g of G) {
     const ks = g.ev.filter(e => e.t === 'k'), ob = us => g.ev.filter(e => e.us === us && COSA[e.t]);
@@ -1943,14 +1945,14 @@ const titulo = g => {
 };
 const estado = v => Math.abs(v) < 1000 ? 'Quedaron parejos' : `Quedaron ${mil(Math.abs(v))} ${v > 0 ? 'arriba' : 'abajo'}`;
 
-/* los totales de los dos equipos, siempre a la vista */
+ 
 function marcador(x) {
   const [o, q] = x.o, s = (l, k) => l.reduce((a, y) => a + y[k], 0), ka = s(x.A, 'k'), kb = s(x.B, 'k'), ga = x.g[0] || s(x.A, 'g'), gb = x.g[1] || s(x.B, 'g'), en = v => de(v / 1000) + ' mil', cara = l => l.map(y => pic(y.c, 38)).join('');
   return `<div class="mrc ${x.w ? 'g' : 'p'}"><div class="mrk"><div class="mka"><b>${ka}</b><span>${cara(x.A)}</span></div><p><b>${x.w ? 'Victoria' : 'Derrota'}</b><small>${Math.round(x.mn)} minutos</small></p><div class="mkr"><b>${kb}</b><span>${cara(x.B)}</span></div></div>`
     + `<dl>${[['Oro', ga, gb, en], ['Torres', o.t, q.t], ['Dragones', o.d, q.d], ['Barones', o.b, q.b]].filter(z => z[1] >= 0 && z[2] >= 0 && (z[0] !== 'Oro' || z[1] * z[2])).map(([t, a, b, f = String]) => `<div><dt>${t}</dt><dd><b class="${a > b ? 'us' : ''}">${f(a)}</b><i></i><b class="${b > a ? 'ri' : ''}">${f(b)}</b></dd></div>`).join('')}</dl></div>`;
 }
 
-/* cinco duelos: cada quien contra su rival y quién sacó más oro */
+ 
 const flecha = (iz, n) => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">${Array.from({length: n}, (_, k) => `<path d="M${iz ? 17 - k * 8 : 3 + k * 8} 2l${iz ? -7 : 7} 8 ${iz ? 7 : -7} 8" fill="none" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`;
 function duelos(x, jug) {
   const lado = (y, nm, k) => `<div class="du ${k}"><img src="${arte(y.c, 'tiles')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span><b>${esc(nm || y.c)}</b><small>${nm ? esc(y.c) + ', ' : ''}${y.k}/${y.d}/${y.a}</small></span>${y.s ? `<em title="Nota">${de(y.s)}${y.pos === '1' ? '<small>MVP</small>' : ''}</em>` : ''}</div>`;
@@ -1958,11 +1960,11 @@ function duelos(x, jug) {
   return `<section class="card due"><h3>${g === p ? 'Las líneas quedaron repartidas' : g > p ? `Ganaron ${g} de las 5 líneas` : `El rival ganó ${p} de las 5 líneas`}</h3><p class="note">Al centro, cuánto oro de más sacó quien ganó la línea.</p><ol>${jug.map((y, r) => { const v = y.dg, k = v >= 300 ? 'a' : v <= -300 ? 'r' : '', n = Math.abs(v) >= 1500 ? 2 : k ? 1 : 0; return `<li>${lado(y, y.nm, 'a')}<div class="dm ${k}"><i class="fa">${k === 'a' ? flecha(1, n) : ''}</i><p><b>${mil(Math.abs(v))}</b></p><i class="fr">${k === 'r' ? flecha(0, n) : ''}</i><small>${LI[r] || ''}${LIN[r]}</small></div>${lado(x.B[r], '', 'r')}</li>`; }).join('')}</ol></section>`;
 }
 
-/* quién iba arriba, en una sola franja, y debajo lo que cambió la partida */
+ 
 function franja(x, L) {
   const c = x.c, n = c.length - 1, T = [], e = v => v >= 1000 ? 'us' : v <= -1000 ? 'ri' : 'pa';
   for (let i = 1; i <= n; i++) { const k = e(c[i]); if (T.at(-1)?.k === k) { T.at(-1).j = i; } else T.push({k, i: i - 1, j: i}); }
-  for (let i = 1; i < T.length - 1; i++) if (T[i].j - T[i].i < 2 && T[i - 1].k === T[i + 1].k) { T[i - 1].j = T[i + 1].j; T.splice(i--, 2); } // un minuto suelto no cuenta como cambio
+  for (let i = 1; i < T.length - 1; i++) if (T[i].j - T[i].i < 2 && T[i - 1].k === T[i + 1].k) { T[i - 1].j = T[i + 1].j; T.splice(i--, 2); } 
   const N = {us: 'Ustedes arriba', ri: 'Rival arriba', pa: 'Parejos'};
   return `<div class="frj" role="img" aria-label="${T.map(t => `${N[t.k]} del minuto ${t.i} al ${t.j}`).join('. ')}"><div>${T.map(t => `<span class="${t.k}" style="flex:${t.j - t.i}">${(t.j - t.i) / n > .2 ? N[t.k] : ''}</span>`).join('')}</div>${L.map(g => `<i class="${g.gira ? 'gi' : ''}" style="left:${Math.min(98, (g.i + g.j + 1) / 2 / n * 100)}%"></i>`).join('')}<p><small>Minuto 0</small><small>${n}</small></p></div>`;
 }
@@ -1971,14 +1973,14 @@ function cronica(x, clave) {
   const cae = (l, k, t) => l.length ? `<span class="ca ${k}"><small>${t}</small>${l.map(q => `<i>${pic(q.c, 30)}${q.z > 1 ? `<b>${q.z}</b>` : ''}</i>`).join('')}</span>` : '';
   return `<section class="card cro"><h3>La partida en ${L.length === 1 ? 'un momento' : L.length + ' momentos'}</h3>${franja(x, L)}<ol>${L.map(g => { const k = Math.abs(g.v) < 300 ? '' : g.v > 0 ? 'a' : 'r'; return `<li class="${k}${g.gira ? ' gi' : ''}"><p class="mi"><b>${g.i === g.j ? g.i : g.i + '-' + g.j}</b><small>min</small></p><div>${g.gira ? `<strong>${x.w ? 'Aquí la ganaron' : 'Aquí se perdió'}</strong>` : ''}<h4>${titulo(g)}</h4><p class="cas">${cae(g.caen(true), 'r', 'Cayeron del rival')}${cae(g.caen(false), 'a', 'Cayeron de ustedes')}</p></div><p class="va"><b>${g.v > 0 ? '+' : g.v < 0 ? '−' : ''}${mil(Math.abs(g.v))}</b><small>de oro</small><small>${estado(g.fin)}</small></p></li>`; }).join('')}</ol></section>`;
 }
-/* la cara de quien nombra una frase del resumen */
+ 
 const deQuien = (t, jug) => { const y = jug.filter(j => j.nm && t.includes(j.nm)).sort((a, b) => t.indexOf(a.nm) - t.indexOf(b.nm))[0]; return y ? `<img src="${arte(y.c, 'tiles')}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; };
 return {cronica, deQuien, duelos, marcador, momentos}; })();
 /*» graficas.js */
-$m.graficas = (() => { // Gráficas del informe del equipo. Lógica pura: reciben partidas ya leídas y devuelven HTML.
+$m.graficas = (() => { 
 const {mil, sg} = $m.analisis;
 const media = l => l.reduce((a, x) => a + x, 0) / l.length;
-/* ventaja de oro promedio en cada minuto, por separado al ganar y al perder; un minuto cuenta si llegaron a él al menos tres partidas */
+ 
 function curvas(X) {
   const una = w => { const g = X.filter(x => x.w === w && x.c.length > 15), l = []; for (let m = 0; m < 45; m++) { const v = g.filter(x => x.c.length > m).map(x => x.c[m]); if (v.length < 3) break; l.push(media(v)); } return {n: g.length, l}; };
   return {w: una(true), l: una(false)};
@@ -1992,7 +1994,7 @@ function oroPromedio(X) {
     + '<span class="ya" style="top:0">+' + mil(mx) + '</span><span class="ya" style="top:calc(50% - 20px)">0</span><span class="ya" style="bottom:0">−' + mil(mx) + '</span>' + fin(w.l, 'w', 'Victorias') + fin(l.l, 'l', 'Derrotas') + '<i class="gfx" hidden></i><p class="gft" hidden></p></div>'
     + '<div class="gfe">' + Array.from({length: Math.floor(n / 5) + 1}, (_, i) => '<span style="left:' + i * 5 / n * 100 + '%">' + i * 5 + '</span>').join('') + '</div></figure>';
 }
-/* una columna por partida: cuánto oro llevaban al 15 y cómo terminó. Así se ven las que soltaron y las que remontaron */
+ 
 function alQuince(X, fecha) {
   const g = X.filter(x => x.c.length > 15).slice(0, 24).reverse(); if (g.length < 5) return '';
   const mx = Math.max(1000, ...g.map(x => Math.abs(x.c[15]))), sol = g.filter(x => !x.w && x.c[15] > 0).length, rem = g.filter(x => x.w && x.c[15] < 0).length;
@@ -2000,7 +2002,7 @@ function alQuince(X, fecha) {
     + g.map(x => { const v = x.c[15], h = Math.max(2, Math.abs(v) / mx * 100), t = fecha(x.id) + ': ' + sg(v) + ' de oro al 15, ' + (x.w ? 'victoria' : 'derrota'); return '<a href="#review/' + x.id + '" class="' + (x.w ? 'w' : 'l') + '" title="' + t + '" aria-label="' + t + '"><span><i style="height:' + (v > 0 ? h : 0) + '%"></i></span><span><i style="height:' + (v > 0 ? 0 : h) + '%"></i></span></a>'; }).join('')
     + '</div><p class="note">Arriba de la línea iban ganando. ' + (sol ? sol === 1 ? 'Soltaron 1.' : 'Soltaron ' + sol + '.' : 'No soltaron ninguna.') + (rem ? ' Remontaron ' + rem + '.' : '') + ' Toquen una columna para ver su review.</p></figure>';
 }
-/* barras hacia los dos lados: oro por minuto contra su rival directo */
+ 
 function oroJugadores(J, P) {
   const mx = Math.max(30, ...J.map(j => Math.abs(j.gm)));
   return '<ul class="gfj">' + [...J].sort((a, b) => b.gm - a.gm).map(j => '<li><b>' + P[j.p] + '</b><span class="gfd"><i class="' + (j.gm >= 0 ? 'w' : 'l') + '" style="' + (j.gm >= 0 ? 'left:50%' : 'right:50%') + ';width:' + Math.abs(j.gm) / mx * 50 + '%"></i></span><span class="' + (j.gm > 10 ? 'up' : j.gm < -10 ? 'dn' : '') + '">' + sg(j.gm) + '</span><small>' + j.sub + '</small></li>').join('') + '</ul>';
@@ -2008,8 +2010,8 @@ function oroJugadores(J, P) {
 const leeMinuto = (fig, f) => { const [w, l] = ['w', 'l'].map(k => fig.dataset[k].split(',').map(Number)), n = Math.max(w.length, l.length) - 1, m = Math.max(0, Math.min(n, Math.round(f * n))); return {m, x: m / n * 100, t: 'Minuto ' + m + (w[m] === undefined ? '' : '<br><b>' + sg(w[m]) + '</b> al ganar') + (l[m] === undefined ? '' : '<br><b>' + sg(l[m]) + '</b> al perder')}; };
 return {alQuince, curvas, leeMinuto, oroJugadores, oroPromedio}; })();
 /*» ugg.js */
-$m.ugg = (() => { // Letras del tier list de U.GG (https://u.gg/lol/tier-list): SoloQ, Esmeralda o más, todo el mundo. Copia hecha el 22 de diciembre de 2026.
-// Solo valen para su parche; en los demás casos la letra la calcula js/tier.js.
+$m.ugg = (() => { 
+
 const UGG = {p: '26.24', at: 1797985117889, L: [
   "Anivia/A|Kayle/S|Zac/A|Warwick/A|Quinn/A|Lissandra/A|Singed/A|Malphite/S+|Shen/S|Zaahen/S|Kled/A|Urgot/A|Ornn/A|Camille/S|Ryze/A|Maokai/B|Fiora/S+|Olaf/S|Poppy/A|Teemo/S|Aurora/B|Garen/S+|Gangplank/S+|Nasus/S|Zed/A|Kennen/A|Cho'Gath/S|Illaoi/S|Gwen/S|Sion/A|Irelia/S+|Mordekaiser/S+|Dr. Mundo/A|Sett/S|Gragas/A|Pantheon/A|Tryndamere/A|Tahm Kench/A|Akali/A|Riven/B|Renekton/B|Darius/B|Aatrox/B|Vladimir/B|Sylas/B|Jax/D|Wukong/B|Swain/B|Heimerdinger/B|Gnar/D|Yone/D|Vayne/C|Volibear/D|Trundle/C|Yorick/D|Yasuo/D|Ambessa/D|Rumble/D|Jayce/D|K'Sante/D|Varus/B|Udyr/C",
   "Sion/S+|Rek'Sai/A|Zaahen/A|Zyra/S|Ivern/A|Darius/S|Bel'Veth/S+|Lillia/S+|Zac/S|Rammus/S|Aatrox/A|Kindred/S|Cho'Gath/S|Taliyah/A|Elise/S|Trundle/A|Shyvana/S|Wukong/S|Skarner/A|Gwen/A|Warwick/A|Sejuani/A|Fiddlesticks/A|Evelynn/S|Udyr/A|Naafiri/S+|Nidalee/A|Jarvan IV/S|Gragas/A|Xin Zhao/A|Nunu & Willump/A|Dr. Mundo/A|Nocturne/S+|Amumu/A|Talon/S+|Briar/S|Ekko/B|Quinn/B|Shaco/A|Hecarim/A|Jax/B|Kha'Zix/B|Master Yi/B|Viego/B|Diana/B|Sylas/B|Kayn/C|Graves/D|Fizz/B|Volibear/B|Vi/D|Lee Sin/D|Karthus/C|Rengar/D|Pantheon/B|Qiyana/D|Malphite/C|Ambessa/C|Teemo/B|Zed/D|Locke/D|Jayce/D",
@@ -2019,16 +2021,16 @@ const UGG = {p: '26.24', at: 1797985117889, L: [
 ].map(l => Object.fromEntries(l.split('|').map(x => x.split('/'))))};
 return {UGG}; })();
 /*» tier.js */
-$m.tier = (() => { // Tier list por cola, rango y servidor: números en vivo de OP.GG y letras de U.GG (o calculadas a su manera), y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
+$m.tier = (() => { 
 const {ALL} = $m.campeones;
 const {NUM} = $m.lol;
 const {leerVivo} = $m.partidas;
 const {UGG} = $m.ugg;
 const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
 const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
-/* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */
+ 
 const parche = v => { const [a, b] = String(v || '').split('.'); return a ? (+a + 10) + '.' + b : ''; };
-/* cada fila: campeón, tier, puesto, cambio de puesto desde el parche anterior, victorias, uso, baneo, partidas y quién le gana */
+ 
 function tabla(j) {
   const L = [[], [], [], [], []];
   for (const x of j.data || []) {
@@ -2042,10 +2044,10 @@ function tabla(j) {
   L.forEach(l => l.sort((a, b) => a.k - b.k));
   return {p: parche(j.meta?.version), at: Date.parse(j.meta?.analyzed_at) || Date.now(), n: Math.round(L.flat().reduce((a, x) => a + x.n, 0) / 10), L};
 }
-/* La letra y el puesto. En la vista de U.GG (SoloQ, Esmeralda o más, todo el mundo, su mismo parche) son sus letras. En las demás se calculan:
-   cuánto gana el campeón frente al promedio de su línea, multiplicado por cuánto se juega, y se reparten en la misma proporción que U.GG.
-   Comprobado con sus 263 campeones del parche 26.24: 61% da la misma letra y 97% queda a una como mucho (con las letras de OP.GG eran 22% y 68%).
-   Con pocas partidas el porcentaje baila: se apoya en el de Esmeralda o más, como si fueran APOYO partidas extra. Los porcentajes que se ven no cambian. */
+ 
+
+
+
 const CORTE = [.12, .32, .64, .80, .87, 1], APOYO = 5000;
 const medio = l => l.reduce((a, x) => a + x.w * x.n, 0) / Math.max(1, l.reduce((a, x) => a + x.n, 0));
 function letras(v, base, ugg) {
@@ -2054,14 +2056,14 @@ function letras(v, base, ugg) {
     const m = medio(l), b = base?.L[r], mb = b && medio(b), B = b && Object.fromEntries(b.map(x => [x.c, x.w - mb]));
     const o = l.map(x => { const e = B?.[x.c], g = x.w - m; return {x, s: ((e === undefined ? g : (g * x.n + e * APOYO) / (x.n + APOYO)) + .25) * (x.p + .3)}; }).sort((a, z) => z.s - a.s)
       .map(({x}, i) => ({x, t: U?.[r][x.c] || LETRA[CORTE.findIndex(c => (i + .5) / l.length <= c)]}));
-    o.sort((a, z) => LETRA.indexOf(a.t) - LETRA.indexOf(z.t)); // el orden de cada letra se conserva
-    /* el cambio de puesto es el de OP.GG: si no cabe en este puesto, no se muestra */
+    o.sort((a, z) => LETRA.indexOf(a.t) - LETRA.indexOf(z.t)); 
+     
     return o.map(({x, t}, i) => ({...x, t, k: i + 1, d: i + 1 + x.d >= 1 && i + 1 + x.d <= l.length ? x.d : 0}));
   })};
 }
-/* cuánto puede moverse un porcentaje por la suerte, con 95% de confianza */
+ 
 const margen = (w, n) => 1.96 * Math.sqrt(Math.max(1, w * (100 - w)) / Math.max(1, n));
-/* para equipos de cinco mandan los números de Flex; donde hay pocas partidas se usan los de SoloQ */
+ 
 const POCAS = 600;
 function mezcla(flex, solo) {
   if (!flex || !solo) return flex || solo || null;
@@ -2079,15 +2081,15 @@ const esBase = (k, reg) => k === 'emerald_plus' && reg === 'global';
 function leer(cola, k, reg) { const id = [reg, cola, k].join('/');
   return viaje[id] ||= Promise.all([bajar(cola, k, reg), esBase(k, reg) ? null : hecho['global/' + cola + '/emerald_plus'] || leer(cola, 'emerald_plus', 'global').catch(() => null)])
     .then(([v, b]) => hecho[id] = letras(v, b, cola === 'ranked' && esBase(k, reg))).finally(() => { viaje[id] = null; }); }
-/* undefined: en camino («al» avisa cuando llega); false: no se pudo, y a los 30 segundos se puede volver a pedir */
+ 
 function tier(cola, k, reg, al) {
   const id = [reg, cola, k].join('/'); if (id in hecho) return hecho[id];
   leer(cola, k, reg).catch(() => { hecho[id] = false; setTimeout(() => delete hecho[id], 3e4); }).then(al); return undefined;
 }
-/* la última copia guardada del tier list de OP.GG (Flex, SoloQ y ARAM), por si no responde: la renueva cada día herramientas/leer-tier.mjs */
+ 
 let cop = null;
 const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).then(j => ({...j, flex: letras(j.flex), solo: letras(j.solo, null, true)})).catch(e => { cop = null; throw e; });
-/* lo que usan los equipos: Esmeralda o más, todo el mundo. Se guarda seis horas para que la página abra con los números ya puestos */
+ 
 async function deEquipo() {
   const uno = async cola => { const id = 'global/' + cola + '/emerald_plus', g = guardado(id); if (g && Date.now() - g.t < HORAS) return hecho[id] = g.v;
     try { const v = await leer(cola, 'emerald_plus', 'global'); try { localStorage.setItem(llave(id), JSON.stringify({t: Date.now(), v})); } catch {} return v; } catch (e) { if (g) return g.v; throw e; } };
@@ -2097,7 +2099,7 @@ async function deEquipo() {
 }
 return {POCAS, copia, deEquipo, letras, margen, mezcla, parche, tabla, tier}; })();
 /*» encaje.js */
-$m.encaje = (() => { // Cómo encaja un campeón con cada compañero y contra cada rival, siempre con su motivo. Lógica pura, salvo la lectura de parejas en OP.GG.
+$m.encaje = (() => { 
 const API = 'https://lol-api-champion.op.gg/api/global/champions/ranked/', LIN = ['top', 'jungle', 'mid', 'adc', 'support'], POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'];
 const L = t => t.split('|');
 const TANQUES = L("Kog'Maw|Vayne|Fiora|Gwen|Trundle|Cassiopeia|Brand|Lillia|Bel'Veth|Master Yi|Varus");
@@ -2109,7 +2111,7 @@ const PAREJAS = {'Rakan|Xayah': 'Sus habilidades se potencian entre sí', 'Lucia
 const de = (n, d = 0) => n.toFixed(d).replace('.', ','), mil = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 const NIVEL = v => v >= 2.5 ? ['Muy bien', 'mb'] : v >= .8 ? ['Bien', 'mb'] : v > -.8 ? ['Parejo', ''] : v > -2.5 ? ['Cuesta', 'mm'] : ['Mal', 'mm'];
 
-/* parejas de un campeón en su línea: las diez más jugadas con cada rol, en todos los rangos (por rango hay muy pocas partidas) */
+ 
 const guarda = new Map();
 function parejas(num, r, al) {
   const id = num + '/' + r, g = guarda.get(id); if (g) { if (!('v' in g) && al) g.al.add(al); return g.v ?? null; }
@@ -2118,13 +2120,13 @@ function parejas(num, r, al) {
   baja(1).then(d => { const l = d.map(y => ({c: y.synergy_champion_id, r: POS.indexOf(y.synergy_position), n: y.play, w: y.win})).filter(y => y.r >= 0 && y.n > 0), n = l.reduce((a, y) => a + y.n, 0); x.v = {l, m: n ? l.reduce((a, y) => a + y.w, 0) / n : .5}; }, () => { x.v = false; setTimeout(() => guarda.delete(id), 30000); }).then(() => x.al.forEach(f => f()));
   return null;
 }
-/* cuánto ganan juntos por encima de lo que se espera de los dos, en puntos; con pocas partidas pesa menos */
+ 
 function dato(na, ra, nb, rb, A, B) {
   const y = A && A.l.find(q => q.c === nb && q.r === rb) || B && B.l.find(q => q.c === na && q.r === ra); if (!y || y.n < 100) return null;
   const esp = (A ? A.m : .5) + (B ? B.m : .5) - .5; return {v: (y.w - y.n * esp) / (y.n + 400) * 100, p: y.w / y.n * 100, n: y.n};
 }
 const orden = m => m.sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), junta = m => ({v: m.reduce((a, b) => a + b.v, 0), t: orden(m).slice(0, 2).map(b => b.t)});
-/* a y b: {c, r, num}; A y B: sus parejas leídas; eq: [ganadas, perdidas] de ustedes con esa pareja; T: etiquetas de campeones */
+ 
 function sinergia(a, b, A, B, eq, T) {
   const m = [], si = (v, t) => m.push({v, t}), d = dato(a.num, a.r, b.num, b.r, A, B), k = [a.c, b.c].sort().join('|');
   if (d) si(d.v, `Juntos ganan ${de(d.p)}% en ${mil(d.n)} partidas` + (Math.abs(d.v) >= .8 ? d.v > 0 ? ', más de lo normal' : ', menos de lo normal' : ''));
@@ -2141,11 +2143,11 @@ function sinergia(a, b, A, B, eq, T) {
   if (a.r + b.r === 7 && a.r > 2 && b.r > 2 && T.STILL.includes(a.c) && T.STILL.includes(b.c)) si(-1.5, 'Ninguno de los dos tiene escape en la línea de bot');
   return {...junta(m), n: d?.n || 0, sin: !m.length};
 }
-/* con quién le va mejor de ese rol; libre dice si todavía se puede elegir */
+ 
 function mejores(a, r, A, nom, libre) {
   if (!A) return []; return A.l.filter(y => y.r === r && y.n >= 200).map(y => ({c: nom(y.c), v: (y.w - y.n * A.m) / (y.n + 400), p: y.w / y.n * 100})).filter(y => y.c && y.v > 0 && libre(y.c)).sort((x, y) => y.v - x.v).slice(0, 2);
 }
-/* a contra el rival e. duelo: {w: %, n} de la línea, mio: {w, l} del jugador contra ese campeón, solo si van a la misma línea */
+ 
 function contra(a, e, duelo, mio, nombre, T) {
   const m = [], si = (v, t) => m.push({v, t}), linea = a.r === e.r, x = linea ? .6 : 1;
   if (duelo) si((duelo.w - 50) * duelo.n / (duelo.n + 150), `En línea gana ${de(duelo.w)}% de ${mil(duelo.n)} partidas`);
@@ -2164,11 +2166,11 @@ function contra(a, e, duelo, mio, nombre, T) {
 }
 return {NIVEL, PROTEGE, contra, dato, mejores, parejas, sinergia}; })();
 /*» celular.js */
-$m.celular = (() => { // App para celular: instalación desde el navegador y copia para abrir sin internet.
+$m.celular = (() => { 
 const UA=navigator.userAgent;
 const IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),CEL=IOS||/Android/.test(UA);
 const puesta=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-// navegadores dentro de otra app (Discord, Instagram…): desde ahí no se puede instalar
+
 const DENTRO=/FBAN|FBAV|Instagram|Discord|WhatsApp|; wv\)|Line\//.test(UA)||(IOS&&!/Safari\//.test(UA));
 const pasos=l=>'<ol class="apo">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const AND=['Abran esta página en <b>Chrome</b>.','Toquen el menú de tres puntos, arriba a la derecha.','Elijan <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.'],
@@ -2183,7 +2185,7 @@ async function instala(){if(!pide)return false;const p=pide;pide=null;await p.pr
 function prepara(alCambiar){
   addEventListener('beforeinstallprompt',e=>{if(!CEL)return;e.preventDefault();pide=e;alCambiar()});
   addEventListener('appinstalled',()=>{pide=null;alCambiar()})}
-/* guarda una copia de lo que usa esta versión y borra la de versiones viejas */
+ 
 async function sinInternet(ver){if(!('serviceWorker'in navigator)||!window.caches)return;
   try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const c=await caches.open('flex-2'),aqui=new URL('./',location.href).href;
     for(const q of await c.keys()){const v=new URL(q.url).searchParams.get('v');if(v&&v!==ver)await c.delete(q)}
@@ -2191,14 +2193,14 @@ async function sinInternet(ver){if(!('serviceWorker'in navigator)||!window.cache
     await Promise.all([...usa].map(async u=>{const x=new URL(u),k=x.searchParams.has('v')?u:x.origin+x.pathname;if(!await c.match(k)){const r=await fetch(u);if(r.ok)await c.put(k,r)}}))}catch(e){console.warn('sin copia',e)}}
 return {CEL, IOS, instala, pinta, prepara, puesta, sinInternet}; })();
 /*» pl.js */
-$m.pl = (() => { // PL que da o quita cada partida. Riot no los publica: se compara el rango de antes y de después. Lógica pura: la usan la página y el servidor.
+$m.pl = (() => { 
 const TIER = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'], DIV = {IV: 0, III: 1, II: 2, I: 3};
 const COLAPL = {RANKED_SOLO_5x5: 'SOLORANKED', RANKED_FLEX_SR: 'FLEXRANKED', RANKED_PREMADE_5x5: 'RANKED', RANKED_TEAM_5x5: 'RANKED'};
 const MIN = 6e4, ESPERA_PL = 6 * 60 * MIN;
-/* todo el camino de Hierro 4 a Retador en una sola cuenta; de Maestro en adelante no hay divisiones */
+ 
 const escala = (t, d, lp) => { const i = TIER.indexOf(t); return i < 0 ? null : (i >= 7 ? 2800 : i * 400 + (DIV[d] ?? 0) * 100) + lp; };
 const rango = (t, d) => t[0] + t.slice(1).toLowerCase() + (TIER.indexOf(t) >= 7 ? '' : ' ' + (4 - (DIV[d] ?? 0)));
-/* guarda el rango de una cuenta; si jugó desde la última vez, anota cuánto cambió. est = {rk: {cuenta: {cola: [...]}}, pp: pendientes, pl: listas} */
+ 
 function anotar(est, cuenta, p, entradas, t) {
   const rk = est.rk[cuenta] ??= {};
   for (const x of entradas || []) {
@@ -2208,7 +2210,7 @@ function anotar(est, cuenta, p, entradas, t) {
     rk[q] = {n, w: x.wins, v, c: a && a.n === n ? a.c : t, tx, lp: x.leaguePoints};
   }
 }
-/* une cada cambio con su partida: las jugadas desde el cambio anterior, aunque Riot tarde en actualizar el rango. jugadas = [{at, q, k: cuenta, w}] sin remakes. Lo que no cuadra no se muestra */
+ 
 function unir(est, jugadas, t) {
   let hubo = false; const queda = [];
   for (const e of est.pp) {
@@ -2219,33 +2221,33 @@ function unir(est, jugadas, t) {
   }
   est.pp = queda; est.pl = est.pl.sort((a, b) => b[0] - a[0]).slice(0, 400); return hubo;
 }
-/* para la página: el cambio de esa persona en esa partida (OP.GG y Riot no le ponen la misma hora exacta). Manda la lectura de esa sola partida.
-   Con n > 1 el número es el total de varias seguidas, no el de esta: ult dice cuál es la última, la única donde se enseña */
+ 
+
 function plDe(lista, x, p) {
   const c = lista.filter(y => y[1] === p && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN).sort((a, b) => (a[6] > 1) - (b[6] > 1) || Math.abs(a[0] - x.id) - Math.abs(b[0] - x.id))[0];
   return c ? {d: c[3], tx: c[4], lp: c[5], n: c[6], ult: c[6] < 2 || !lista.some(y => y[0] > c[0] && y[0] - c[0] < 7 * 864e5 && [1, 2, 3, 4, 5, 6].every(i => y[i] === c[i]))} : null;
 }
-/* «Emerald 4» y sus PL, en la misma cuenta que escala() */
+ 
 const valor = (tx, lp) => { const [t, d] = String(tx).split(' '); return escala(t.toUpperCase(), Object.keys(DIV)[4 - d], lp); };
-/* los puntos de la gráfica: lo que se guardó al abrir el perfil más cómo quedó en cada partida suya. X = sus partidas; así no se mezclan dos cuentas de la misma persona */
+ 
 function camino(hl, lista, X) {
   const l = [...hl]; for (const x of X) { const c = lista.find(y => y[6] === 1 && y[2] === x.q && Math.abs(y[0] - x.id) < 12 * MIN), v = c && valor(c[4], c[5]); if (Number.isFinite(v)) l.push([x.id + x.d * 1000 + MIN, x.q, v, c[4], c[5]]); }
   const u = {}; return l.sort((a, b) => a[0] - b[0]).filter(h => u[h[1]] === h[2] ? false : (u[h[1]] = h[2], true));
 }
 return {COLAPL, anotar, camino, escala, plDe, unir, valor}; })();
 /*» practica.js */
-$m.practica = (() => { // Dos lecturas para practicar: qué pasa después de dos derrotas seguidas y una sola cosa por corregir. Lo de cada línea está en roles.js. Lógica pura.
+$m.practica = (() => { 
 const cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), pc = (w, n) => Math.round(w / n * 100), HORA = 36e5;
 
-/* l = [{at, d, w}]: clasificatorias de una persona (at en milisegundos, d en segundos). Cada quien se mide solo contra sí mismo:
-   baja solo es true cuando, con partidas suficientes, gana claramente menos después de dos derrotas seguidas. Más de hora y media sin jugar ya es otra sesión */
+ 
+
 function racha(l) {
   const s = {n: 0, w: 0}, r = {n: 0, w: 0}; let k = 0, fin = 0;
   for (const g of [...l].sort((a, b) => a.at - b.at)) { if (g.at - fin > 1.5 * HORA) k = 0; const q = k >= 2 ? s : r; q.n++; q.w += g.w ? 1 : 0; k = g.w ? 0 : k + 1; fin = g.at + g.d * 1000; }
   const n = s.n + r.n, p = n ? (s.w + r.w) / n : 0, dif = s.n && r.n ? r.w / r.n - s.w / s.n : 0, z = p > 0 && p < 1 && s.n && r.n ? dif / Math.sqrt(p * (1 - p) * (1 / s.n + 1 / r.n)) : 0;
   return {k, fin, s, r, baja: s.n >= 8 && r.n >= 15 && dif >= .15 && z >= 1.64, igual: s.n >= 5 && r.n >= 10 && dif <= .05};
 }
-/* lo que se dice al terminar: solo con dos derrotas o más encima y solo lo que dicen sus propios números */
+ 
 function descanso(q, ahora) {
   if (q.k < 2 || ahora - q.fin > 1.5 * HORA) return null;
   const va = 'Llevas ' + q.k + ' clasificatorias perdidas seguidas';
@@ -2253,16 +2255,16 @@ function descanso(q, ahora) {
   return q.igual ? {para: false, t: va, c: 'En tus partidas, seguir no te ha ido peor: ganaste ' + q.s.w + ' de las ' + q.s.n + ' que jugaste después de dos derrotas.'} : null;
 }
 
-/* las clasificatorias del diario propio (js/progreso.js). Los apuntes viejos no traen la duración: se cuenta media hora */
+ 
 const RANK = ['SOLORANKED', 'FLEXRANKED', 'RANKED'];
 const deDiario = L => L.filter(x => RANK.includes(x.q)).map(x => ({at: x.i, d: x.d || 1800, w: x.w}));
-/* lo mismo para el informe: también dice cuándo todavía no se sabe. Null si nunca siguió después de dos derrotas */
+ 
 function pausa(q) {
   if (!q.s.n) return null; const s = [q.s.w, q.s.n, q.s.n ? pc(q.s.w, q.s.n) : 0], r = [q.r.w, q.r.n, q.r.n ? pc(q.r.w, q.r.n) : 0], falta = Math.max(0, 8 - q.s.n, 15 - q.r.n);
   return {s, r, k: q.baja ? 'para' : falta ? 'falta' : q.igual ? 'igual' : 'duda', t: q.baja ? 'Después de dos derrotas seguidas, te conviene parar.' : falta ? 'Todavía son pocas partidas para saberlo.' : q.igual ? 'Seguir después de dos derrotas no te ha ido peor.' : 'La diferencia todavía puede ser casualidad.'};
 }
 
-/* una sola cosa: de lo que falló en esta partida, lo que más se repite en las últimas. ahora = pasos de esta; ult = [[ids], …] de las últimas, con esta incluida */
+ 
 function unaCosa(ahora, ult) {
   const cuenta = id => ult.filter(l => l.includes(id)).length, g = ahora.filter(x => x.peso).map(x => ({...x, n: cuenta(x.id)})).sort((a, b) => b.n - a.n || b.peso - a.peso);
   return g[0] ? {...g[0], de: ult.length} : ahora[0] ? {...ahora[0], n: 0, de: ult.length} : null;
@@ -2270,17 +2272,17 @@ function unaCosa(ahora, ult) {
 const ids = pasos => pasos.filter(x => x.peso).map(x => x.id);
 return {deDiario, descanso, ids, pausa, racha, unaCosa}; })();
 /*» lectura.js */
-$m.lectura = (() => { // Lo que compran los rivales, leído cada segundo, y qué objeto tuyo le responde. Lógica pura.
-// Solo usa los objetos, el nivel y el KDA que LoL ya enseña con Tab. Solo propone objetos que tu campeón ya compra en partidas reales, nunca más de uno a la vez, y nada cambia sin aceptarlo.
+$m.lectura = (() => { 
+
 const {choca} = $m.builds;
-/* se curan al pegar o al pelear */
+ 
 const CURAN = [3072, 3074, 3153, 2517, 3146, 4633, 6610], PORVIDA = [3153, 6653, 3302], PENF = [3071], PENM = [3135, 3137];
 const une = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', mil = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '.');
 const tag = (O, i, t) => !!O[i]?.[2].includes(t), oro = (O, i) => O[i]?.[1] || 0;
-/* un objeto terminado, sin contar botas */
+ 
 const hecho = (O, i) => oro(O, i) >= 2000 && !tag(O, i, 'b');
 
-/* un rival: cuánta armadura, resistencia mágica y vida le dan sus objetos, y cuánto oro lleva en daño físico (f) y mágico (h) */
+ 
 function deRival(p, O) {
   const r = {c: p.c, p, a: 0, m: 0, v: 0, f: 0, h: 0, cura: 0, crit: 0, vel: 0};
   for (const [i, n = 1] of p.it || []) {
@@ -2290,42 +2292,42 @@ function deRival(p, O) {
   }
   return r;
 }
-/* el perfil de los rivales corregido con lo que de verdad compran: una Neeko con objetos de ataque deja de contar como mágica */
+ 
 function real(pf, L) {
   if (!pf) return pf; const ad = L.filter(r => r.f >= 2500 && r.f > r.h * 3).map(r => r.c), ap = L.filter(r => r.h >= 2500 && r.h > r.f * 3).map(r => r.c); if (!ad.length && !ap.length) return pf;
   const pone = (l, si, no) => [...new Set([...l.filter(c => !no.includes(c)), ...si])]; return {...pf, fis: pone(pf.fis, ad, ap), mag: pone(pf.mag, ap, ad)};
 }
-/* cómo viene el equipo rival. dano: qué parte de su oro de ataque es físico, o null si todavía es poco; giro: quién se arma distinto a lo normal */
+ 
 function lectura(riv, O, pf) {
   const L = riv.map(p => deRival(p, O)), f = L.reduce((a, r) => a + r.f, 0), h = L.reduce((a, r) => a + r.h, 0);
   const giro = L.filter(r => pf && (r.f >= 2500 && r.f > r.h * 3 && pf.mag.includes(r.c) && !pf.fis.includes(r.c) || r.h >= 2500 && r.h > r.f * 3 && pf.fis.includes(r.c) && !pf.mag.includes(r.c))).map(r => [r.c, r.f > r.h ? 'f' : 'h']);
   return {L, f, h, dano: f + h >= 4000 ? f / (f + h) : null, giro};
 }
-/* objetos terminados que llevas, sin botas ni el de soporte */
+ 
 const hechos = (l, O) => [...new Set(l.filter(i => hecho(O, i)))];
-/* ya no cabe nada: seis espacios con algo terminado (siete en la línea de abajo, si las botas van aparte) */
+ 
 function lleno(l, O, adc) { const n = l.filter(i => hecho(O, i) || tag(O, i, 'b') && oro(O, i) >= 900 || SOPORTE.includes(+i)).length; return n >= 7 || n >= 6 && (!adc || hechos(l, O).length >= 6); }
 const SOPORTE = [3869, 3870, 3871, 3876, 3877];
-/* p: la build en orden; mas: lo terminado que no estaba en ella. Cada uno entra después de lo último que ya tienes y saca lo último que faltaba. fija(i): lo que aceptaste cambiar no sale */
+ 
 function conMios(p, mas, tengo, fija = () => false) {
   const l = [...p]; for (const i of mas) { const f = l.findLastIndex(y => !tengo(y) && !fija(y)); if (f < 0) { l.push(i); continue; } l.splice(f, 1); l.splice(l.findLastIndex(y => tengo(y)) + 1, 0, i); } return l;
 }
-/* si tu daño es físico (f) o mágico (h), según tu build y lo que ya llevas. '' si vas de tanque */
+ 
 function miDano(l, O) {
   const s = t => l.reduce((a, i) => a + (hecho(O, i) && tag(O, i, t) ? 1 : 0), 0), f = l.filter(i => hecho(O, i) && !tag(O, i, 'h') && /[fcs]/.test(O[i][2]) && !/[am]/.test(O[i][2])).length, h = s('h');
   return Math.max(f, h) < 2 ? '' : f >= h ? 'f' : 'h';
 }
-/* d = {LE: lectura, O, l: tus objetos en orden, la: [[id, partidas, ganadas]] lo que tu campeón compra, bos: sus botas, tengo(i), botasYa, aliados: cuántos ya cortan curaciones, corto: si tú ya las cortas, t}
-   Devuelve las razones, de la que más pesa a la que menos: {k, q: quiénes, t: qué pasa, por: qué hace el objeto, i, sale: el tuyo que menos sirve ahora} */
+ 
+
 function razones(d) {
   const {LE, O, l, la, bos = [], tengo, t} = d, {L, dano} = LE, S = [], mio = miDano(l, O), puestos = l.filter(tengo), falta = l.filter(i => !tengo(i));
   if (t < 480) return S; const top = (k, min) => L.filter(r => r[k] >= min).sort((a, b) => b[k] - a[k]), nom = r => une(r.slice(0, 2).map(y => y.c));
   const max = Math.max(...la.map(y => y[1]), 1), listos = puestos.filter(i => hecho(O, i)).length, nota = ([, n, w]) => ((w + 40) / (n + 80) - .5) * 5 + Math.log10(n / max) * .35, lleva = q => l.some(i => tag(O, i, q)) || la.some(y => y[1] >= max * .3 && tag(O, y[0], q)), magia = lleva('h'), ataque = lleva('f') || lleva('c');
-  /* nada raro: lo compra al menos 1 por cada 65 de lo más usado, y sin perder más de la cuenta */
+   
   const sirve = y => hecho(O, y[0]) && y[1] >= Math.max(30, max * .015) && y[2] / y[1] >= .47 && !tengo(y[0]) && !choca(y[0], puestos) && !(tag(O, y[0], 'h') && !magia) && !(!tag(O, y[0], 'h') && /[fc]/.test(O[y[0]][2]) && !ataque);
-  /* primero algo que ya va en tu build; si no, lo que mejor le va a tu campeón entre lo que cumple */
+   
   const elige = f => falta.find(i => hecho(O, i) && f(i)) || la.filter(y => f(y[0]) && sirve(y)).sort((a, b) => nota(b) - nota(a))[0]?.[0];
-  /* lo que menos rinde contra ellos: la defensa del tipo de daño que casi no tienen */
+   
   const sobra = i => dano !== null && (dano >= .75 && tag(O, i, 'm') && !tag(O, i, 'a') || dano <= .25 && tag(O, i, 'a') && !tag(O, i, 'm'));
   const di = (k, peso, q, t, por, f, ya = f) => { if (puestos.some(ya)) return; const i = elige(f); if (i) S.push({k, peso, q, t, por, i, sale: falta.find(j => j !== i && sobra(j)) || 0}); };
   if (mio) {
@@ -2333,30 +2335,30 @@ function razones(d) {
     if (r.length > 1 || r[0]?.[k] >= 100) di('pen', r.length + r[0][k] / 100, nom(r), nom(r) + (r.length > 1 ? ' compraron ' : ' compró ') + s + ' de ' + nk, 'atraviesa la ' + nk, F);
     const v = top('v', 800); if (v.length > 1 || v[0]?.v >= 1500) di('vid', v.length + .4, nom(v), nom(v) + (v.length > 1 ? ' llevan ' : ' lleva ') + mil(v.slice(0, 2).reduce((a, y) => a + y.v, 0)) + ' de vida en objetos', 'pega más a quien tiene mucha vida', i => PORVIDA.includes(i));
   }
-  // curación comprada: la de quien va bien, o la de dos. Si dos compañeros ya la cortan, no hace falta
+  
   const c = L.filter(r => r.cura && (r.p.k || 0) >= 3).sort((a, b) => (b.p.k || 0) - (a.p.k || 0)); if ((c.length > 1 || (c[0]?.p.k || 0) >= 4 && c[0].p.k >= (c[0].p.d || 0)) && d.aliados < 2 && !d.corto) di('cur', 1.6 + c.length * .5 + (c[0].p.k >= 6 ? .8 : 0), nom(c), nom(c) + (c.length > 1 ? ' se curan' : ' se cura') + ' con sus objetos', 'baja sus curaciones', i => tag(O, i, 'g'));
-  // quien hace daño no adelanta defensa antes de tener dos objetos, salvo que ya fuera a comprar la del tipo equivocado
+  
   if (dano !== null && (dano >= .72 || dano <= .28)) {
     const f = dano >= .72, k = f ? 'a' : 'm', pc = Math.round((f ? dano : 1 - dano) * 100), r = [...L].sort((a, b) => f ? b.f - a.f : b.h - a.h), giro = LE.giro.filter(g => (g[1] === 'f') === f).map(g => g[0]), tit = giro.length ? une(giro) + (giro.length > 1 ? ' van' : ' va') + (f ? ' de ataque' : ' de magia') + ': ' + pc + '% ' + (f ? 'físico' : 'mágico') : 'Su daño es ' + pc + '% ' + (f ? 'físico' : 'mágico');
     if (!mio || listos > 1 && t >= 900 || falta.some(sobra)) di('dan', 1.5 + (pc - 70) / 15 + giro.length * .5, nom(r), tit, f ? 'da armadura' : 'da resistencia mágica', i => tag(O, i, k), i => hecho(O, i) && tag(O, i, k));
     const b = f ? 3047 : 3111; if (!d.botasYa && t < 1200 && !l.includes(b) && pc >= 80 && bos.some(y => y[0][0] === b && y[1] >= 20)) S.push({k: 'bot', peso: 2.4, q: nom(r), t: tit, por: f ? 'dan armadura' : 'dan resistencia mágica', i: b, sale: 0});
   }
-  if (mio) return S.sort((a, b) => b.peso - a.peso); // lo que sigue son objetos de tanque
+  if (mio) return S.sort((a, b) => b.peso - a.peso); 
   const cr = L.filter(r => r.crit).sort((a, b) => b.crit - a.crit); if (cr.length && cr.reduce((a, r) => a + r.crit, 0) > 2) di('cri', 1.7, nom(cr), nom(cr) + (cr.length > 1 ? ' van' : ' va') + ' a críticos', 'reduce los críticos', i => i === 3143);
   const ve = L.filter(r => r.vel).sort((a, b) => b.vel - a.vel); if (ve.length > 1 && ve.reduce((a, r) => a + r.vel, 0) > 2) di('vel', 1.5, nom(ve), nom(ve) + ' pegan muy rápido', 'frena sus ataques', i => i === 3110);
   return S.sort((a, b) => b.peso - a.peso);
 }
-/* con la build completa: cuál vender. Sale lo que no se puede llevar junto, la defensa que ya no hace falta o, si no, lo último que compraste que no cumpla ninguna razón. null: mejor dejarla igual */
+ 
 function vende(i, l, O, dano) {
   const v = l.filter(j => hecho(O, j)), jun = v.find(j => choca(i, [j])), nada = j => dano !== null && (dano >= .75 && tag(O, j, 'm') && !tag(O, j, 'a') || dano <= .25 && tag(O, j, 'a') && !tag(O, j, 'm'));
   const j = jun || v.find(nada) || (v.length > 3 ? v.at(-1) : 0); if (!j || j === i) return null; const da = O[j][4]?.[3] ?? Math.round(O[j][1] * .7); return {j, cuesta: Math.max(0, O[i][1] - da), nada: nada(j)};
 }
 return {conMios, deRival, hechos, lectura, lleno, miDano, razones, real, vende}; })();
 /*» roles.js */
-$m.roles = (() => { // Qué mejorar en cada línea: lo que de verdad cambia al subir de rango, comparado con la persona, su rival y su rango. Lógica pura.
-// Medido en 1.421 clasificatorias de LAN de 15 minutos o más (más de 100 por rango, de Hierro a Gran Maestro), según OP.GG, 24 de diciembre de 2026.
+$m.roles = (() => { 
+
 const MUESTRA = '1.421 clasificatorias de LAN', RAN = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER'];
-/* promedios de Hierro a Gran Maestro y Retador. cs: CS por minuto; mu: muertes, wa: centinelas puestos y cw: de control, cada 30 minutos; kp: % de las bajas del equipo; pd: % del daño del equipo */
+ 
 const NOR = [
   {cs: [5.4, 5.5, 5.9, 6.2, 6.6, 6.6, 7.0, 7.1, 7.3], mu: [6.6, 6.5, 6.7, 6.8, 6.2, 6.6, 6.2, 6.1, 5.4], cw: [.2, .5, .7, .7, .7, 1.0, 1.0, 1.0, 1.2], wa: [8.5, 9.8, 9.8, 9.9, 10.0, 10.2, 10.0, 10.2, 10.8]},
   {cs: [5.5, 5.8, 6.2, 6.1, 6.4, 6.6, 6.8, 7.2, 7.3], kp: [43.5, 43.3, 48.1, 47.3, 48.4, 48.0, 52.7, 53.3, 55.7], mu: [7.1, 6.6, 6.5, 7.0, 6.4, 6.4, 6.0, 5.8, 5.5], cw: [.6, .5, 1.4, 1.3, 1.7, 1.9, 2.3, 2.3, 2.6], wa: [8.4, 8.4, 8.2, 8.0, 7.1, 5.9, 6.4, 6.0, 5.8]},
@@ -2364,12 +2366,12 @@ const NOR = [
   {cs: [5.1, 5.6, 6.0, 6.4, 6.8, 7.2, 7.3, 7.8, 8.0], pd: [20.7, 21.3, 21.4, 22.9, 23.1, 23.9, 24.5, 24.5, 24.5], mu: [7.1, 7.3, 6.8, 7.2, 7.2, 6.8, 6.5, 6.4, 6.1], kp: [44.5, 45.1, 46.3, 47.5, 47.8, 49.4, 49.3, 49.9, 50.6], cw: [.5, .6, .9, .9, .9, 1.0, 1.0, 1.1, 1.3], wa: [9.1, 9.4, 10.0, 10.3, 10.4, 9.9, 9.7, 9.8, 10.2]},
   {wa: [21.8, 22.5, 25.3, 26.8, 27.7, 30.9, 33.7, 35.2, 38.0], cw: [3.2, 3.6, 4.8, 5.8, 6.6, 7.4, 9.2, 9.9, 11.3], kp: [45.8, 48.0, 50.3, 51.0, 52.3, 55.0, 56.8, 57.6, 59.2], mu: [6.9, 7.1, 6.7, 7.3, 7.1, 6.5, 6.8, 6.2, 6.0]}
 ];
-/* cuánto manda cada número en cada línea, según lo que cambia entre rangos y entre ganar y perder. 0 = se enseña pero no se juzga: en jungla el amuleto se cambia por el lente */
+ 
 const PESO = [{cs: 1, mu: .9, cw: .5, wa: .3}, {cs: 1, kp: .8, mu: .9, cw: .8, wa: 0}, {cs: 1, mu: .9, kp: .5, cw: .45, wa: .25}, {cs: 1.1, pd: .7, mu: .9, kp: .5, cw: .35, wa: .2}, {wa: 1.1, cw: 1, kp: .9, mu: .8}];
-/* diferencia desde la que importa. En soporte la visión se cuenta en otra escala */
+ 
 const UMB = {cs: .4, mu: .8, kp: 4, pd: 2, wa: 1.5, cw: .7}, umb = (k, r) => r === 4 && k === 'wa' ? 4 : r === 4 && k === 'cw' ? 1.5 : UMB[k];
 const NOM = {cs: 'CS por minuto', mu: 'Muertes', kp: 'Participación en bajas', pd: 'Tu parte del daño', wa: 'Centinelas puestos', cw: 'Centinelas de control'}, UNI = {kp: '%', pd: '%'};
-/* los textos llevan «[tuyo|de otra persona]», como en mejorar.js */
+ 
 const FALTA = {cs: '[Te|Le] falta farmear', mu: 'Muere[s|] de más', kp: 'Llega[s|] a pocas peleas', pd: 'Hace[s|] poco daño para la línea', wa: 'Pone[s|] pocos centinelas', cw: 'Compra[s|] pocos centinelas de control'};
 const BIEN = {cs: 'el farmeo', mu: 'morir poco', kp: 'estar en las peleas', pd: 'el daño', wa: 'los centinelas', cw: 'los centinelas de control'};
 const QUE = [
@@ -2382,39 +2384,39 @@ const QUE = [
 const KR = t => { const k = String(t || '').split(' ')[0].toUpperCase(); return k === 'CHALLENGER' ? 'GRANDMASTER' : k; };
 const dano = o => { const t = l => l.reduce((a, y) => a + (y.dm || 0), 0); return [o.nos, o.riv].map((e, i) => { const y = i ? o.e : o.y, s = t(e.p); return y && s ? y.dm / s * 100 : NaN; }); };
 const SACA = {cs: o => [o.y.cs, o.e?.cs], mu: o => [o.y.d, o.e?.d], wa: o => [o.y.wa, o.e?.wa], cw: o => [o.y.cw, o.e?.cw], kp: o => [o.y.kp, o.e?.kp], pd: dano};
-/* O = sus partidas (resumen.js suyas); r = la línea; rango: «Emerald 4» o vacío. Con menos de cinco partidas en esa línea no se juzga: queda la guía de su rango */
+ 
 function rol(O, r, rango) {
   const g = O.filter(o => o.y.r === r && o.m >= 15), n = g.length, i = RAN.indexOf(KR(rango)), hay = n >= 5, U = n ? Math.max(1, Math.sqrt(10 / n)) : 1;
   const L = Object.keys(PESO[r]).map(k => {
     const s = k === 'mu' ? -1 : 1, f = q => { const v = g.map(o => [SACA[k](o)[q], o.m]).filter(x => Number.isFinite(x[0])); if (v.length < 5) return null; return k === 'kp' || k === 'pd' ? v.reduce((a, x) => a + x[0], 0) / v.length : v.reduce((a, x) => a + x[0], 0) / v.reduce((a, x) => a + x[1], 0) * (k === 'cs' ? 1 : 30); };
     const yo = f(0), el = f(1), T = NOR[r][k], nor = i < 0 ? null : T[i], base = nor ?? el, u = umb(k, r) * U, falta = yo === null || base === null ? 0 : (base - yo) * s, p = PESO[r][k];
-    /* el próximo rango en el que ya se nota la diferencia con lo suyo; si está por debajo de lo normal, con lo de su rango */
+     
     const de = i < 0 ? 0 : yo !== null && (yo - T[i]) * s > 0 ? yo : T[i], j = i < 0 ? -1 : T.findIndex((v, q) => q > i && (v - de) * s >= umb(k, r) * .5);
     return {k, yo, el, nor, v: yo === null || !p ? 0 : falta >= u ? -1 : falta <= -u ? 1 : 0, pesa: falta / u * p, meta: j < 0 ? null : {r: RAN[j], v: T[j]}, sube: (T[8] - T[0]) * s / umb(k, r) * p};
   });
   const peor = L.filter(x => x.v < 0).sort((a, b) => b.pesa - a.pesa)[0] || null, bien = L.filter(x => x.v > 0).sort((a, b) => a.pesa - b.pesa), clave = [...L].sort((a, b) => b.sube - a.sube)[0];
-  /* sin nada por debajo, toca lo que falta para el rango que sigue */
+   
   const sigue = peor ? null : L.filter(x => x.meta && PESO[r][x.k] >= .45 && x.yo !== null).sort((a, b) => PESO[r][b.k] - PESO[r][a.k])[0] || null;
   return {n, r, hay, k: i < 0 ? null : RAN[i], L, peor, sigue, clave, t: !hay ? '' : peor ? FALTA[peor.k] : bien[0] ? 'Lo mejor en esta línea: ' + BIEN[bien[0].k] : 'Va[s|] parejo en todo'};
 }
 return {MUESTRA, NOM, NOR, QUE, RAN, UNI, rol}; })();
 /*» mision.js */
-$m.mision = (() => { // La misión de cada línea: cuánto lleva cada quien de tu equipo. Lógica pura.
-// LoL no entrega ese número: se calcula con sus reglas (súbditos, bajas, torres, objetivos y tiempo) y lo que se ve en la tabla. Solo tu equipo: del rival no se calcula nada.
-// Medido con 71 partidas de la 16.24 (142 jugadores por línea): el momento de completarla falla 0,9 minutos de media en top, 1,2 en mid y 0,7 en ADC. En la jungla coincide con cuándo desaparece la mascota.
+$m.mision = (() => { 
+
+
 const {INICIAL} = $m.soporte;
-/* tot = puntos para completarla; cs, ba = por súbdito y por baja o asistencia; s = por segundo desde 1:05, ya con el tiempo que se pasa fuera de la línea */
+ 
 const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L'}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C'}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R'}];
 const PREMIO = ['600 de experiencia y tu nivel máximo sube a 20', 'tu mascota crece del todo y mejora tu Castigo', 'puedes mejorar tus botas una vez más', '300 de oro y tus botas pasan a su propia casilla', 'tu mejora de soporte es gratis y el centinela de control baja a 40 de oro'];
 const COMO = ['Súbditos, placas y torre de tu línea. Lejos de ella avanza más lento.', 'Cada campamento y cada objetivo suman.', 'Súbditos y bajas. Lejos de tu línea avanza más lento.', 'Súbditos y torre de tu línea. Lejos de ella avanza más lento.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
 const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107], BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
 const puntos = (p, r, t, ev) => {
   const q = REG[r], es = n => p.n === n || p.n + '#' + p.t === n, mio = ev.filter(e => es(e.k) || (e.as || []).some(es)), ep = mio.filter(e => EPICO.test(e.n)).length, cs = p.ce ?? p.cs ?? 0;
-  // jungla: un bocado por campamento (4 CS) y por objetivo, y uno guardado cada minuto que se gasta con el siguiente campamento
+  
   if (r === 1) return cs / 4 + ep + Math.min(cs / 4, Math.max(0, t - 90) / 60);
   return cs * q.cs + ((p.k || 0) + (p.a || 0)) * q.ba + ep * 30 + mio.filter(e => e.n === 'TurretKilled' && new RegExp('T(1|2|Order|Chaos)_' + q.ln, 'i').test(e.q || '')).length * 50 + Math.max(0, t - 65) * q.s + 44 * Math.min(1, t / 720);
 };
-/* M = memoria de la partida; nos = tu equipo por línea; bota(i) = si ese objeto son botas. Cada quien: {r, c, yo, pc, si: confirmada por sus objetos, ya: por cálculo ya la tiene de sobra, mit: soporte, 1 o 2, falta: minutos que le quedan, lis: por cálculo, con margen, ya debería tenerla} */
+ 
 function misiones(M, nos, x, bota = () => false) {
   const t = x.t || 0; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k]; M.t = t; M.si ??= {}; M.vio ??= {};
   return nos.filter(p => p.lin && p.r >= 0 && p.r < 5).map(p => {
@@ -2431,8 +2433,8 @@ function misiones(M, nos, x, bota = () => false) {
 }
 return {COMO, PREMIO, misiones, puntos}; })();
 /*» misaum.js */
-$m.misaum = (() => { // Los aumentos de ARAM: Caos que traen misión: qué piden, qué dan y qué se puede marcar como hecho. LoL no da el avance: solo se marca lo que se ve en tus objetos y en tus bajas.
-/* p: qué hacer. g: qué ganas. o: objetos que pide [id, nombre]. da: objeto del premio. n: niveles. b: bajas y asistencias. w: los números vienen de la wiki de LoL, porque el juego no los publica */
+$m.misaum = (() => { 
+ 
 const MIS = {
   1152: {p: 'Junta 300 acumulaciones de Corazón de Acero. El número sale en el ícono del objeto.', g: 'tus acumulaciones se multiplican por 3', o: [[3084, 'Corazón de Acero']]},
   1154: {p: 'Participa en 18 bajas, matando o asistiendo.', g: 'la Espátula Dorada', da: 4403, b: 18, w: 1},
@@ -2447,70 +2449,70 @@ const MIS = {
   2141: {p: 'Ten las tres hidras a la vez.', g: 'se unen en la Ultrahidra', o: [[3074, 'Hidra Voraz'], [6698, 'Hidra Profana'], [3748, 'Hidra Titánica']], da: 6668},
   3048: {p: 'Usa una habilidad y después ataca: la abeja tiene que rebotar en otro campeón.', g: '+30 de daño de ataque y un rebote más por nivel', n: ['Nivel 1: 10 rebotes', 'Nivel 2: 30 más', 'Nivel 3: 123 más'], w: 1},
 };
-/* en este modo un mismo objeto puede llevar un número delante: 223089 y 3089 son el mismo */
+ 
 const base = i => i % 10000;
-/* e: {i, b} lo elegido y las bajas que llevaba. it: lo que lleva encima. kda: bajas y asistencias de ahora */
+ 
 function avance(e, it, kda) { const m = MIS[e.i]; if (!m) return null; const T = new Set((it || []).map(q => base(q[0]))), fin = !!m.da && T.has(m.da); return {m, fin, o: (m.o || []).map(([i, n]) => ({i, n, ya: fin || T.has(i)})), b: m.b && !fin ? Math.max(0, kda - (e.b || 0)) : null}; }
-/* lo que se enseña: las misiones elegidas y las que se ofrecieron sin estar seguros de cuál se tomó, o hace menos de dos minutos por si hay que corregir */
+ 
 function lista(L, t) { const si = [], dud = []; (L || []).forEach((e, r) => { if (MIS[e.i]) si.push({...e, r}); else if (!e.i || t - e.t < 120) for (const i of e.de) if (MIS[i]) dud.push({i, r}); }); return {si, dud}; }
 return {MIS, avance, lista}; })();
 /*» aumentos.js */
-$m.aumentos = (() => { // La letra de cada aumento en ARAM: Caos, encima de las cartas que LoL ofrece. Lógica pura: qué cartas son, qué letra llevan con tu campeón y cuándo hay que mirar.
-// La app (desde la 6.0) lee las palabras del centro de la pantalla; aquí se buscan los nombres. No se guarda nada y nunca se dice cuál elegir ni porcentajes.
+$m.aumentos = (() => { 
+
 const NIV = [3, 7, 11, 15];
 const LET = ['S+', 'S', 'A', 'B', 'C', 'D'], CLA = ['SS', 'S', 'A', 'B', 'C', 'D', 'n'];
 const limpio = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-/* cuántas letras cambian de un texto a otro; deja de contar al pasar de «tope» */
+ 
 function dista(a, b, tope) {
   if (Math.abs(a.length - b.length) > tope) return tope + 1; let f = Array.from({length: b.length + 1}, (_, i) => i);
   for (let i = 1; i <= a.length; i++) { const g = [i]; let m = i; for (let j = 1; j <= b.length; j++) { g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); m = Math.min(m, g[j]); } if (m > tope) return tope + 1; f = g; }
   return f[b.length];
 }
-/* todos los nombres de cada aumento: primero el de la página (es el del LoL de Latinoamérica) y después los de otros idiomas, sin quitarle el suyo a nadie: «A tope» es uno aquí y otro en España */
+ 
 function nombres(au, no = {}) { const M = new Map(), pon = (n, i) => { const k = limpio(n), l = M.get(k) || M.set(k, []).get(k); if (!l.includes(+i)) l.push(+i); }; for (const i in au) if (limpio(au[i][0]).length > 2) pon(au[i][0], i); const ya = new Set(M.keys()); for (const i in no) if (au[i]) for (const n of no[i]) { const k = limpio(n); if (k.length > 2 && !ya.has(k)) pon(n, i); } return M; }
 function quien(t, N) {
   const k = limpio(t); if (k.length < 3) return null; if (N.has(k)) return {ids: N.get(k), d: 0};
   const tope = k.length < 6 ? 0 : k.length < 10 ? 1 : Math.floor(k.length * .18); let m = null, igual = false; if (!tope) return null;
   for (const [n, ids] of N) { const d = dista(k, n, tope); if (d > tope) continue; if (!m || d < m.d) { m = {ids, d}; igual = false; } else if (d === m.d) igual = true; } return igual ? null : m;
 }
-/* palabras [texto, x, y, ancho, alto] → trozos de renglón. Las tres cartas quedan a la misma altura, por eso un hueco grande separa una de otra */
+ 
 function trozos(P) {
   const l = P.filter(w => w[3] > 0 && w[4] > 0).map(([t, x, y, w, h]) => ({t, x, y: y + h / 2, w, h})).sort((a, b) => a.y - b.y), F = [];
   for (const w of l) { const f = F.find(f => Math.abs(f.y - w.y) < Math.max(f.h, w.h) * .55); if (f) { f.l.push(w); f.h = Math.max(f.h, w.h); } else F.push({y: w.y, h: w.h, l: [w]}); }
   return F.flatMap(f => { const R = []; let r = null; for (const w of f.l.sort((a, b) => a.x - b.x)) { if (r && w.x - r.b < f.h * 1.3) { r.t += ' ' + w.t; r.b = w.x + w.w; } else R.push(r = {t: w.t, a: w.x, b: w.x + w.w, y: f.y, h: f.h}); } return R.map(q => ({t: q.t, x: (q.a + q.b) / 2, y: q.y, h: q.h})); });
 }
-/* las cartas a la vista: [{ids, x, y}] de izquierda a derecha. Hacen falta dos a la misma altura para creerlo: así una frase suelta nunca pone una letra */
+ 
 function cartas(P, N, ancho) {
   const T = trozos(P || []), c = []; for (const a of T) { const q = quien(a.t, N); if (q) c.push({...q, x: a.x, y: a.y, h: a.h}); for (const b of T) if (b.y > a.y && b.y - a.y < a.h * 2.1 && Math.abs(b.x - a.x) < a.h * 2) { const z = quien(a.t + ' ' + b.t, N); if (z) c.push({...z, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, h: a.h, dos: 1}); } }
   let m = []; for (const a of c) { const g = []; for (const b of [...c].sort((p, q) => p.d - q.d)) if (Math.abs(b.y - a.y) < a.h * 1.7 && !g.some(q => Math.abs(q.x - b.x) < a.h * 5)) g.push(b); if (g.length > m.length) m = g; }
   if (m.length < 2 || m.length > 3) return []; m.sort((a, b) => a.x - b.x); const cx = ancho / 2, lejos = m.map(q => Math.abs(q.x - cx)), L = Math.max(...lejos);
-  /* paso: de una carta a la siguiente. La del medio siempre va al centro de la pantalla */
+   
   const paso = m.length === 3 ? (m[2].x - m[0].x) / 2 : Math.abs(lejos[0] - lejos[1]) < L * .3 ? (m[1].x - m[0].x) / 2 : m[1].x - m[0].x, y = m.reduce((a, q) => a + q.y, 0) / m.length;
   return paso > m[0].h * 5 && m.every(q => { const v = (q.x - cx) / paso; return Math.abs(v - Math.round(v)) < .2 && Math.abs(v) < 1.3; }) ? m.map(q => ({ids: q.ids, x: q.x, y, paso})) : [];
 }
-/* la letra con ese campeón. Hay aumentos con el mismo nombre y distinto tipo: vale el tipo de las otras dos cartas, porque LoL siempre ofrece las tres iguales */
+ 
 function letras(C, ta, au) {
   const de = i => ta.findIndex(l => l.includes(i)), V = {}; for (const c of C) if (c.ids.length === 1) V[au[c.ids[0]][2]] = (V[au[c.ids[0]][2]] || 0) + 1; const r = +Object.entries(V).sort((a, b) => b[1] - a[1])[0]?.[0];
   return C.map(c => { const i = c.ids.find(i => au[i][2] === r && de(i) >= 0) ?? c.ids.find(i => de(i) >= 0) ?? c.ids[0], t = de(i); return {i, t: t < 0 ? 6 : t, x: c.x, y: c.y, paso: c.paso}; });
 }
-/* cuándo mirar. E: memoria de la partida. LoL abre las cartas en los niveles 3, 7, 11 y 15, pero solo al empezar, con la persona muerta o recién vuelta a la base */
+ 
 function toca(E, x, yo) {
   if (!yo || x.t < (E.t ?? 0) - 5) { for (const k in E) delete E[k]; if (!yo) return false; } E.t = x.t; if (yo.mu) E.mu = x.t;
   if (E.van === undefined) { E.van = 0; if (x.t > 200) E.van = Math.max(0, NIV.filter(n => n <= yo.nv).length - 1); }
   const falta = NIV.filter(n => n <= yo.nv).length > E.van; return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || falta && (x.t < 150 || yo.mu || E.mu !== undefined && x.t - E.mu < 25);
 }
 const pasa = (E, a) => { E.van++; E.ult = a; E.fue = E.t; };
-/* lo que se leyó: al irse las cartas, o al cambiar las tres de golpe, ya se eligió una */
+ 
 function anota(E, C) {
   const k = C.map(c => c.ids.join()), a = E.vio;
-  /* volvieron las mismas: no se había elegido, solo las tapó la tienda o el marcador */
+   
   if (C.length && !a && E.ult && E.t - E.fue < 10 && k.filter(i => E.ult.includes(i)).length > 1) { E.van--; E.ult = null; delete E.fue; }
   if (C.length) { E.nada = 0; if (a && C.length > 2 && a.length > 2 && !k.some(i => a.includes(i))) pasa(E, a); E.vio = C.length > 2 || !a ? k : a; return true; }
   if (a && ++E.nada >= 2) { E.vio = null; E.nada = 0; pasa(E, a); } return !!E.vio;
 }
-/* LoL no dice cuál se eligió: se toma la carta donde estaba el ratón cuando se fueron. m: [x, y] en la misma medida que las cartas */
+ 
 const carta = (L, m) => !L || !m ? -1 : L.findIndex(a => Math.abs(m[0] - a.x) < a.paso * .47 && m[1] > a.y - a.paso * .9 && m[1] < a.y + a.paso * 1.1);
-/* igual que anota, y además lleva en E.el lo elegido: {i: aumento o 0 si no se sabe, de: los tres ofrecidos, b: bajas y asistencias de ese momento, t} */
+ 
 function sigue(E, C, L, m, b) {
   const v = E.van, ant = E.lis, r = anota(E, C); E.el ??= []; if (E.van < v) E.el.pop();
   else if (E.van > v && ant) { let q = C.length ? -1 : carta(ant, E.pm); if (q < 0) q = carta(ant, E.um); E.el.push({i: q < 0 ? 0 : ant[q].i, de: ant.map(a => a.i), b, t: E.t}); }
@@ -2518,25 +2520,25 @@ function sigue(E, C, L, m, b) {
 }
 return {CLA, LET, NIV, anota, carta, cartas, letras, limpio, nombres, sigue, toca, trozos}; })();
 /*» avisos.js */
-$m.avisos = (() => { // Avisos cortos dentro del juego: ya te alcanza un objeto, un rival va muy fuerte, sale un objetivo, falta visión o conviene volver a base. Lógica pura.
-// Reglas: cada cosa se avisa una vez, solo con datos que LoL ya enseña (lo propio, y del rival el KDA y los objetos), y nunca sobre cuándo el rival tiene listos sus hechizos o su definitiva.
+$m.avisos = (() => { 
+
 const {reloj} = $m.envivo;
 const ANTES = 30, PREPARA = 80, CADA = 180, GUARDA = 1500;
 const SUENA = {'Dragón': 'dr', 'Dragón Anciano': 'an', 'Larvas': 'la', 'Heraldo': 'he', 'Barón': 'ba'};
-/* va muy fuerte: ya sacó ventaja de verdad. Se mira desde el minuto 6 */
+ 
 const fuerte = (p, t) => t >= 360 && (p.k || 0) >= 4 && (p.k || 0) - (p.d || 0) >= 3;
-/* ya saca ventaja, antes de ir muy fuerte: lo que lleva ganado contra quien juega en su misma línea. LoL no dice el oro del rival; se calcula con lo que sí enseña (bajas, asistencias y súbditos) y falla por unos 140.
-   En 100 personas de partidas reales, a quien llega aquí le sigue yendo muy bien al minuto 20 en 77 de cada 100 veces, igual que con la regla de arriba, pero se nota unos cuatro minutos y medio antes */
+ 
+
 const ganado = p => 300 * (p.k || 0) + 100 * (p.a || 0) + 200 * Math.floor((p.cs || 0) / 10);
 const adelante = (p, q, t) => !!q && t >= 240 && t < 840 && (p.k || 0) > (p.d || 0) && (p.nv || 0) >= (q.nv || 0) && ganado(p) - ganado(q) >= 900;
-/* 'f' va muy fuerte, 'v' ya saca ventaja. En los primeros diez minutos solo cuenta quien puede pelear contigo: tu línea y su jungla */
+ 
 function amenaza(p, nos, yo, t) {
   if (fuerte(p, t)) return 'f'; const r = yo?.r, cerca = t >= 600 || r === 1 || p.r === 1 || p.r === r || r > 2 && p.r > 2;
   return cerca && p.r >= 0 && adelante(p, nos.find(q => q.r === p.r), t) ? 'v' : '';
 }
 const VA = {f: 'va muy fuerte', v: 'ya saca ventaja'};
 const POR = {mag: 'da resistencia mágica', fis: 'da armadura', cur: 'baja sus curaciones', tan: 'le pega más a quien aguanta', sal: 'te salva si te salta encima', bot: 'aguanta mejor lo que hace', esc: 'rompe sus escudos'};
-/* contra ese rival: primero algo que ya va en su build y todavía no tiene; si no, un opcional. d = {O, fin: build, opc: opcionales con .c, pf, tengo(i)} */
+ 
 function contra(p, d) {
   const c = p.c, {O, fin, opc, pf, tengo} = d, tag = (i, t) => !!O[i]?.[2].includes(t), dos = pf.mag.includes(c) && pf.fis.includes(c), mag = pf.mag.includes(c) && !(dos && p.r === 3), fis = pf.fis.includes(c) && !(dos && p.r !== 3), t = mag ? 'm' : fis ? 'a' : '';
   const l = t ? fin.filter(i => tag(i, t) && !tag(i, 'b') && (O[i]?.[1] || 0) >= 2000) : [], ya = l.some(tengo), va = !ya && l.find(i => !tengo(i));
@@ -2544,11 +2546,11 @@ function contra(p, d) {
   const sirve = opc.filter(q => !tengo(q.i) && !(ya && /^(mag|fis)$/.test(q.k))), o = sirve.find(q => q.c?.includes(c)) || sirve.find(q => q.k === (mag ? 'mag' : fis ? 'fis' : '')); return o ? {i: o.i, por: POR[o.k] || 'le sirve a tu build', tuyo: false} : null;
 }
 const mil = v => Math.floor(v).toLocaleString('es-MX').replace(/,/g, '.'), VAR = n => n === 'Larvas';
-/* Para corregir a tiempo. Dice el dato y qué opciones hay; no manda. LoL no entrega en qué parte del mapa estás: nunca decir que vas adelantado */
+ 
 const BAJA = .3, SECO = .1;
 function corrige(M, d, di, ob) {
   const t = d.t, v = d.vida, m = d.mana, pct = x => Math.max(1, Math.round(x * 100)) + '%';
-  // vida o maná bajos, ya fuera de la pelea: la vida lleva cinco segundos quieta (ni baja por golpes ni sube en la base)
+  
   if (Number.isFinite(v)) {
     if (d.muerto || M.v1 === undefined || Math.abs(v - M.v1) > .02) M.vq = t; M.v1 = v; if (v >= .65) M.vb = 0; if (m === null || m >= .4) M.mb = 0; M.mq = d.muerto || m === null || m > SECO ? undefined : M.mq ?? t;
     const baja = v <= BAJA && !M.vb, seco = v > BAJA && !M.mb && M.mq !== undefined && t - M.mq >= 8 && t >= 180;
@@ -2557,7 +2559,7 @@ function corrige(M, d, di, ob) {
       di('aq', {so: 'ab', i: d.alc?.i || 2003, t: baja ? 'Vida al ' + pct(v) + (m !== null && m <= .25 ? ' y maná al ' + pct(m) : '') : 'Maná al ' + pct(m), s: o ? o.n + ' en ' + reloj(o.en) + ': si vuelves ya, llegas a tiempo' : d.alc ? 'Buen momento para volver: te alcanza ' + d.alc.n : baja ? 'Volver a base cuesta menos que una muerte' : 'Vuelve a base o quédate cerca de tu equipo', hasta: t + 12, dura: 5000});
     }
   }
-  // al volver de una muerte: lo que se puede corregir de ella. Uno solo, el más útil, y cada cosa dos veces como mucho
+  
   M.mue ??= {}; for (const q of d.mue || []) M.mue[q.t] ??= q.c || ''; const K = Object.keys(M.mue).map(Number).sort((a, b) => a - b), u = K.at(-1);
   if (d.muerto && !M.mm) M.om = d.oro; const vuelve = !d.muerto && M.mm; M.mm = d.muerto ? 1 : 0; M.ny ??= {}; const puede = k => (M.ny[k] || 0) < 2 && t - (M.uy ?? -999) >= 90, dice = (k, a) => { M.ny[k] = (M.ny[k] || 0) + 1; M.uy = t; di('ay', {so: 'ab', bajo: 1, hasta: t + 20, dura: 6000, ...a}); };
   if (vuelve && u !== undefined && t - u < 120) {
@@ -2567,26 +2569,26 @@ function corrige(M, d, di, ob) {
     else if (n >= 2 && puede('c' + c)) dice('c' + c, {i: 0, t: c + ' ya te mató ' + n + ' veces', s: t < 840 ? 'Espera cerca de tu torre o pide ayuda antes de pelear' : 'Mira dónde está en el mapa antes de avanzar'});
     else if (dos.length >= 2 && puede('d')) dice('d', {i: 0, t: dos.length + ' muertes en ' + Math.max(2, Math.ceil((u - dos[0]) / 60)) + ' minutos', s: 'Juega cerca de tu torre hasta comprar lo que sigue'});
   }
-  // faltan dos o más de tu equipo: todavía no es momento de pelear
+  
   const [a, b] = d.viv || [5, 5]; M.pq = !d.muerto && t >= 840 && b - a >= 2 && d.vue >= 8 ? M.pq ?? t : undefined;
   if (M.pq !== undefined && t - M.pq >= 2 && t - (M.up ?? -999) >= 150 && t - (M.uy ?? -999) >= 30) { M.up = M.uy = t; di('ay', {so: 'ab', bajo: 1, i: 0, t: a === 1 ? 'Solo quedas tú contra ' + b : 'Son ' + a + ' contra ' + b, s: 'Tu equipo vuelve en ' + reloj(d.vue) + ': limpia oleadas o espera en torre', hasta: t + Math.min(12, d.vue), dura: 5000}); }
 }
-/* M = memoria de la partida. d = {t, oro, muerto, sig: {i, n, falta}, elx: con la build completa, {i, n, c: lo que cuesta}, sop: la mejora de soporte si ya se puede {i, n, por}, mi: tu misión {r: línea, si: completa, lis: por cálculo ya debería, i: tus botas}, obs: el objeto de soporte que ya da centinelas, ob: [{n, en}], drag: [ustedes, ellos], inh: inhibidores y torres del nexo [{n, en, mio}], cs: {y, m}, riv, contra(p), cambia: {k, i, t, s} la razón que se ofrece por lo que compran, nom(i), vi: visión, ctl: centinelas de control que lleva, lente, cada: segundos, clasica, mej: buffs de Barón y Anciano [{n, en, mio, van}], vida y mana: de 0 a 1 (null: no se sabe o no usa), alc: lo que ya podría comprar, mue: tus muertes [{t, c: quién}], per: lo que tomó el rival [{n, t}], viv: [ustedes, ellos] con vida, vue: segundos para que vuelva tu equipo, plan: {t, s, ob} con los diez ya en su línea, lin: {t, s, c, h} tu línea contra el rival directo}; on(k) = encendido
-   Devuelve lo nuevo: {k, i | ob, so: su sonido, t: título, s: detalle, hasta: segundo en que ya no sirve} */
+ 
+
 function revisa(M, d, on) {
   const t = d.t || 0, r = []; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
   M.t = t; M.ya ??= {}; const nuevo = k => M.ya[k] ? false : (M.ya[k] = 1, true), di = (k, a) => { if (on(k)) r.push({k, so: k, ...a}); };
   if (d.sig && t >= 90 && d.sig.falta > 0 && d.oro >= d.sig.falta && nuevo('o' + d.sig.i)) { M.uo = t; di('ao', {i: d.sig.i, t: 'Ya te alcanza', s: d.sig.n, hasta: t + 25}); }
-  // build completa: el elixir, cuando alcanza. Se vuelve a avisar solo si ya gastaste ese oro y pasaron los tres minutos que dura
+  
   if (!d.elx || d.oro < d.elx.c) M.el = 0; else if (!M.el && t - (M.ue ?? -999) >= 180) { M.el = 1; M.ue = t; di('ao', {i: d.elx.i, t: 'Build completa: compra elixir', s: d.elx.n + ', dura 3 minutos', hasta: t + 40, dura: 6000}); }
-  // la mejora del objeto de soporte: una vez, cuando ya se puede cambiar
+  
   if (d.sop && nuevo('sop')) di('ao', {i: d.sop.i, t: 'Mejora tu objeto de soporte', s: 'Gratis: ' + d.sop.n + ', ' + d.sop.por, hasta: t + 60, dura: 7000});
-  // tu misión, una vez y solo si deja algo que hacer: en ADC queda una casilla libre, en mid se pueden mejorar las botas. En la jungla, el Castigo mejora. Si ya estaba lista al abrir Quinteto, no se dice
+  
   if (d.mi) { M.mi ??= d.mi.si ? 1 : 0; if (!M.mi && (d.mi.si || d.mi.r === 2 && d.mi.lis)) { M.mi = 1; if (d.mi.r === 3) di('ao', {i: d.sig?.i || 0, t: 'Misión completa', s: 'Tus botas ya no ocupan casilla: te cabe un objeto más', hasta: t + 40, dura: 7000}); else if (d.mi.r === 1) di('ao', {i: 0, t: 'Misión completa', s: 'Tu mascota creció y tu Castigo mejoró', hasta: t + 40, dura: 6000}); else if (!d.mi.si) di('ao', {i: d.mi.i, t: 'Revisa tus botas', s: 'Tu misión ya debería estar lista: puedes mejorarlas en la tienda', hasta: t + 60, dura: 7000}); } }
   for (const p of d.riv || []) if ((d.va ? d.va(p) : fuerte(p, t)) && !M.ya['r' + p.c] && t - (M.ur ?? -999) >= 180) { const q = d.contra(p); if (!q) continue; nuevo('r' + p.c); M.ur = t; di('ar', {i: q.i, t: p.c + ' ' + VA[d.va?.(p) || 'f'] + ', ' + [p.k || 0, p.d || 0, p.a || 0].join('/'), s: q.listo ? d.nom(q.i) + ' ya va en tu build, ' + q.por : (q.tuyo ? 'Puedes adelantar ' : 'Opcional: ') + d.nom(q.i) + (q.pri && d.va?.(p) === 'v' ? '. Empieza por ' + d.nom(q.pri) : ', ' + q.por) + (q.ac ? '. ' + q.ac : ''), hasta: t + 30, dura: q.ac ? 6000 : 5000}); break; }
-  // el rival compró algo que cambia la partida: una vez por razón, y nunca pegado al aviso de un rival fuerte
+  
   if (d.cambia && !M.ya['x' + d.cambia.k] && t - (M.ur ?? -999) >= 180 && !d.muerto) { nuevo('x' + d.cambia.k); M.ur = t; di('ae', {so: 'ar', i: d.cambia.i, t: d.cambia.t, s: d.cambia.s, hasta: t + 30, dura: 6000}); }
-  if (!d.clasica) return r; // lo que sigue solo existe en la Grieta
+  if (!d.clasica) return r; 
   if (d.plan && t >= 15 && t < 85 && nuevo('plan')) di('al', {so: '', ob: d.plan.ob, t: d.plan.t, s: d.plan.s, hasta: 95, dura: 7000});
   if (d.lin && t >= 40 && t < 120 && nuevo('lin')) di('ah', {so: '', hab: d.lin, t: d.lin.t, s: d.lin.s, hasta: 130, dura: 8000});
   const [a, b] = d.drag || [0, 0], ob = (d.ob || []).filter(q => q.en > 5), alma = Math.max(a, b) === 3;
@@ -2596,29 +2598,29 @@ function revisa(M, d, on) {
     if (q.en <= ANTES && nuevo('d' + v)) di('ad', {...x, t: (VAR(q.n) ? 'Las larvas salen' : 'El ' + q.n + ' sale') + ' en ' + reloj(q.en), s: da ? 'Este dragón da el alma' : dra && d.drag ? 'Dragones: ustedes ' + a + ', ellos ' + b : 'Buen momento para acercarse'});
   }
   const dr = ob.find(q => q.n === 'Dragón'); if (alma && dr && nuevo('alma' + (a === 3) + (b === 3))) di('as', {ob: 'Dragón', t: 'Punto de alma ' + (a === b ? 'para los dos equipos' : a === 3 ? 'para ustedes' : 'para el rival'), s: 'El próximo dragón la decide. Sale en ' + reloj(dr.en), hasta: t + 40});
-  // si las dos torres del nexo vuelven casi juntas, es un solo aviso
+  
   const tn = (d.inh || []).filter(q => /^Torre/.test(q.n)); M.tn ??= {};
   for (const q of tn) { const v = t + q.en, u = M.tn[q.mio]; if (q.en > ANTES || q.en <= 5 || u !== undefined && Math.abs(v - u) < 25) continue; M.tn[q.mio] = v; const dos = tn.some(y => y !== q && y.mio === q.mio && Math.abs(y.en - q.en) < 25); di('ai', {ob: 'Torre', t: (dos ? 'Vuelven ' + (q.mio ? 'tus' : 'sus') + ' torres' : 'Vuelve ' + (q.mio ? 'tu' : 'su') + ' torre') + ' del nexo en ' + reloj(q.en), s: q.mio ? 'Aguanten un poco más en el nexo' : 'Queda poco para cerrar la partida', hasta: t + q.en - 3}); }
   for (const q of d.inh || []) if (/^I/.test(q.n) && q.en <= ANTES && q.en > 5 && nuevo('i' + q.n + q.mio + Math.floor(t + q.en + .013))) di('ai', {ob: 'Inhibidor', t: (q.mio ? 'Vuelve tu i' : 'Vuelve su i') + q.n.slice(1) + ' en ' + reloj(q.en), s: q.mio ? 'Aguanten un poco más en esa línea' : 'Se acaban sus supersúbditos: aprovechen ya', hasta: t + q.en - 3});
-  // el buff de Barón o de Anciano está por acabar
+  
   for (const q of d.mej || []) if (q.en <= ANTES && q.en > 5 && q.van !== 0 && nuevo('k' + q.n + Math.round((t + q.en) / 3))) di('ak', {so: q.n === 'Barón' ? 'ba' : 'an', bajo: 1, ob: q.n, t: (q.mio ? 'Tu buff' : 'Su buff') + ' de ' + q.n + ' acaba en ' + reloj(q.en), s: q.mio ? 'Terminen lo que empezaron o retírense a tiempo' : 'Aguanten un poco más antes de pelear', hasta: t + q.en - 3, dura: 5000});
   corrige(M, d, di, ob);
-  // mucho oro guardado un buen rato, sin un objetivo a punto de salir
+  
   if (d.oro < 700) M.ab = 0; if (d.oro < GUARDA || d.muerto) M.go = undefined; else M.go ??= t;
   if (d.sig && !M.ab && M.go !== undefined && t - M.go >= 45 && t - (M.uo ?? -999) >= 45 && !ob.some(q => q.en < 60)) { M.ab = 1; di('ab', {i: d.sig.i, t: 'Buen momento para volver a base', s: 'Llevas ' + mil(d.oro) + ' de oro sin gastar', hasta: t + 25}); }
   for (const m of [5, 10, 15]) if (d.cs && t >= m * 60 && t < m * 60 + 20 && nuevo('c' + m)) { const y = Math.round(d.cs.y), w = Math.round(d.cs.m), f = w - y; di('ac', {i: 1083, t: 'Minuto ' + m + ': ' + y + ' CS', s: f > 0 ? 'Te faltan ' + f + ' para tu meta de ' + w : 'Vas bien, tu meta era ' + w, hasta: t + 25}); }
-  // visión: mientras hay un centinela tuyo puesto, tu puntuación de visión sube. Si deja de subir, ya no tienes ninguno
+  
   const vi = d.vi || 0, ctl = d.ctl || 0; if (M.vi === undefined || vi > M.v0 + .04 || ctl < M.c0) { M.vi = M.vi === undefined ? Math.max(t, 60) : t; M.v0 = vi; } M.v0 = Math.min(M.v0, vi); M.c0 = ctl;
   const cada = d.cada || CADA, va = t - M.vi; if (!d.muerto && t >= 180 && va >= cada && t - (M.uv ?? -9999) >= cada) { M.uv = t; di('av', {i: ctl ? 2055 : d.obs || (d.lente ? 2055 : 3340), t: 'Pon un centinela', s: Math.floor(va / 60) + ' minutos sin visión. ' + (ctl ? 'Traes uno de control' : d.obs ? 'Usa los de tu objeto de soporte' : d.lente ? 'Compra uno de control' : 'Usa tu amuleto'), hasta: t + 40}); }
   return r;
 }
 return {ANTES, BAJA, CADA, GUARDA, PREPARA, SECO, VA, adelante, amenaza, contra, fuerte, revisa}; })();
 /*» cambio.js */
-$m.cambio = (() => { // Cambiar un objeto de tu build a media partida, solo cuando la persona lo acepta. Vale para esa partida y se puede deshacer.
+$m.cambio = (() => { 
 const {choca} = $m.builds;
-/* l = tus objetos en orden, i = el que entra. Queda como lo siguiente que compras; si ya empezaste a pagar el que sigue, o es el primero de tu build, va justo después de ese.
-   Si ya era parte de tu build solo se adelanta; si no, sale uno que todavía no tienes: el que no se puede llevar junto, el que decía la opción (por) o el último.
-   Devuelve {l, sale, tras} o null si no hay nada que cambiar */
+ 
+
+
 function entra(l, i, {por = 0, tengo, empezado}) {
   const sig = l.find(j => !tengo(j)); if (!sig || tengo(i)) return null;
   const libre = j => l.includes(j) && !tengo(j) && !(j === sig && empezado(j)); let sale = 0;
@@ -2626,64 +2628,64 @@ function entra(l, i, {por = 0, tengo, empezado}) {
   const n = l.filter(j => j !== i && j !== sale), p = n.findIndex(j => !tengo(j)), tras = p >= 0 && n[p] === sig && (p === 0 || empezado(sig)) ? sig : 0; n.splice(p < 0 ? n.length : p + (tras ? 1 : 0), 0, i);
   return n.join() === l.join() ? null : {l: n, sale, tras};
 }
-/* lo aceptado en esta partida. k = qué partida es, t = hasta qué segundo iba: si el reloj retrocede, es otra */
+ 
 const vacio = (k, t) => ({k, t, c: [], no: []}), lee = () => { try { return JSON.parse(localStorage.getItem('flex-cambio')); } catch { return null; } };
 const huella = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt()) >>> 0; return h.toString(36); };
 function cambiosDe(k, t) { const g = lee(); return g && g.k === k && Array.isArray(g.c) && Array.isArray(g.no) && t >= g.t - 60 ? g : vacio(k, t); }
 const guardaC = g => { try { localStorage.setItem('flex-cambio', JSON.stringify(g)); } catch {} };
 return {cambiosDe, entra, guardaC, huella}; })();
 /*» vision.js */
-$m.vision = (() => { // Dónde conviene poner centinelas: pocos puntos fijos del mapa según la línea, el lado, el minuto y el objetivo que viene. Lógica pura.
-// Nunca usa dónde está el rival ni qué centinelas hay puestos: es un mapa de estudio que se conoce antes de jugar.
+$m.vision = (() => { 
+
 const {objetivos, arriba} = $m.envivo;
-/* en unidades del juego. f: Luxfeérica (4: solo cuando el mapa ya cambió con los dragones). Las doce salen de los archivos públicos del mapa de LoL */
+ 
 const P = {rb: [11531, 3854, 1], rt: [3345, 11379, 1], wb: [10059, 6066, 1], wt: [4914, 8548, 1], ga: [4972, 3095, 1], gb: [2901, 5082, 1], ra: [9824, 11830, 1], rc: [11822, 9900, 1], kb: [9270, 2148, 4], kr: [5295, 13022, 4], tb: [2337, 9714, 4], tr: [12963, 5903, 4],
   mb: [8300, 6450], mt: [6550, 8450], db: [8750, 3520], bb: [6120, 11460], eb: [10450, 3150], et: [4350, 11800], ja: [4750, 6800], jb: [6400, 4600], qa: [10120, 8180], qb: [8470, 10380]};
-/* el mapa es el mismo girado: lo que sirve al lado azul en un punto le sirve al rojo en su pareja */
+ 
 const PAR = {rb: 'rt', wb: 'wt', ga: 'ra', gb: 'rc', kb: 'kr', tb: 'tr', mb: 'mt', db: 'bb', eb: 'et', ja: 'qa', jb: 'qb'}, GIRA = {...PAR, ...Object.fromEntries(Object.entries(PAR).map(([a, b]) => [b, a]))};
 const L = t => t.split(' '), PRONTO = [L('rt tb wt'), L('wt wb rt rb'), L('wt wb mt mb'), L('rb eb wb'), L('rb eb wb db')], TARDE = [L('rt tb wt gb'), L('wt wb ja jb ga gb'), L('wt wb ja jb ga gb'), L('rb eb wb kb'), L('wt wb ja jb ga gb')];
 const DRAGON = L('rb wb mb db eb'), FOSA = L('rt wt mt bb tb'), OTRA = [3, 1, 2, 0, 0], de = (T, r, azul) => azul ? T[r] : (r === 4 ? T[4] : T[OTRA[r]]).map(k => GIRA[k]);
-/* el soporte rojo juega abajo, igual que el azul: su lista de abajo sale de la del que va arriba en el otro lado */
+ 
 const lista = (T, r, azul) => !azul && r === 4 && T === PRONTO ? L('rb tr wb db') : de(T, r, azul);
-/* t: segundos; r: línea (0 a 4); azul: lado; o: objetivos(). Devuelve [{id, x, y, f}] con x, y de 0 a 1 en el minimapa */
+ 
 function puntos({t, r, azul, o}, tope = 6) {
   if (!o || !(r >= 0 && r < 5)) return []; const pronto = t < 840, up = arriba(o), va = q => q && q.en !== null && q.en !== undefined && q.en <= 90;
   const d = va(o.dragon) && !(pronto && r === 0), u = va(up) && !(pronto && r === 3), mio = lista(pronto ? PRONTO : TARDE, r, azul), dr = azul ? DRAGON : FOSA.map(k => GIRA[k]), fo = azul ? FOSA : DRAGON.map(k => GIRA[k]);
   const l = d && u ? L('rb wb db rt wt bb') : d ? [...dr.slice(0, 5), ...mio] : u ? [...fo.slice(0, 5), ...mio] : mio, ya = o.drag.ORDER + o.drag.CHAOS >= 2;
   return [...new Set(l)].slice(0, tope).map(id => { const [x, y, f] = P[id]; return {id, x: x / 14870, y: 1 - y / 14980, f: f === 1 || f === 4 && ya ? 1 : 0}; });
 }
-/* E: lo que da ordenar(); x: la partida. chapas: los tiempos que ya están sobre el minimapa, para no taparlos */
+ 
 const deVivo = (E, x, chapas = [], letra = 1) => !E?.grieta || !E.yo ? [] : puntos({t: x.t || 0, r: E.yo.r, azul: E.yo.e !== 'CHAOS', o: objetivos(x)}).filter(p => !chapas.some(c => Math.abs(c[0] - p.x) < (String(c[2]).length > 5 ? .14 : .068) * letra + .018 && Math.abs(c[1] - p.y) < .031 * letra + .018));
 const TODOS = P;
 return {TODOS, deVivo, puntos}; })();
 /*» plan.js */
-$m.plan = (() => { // El plan corto de un draft completo: quién inicia, a quién cuidar y qué objetivo buscar primero. Lógica pura: sale de los diez campeones.
+$m.plan = (() => { 
 const {FRONT, INIT, HOOK, DIVE, STILL} = $m.campeones;
 const {estilos} = $m.analisis;
 const {PROTEGE} = $m.encaje;
 const L = t => t.split('|'), yy = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1);
-/* con estos se empieza una pelea de cinco: control en grupo o una entrada que no se puede ignorar */
+ 
 const FUERTE = L("Alistar|Amumu|Diana|Fiddlesticks|Galio|Gnar|Gragas|Hecarim|Jarvan IV|Kennen|Leona|Malphite|Maokai|Nautilus|Neeko|Nocturne|Nunu & Willump|Ornn|Rakan|Rammus|Rell|Sejuani|Shyvana|Sion|Skarner|Vi|Wukong|Zac");
-/* empiezan desde lejos: si aciertan, el resto entra */
+ 
 const LEJOS = L('Ahri|Ashe|Bard|Lissandra|Lux|Morgana|Nami|Neeko|Seraphine|Sona|Syndra|Twisted Fate|Varus|Zoe|Zyra|Elise|Anivia|Annie');
 const fuerza = (c, r) => (FUERTE.includes(c) ? 4 : HOOK.includes(c) ? 3 : INIT.includes(c) ? LEJOS.includes(c) ? 1.5 : 2.5 : 0) + (FUERTE.includes(c) && FRONT.includes(c) ? .6 : 0) + (r === 1 ? .3 : r === 3 ? -.8 : r === 2 ? -.2 : 0);
-/* cuánto le conviene a un campeón que la partida sea corta (+) o larga (−) */
+ 
 const pronto = c => { const e = estilos(c); return (e.includes('L') || e.includes('A') || e.includes('M') || e.includes('D') ? 1 : 0) - (e.includes('H') ? 1.5 : 0); };
 const LARVAS = 'Larvas y Heraldo', DRAGON = 'Dragones';
 
-/* ch y en: campeones por línea ('' si falta). duelo(r): {w: % que gana nuestro campeón en su línea, n: partidas} o null */
+ 
 function planear({ch, en = [], duelo = () => null}) {
   if (ch.length !== 5 || ch.some(c => !c)) return null; const E = en.filter(Boolean);
   const l = ch.map((c, r) => ({c, r, v: fuerza(c, r)})).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
-  /* a quién cuidar: el tirador; si en esa línea no va uno que pegue desde atrás, el mago de mid */
+   
   const pega = c => estilos(c).some(k => 'HUM'.includes(k)), atras = c => estilos(c).some(k => 'HUCPR'.includes(k)), d = pega(ch[3]) || !atras(ch[2]) ? 3 : 2, a = l.find(x => x.r !== d) || l[0] || null;
   const salta = E.filter(c => DIVE.includes(c)), gancho = E.filter(c => HOOK.includes(c)), de = [...salta, ...gancho].slice(0, 2), otros = [4, 0, 1, 2, 3].filter(r => r !== d);
   const con = otros.find(r => PROTEGE.includes(ch[r])) ?? (a?.r !== 4 ? 4 : otros.find(r => r !== 4 && FRONT.includes(ch[r])) ?? -1);
-  /* quién entra detrás de quien inicia */
+   
   const sigue = a ? [1, 0, 2, 4, 3].find(r => r !== a.r && r !== d && r !== con && DIVE.includes(ch[r])) ?? l.find(x => x.r !== a.r && x.r !== d && x.r !== con && x.v >= 2)?.r ?? -1 : -1;
   return {ini: a && {r: a.r, c: a.c, lejos: a.v < 2.2, sigue}, cuida: {r: d, c: ch[d], con, de, quieto: STILL.includes(ch[d])}, obj: primero(ch, en, duelo)};
 }
-/* qué lado del mapa conviene primero: manda la línea con ventaja clara; si no hay, si conviene una partida corta o larga */
+ 
 function primero(ch, en, duelo) {
   const v = [0, 3].map(r => { const q = en[r] && duelo(r); return q && q.n >= 200 ? {r, d: (q.w - 50) * q.n / (q.n + 200), w: q.w} : null; }).filter(Boolean).sort((a, b) => b.d - a.d), m = v[0];
   if (m && m.d >= 1.5) return m.r ? {k: DRAGON, r: 3, por: ch[3] + ' le gana el ' + Math.round(m.w) + '% a ' + en[3] + ' en su línea: usen esa ventaja abajo'} : {k: LARVAS, r: 0, por: ch[0] + ' le gana el ' + Math.round(m.w) + '% a ' + en[0] + ' en su línea: usen esa ventaja arriba'};
@@ -2695,7 +2697,7 @@ function primero(ch, en, duelo) {
   if (s >= 3) return {k: LARVAS, r: 0, por: 'Casi todos pegan fuerte temprano: conviertan eso en torres'};
   return {k: DRAGON, r: 3, por: 'Ninguna línea saca ventaja clara: lleguen juntos y un minuto antes'};
 }
-/* las tres frases. quien(r): el nombre de quien va en esa línea, o ''. yo: la línea de quien mira, o -1 */
+ 
 function frases(p, ch, quien = () => '', yo = -1) {
   const n = r => { const q = quien(r); return q ? q + ' con ' + ch[r] : ch[r]; }, i = p.ini, d = p.cuida, uno = !!i && i.r === d.r;
   return [
@@ -2704,17 +2706,17 @@ function frases(p, ch, quien = () => '', yo = -1) {
     {t: 'Primero, ' + p.obj.k[0].toLowerCase() + p.obj.k.slice(1), c: '', o: p.obj.k === DRAGON ? 'Dragón' : 'Larvas', s: p.obj.por + '.'}
   ];
 }
-/* el aviso de los primeros segundos de la partida, en dos renglones */
+ 
 const corto = (p, ch) => ({t: 'Su plan: ' + (p.ini?.r === p.cuida.r ? 'todo pasa por ' + p.cuida.c : (p.ini ? 'inicia ' + ch[p.ini.r] + ', ' : '') + 'cuidar a ' + p.cuida.c), s: 'Primero, ' + p.obj.k[0].toLowerCase() + p.obj.k.slice(1), ob: p.obj.k === DRAGON ? 'Dragón' : 'Larvas'});
 const copia = l => 'Plan: ' + l.map(x => x.t + '. ' + x.s).join('\n');
 return {DRAGON, LARVAS, copia, corto, frases, planear}; })();
 /*» linea.js */
-$m.linea = (() => { // «Tu línea»: tres frases contra el rival directo. Lógica pura: sale de los datos del enfrentamiento, de lo que Riot dice de cada habilidad y del historial propio.
-// Regla: habla de qué hace una habilidad, nunca de si el rival la tiene lista. Sin datos, la frase no sale.
-/* lo que hace cada control, del más peligroso al menos */
+$m.linea = (() => { 
+
+ 
 const HACE = {supr: 'te deja sin poder hacer nada', trae: 'te arrastra', duer: 'te duerme', atur: 'te aturde', raiz: 'te inmoviliza', enc: 'te hace caminar hacia quien la lanza', prov: 'te obliga a atacar', miedo: 'te hace huir', aire: 'te lanza por el aire', emp: 'te empuja', sil: 'te silencia', cieg: 'te ciega y fallan tus ataques básicos', salta: 'le sirve para llegar a ti', lento: 'te frena', ejec: 'remata a quien tiene poca vida'}, PESO = Object.keys(HACE);
 const MURO = 'te aturde si te empuja contra un muro', QUIETO = 'no pelees pegado a un muro', TRAS = 'ponte detrás de tus súbditos, que la frenan';
-/* campeón: la habilidad básica que hay que cuidar y su definitiva. «Q:atur» usa la frase de arriba; «Q:peso=frase» lleva la suya. + al final: la frenan los súbditos */
+ 
 const T = `Aatrox|W:trae
 Ahri|E:enc+
 Akali|E:salta|R:salta
@@ -2885,61 +2887,61 @@ Zoe|E:duer+
 Zyra|E:raiz|R:aire`;
 const lee = t => { if (!t) return null; const m = t.match(/^([PQWER]):(\w+)(?:=(.*?))?(\+)?$/); return {k: m[1], q: m[2], t: m[3] || HACE[m[2]], tras: !!m[4]}; };
 const CUIDA = Object.fromEntries(T.split('\n').map(l => { const [c, a, r] = l.split('|'); return [c, {a: lee(a), r: lee(r)}]; }));
-/* alcance de los que atacan de lejos. Los demás pegan de cerca */
+ 
 const LEJOS = Object.fromEntries('Ahri 550|Akshan 500|Anivia 600|Annie 625|Aphelios 550|Ashe 600|Aurelion Sol 550|Aurora 550|Azir 550|Bard 500|Brand 550|Caitlyn 650|Cassiopeia 550|Corki 550|Draven 550|Elise 550|Ezreal 550|Fiddlesticks 480|Graves 425|Heimerdinger 550|Hwei 550|Ivern 475|Janna 550|Jhin 550|Jinx 525|Kai\'Sa 525|Kalista 525|Karma 525|Karthus 450|Kennen 550|Kindred 500|Kog\'Maw 500|LeBlanc 525|Lillia 325|Lissandra 550|Lucian 500|Lulu 550|Lux 550|Malzahar 500|Mel 550|Milio 525|Miss Fortune 550|Morgana 450|Nami 550|Neeko 550|Nidalee 525|Orianna 525|Quinn 525|Rakan 300|Renata Glasc 550|Ryze 550|Samira 500|Senna 600|Seraphine 525|Sivir 500|Smolder 550|Sona 550|Soraka 550|Swain 525|Syndra 550|Taliyah 525|Teemo 500|Thresh 450|Tristana 550|Twisted Fate 525|Twitch 550|Urgot 350|Varus 575|Vayne 550|Veigar 550|Vel\'Koz 525|Vex 550|Viktor 525|Vladimir 450|Xayah 525|Xerath 525|Yunara 575|Yuumi 425|Zeri 550|Ziggs 550|Zilean 550|Zoe 550|Zyra 575'.split('|').map(t => { const i = t.lastIndexOf(' '); return [t.slice(0, i), +t.slice(i + 1)]; }));
 const alcance = c => LEJOS[c] || 0;
 const ent = v => Math.round(v) + '%', MAY = t => t[0].toUpperCase() + t.slice(1);
-/* cuánto gana en partidas cortas (menos de 25 min) y largas (35 o más). du = [[minuto, % de victorias]] */
+ 
 const tramo = du => { const m = f => { const l = (du || []).filter(([t]) => f(t)); return l.length ? l.reduce((a, y) => a + y[1], 0) / l.length : null; }, a = m(t => t < 25), b = m(t => t >= 35); return a === null || b === null ? null : {a, b}; };
 
-/* yo, riv: campeones de la misma línea r. q: {w, n} lo que gana el mío contra ese rival. duY, duR: victorias por duración. dos: en la línea de abajo, el otro rival. his: {w, l, d, m} lo tuyo contra ese campeón (d: muertes por partida, m: tus muertes de siempre). nom(c, letra): nombre de la habilidad
-   Devuelve hasta tres {k, t, s, c} */
+ 
+
 function linea({yo, riv, r, q, duY, duR, dos = '', his, nom = () => ''}) {
   if (!yo || !riv) return []; const l = [];
-  // 1. quién lleva la ventaja y desde dónde pega cada uno
+  
   const v = q && q.n >= 60 ? q.w : null, a = alcance(yo), b = alcance(riv), s = [];
   if (v !== null) s.push(yo + ' gana el ' + ent(v) + ' contra ' + riv + '.');
   if (r !== 1) { if (b >= 425 && a < 350) s.push(riv + ' pega de lejos: ' + (r === 4 ? 'no te quedes a su alcance.' : 'no regales vida por un súbdito.')); else if (a >= 425 && b < 350) s.push('Tú pegas de lejos: pégale cuando se acerque' + (r === 4 ? '.' : ' por un súbdito.')); else if (a && b && b - a >= 50) s.push(riv + ' llega más lejos que tú.'); else if (a && b && a - b >= 50) s.push('Tú llegas más lejos.'); }
   if (s.length) l.push({k: 'ini', c: yo, t: v === null ? 'Al inicio' : v >= 51.5 ? 'Tienes ventaja' : v <= 48.5 ? 'Va a costar' : 'Van parejos', s: s.join(' ')});
-  // 2. la habilidad que hay que cuidar: en la línea de abajo, la peor de los dos rivales
+  
   const op = [riv, dos].filter(c => CUIDA[c]).map((c, i) => ({c, i, x: CUIDA[c].a})).filter(o => o.x).sort((m, n) => PESO.indexOf(m.x.q) - PESO.indexOf(n.x.q) || m.i - n.i)[0], c = op?.c || (CUIDA[riv]?.r ? riv : ''), f = c && CUIDA[c].r;
   const di = (z, x) => { const n = nom(z, x.k).split(' / ')[0]; return n ? n + ': ' + x.t : x.t; };
   if (op) { const x = op.x, tip = x.tras ? MAY(TRAS) + '.' : /muro$/.test(x.t) && !/detrás/.test(x.t) ? MAY(QUIETO) + '.' : ''; l.push({k: 'cui', c, h: x.k, t: 'Cuidado con ' + (x.k === 'P' ? 'la pasiva' : 'la ' + x.k) + ' de ' + c, s: MAY(di(c, x)) + '.' + (tip ? ' ' + tip : '') + (f ? ' Desde el nivel 6, ' + di(c, f) + '.' : '')}); }
   else if (f) l.push({k: 'cui', c, h: 'R', t: 'Cuidado desde el nivel 6', s: 'La definitiva de ' + c + ', ' + di(c, f) + '.'});
-  // 3. lo tuyo contra ese campeón; si nunca se cruzaron, a quién le conviene que dure
+  
   const cor = (z, x) => z + ' gana el ' + ent(x.a) + ' de las partidas cortas y el ' + ent(x.b) + ' de las largas. ';
   const n = his ? his.w + his.l : 0, Y = tramo(duY), R = tramo(duR), y = Y ? Y.b - Y.a : 0, z = R ? R.b - R.a : 0, d = Y && R ? y - z : 0, uno = v => v.toFixed(1).replace('.', ',').replace(',0', '');
-  // solo cuenta si alguno de los dos cambia de verdad con los minutos
+  
   const mi = d >= 2 && y >= 1.5 ? {c: yo, t: 'El tiempo te ayuda', s: cor(yo, Y) + 'No fuerces peleas temprano.'} : d >= 2 && z <= -1.5 ? {c: riv, t: riv + ' pierde fuerza con el tiempo', s: cor(riv, R) + 'Aguanta el inicio.'} : d <= -2 && z >= 1.5 ? {c: riv, t: 'El tiempo ayuda a ' + riv, s: cor(riv, R) + 'Aprovecha el inicio.'} : d <= -2 && y <= -1.5 ? {c: yo, t: 'Te conviene cerrar temprano', s: cor(yo, Y) + 'Aprovecha el inicio.'} : null;
   if (n) l.push({k: 'his', mal: his.w < his.l, c: riv, t: 'Contra ' + riv + ' vas ' + his.w + '\u2011' + his.l, s: n >= 3 && his.d >= his.m + 1.5 ? 'Mueres ' + uno(his.d) + ' veces por partida, y lo tuyo es ' + uno(his.m) + '. Aquí, morir menos es la meta.' : n < 3 ? mi?.s || 'Todavía son pocas para sacar conclusiones.' : his.w > his.l ? 'Ya sabes cómo ganarle: repite lo que te funcionó.' : his.w < his.l ? 'Te ha costado: juega seguro hasta tu primer objeto.' : 'Van a la par: cualquiera puede llevársela.'});
   else if (mi) l.push({k: 'min', ...mi});
   return l;
 }
-/* el aviso del juego, en dos renglones cortos */
+ 
 const breve = (l, riv) => { const c = l.find(x => x.k === 'cui'), a = l.find(x => x.k === 'ini'), o = c || a || l[0]; return o ? {t: c ? c.t : 'Contra ' + riv + ': ' + o.t[0].toLowerCase() + o.t.slice(1), s: o.s.split('. ')[0].replace(/\.$/, ''), c: o.c, h: o.h || ''} : null; };
-/* lo tuyo contra cada campeón: g = tus partidas {r, e, w, d}; v = lo que suma OP.GG {c, w, l} */
+ 
 function historial(g, v, c, r) { const l = (g || []).filter(x => x.e === c && x.r === r), o = (v || []).find(x => x.c === c), w = l.filter(x => x.w).length, m = a => a.length ? a.reduce((s, x) => s + (x.d || 0), 0) / a.length : 0, mi = (g || []).filter(x => x.r === r); if (!l.length && !o) return null; const G = o && o.w + o.l > l.length ? {w: o.w, l: o.l} : {w, l: l.length - w}; return {...G, d: l.length >= 3 ? m(l) : 0, m: m(mi)}; }
-/* la página le deja al juego lo tuyo contra los rivales de este draft: solo campeones y números, en esta PC */
+ 
 const deja = o => { try { const t = JSON.stringify(o); if (localStorage.getItem('flex-linea') !== t) localStorage.setItem('flex-linea', t); } catch {} };
 const dejado = (c, riv) => { try { const o = JSON.parse(localStorage.getItem('flex-linea')); return o && o.c === c && Date.now() - o.at < 36e5 * 3 && o.h?.[riv] || null; } catch { return null; } };
 return {CUIDA, alcance, breve, deja, dejado, historial, linea}; })();
 /*» informe.js */
-$m.informe = (() => { // El review y el informe de una sola persona: qué se repite en sus partidas, qué le sale bien y sus mejores marcas. Lógica pura: recibe partidas ya leídas.
+$m.informe = (() => { 
 const {leer, revisar, META, de, mil} = $m.analisis;
 const {aDetalle} = $m.partidas;
 const {ids} = $m.practica;
 const {muertes, temprana, sola, antesObj} = $m.mejorar;
 const {primera} = $m.objetivo;
 
-/* solo las partidas completas y con las cinco líneas se pueden revisar; en ARAM no hay rival directo */
+ 
 const conLineas = x => !x.r && x.d >= 300 && [x.nos, x.riv].every(e => e.p.length === 5 && e.p.every((y, i) => y.r === i));
 const YA = new WeakMap();
-/* una partida, vista desde quien la jugó */
+ 
 function mira(x) {
   let v = YA.get(x); if (v) return v; const i = x.nos.p.findIndex(z => z.p === 'Y'); if (i < 0 || !conLineas(x)) return null;
   const X = leer(x.id, aDetalle(x)), y = revisar(X, {Y: 'Y'}).jug[i]; v = {x, y, w: !!x.nos.w, mn: X.mn, ids: ids(y.todos), otros: [...X.A, ...X.B].filter(z => z.c !== y.c)}; YA.set(x, v); return v;
 }
-/* [nombre, a qué partidas se les puede pedir, qué se midió, cómo corregirlo] */
+ 
 const FALLOS = {
   mue: ['Morir de más', () => true, 'Seis muertes o más', 'Antes de avanzar, cuenta cuántos rivales se ven en el mapa. Si faltan dos, quédate de tu lado.'],
   cs: ['Dejar farmeo en el mapa', v => META[v.y.r] > 0, 'Lejos de la meta de CS de tu línea', 'Después de cada pelea, limpia la oleada o el campamento más cercano antes de volver a base.'],
@@ -2955,22 +2957,22 @@ const ACIERTOS = [
   ['Pesas en las peleas', v => (v.y.k + v.y.a) / Math.max(1, v.y.d) >= 4, 'KDA de 4 o más']
 ];
 const marca = l => [l.filter(v => v.w).length, l.filter(v => !v.w).length];
-/* con doce partidas o más: en cuántas pasó en la mitad más nueva y en cuántas en la de antes */
+ 
 const antes = l => { if (l.length < 12) return {}; const k = Math.min(10, l.length >> 1), a = l.slice(0, k), b = l.slice(k, k * 2), n = q => q.filter(Boolean).length; return {hoy: [n(a), k], ayer: [n(b), k]}; };
-/* lo que falla en al menos dos partidas y en tres de cada diez. con / sin: cómo termina cuando pasa y cuando no */
+ 
 function repite(V, k = 4) {
   return Object.entries(FALLOS).map(([id, [t, vale, q, c]]) => { const l = V.filter(vale), si = l.filter(v => v.ids.includes(id)), no = l.filter(v => !v.ids.includes(id)); return {id, t, q, c, n: si.length, de: l.length, con: marca(si), sin: marca(no), ej: si[0]?.x, ...antes(l.map(v => v.ids.includes(id)))}; })
     .filter(f => f.de >= 3 && f.n >= 2 && f.n / f.de >= .3).sort((a, b) => b.n / b.de - a.n / a.de || b.n - a.n).slice(0, k);
 }
 const aciertos = (V, k = 3) => ACIERTOS.map(([t, f, q]) => ({t, q, n: V.filter(f).length, de: V.length})).filter(a => a.de >= 3 && a.n >= 2 && a.n / a.de >= .3).sort((a, b) => b.n - a.n).slice(0, k);
-/* sus mejores marcas de lo leído. Una marca en cero no se presume */
+ 
 function marcas(V) {
   const kda = y => (y.k + y.a) / Math.max(1, y.d);
   return [['Mejor KDA', v => kda(v.y), v => v.y.k + '/' + v.y.d + '/' + v.y.a], ['Más daño a campeones', v => v.y.dm, v => mil(v.y.dm)], ['Más bajas', v => v.y.k, v => String(v.y.k)], ['Más CS por minuto', v => v.y.r === 4 ? 0 : v.y.cm, v => de(v.y.cm)], ['Más oro sobre tu rival', v => v.y.dg, v => '+' + mil(v.y.dg)], ['Más asistencias', v => v.y.a, v => String(v.y.a)]]
     .map(([t, f, m]) => { const v = V.reduce((a, b) => !a || f(b) > f(a) ? b : a, null); return v && f(v) > 0 ? {t, v: m(v), x: v.x, c: v.y.c} : null; }).filter(Boolean);
 }
-/* ---------- qué se repite al perder ---------- */
-/* [paso de «Tu camino» que lo corrige, cómo se dice, si pasó]. Con null no se puede saber en esa partida */
+ 
+ 
 const van = f => o => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, si = (f, n) => (o, v) => { const q = f(o, v); return q === null ? null : q >= n; };
 const PIERDE = [
   ['tem', '[moriste|murió] tres veces o más antes del minuto 14', si(van(temprana), 3)],
@@ -2984,7 +2986,7 @@ const PIERDE = [
   ['vi', '[pusiste|puso] bastante menos visión que el soporte rival', (o, v) => v.y.r === 4 ? v.ids.includes('vis') : null],
   ['kp', '[estuviste|estuvo] en menos del 40% de las bajas', (o, v) => v.y.r !== 0 && v.y.r !== 4 ? v.ids.includes('kp') : null]
 ];
-/* F = filas con su minuto a minuto, de la más nueva a la más vieja. Solo se señala lo que pasa en tres de cada cinco derrotas y bastante menos al ganar */
+ 
 function derrotas(F) {
   const Q = F.filter(o => o.m >= 15).map(o => ({o, v: mira(o.x)})).filter(q => q.v), L = Q.filter(q => !q.v.w).slice(0, 5), G = Q.filter(q => q.v.w).slice(0, 10); if (L.length < 3) return null;
   const mide = (l, f) => l.map(q => f(q.o, q.v)), n = l => l.filter(Boolean).length;
@@ -2994,27 +2996,27 @@ function derrotas(F) {
 }
 return {aciertos, conLineas, derrotas, marcas, mira, repite}; })();
 /*» progreso.js */
-$m.progreso = (() => { // ¿Está mejorando? Compara sus últimas partidas con las de antes, en la misma línea. También recuerda qué error se repite con cada campeón.
-// El diario guarda en este dispositivo solo los números propios de cada partida, sin nombres: así la comparación sigue creciendo aunque Riot ya no muestre las partidas viejas.
+$m.progreso = (() => { 
+
 const {TIPO, plano} = $m.objetivo;
 const {mira} = $m.informe;
 const {de, mil, ESTILO} = $m.analisis;
 const {DIVE} = $m.campeones;
 const {amenazas} = $m.adaptar;
 
-/* NV: los números que se guardan en v. Los que llegaron después van aparte, en n, para que un diario viejo siga sirviendo */
+ 
 const KS = Object.keys(TIPO), NV = 12, TOPE = 120, media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
-/* cómo era el equipo rival, en letras: tanques, asesinos y gente que salta encima, control y daño de lejos. No se guarda qué campeones eran */
+ 
 const SALTAN = [...new Set([...ESTILO.A.c, ...DIVE])];
 const tipoRival = l => { const n = q => l.filter(c => q.includes(c)).length; return (n(ESTILO.T.c) >= 2 ? 'T' : '') + (n(SALTAN) >= 2 ? 'A' : '') + (amenazas(l).control.length >= 3 ? 'C' : '') + (n(ESTILO.P.c) >= 2 ? 'P' : ''); };
-/* oro del equipo contra el rival al minuto 15 */
+ 
 const oro15 = o => { const f = o.t?.m[15]; if (!f || o.i < 0) return null; const s = b => f.slice(b, b + 5).reduce((a, x) => a + x[0], 0), b = o.i < 5 ? 0 : 5; return Math.round(s(b) - s(5 - b)); };
-/* una partida en números: hora, línea, si ganó, cola, campeón, errores y lo que mide cada meta (null: no se sabe) */
+ 
 function apunte(o) {
   const v = mira(o.x); if (!v || !o.e) return null;
   return {i: o.x.id, d: o.x.d, r: o.y.r, w: o.w ? 1 : 0, q: o.x.q, c: o.y.c, f: v.ids, k: [o.y.k, o.y.d, o.y.a], s: o.y.s || null, g: oro15(o), e: tipoRival(o.riv.p.map(z => z.c)), v: KS.map(k => { const z = TIPO[k].va(o); return Number.isFinite(z) ? Math.round(z * 100) / 100 : null; })};
 }
-/* lo nuevo se suma a lo guardado. Un número que ya se sabía no se pierde si esta vez falta el minuto a minuto */
+ 
 function junta(viejo, nuevo) {
   const M = new Map(viejo.map(x => [x.i, x])); for (const n of nuevo) { const a = M.get(n.i); M.set(n.i, a ? {...n, s: n.s ?? a.s ?? null, g: n.g ?? a.g ?? null, v: n.v.map((z, k) => z ?? a.v[k] ?? null)} : n); }
   return [...M.values()].sort((a, b) => b.i - a.i).slice(0, TOPE);
@@ -3026,18 +3028,18 @@ const diario = j => { try { const l = JSON.parse(localStorage.getItem(llaveD(j))
 function apunta(j, F) { const a = diario(j), l = junta(a, F.map(apunte).filter(Boolean)); try { const t = JSON.stringify(l.map(cierraV)); if (l.length && t !== JSON.stringify(a.map(cierraV))) localStorage.setItem(llaveD(j), t); } catch {} return l; }
 const olvidaD = j => { try { localStorage.removeItem(llaveD(j)); localStorage.removeItem('flex-vas'); } catch {} };
 
-/* n: nombre; min: cambio desde el que se nota; g: de cada grupo sale uno, para no decir lo mismo dos veces */
+ 
 const MIDE = {
   mu: {n: 'Muertes por partida', g: 'mu', min: .8}, tem: {n: 'Muertes antes del minuto 14', g: 'tem', min: .5}, sola: {n: 'Muertes a solas', g: 'sola', min: .5}, obj: {n: 'Muertes justo antes de un objetivo', g: 'obj', min: .35},
   c10: {n: 'CS al minuto 10', g: 'cs', min: 5, d: 0}, cs: {n: 'CS por minuto', g: 'cs', min: .4}, cst: {n: 'CS por minuto desde el 15', g: 'cs', min: .5}, oro: {n: 'Oro contra tu rival al minuto 15', g: 'oro', min: 350, d: 0, sg: 1},
   kp: {n: 'Participación en las bajas', g: 'kp', min: 6, d: 0, u: '%'}, vi: {n: 'Centinelas puestos', g: 'vi', min: 1.5}, ctl: {n: 'Centinelas de control', g: 'ctl', min: .5}, dan: {n: 'Daño por minuto', g: 'dan', min: 70, d: 0},
   med: {n: 'Muertes del minuto 14 al 25', g: 'mu', min: .6}, pos: {n: 'Veces que caes primero', g: 'sola', min: .5}, est: {n: 'Presencia en dragones, Heraldos y Barones', g: 'obj', min: 15, d: 0, u: '%'}
 };
-/* en jungla el amuleto se cambia por el lente, y de soporte no se farmea ni se mide el daño */
+ 
 const vale = (k, r) => !(k === 'vi' && r === 1) && !(r === 4 && /^(c10|cs|cst|dan)$/.test(k));
 const num = (k, x) => { const m = MIDE[k], t = m.d === 0 ? mil(Math.abs(x)) : de(Math.abs(x)); return (m.sg ? x < -.5 ? '\u2212' : x > .5 ? '+' : '' : '') + t + (m.u || ''); };
 const MINP = 7;
-/* un solo número: a = las partidas de ahora, b = las de antes. null: no aplica o faltan datos */
+ 
 function cotejo(A, B, k, r) {
   const i = KS.indexOf(k), m = MIDE[k]; if (!vale(k, r)) return null; const s = TIPO[k].menos ? -1 : 1, si = l => l.filter(x => x.v[i] !== null), a = si(A), b = si(B); if (a.length < MINP || b.length < MINP) return null;
   const T = [...a, ...b], G = T.filter(x => x.w).map(x => x.v[i]), P = T.filter(x => !x.w).map(x => x.v[i]), ef = G.length > 2 && P.length > 2 ? media(G) - media(P) : 0, aj = l => l.map(x => x.v[i] - (x.w ? ef : 0));
@@ -3045,20 +3047,20 @@ function cotejo(A, B, k, r) {
   const va = Math.abs(t) >= 1.9 && Math.abs(cr) >= m.min && Math.abs(d) >= m.min * .6 && Math.sign(cr) === Math.sign(d) ? Math.sign(d) : 0;
   return {k, x, y, g: m.g, n: m.n, ahora: num(k, x), antes: num(k, y), va, claro: Math.abs(t) >= 2.8, t: Math.abs(t), e: TIPO[k].e};
 }
-/* L = apuntes de una misma línea, de lo más nuevo a lo más viejo. Compara las últimas (hasta 10) con las anteriores (hasta 20).
-   Ganar mejora casi todos los números: ese efecto se descuenta antes de decidir, para no confundir una buena racha con jugar mejor.
-   claro: probado barajando partidas reales, sale por pura suerte muy pocas veces; lo demás se dice como «por confirmar» */
+ 
+
+
 function compara(L, r) {
   if (L.length < MINP * 2) return {falta: MINP * 2 - L.length, n: L.length}; const k0 = Math.min(10, L.length >> 1), A = L.slice(0, k0), B = L.slice(k0, k0 + 20), R = [];
   for (const k of KS) { const c = cotejo(A, B, k, r); if (c) R.push(c); }
   const uno = l => { const h = new Set(); return l.sort((x, y) => y.t - x.t).filter(x => !h.has(x.g) && h.add(x.g)); }, mejor = uno(R.filter(x => x.va > 0)), peor = uno(R.filter(x => x.va < 0)), ya = new Set([...mejor, ...peor].map(x => x.g));
   return {a: A.length, b: B.length, wa: A.filter(x => x.w).length, wb: B.filter(x => x.w).length, mejor, peor, igual: uno(R.filter(x => !x.va)).filter(x => !ya.has(x.g)), n: L.length};
 }
-/* la línea que más juega entre lo reciente */
+ 
 const suLinea = L => { const n = [0, 0, 0, 0, 0]; L.slice(0, 30).forEach(x => n[x.r]++); return n.indexOf(Math.max(...n)); };
 
-/* ---------- antes de jugar ---------- */
-/* [cuándo pasa en una partida, qué se dice, qué hacer]. Lo más costoso va primero: gana los empates */
+ 
+ 
 const val = (x, k) => x.v[KS.indexOf(k)], una = (x, k, n) => { const z = val(x, k); return z === null ? null : z >= n; };
 const CUIDA = [
   ['tem', x => una(x, 'tem', 2), 'mueres dos veces o más antes del minuto 14', 'Con menos de media vida, vuelve a base aunque pierdas la oleada.', 'Tus primeras muertes suelen llegar limpiando o yendo a un gank: mira dónde está su jungla antes de entrar al río.'],
@@ -3072,14 +3074,14 @@ const CUIDA = [
   ['vis', x => x.r === 4 ? x.f.includes('vis') : null, 'pones menos visión que el soporte rival', 'Un minuto antes de cada dragón, deja dos centinelas en su entrada.']
 ];
 const mas = L => CUIDA.map(([k, f, t, c, j], i) => { const l = L.map(f).filter(z => z !== null), n = l.filter(Boolean).length; return {k, t, c, j, n, de: l.length, i}; }).filter(z => z.de >= 4 && z.n >= 3 && z.n / z.de >= .5).sort((a, b) => b.n / b.de - a.n / a.de || a.i - b.i)[0];
-/* lo que más se repite con ese campeón en esa línea; con menos de cuatro partidas, lo que más se repite en la línea. {t, s, de} o null */
+ 
 function repaso(L, c, r) {
   const l = L.filter(x => x.r === r), m = l.filter(x => x.c === c).slice(0, 12), solo = m.length >= 4, z = mas(solo ? m : l.slice(0, 15)); if (!z) return null;
   return {k: z.k, camp: solo, t: z.t, n: z.n, de: z.de, s: r === 1 && z.j || z.c};
 }
 return {MIDE, MINP, apunta, apunte, compara, cotejo, diario, junta, num, olvidaD, repaso, suLinea, tipoRival, una, val, vale}; })();
 /*» avances.js */
-$m.avances = (() => { // Lo que ayuda a mejorar y a adaptarse, sacado del diario de quien juega (js/progreso.js): la semana, sus campeones, qué hacer según cómo va la partida y contra qué equipos le cuesta más. Lógica pura.
+$m.avances = (() => { 
 const {de} = $m.analisis;
 const {lunes} = $m.metas;
 const {MIDE, vale, val, num, suLinea, repaso, compara} = $m.progreso;
@@ -3087,15 +3089,15 @@ const {TIPO, red, ok} = $m.objetivo;
 
 const media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
 const gana = l => l.filter(x => x.w).length, sabe = (l, k) => l.map(x => val(x, k)).filter(z => z !== null), peso = k => TIPO[k].menos ? -1 : 1;
-/* distancia entre dos grupos, en veces lo que varía de una partida a otra */
+ 
 const lejos = (a, b) => { const e = Math.sqrt(vari(a) / a.length + vari(b) / b.length); return e ? (media(a) - media(b)) / e : 0; };
 
-/* antes de jugar: si ese tipo de equipo le cuesta más, cómo jugarle. Null si no se nota */
+ 
 function avisaE(L, tipos, tq, r) { if (!tipos) return null; const q = contraE(L.filter(x => x.r === r), tq).l.filter(x => tipos.includes(x.k) && x.n >= 5 && x.p <= .45 && x.q - x.p >= .12).sort((a, b) => a.t - b.t)[0]; return q || null; }
 
-/* ---------- la semana ---------- */
+ 
 const semanaDe = (t, n = 0) => { let i = lunes(t); while (n--) i = lunes(i - 3 * 864e5); return [i, lunes(i + 8 * 864e5)]; };
-/* n: 0 esta semana, 1 la pasada. Los números se comparan en la línea que más jugó, contra hasta 20 partidas de antes */
+ 
 function semana(L, n = 0, ahora = Date.now()) {
   const [ini, fin] = semanaDe(ahora, n), S = L.filter(x => x.i >= ini && x.i < fin); if (!S.length) return {ini, n: 0};
   const r = suLinea(S), A = S.filter(x => x.r === r), B = L.filter(x => x.i < ini && x.r === r).slice(0, 20), C = [], h = new Set();
@@ -3106,7 +3108,7 @@ function semana(L, n = 0, ahora = Date.now()) {
   return {ini, n: S.length, w: gana(S), r, a: A.length, b: B.length, sube: uno.filter(x => x.d > 0).slice(0, 3), baja: uno.filter(x => x.d < 0).slice(0, 3), mejor};
 }
 
-/* la meta de la semana sale de lo que más empeoró: volver a lo que ya hacía antes. Si hoy casi nunca le sale, primero la mitad del camino */
+ 
 function metaPeor(L, ahora = Date.now()) {
   const ini = lunes(ahora), B = L.filter(x => x.i < ini), r = suLinea(B), A = B.filter(x => x.r === r), q = compara(A, r).peor?.[0]; if (!q) return null;
   const {k, x, y} = q, a = k === 'oro' ? z => Math.max(200, Math.round(-z / 100) * 100) : red[k], u = sabe(A.slice(0, 20), k), sale = v => u.filter(z => ok(k, z, v)).length / Math.max(1, u.length); let v = a(y), fin = null;
@@ -3114,8 +3116,8 @@ function metaPeor(L, ahora = Date.now()) {
   return {k, v, ...(fin === null ? {} : {fin}), de: 'peor', antes: q.antes, hoy: q.ahora, n: q.n, claro: q.claro ? 1 : 0};
 }
 
-/* ---------- sus campeones ---------- */
-/* ganar sube la nota: se descuenta, para comparar cómo juega con cada uno y no solo cuánto gana */
+ 
+ 
 function camps(L) {
   const N = L.filter(x => x.s), G = N.filter(x => x.w).map(x => x.s), P = N.filter(x => !x.w).map(x => x.s), ef = G.length > 2 && P.length > 2 ? media(G) - media(P) : 0, aj = x => x.s - (x.w ? ef : 0), M = new Map();
   L.forEach(x => M.set(x.c, [...(M.get(x.c) || []), x])); const R = {rinde: [], practica: [], deja: [], n: L.length};
@@ -3127,8 +3129,8 @@ function camps(L) {
   R.rinde.sort((a, b) => b.v - a.v || b.t - a.t); R.practica.sort((a, b) => b.n - a.n); R.deja.sort((a, b) => a.v - b.v); return R;
 }
 
-/* ---------- según cómo va la partida ---------- */
-/* oro del equipo contra el rival: desde aquí se nota */
+ 
+ 
 const VENTAJA = 1500, estadoOro = g => g >= VENTAJA ? 'g' : g <= -VENTAJA ? 'p' : 'i';
 const FRASE = {mu: v => 'mueres ' + v + ' veces', sola: v => 'mueres a solas ' + v + ' veces', obj: v => 'mueres ' + v + ' veces justo antes de un objetivo', cst: v => 'haces ' + v + ' CS por minuto desde el 15', kp: v => 'estás en el ' + v + ' de las bajas', ctl: v => 'pones ' + v + ' centinelas de control'};
 const QUE = {
@@ -3136,7 +3138,7 @@ const QUE = {
   i: {mu: 'Va parejo: una muerte tuya puede decidir el próximo objetivo.', sola: 'Si faltan dos rivales en el mapa, quédate de tu lado.', obj: 'El próximo objetivo decide: llega un minuto antes y con vida.', cst: 'Entre un objetivo y otro, limpia lo más cercano.', kp: 'Empuja tu oleada y muévete antes de que empiece la pelea.', ctl: 'Pon un centinela de control en el próximo objetivo.'},
   p: {mu: 'Yendo atrás, no pelees sin ver a los cinco. Gana tiempo cerca de tus torres.', sola: 'Yendo atrás, limpia solo las oleadas que lleguen a tu lado.', obj: 'Si no llegan con vida a un objetivo, déjenlo y tomen algo del otro lado.', cst: 'Limpia las oleadas que lleguen a tu lado: ese oro es seguro.', kp: 'Espera a pelear juntos: una buena pelea recupera la partida.', ctl: 'Cuida con visión la entrada de tu jungla.'}
 }, GEN = {g: ['Convertir la ventaja', 'Después de ganar una pelea, toma una torre o un dragón antes de volver a base.'], i: ['Llegar primero', 'Un minuto antes del próximo objetivo, empuja tu oleada y camina con tu equipo.'], p: ['Ganar tiempo', 'Limpia cerca de tus torres y pelea solo cuando ellos se separen.']};
-/* de cada estado: cómo termina y, de lo que pasa después del minuto 15, qué cambia más entre ganar y perder */
+ 
 function vas(L) {
   const T = L.filter(x => Number.isFinite(x.g));
   return ['g', 'i', 'p'].map(k => {
@@ -3146,20 +3148,20 @@ function vas(L) {
   });
 }
 
-/* lo mismo, corto, para la ventana del juego: V = lo que dejó el perfil en «flex-vas»; d = oro de más que llevan */
+ 
 function vaAhora(V, d) {
   const k = estadoOro(d), x = V?.l?.find?.(z => z.k === k); if (typeof x?.c !== 'string') return null;
   const c = x.c.replace(/^(Con ventaja, |Yendo atrás, |Va parejo: )/, '').split(/\. |: es lo que/)[0].replace(/\.$/, ''); return {k, c: c[0].toUpperCase() + c.slice(1), n: x.n, w: x.w};
 }
 
-/* ---------- según el equipo rival ---------- */
+ 
 const TIPR = {
   T: {n: 'Muchos tanques', x: 'Dos tanques o más', c: 'Pega a quien tengas más cerca y guarda oro para un objeto que baje armadura, resistencia o vida máxima.', s: 'No gastes tu control en el tanque: guárdalo para quien proteja a tu tirador.', f: 'No choques contra su frente: ayuda a cuidar a tu tirador.'},
   A: {n: 'Asesinos', x: 'Dos o más que saltan encima', c: 'Guarda tu escape o tu control para cuando te salten, y no camines a solas después del minuto 14.', s: 'Quédate junto a tu tirador y guarda tu control para cuando le salten.', f: 'Quédate cerca de tu tirador en las peleas: quien le salte te encuentra a ti.'},
   C: {n: 'Mucho control', x: 'Tres o más que inmovilizan', c: 'Botas de Mercurio pronto, y entra a la pelea después de que gasten su control.', s: 'No se junten: un solo control no puede atrapar a dos.', f: 'Botas de Mercurio pronto. Haz que gasten su control en ti y que tu equipo entre después.'},
   P: {n: 'Daño de lejos', x: 'Dos o más de alcance', c: 'No te quedes frente a ellos esperando: pelea rápido o vete a otra oleada.', s: 'Busca iniciar de costado, con visión, antes de que bajen la vida de tu equipo.', f: 'Entra pronto y de costado: esperar de frente les conviene a ellos.'}
 };
-/* tq: si juega de tanque o luchador, el consejo es otro */
+ 
 function contraE(L, tq = () => false) {
   const S = L.filter(x => typeof x.e === 'string'), l = Object.keys(TIPR).map(k => {
     const a = S.filter(x => x.e.includes(k)), b = S.filter(x => !x.e.includes(k)), n = a.length, w = gana(a), wb = gana(b), p = n ? w / n : 0, q = b.length ? wb / b.length : 0, g = S.length ? gana(S) / S.length : 0, ee = Math.sqrt(g * (1 - g) * (1 / Math.max(1, n) + 1 / Math.max(1, b.length))), t = ee ? (p - q) / ee : 0; let m = null;
@@ -3172,10 +3174,10 @@ function contraE(L, tq = () => false) {
 }
 return {TIPR, VENTAJA, avisaE, camps, contraE, estadoOro, metaPeor, semana, semanaDe, vaAhora, vas}; })();
 /*» traer.js */
-$m.traer = (() => { // Los datos públicos de cada jugador, pedidos a la app. Desde la 5.5 el rango y los campeones llegan solos y se enseñan de una vez; las partidas recientes vienen después.
+$m.traer = (() => { 
 const {leerPerfil, leerUltimas} = $m.envivo;
 const {texto} = $m.partidas;
-/* f = ficha {st: 'va', …}: se llena con st, pf (rango y campeones) y ul (últimas partidas). jugador(n, t, que): que = 'p', 'm' o nada para las dos juntas; vale(): si esta ficha sigue en uso; solo: sin partidas recientes */
+ 
 function traer(f, p, {jugador, vale, cambio, partes, solo, esperas = [2000, 6000]}) {
   const pide = (que, bien, mal) => {
     let veces = 0; const otra = st => { if (!vale()) return; if (veces < esperas.length) setTimeout(ir, esperas[veces++]); else { mal(st); cambio(); } };
@@ -3183,16 +3185,16 @@ function traer(f, p, {jugador, vale, cambio, partes, solo, esperas = [2000, 6000
   };
   const pf = r => { try { f.pf = r.pf || leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } }, ul = r => { try { f.ul = r.ul || leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } }, sin = st => { f.st = st; };
   if (!partes) { pide('', r => { pf(r); ul(r); }, sin); return; }
-  // un momento después, para que los diez rangos vayan primero
+  
   pide('p', pf, sin); if (solo) return; setTimeout(() => pide('m', ul, () => { f.ul = []; }), 60);
 }
 return {traer}; })();
 /*» sobreop.js */
-$m.sobreop = (() => { // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
+$m.sobreop = (() => { 
 const {RCS} = $m.envivo;
 
 const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
-/* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
+ 
 const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'tecla'], ['vo', 'Oro y objetivos', '', 'tecla'],
   ['cs', 'CS por minuto', 'Arriba a la derecha, con tu meta. En soporte, tu visión', 'panel'], ['una', 'Meta de la partida', 'Al empezar, cuando cambia y con Tab', 'panel'], ['ritmo', 'Tu partida', 'CS contra tu rival, KDA y visión', 'panel'], ['oro', 'Oro de cada jugador', '', 'panel'], ['obj', 'Objetivos', 'Dragón, Barón e inhibidores', 'panel'], ['mis', 'Misión de cada línea', 'Cuánto lleva cada quien de tu equipo y qué gana al completarla', 'panel'], ['orden', 'Orden de habilidades', '', 'panel'], ['build', 'Tu build', 'Con sus piezas', 'panel'],
   ['pv', 'Puntos de visión', 'Dónde poner centinelas, según tu línea y el objetivo que viene. En dorado, las Luxfeéricas de LoL', 'panel'],  ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
@@ -3202,49 +3204,49 @@ const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'tecla'], 
   ['aq', 'Vida o maná bajos', 'Al salir de una pelea con poca vida o sin maná: si te alcanza algo o si da tiempo antes del objetivo', 'si'], ['ay', 'Corregir a tiempo', 'Al volver de una muerte, qué cambiar. Y cuando faltan dos o más de tu equipo', 'si'], ['ak', 'Buff por acabar', '30 segundos antes de que se acabe el de Barón o el de Anciano', 'si'],
   ['tus', 'Tus aumentos', 'Los que llevas con su letra, qué pide su misión y en qué nivel toca el próximo', 'panel'], ['caos', 'Letra de cada aumento', 'Qué tan bueno es con tu campeón, en cada carta. La app lee los nombres en tu pantalla y no guarda nada', 'si'],
   ['vm', 'Modo mínimo', 'Esconde todo menos los avisos, hasta que la aprieten otra vez', 'tecla']];
-/* lo que dibuja la app desde la versión 5.0 */
+ 
 const DE5 = /^(fin|a[a-z]|vm|son)$/, desde = k => k === 'caos' || k === 'tus' ? 6 : k === 'aq' ? 5.9 : k === 'pv' ? 5.1 : DE5.test(k) ? 5 : 0, AVI = /^a[a-z]$/;
-/* cada aviso tiene su sonido, y cada objetivo el suyo */
+ 
 const SONIDOS = [['dr', 'Dragón'], ['la', 'Larvas'], ['he', 'Heraldo'], ['ba', 'Barón'], ['an', 'Dragón Anciano'], ['as', 'Punto de alma'], ['ai', 'Inhibidor o torre del nexo'], ['av', 'Centinelas'], ['ab', 'Volver a base'], ['ao', 'Ya te alcanza'], ['ar', 'Rival con ventaja'], ['ac', 'Tus CS'], ['n', 'Subir de nivel']];
 const VOLS = [[1, 'Bajo'], [2, 'Medio'], [3, 'Alto']], CADAS = [[2, '2 min'], [3, '3 min'], [5, '5 min']];
-/* encendidos si no se dice otra cosa */
+ 
 const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
-/* el sonido de subir de nivel: el del estilo (con uno más grande para la R) o el de siempre, que es el mismo para todos */
+ 
 const NSON = [['', 'El de tu estilo'], ['x', 'El de siempre']], sonN = (q, gran) => q.nson === 'x' ? 'n' : 'n' + estilo(q) + (gran ? 'r' : '');
-/* con el estilo Arcade los avisos suenan a máquina de 8 bits; con «El de siempre», como en los demás */
+ 
 const sonA = (q, k) => estilo(q) === 'R' && q.nson !== 'x' && /^a[a-z]$|^(dr|la|he|ba|an)$/.test(k) ? k + 'R' : k;
-/* dos juegos de ajustes: el de la Grieta y el de ARAM: Caos, que se pone solo al entrar a ese mapa. Cada uno guarda qué se ve, dónde y de qué tamaño; el estilo, las letras, los sonidos y las teclas son los mismos en los dos */
+ 
 const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos']], modoP = x => x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
 const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m ? DCAOS.test(k) : !SOLOC.test(k);
 const DICE = {vo: ['Oro y aumentos', ''], mu: ['Al morir', 'Todo lo que te alcanza para comprar y si te toca aumento'], ao: ['Ya te alcanza', 'Tu oro alcanza para lo que sigue: lo compras al morir'], fin: ['Cierre de partida', 'Tu KDA y los aumentos que llevaste']};
-/* las piezas de cada modo, con el nombre que les toca ahí */
+ 
 const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && DICE[y[0]] ? [y[0], ...DICE[y[0]], y[3]] : y);
 const pestM = m => m ? [TABS[0], TABS[1], ['o', DICE.vo[0]]] : TABS;
 let MO = '';
 const ponModo = m => { const c = m !== MO; MO = m; return c; };
 const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-/* avisos que llegaron después: quien ya estaba en Básico no los recibe sin pedirlos */
+ 
 const NUE = ['aq', 'ay', 'ak'];
 const leeG = () => { let q = lee1('flex-sobre') || {}; q = {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; if (NUE.some(k => !(k in q.no)) && sobM().every(([k]) => NUE.includes(k) || estado(q, k) === (PRE.b[k] || ''))) q.no = {...Object.fromEntries(NUE.map(k => [k, 1])), ...q.no}; return q; };
-/* la primera vez, el de ARAM: Caos empieza igual de lleno que el de la Grieta */
+ 
 const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-caos'), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => DCAOS.test(k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
 const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-caos', c); pon1('flex-sobre', t); };
-/* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
+ 
 const estado = (q, k) => !tiene(q.modo, k) ? '' : k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|fin|caos|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
-/* las líneas donde se apagó la tarjeta de CS: hay que decirlo junto a «Siempre», o parece un fallo */
+ 
 const sinCS = q => LINEAS.filter((_, i) => q.lin?.[i]).join(', ').replace(/, ([^,]*)$/, ' y $1');
-/* si la tarjeta de CS salió en la última partida y, si no, por qué: así se sabe si fue un ajuste o un fallo. si = desde qué minuto; por = motivo. Sin nombres ni datos de la partida */
+ 
 const PORQ = {o: 'estaba en «Oculto»', t: 'estaba en «Con Tab» y no se apretó', m: 'se escondió todo con el modo mínimo', p: 'jugaste de soporte', f: 'no se pudo dibujar'};
 const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.stringify(d)); } catch {} };
 const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
-/* cuánto se ve dentro del juego, de una sola vez. Completo es todo lo de siempre; cada pieza se sigue pudiendo cambiar aparte */
+ 
 const CUANG = [['b', 'Básico', 'Aviso antes de cada dragón y Barón, y tu build con Tab. Nada fijo en la pantalla.'], ['n', 'Normal', 'Tus CS, qué habilidad subir y los objetivos. Lo que más ayuda, sin tapar el juego.'], ['c', 'Completo', 'Todos los paneles y avisos: oro de cada jugador, misiones, visión y rivales.']], CUANC = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y todo lo que te alcanza al morir.'], ['c', 'Completo', 'Todos los paneles y avisos: también el oro de cada jugador y qué comprar contra los rivales.']];
 const cuantoM = m => m ? CUANC : CUANG;
 const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's', caos: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's', aq: 's', ay: 's', ak: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
 const pre = (m, k) => k === 'tus' ? 't' : PRE[m][k] || '';
-/* en cuál va; '' si cambió algo a mano */
+ 
 const cuanto = q => ['c', 'n', 'b'].find(m => sobM(q.modo).every(([k]) => estado(q, k) === pre(m, k))) || '';
-/* lo que alguien eligió pieza por pieza se guarda antes de cambiar, para poder volver */
+ 
 function ponCuanto(q, m) {
   const de = () => ({no: {...q.no}, fijo: {...q.fijo}, ...(q.modo ? {} : {cst: q.cst, chapas: q.chapas})}); if (m === '') { if (q.mio && cuanto(q)) Object.assign(q, JSON.parse(JSON.stringify({...(q.modo ? {} : {cst: null, chapas: null}), ...q.mio}))); for (const k of ['cst', 'chapas']) if (q[k] === null) delete q[k]; return q; }
   if (!PRE[m]) return q; if (!cuanto(q)) q.mio = de(); for (const [k] of sobM(q.modo)) cambia(q, k, pre(m, k)); return q;
@@ -3256,18 +3258,18 @@ function cambia(q, k, v) {
   else if (/^lin\d$/.test(k)) { if (v) delete q.lin[k[3]]; else q.lin[k[3]] = 1; } else if (/^tec[jbom]$/.test(k)) q.tec[k[3]] = v; else q[k] = v;
   return q;
 }
-/* Alt + una letra. Las que LoL ya usa con Alt no se ofrecen */
+ 
 const VALE = /^Key[ACG-PSTU-Z]$/, teclas = q => { const t = {j: q.tec?.j || 'I', b: q.tec?.b || 'O', o: q.tec?.o || 'P'}, l = Object.values(t); return {...t, m: [q.tec?.m, 'M', 'U', 'L', 'N'].find(y => y && !l.includes(y))}; };
 const cual = (q, e) => { if (!e.altKey || e.ctrlKey) return ''; const T = teclas(q); return ['j', 'b', 'o'].find(k => e.code === 'Key' + T[k] && !q.no['v' + k]) || ''; };
-/* los estilos: la ventana del juego usa siempre uno de los cinco; la página usa los tres primeros o el suyo, el original. «transparente»: desde esa versión de la app se aclara solo el fondo */
+ 
 const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A', 'Hextech', 'Marcos dorados y verde azulado, como la tienda de LoL'], ['B', 'Competitivo', 'Bloques azul y rojo, como un torneo en vivo'], ['T', 'Tinta', 'Pincel, papel rasgado y flores de cerezo'], ['R', 'Arcade', 'Píxeles y monedas, como una máquina de los 80']], TRANS = 5.2;
-/* tema: el del juego. pag: el de Quinteto, '' = original. No dependen uno del otro. temaj y temaq son de antes, cuando era uno solo con dos interruptores: se leen para no perder lo elegido */
+ 
 const uno = t => /^[ABCR]$/.test(t) ? t : '';
 const estilo = q => q.temaj === '' ? 'C' : /^[ABCTR]$/.test(q.tema) ? q.tema : 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
 const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']];
 return {ABRE, AVI, CADAS, CLAROS, DE5, ESTILOS, LETRAS, LINEAS, MODOS, NSON, RCS, SOB, SONIDOS, TABS, TAMS, TRANS, VALE, VERM, VERP, VOLS, cambia, cual, cuanto, cuantoM, desde, dijoT, enPagina, estado, estilo, guardaS, guardaT, leeS, modoP, pestM, ponModo, sinCS, sobM, sonA, sonN, suenaS, teclas}; })();
 /*» tablero.js */
-$m.tablero = (() => { // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
+$m.tablero = (() => { 
 const {ALL, LI, pic, emblema} = $m.campeones;
 const {NUM} = $m.lol;
 const {listo, cargar, armar, niveles, conMedidas} = $m.builds;
@@ -3307,41 +3309,41 @@ const vacia = (s, k = '') => `<i class="va ${k}" style="width:${s}px;height:${s}
 const it = (i, s, k) => { const o = listo()?.obj[i]; return o ? im(dd('item', i + '.png'), s, o[0], k) : vacia(s, k); }, onom = i => listo()?.obj[i]?.[0] || 'Objeto';
 const ru = (i, s) => { const o = listo()?.run[i]; return o ? im(dd('img', o[1]), s, o[0], 're') : vacia(s, 're'); };
 const hzn = (i, s) => { const o = listo()?.hz[i]; return o ? im(dd('spell', o[1]), s, o[0]) : vacia(s); };
-/* el juego da el nombre interno del hechizo; las mejoras de Castigo y las variantes se muestran como el normal */
+ 
 const hzj = (q, s) => { const B = listo(), n = /Smite/i.test(q) ? 'SummonerSmite' : (/Summoner[A-Za-z_]+/.exec(String(q).replace(/^.*?_SummonerSpell_/, '')) || [''])[0].replace(/_(DisplayName|Description).*$/, ''), o = B && Object.values(B.hz).find(x => x[1] === n + '.png'); return o ? im(dd('spell', o[1]), s, o[0]) : vacia(s); };
 const et = ([t, k]) => `<span class="et ${k}">${k === 'b' ? '+ ' : k === 'm' ? '− ' : ''}${esc(t)}</span>`, ets = l => l.length ? `<div class="ets">${l.map(et).join('')}</div>` : '';
 const rombo = (c, s, k) => `<span class="rb ${k}" style="--t:${s}px" role="img" aria-label="${esc(c)}">${pic(c, s - 8)}</span>`;
 const uno = v => v.toFixed(1).replace('.', ','), cp = v => v >= 54 ? 'b' : v < 48 ? 'm' : 'n';
-/* los íconos del minimapa de LoL, en este orden en objetivos.webp */
+ 
 const OBJ = ['Dragón', 'Fire', 'Earth', 'Water', 'Air', 'Hextech', 'Chemtech', 'Dragón Anciano', 'Barón', 'Heraldo', 'Larvas', 'Inhibidor', 'Torre'], ELEM = {Fire: 'infernal', Earth: 'de montaña', Water: 'de océano', Air: 'de nube', Hextech: 'hextech', Chemtech: 'tecnoquímico'};
 const iob = (n, s, t = '') => `<lol-ob${t ? ` role="img" aria-label="${t}" title="${t}"` : ' aria-hidden="true"'} style="--s:${s}px;--x:${Math.max(0, OBJ.findIndex(k => n.startsWith(k) && (k !== 'Dragón' || n !== 'Dragón Anciano')))}"></lol-ob>`;
 const LOGO = '<svg class="lg" aria-hidden="true" viewBox="0 0 34 40"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="3"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#a98bff"/></svg>';
 const FL = '<svg class="fl" aria-hidden="true" width="9" height="14" viewBox="0 0 9 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
-/* cambia solo lo que es distinto: así un clic no se pierde aunque los relojes se muevan cada segundo */
+ 
 function pintaEn(e, h) { if (e.dataset.h === h) return; e.dataset.h = h; const t = document.createElement('template'); t.innerHTML = h; iguala(e, t.content); }
 function iguala(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes];
   B.forEach((n, i) => { const o = A[i]; if (!o) a.append(n); else if (o.nodeName !== n.nodeName) o.replaceWith(n); else if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; } else { for (const q of [...o.attributes]) if (!n.hasAttribute(q.name)) o.removeAttribute(q.name); for (const q of n.attributes) if (o.getAttribute(q.name) !== q.value) o.setAttribute(q.name, q.value); iguala(o, n); } });
   A.slice(B.length).forEach(n => n.remove());
 }
-/* jugador(n, t) lo da la app: pregunta a OP.GG desde esta PC. cambio() avisa que llegó algo y hay que pintar otra vez */
+ 
 function crear({jugador, cambio, partes = () => false}) {
   let QU = {}, MI = {}, ms = [], MM = {}, mt = null, mt0 = '', mtA = 0, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
     x = d; if (!d) { QU = {}; MI = {}; ms = []; E = null; F = {}; CM = {}; MU = {}; MM = {}; mt = null; mt0 = ''; ses = ''; return; }
     x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; MI = {}; }
-    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); mia(); // la build se pide desde el inicio, para que ya esté al abrirla
+    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); mia(); 
     for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
       const f = F[p.id] = {st: 'va'}; traer(f, p, {jugador, partes: partes(), cambio, vale: () => F[p.id] === f});
     }
   }
-  /* lo que OP.GG sabe de un campeón en su línea: victorias por rival y por duración */
+   
   const datoC = p => { const c = num(p.c); if (!c || !E) return null; return opciones(E.grieta ? {c, r: p.r, k: 'emerald_plus', cola: 'ranked', reg: 'global', vs: 0} : {c, r: 5, k: 'all', cola: 'aram', reg: 'global', vs: 0}, pide) || null; };
   const cruza = (a, b) => { if (!E.grieta || !a || !b) return null; const q = datoC(a)?.cu.find(y => y[0] === num(b.c)); if (q?.[1] >= 60) return cruce(q); const z = datoC(b)?.cu.find(y => y[0] === num(a.c)); return z ? cruce([0, z[1], z[1] - z[2]]) : null; };
 
-  /* ---------- Alt + I: frente a frente ---------- */
+   
   function lado(p, der) {
     if (!p) return `<div class="ld ${der ? 'r' : 'a'}"></div>`;
     const f = F[p.id], y = f?.st === 'ok' ? ficha(p, f, x.cola) : null, k = der ? 'r' : 'a'; let h;
@@ -3363,10 +3365,10 @@ function crear({jugador, cambio, partes = () => false}) {
     return `<div class="fs">${parejas(E).map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div><div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div><span>Como equipo</span><div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
   }
 
-  /* ---------- Alt + O: mi build ---------- */
-  /* tu build, ya con lo que hayas aceptado cambiar en esta partida */
+   
+   
   const cambiosP = () => cambiosDe(huella(ses), x.t || 0);
-  /* lo que compraste por tu cuenta también es tu build: toma el lugar de lo último que faltaba, para no pedirte algo que ya no cabe */
+   
   function mia() {
     const M = miaAc(); if (!M || M.esp) return M; const O = listo().obj, van = M.van || [], salen = cambiosP().c.map(q => q.sale), p = [...M.tres, ...M.fin.slice(0, 2)], mas = hechos(E.yo.it.map(y => y[0]), O).filter(i => !p.includes(i) && !salen.includes(i)), bo = E.yo.it.map(y => y[0]).find(i => O[i]?.[2].includes('b') && O[i][1] >= 900), lle = llena(), otra = bo && bo !== (M.z.bota?.[0] || M.z.botas); if (!mas.length && !lle && !otra) return M;
     const k = [mas, p.filter(tengo), bo, lle].join('/'); if (mia.m === M && mia.k === k) return mia.v; mia.m = M; mia.k = k;
@@ -3378,13 +3380,13 @@ function crear({jugador, cambio, partes = () => false}) {
     const salen = g.c.map(q => q.sale), resto = M.fin.filter(i => !l.includes(i) && !salen.includes(i)); miaAc.m = M; miaAc.k = g.c.length + '/' + u.i;
     return miaAc.v = {...M, z, tres: l.slice(0, 3), fin: [...l.slice(3), ...resto], opc: M.opc.filter(q => !van.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0, van};
   }
-  /* la que se puso en LoL: la misma compra, en el mismo orden. Lo único que se calcula aquí es lo que depende de estos cinco rivales */
+   
   function dePuesta(P, p, B, en) {
     if (miaBase.id === P.at + en.join() + p.c) return miaBase.v; const pf = perfil(en, TG), hay = en.filter(Boolean), igual = hay.length === P.en.length && hay.every(c => P.en.includes(c)), tag = (i, t) => !!B.obj[i]?.[2].includes(t), s = P.x, z = igual ? P.z : {...P.z, botas: P.z.bota?.[0] || P.z.botas, bota: null, por: Object.fromEntries(P.z.ruta.map(i => [i, pideO(i, tag, pf)[1]]).filter(q => q[1]))};
     if (s.co) s.af = afin(s.co[0], B.obj); const ops = n => deBuild(B.obj, P.o, s, z, pf, n), opc = igual ? P.opc : ops(3), tres = z.ruta.slice(0, 3), fin = z.ruta.slice(3), otras = [...new Set(z.otras.flat())].filter(i => !z.ruta.includes(i) && !opc.some(q => q.i === i)).slice(0, Math.max(0, 4 - fin.length));
     miaBase.id = P.at + en.join() + p.c; return miaBase.v = {p, r: P.r, s, z, opc, opT: ops(12), pf, tres, fin: [...fin, ...otras], pct: porObj(s, s), nivs: niveles(s), la: compran(P.o, s), bos: P.o.bo || [], g: s.v?.n ? Math.round(s.v.w / s.v.n * 100) : 0, n: P.n, k: P.k, copia: P.copia, lol: 1};
   }
-  /* todo lo que este campeón compra en partidas reales, con sus números: [[id, partidas, ganadas]] */
+   
   const compran = (o, s) => { const m = new Map(); for (const y of [...(o.lo || o.la || []), ...(s.i4 || []), ...(s.i5 || []), ...(s.i6 || [])]) { if (!y) continue; const i = [y[0]].flat()[0]; if (!(m.get(i)?.[1] >= y[1])) m.set(i, [i, y[1], y[2]]); } return [...m.values()]; };
   const porObj = (a, s) => i => { const w = [...(a.i4 || []), ...(a.i5 || []), ...(s.ult || [])].filter(y => y?.[0][0] === i && y[1] >= 40), n = w.reduce((a, y) => a + y[1], 0); return n ? Math.round(w.reduce((a, y) => a + y[2], 0) / n * 100) : 0; };
   function miaBase() {
@@ -3392,7 +3394,7 @@ function crear({jugador, cambio, partes = () => false}) {
     const ar = !E.grieta, lin = [0, 1, 2, 3, 4].filter(r => B.b[r][p.c]), r = ar ? 5 : B.b[p.r]?.[p.c] ? p.r : lin[0] ?? p.r, S = ar ? [] : B.b[r]?.[p.c] || [], k0 = lee('flex-rango', ''), k = ar ? 'all' : RN[k0] ? k0 : 'emerald_plus', cola = ar ? 'aram' : lee('flex-cola', '') === 'flex' || k0 === 'flex' ? 'flex' : 'ranked', reg0 = lee('flex-servidor', ''), gana = lee('flex-orden', 'gana') !== 'usada';
     const en = ['', '', '', '', '']; E.riv.slice(0, 5).forEach((z, i) => { en[E.grieta && z.r >= 0 ? z.r : i] = z.c; });
     const caos = ar && modoDe({mapa: 12, cola: x.cola}) === 'caos', P = puesta({c: p.c, r, caos}); if (P?.obj) for (const i in P.obj) B.obj[i] ??= P.obj[i]; if (P && !P.caos && P.o && P.z.ruta.every(i => B.obj[i])) return dePuesta(P, p, B, en);
-    // sin una puesta en LoL, se calcula con los mismos ajustes que la página de Builds
+    
     const q = {c: num(p.c), r, k, cola, reg: !ar && REG[reg0] ? reg0 : 'global', vs: ar || !en[r] ? 0 : num(en[r]) || 0}, x0 = copiaDe(S, cola, k) || {k: 'aram', n: 0, w: 0, i4: [], i5: [], i6: [], mx: ''};
     let o = opciones(q, pide); if (o === null) return {esp: true}; if (!o) { if (!S.length) return null; o = deCopia(S, x0); }
     const id = clave(q) + en.join() + (o.copia ? 1 : 0) + gana + (P?.at || ''); if (miaBase.id === id) return miaBase.v;
@@ -3405,46 +3407,46 @@ function crear({jugador, cambio, partes = () => false}) {
   }
   const tengo = i => E.yo.it.some(y => y[0] === i), botasYa = () => E.yo.it.some(([i]) => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
   const orden = (M, s = 30) => { const n = toca(x, E.yo, M.nivs), H = listo().hab[M.p.c] || []; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q !== k ? '' : (k === 'R' ? 'on r' : 'on') + (n.ya[v] ? ' ya' : '') + (v === n.v ? ' sg' : '')}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
-  /* al subir de nivel: qué habilidad toca, mientras quede un punto por gastar */
+   
   const sube = () => { const M = E?.yo && mia(); if (!M || M.esp || !M.nivs.length) return ''; const n = toca(x, E.yo, M.nivs); return n.hay ? n.q : ''; };
-  /* la R de los niveles 6, 11 y 16 se anuncia en grande. Quien la sube como una más, como Udyr, no */
+   
   const granR = (q, nv = E?.yo?.nv || 1) => q === 'R' && nv >= 6 && (mia()?.nivs || []).filter(k => k === 'R').length < 4;
-  /* la que va a tocar en el próximo nivel, para tener su animación lista */
+   
   const proxima = () => { const M = E?.yo && mia(); if (!M || M.esp || !M.nivs.length || (E.yo.nv || 1) > 17) return null; const n = toca(x, E.yo, M.nivs); return n.hay || !n.q ? null : {q: n.q, esp: granR(n.q, (E.yo.nv || 1) + 1)}; };
   const fuente = M => (M.lol ? 'La que está en tu LoL. ' : '') + (M.copia ? 'Copia de hoy de OP.GG' : 'OP.GG, ' + (M.k === 'all' ? 'todos los rangos' : RN[M.k] || '') + (M.n ? ', ' + mil(M.n) + ' partidas' : ''));
   const espera = t => `<p class="nt cg gr">${t}</p>`, sinB = M => M?.esp || !listo() ? espera('Buscando tu build…') : espera(E.yo ? 'Todavía no hay builds de este campeón.' : 'Estás de espectador: aquí sale la build de quien juega.');
   const prim = M => { const a = []; for (const q of M.nivs) if (!a.includes(q)) a.push(q); return a.filter(q => q !== 'R').slice(0, 3); };
-  /* el objeto que sigue y sus piezas, con lo que ya tiene y lo que le alcanza */
+   
   const lista = M => [...M.tres, ...M.fin.slice(0, 2)], sigue = M => lista(M).find(i => !tengo(i) && (!llena() || M.van?.includes(i)));
-  /* el cambio que se ofrece: el rival que va más fuerte y el objeto que sirve contra esa persona. Nada se mueve hasta aceptarlo */
+   
   const pagado = i => { const O = listo().obj; return 1 - piezas(i, E.yo.it, O).falta / (O[i]?.[1] || 1); };
   const paraC = (M, c) => { if (!c || c.listo) return null; if (listo().obj[c.i]?.[2].includes('b')) { const b = M.z.bota?.[0] || M.z.botas; return b && b !== c.i && !botasYa() ? {l: lista(M), sale: b, tras: 0, bota: 1} : null; } return entra(lista(M), c.i, {por: M.opT.find(q => q.i === c.i)?.por, tengo, empezado: i => pagado(i) >= .35}); };
-  /* cuánto pesa cada rival ahora. Lo de la ventaja se recuerda dos minutos, para que lo que se ofrece no aparezca y desaparezca */
+   
   const VT = {}; const va = p => { const t = x.t || 0, a = amenaza(p, E.nos, E.yo, t), v = VT[p.id + p.c]; if (a === 'v') VT[p.id + p.c] = t; return a || (v !== undefined && t >= v && t - v <= 120 ? 'v' : ''); };
-  /* la pieza defensiva más barata de ese objeto que todavía no tiene: con eso se empieza */
+   
   const primera = i => { const O = listo().obj, d = ['a', 'm'].filter(k => O[i]?.[2].includes(k)), l = []; if (!d.length) return 0; (function ve(y) { if (y.ya) return; if (y.i !== i && d.some(k => O[y.i]?.[2].includes(k))) l.push(y.i); y.h.forEach(ve); })(piezas(i, E.yo.it, O)); return l.sort((a, b) => O[a][1] - O[b][1])[0] || 0; };
   function ofrece() {
     const M = mia(); if (!M || M.esp || termino()) return null; const g = cambiosP(), S = leeS();
     if (estado(S, 'ar')) for (const p of E.riv.filter(p => va(p) && !g.no.includes(p.c) && !g.c.some(q => q.q === p.c)).sort((a, b) => (b.k || 0) - (b.d || 0) - (a.k || 0) + (a.d || 0))) { const c = contraE(p), n = paraC(M, c); if (n) return {p, c, n}; }
     return estado(S, 'ae') ? porCompras(M, g) : null;
   }
-  /* lo que compran los rivales, leído de nuevo cada segundo */
+   
   const compras = M => { if (compras.e === E && compras.m === M) return compras.v; const O = listo().obj; conMedidas(cambio); compras.e = E; compras.m = M; return compras.v = lectura(E.riv, O, M?.pf); };
-  /* sin espacio para otro objeto: seis terminados, contando botas y el de soporte */
+   
   const llena = () => lleno(E.yo.it.map(y => y[0]), listo().obj, E.grieta && E.yo.r === 3);
   const completa = () => { const O = listo().obj, l = E.yo.it.map(y => y[0]).filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return llena() ? l : null; };
-  /* la razón que más pesa y todavía no aceptaste ni rechazaste, con lo que cambiaría en tu build */
+   
   function porCompras(M, g) {
-    if ((x.t || 0) - (g.u ?? -999) < 120) return null; /* entre una decisión y la siguiente, dos minutos de calma */ const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
+    if ((x.t || 0) - (g.u ?? -999) < 120) return null;   const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
     for (const r of R) {
       if (g.no.includes(r.k) || g.c.some(q => q.k === r.k || q.i === r.i)) continue; const c = {i: r.i, por: r.por};
       if (ll) { const v = /^(pen|cur|dan)$/.test(r.k) && vende(r.i, ll, O, LE.dano); if (v) { const q = ll.filter(i => i !== v.j && !O[i][2].includes('b')); q.splice(4, 0, r.i); return {r, c, n: {l: q, sale: v.j, tras: 0, vende: v.cuesta}}; } continue; }
-      if (r.i === sigue(M)) continue; // ya es lo que sigue: no hay nada que cambiar
+      if (r.i === sigue(M)) continue; 
       const n = r.k === 'bot' ? paraC(M, c) : entra(l, r.i, {por: r.sale || M.opT.find(q => q.i === r.i)?.por, tengo, empezado: i => pagado(i) >= .35}); if (n) return {r, c, n};
     }
     return null;
   }
-  /* si = aceptar, no = ahora no, des = deshacer el último */
+   
   function cambio1(que) {
     if (!E) return; const g = cambiosP(); g.t = g.u = x.t || 0;
     if (que === 'des') g.no.push(...g.c.splice(-1).map(q => q.k || q.q)); else { const o = ofrece(); if (!o) return; if (que === 'no') g.no.push(o.r?.k || o.p.c); else g.c.push({i: o.c.i, q: o.r?.q || o.p.c, ...(o.r && {k: o.r.k}), ...o.n}); }
@@ -3455,17 +3457,17 @@ function crear({jugador, cambio, partes = () => false}) {
     const o = ofrece(); if (o) { const {p, c, n, r} = o; return `<div class="cbo">${flechaC(n.sale, c.i)}<p><b>${r ? esc(r.t) : `${esc(p.c)} ${VA[va(p) || 'f']}, ${[p.k || 0, p.d || 0, p.a || 0].join('/')}`}</b><span>${n.vende !== undefined ? `Vende ${esc(onom(n.sale))} y compra ${esc(onom(c.i))} por ${mil(n.vende)} más` : n.sale ? `Cambia ${esc(onom(n.sale))} por ${esc(onom(c.i))}` : `Adelanta ${esc(onom(c.i))}`}${n.tras ? `, después de ${esc(onom(n.tras))}` : ''}: ${esc(c.por)}. ${!r && va(p) === 'v' && primera(c.i) ? `Empieza por ${esc(onom(primera(c.i)))}. ` : ''}Es opcional.</span></p><div>${boC('si', 'Aceptar')}${boC('no', 'Ahora no')}</div></div>`; }
     const u = cambiosP().c.at(-1), M = u && mia(); if (!u || !M || M.esp || tengo(u.i)) return ''; return `<div class="cbo ya">${flechaC(u.sale, u.i)}<p><b>Tu build ya cambió</b><span>${u.sale ? `${u.vende !== undefined ? `Vende ${esc(onom(u.sale))} para comprar ${esc(onom(u.i))}` : `${esc(onom(u.i))} en lugar de ${esc(onom(u.sale))}`}` : `Adelantaste ${esc(onom(u.i))}`}, contra ${esc(u.q)}.</span></p><div>${boC('des', 'Deshacer')}</div></div>`;
   }
-  /* la mejora del objeto de soporte. f: 'ya' si se cambia gratis en la tienda; 'va' o '' si todavía no. null: no es soporte o ya la eligió */
+   
   function sopM() {
     const p = E?.yo, M = p && E.grieta && mia(); if (!M || M.esp || termino()) return null; const f = punto(p.it); if (f === 'fin' || !f && !(p.lin && p.r === 4)) return null;
     const l = mejorasS({la: M.la, c: p.c, nos: E.nos, riv: E.riv, T: TG, va: q => fuerte(q, x.t || 0)}).filter(q => listo().obj[q.i]); return l.length ? {f, l} : null;
   }
   const franjaS = () => { const s = sopM(); if (s?.f !== 'ya') return ''; const [a, b] = s.l; return `<div class="cbo mso">${flechaC(0, a.i)}<p><b>Mejora tu objeto de soporte, es gratis</b><span>${esc(onom(a.i))}: ${esc(a.por)}.${b ? ` ${CUANDO[b.i]}, ${esc(onom(b.i))}.` : ''}</span></p></div>`; };
   const sopH = (s, t) => `<h4>Mejora del objeto de soporte</h4><div class="ops">${s.l.map((q, n) => `<div>${it(q.i, t)}<span><small>${n ? CUANDO[q.i] : 'La que más conviene'}</small><b>${esc(onom(q.i))}</b><small>${esc(q.por[0].toUpperCase() + q.por.slice(1))}</small></span></div>`).join('')}</div><p class="sv">Sale gratis en la tienda cuando tu objeto llegue a Recompensa Mundial.</p>`;
-  /* con la build completa, lo que queda por comprar es un elixir: el de tu tipo de daño, o el de aguante */
+   
   const cualE = () => { const O = listo()?.obj, d = O && miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138; return !O?.[i] || (E.yo.nv || 0) < 9 ? null : {i, c: O[i][1] || 500, n: onom(i)}; };
   const elixir = () => { const e = cualE(), i = e?.i, c = e?.c, g = Math.floor(x.oro || 0); return !e ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
-  /* qué armadura, resistencia y daño compró cada rival. Sale cuando ya hay algo que contar */
+   
   function rivales(M) {
     const LE = compras(M), l = LE.L.filter(r => r.a >= 20 || r.m >= 20 || r.f + r.h >= 1000); if (!l.length) return ''; const fi = (n, k) => { const mx = Math.max(...LE.L.map(r => r[k])); return `<small>${n}</small>${LE.L.map(r => `<b class="${r[k] >= 40 && r[k] === mx ? 'mas' : ''}">${r[k] ? Math.round(r[k]) : '–'}</b>`).join('')}`; }, dan = r => r.f + r.h < 1000 ? '<em>–</em>' : r.f > r.h * 3 ? '<em class="f">Físico</em>' : r.h > r.f * 3 ? '<em class="h">Mágico</em>' : '<em class="x">Mixto</em>', pc = LE.dano === null ? 0 : Math.round(LE.dano * 100);
     return `<section class="riv"><h3>Lo que compran</h3><div class="lrv" style="--n:${LE.L.length}"><small></small>${LE.L.map(r => pic(r.c, 30)).join('')}${fi('Armadura', 'a')}${fi('Res. mágica', 'm')}<small>Daño</small>${LE.L.map(dan).join('')}</div>${LE.dano === null ? '' : `<p class="sv">Su oro de ataque: ${pc}% físico, ${100 - pc}% mágico.</p>`}</section>`;
@@ -3475,12 +3477,12 @@ function crear({jugador, cambio, partes = () => false}) {
     const fi = (y, s) => `<div class="pz${y.ya ? ' ya' : y === a ? ' sg' : ''}">${it(y.i, s)}<span><b>${esc(onom(y.i))}</b><small>${y.ya ? 'Lo tienes' : y.falta <= g ? mil(y.falta) + ', te alcanza' : mil(y.falta)}</small></span></div>`;
     return `<div class="arb"><p>${n.ya ? `<b>${esc(onom(i))}</b> ya está.` : a === n ? `Ya te alcanza <b>${esc(onom(i))}</b>.` : `${cual ? 'Sigue' : 'Para'} <b>${esc(onom(i))}</b>: te ${n.falta - g === 1 ? 'falta' : 'faltan'} ${mil(n.falta - g)} de oro.${a ? ` Ahora te alcanza <b>${esc(onom(a.i))}</b>.` : ''}`}</p>${n.ya || !n.h.length ? '' : `<div class="pzs">${n.h.map(y => `<div>${fi(y, 38)}${y.h.length ? `<div class="sub">${y.h.map(q => fi(q, 26)).join('')}</div>` : ''}</div>`).join('')}</div>`}</div>`;
   }
-  /* los opcionales de esta partida: cuándo y en lugar de qué. Los que ya lleva salen marcados */
+   
   const opcs = (M, s) => M.opc.length ? `<div class="ops">${M.opc.map(q => `<div>${it(q.i, s, tengo(q.i) ? 'ya' : '')}<span><small>${esc(q.t)}</small><b>${esc(onom(q.i))}</b>${tengo(q.i) ? '<small>Ya lo tienes</small>' : q.por ? `<small>En lugar de ${esc(onom(q.por))}</small>` : ''}</span></div>`).join('')}</div>` : '';
-  /* tu línea: tres frases contra el rival directo. Lo tuyo contra ese campeón lo dejó el Draft */
+   
   const nomH = (c, k) => (k === 'P' ? listo()?.pas?.[c]?.[0] : listo()?.hab[c]?.['QWER'.indexOf(k)]?.[0]) || '';
   const tuL = () => { const p = E?.yo, riv = p && E.grieta && E.riv.find(q => q.r === p.r); if (!riv) return null; const q = cruza(p, riv); return {riv: riv.c, l: linea({yo: p.c, riv: riv.c, r: p.r, q, duY: datoC(p)?.du, duR: datoC(riv)?.du, dos: p.r === 3 || p.r === 4 ? E.riv.find(z => z.r === 7 - p.r)?.c : '', his: dejado(p.c, riv.c), nom: nomH})}; };
-  /* en el panel de Tab, en una fila: el objeto y cuándo; el nombre sale al pasar el mouse */
+   
   const opcM = M => { const s = sopM(), g = s && s.f !== 'ya' ? s.l[0] : null; return M.opc.length || g ? `<div class="ops">${g ? `<div title="${esc(onom(g.i) + ': ' + g.por)}">${it(g.i, 34)}<span><small>Mejora de soporte</small></span></div>` : ''}${M.opc.slice(0, g ? 2 : 3).map(q => `<div title="${esc(onom(q.i) + (q.por ? ', en lugar de ' + onom(q.por) : ''))}">${it(q.i, 34, tengo(q.i) ? 'ya' : '')}<span><small>${tengo(q.i) ? 'Ya lo tienes' : esc(q.t)}</small></span></div>`).join('')}</div>` : ''; };
   function build() {
     const M = mia(); if (!M || M.esp) return sinB(M);
@@ -3492,10 +3494,10 @@ function crear({jugador, cambio, partes = () => false}) {
     return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3>${franjaS()}${franjaC()}<div class="ff"><div><h4>Para empezar</h4><div class="fi">${(inicioS(conPocion(s.st?.[0]), M.r) || []).map(i => it(i, 44)).join('')}</div></div>${bo ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
 <h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}${(z => z && z.f !== 'ya' ? sopH(z, 44) : '')(sopM())}<p class="sv">${fuente(M)}</p></section>
 <div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}${rivales(M)}</div>
-<div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div>${/* arriba ya sale quién gana la línea: de la primera frase queda solo desde dónde pega cada uno */(tuL()?.l || []).filter(y => y.k !== 'ini').map(y => `<p class="tul"><b>${esc(y.t)}</b>${esc(y.s)}</p>`).join('')}</section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
+<div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div>${ (tuL()?.l || []).filter(y => y.k !== 'ini').map(y => `<p class="tul"><b>${esc(y.t)}</b>${esc(y.s)}</p>`).join('')}</section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
   }
 
-  /* ---------- Alt + P: oro y objetivos ---------- */
+   
   const pico = (iz, n) => `<svg class="pi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">${[...Array(n).keys()].map(k => `<path d="M${iz ? 17 - k * 8 : 3 + k * 8} 2l${iz ? -7 : 7} 8 ${iz ? 7 : -7} 8" fill="none" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`;
   const cara = p => p ? pic(p.c, 42) : vacia(42), suyo = (p, k) => { const m = p && porMin(p, x.t); return `<span class="${k}">${p ? mil(p.oro) : ''}<small>${m === null || !p ? '' : uno(m) + '/min'}</small></span>`; };
   function escalera(mango = '') {
@@ -3507,16 +3509,16 @@ function crear({jugador, cambio, partes = () => false}) {
     const mio = E.azul ? 'ORDER' : 'CHAOS', g = (q, k) => `<div class="gr ${k}${q.en === null ? '' : q.en <= 0 ? ' vivo' : q.en <= 60 ? ' ya' : ''}">${iob(q.n, 34)}<span>${q.n}</span><b>${q.en === null ? 'No vuelve' : q.en <= 0 ? 'Vivo' : reloj(q.en)}</b></div>`, B = mejoras(x, MU), V = vuelven(x), su = E.azul ? 'CHAOS' : 'ORDER', tuy = q => o.cual[q].map(d => iob(d || 'Dragón', 24, 'Dragón' + (ELEM[d] ? ' ' + ELEM[d] : ''))).join('') || `<small>Sin dragones</small>`;
     return `<div class="jg">${mango}${B.map(b => `<div class="mj ${b.eq === mio ? 'a' : b.eq ? 'r' : ''}${b.van === 0 ? ' fin' : ''}">${iob(b.n, 34)}<span>Buff de ${b.k === 'ba' ? 'Barón' : 'Dragón Anciano'}<small>${b.eq ? b.eq === mio ? 'Tu equipo' : 'Rival' : 'Le queda'}${b.van === 0 ? ', ya nadie lo lleva' : b.van ? `<i class="qn">${(b.eq === mio ? E.nos : E.riv).map(p => `<i${b.quien.includes(p.n + p.raw) ? '' : ' class="x"'}>${pic(p.c, 24)}</i>`).join('')}</i>` : ''}</small></span>${b.van === 0 ? '<b>Fin</b>' : `<b role="timer">${reloj(b.en)}</b>`}</div>`).join('')}<div class="gs">${g(o.dragon, 'dr')}${g(arriba(o), 'ba')}</div><p class="dg"><span class="el">${tuy(mio)}</span><b class="a">${o.drag[mio]}</b><i></i><b class="r">${o.drag[su]}</b><span class="el z">${tuy(su)}</span></p>${V.map(v => `<div class="vv">${iob(v.n, 22)}<span>${v.n}, ${v.eq === mio ? 'nuestro lado' : 'su lado'}</span><b>${reloj(v.en)}</b></div>`).join('')}</div>`;
   }
-  /* la misión de cada línea de tu equipo. Con ~ va lo calculado; sin él, lo que ya confirman los objetos */
+   
   const conMis = () => ms.length > 0;
-  /* para el aviso de misión: solo donde hay algo que hacer. ico = lo que se enseña */
+   
   const misA = () => { const m = ms.find(q => q.yo), B = listo()?.obj, b = m && E.yo.it.map(q => q[0]).find(i => B?.[i]?.[2]?.includes('b') && (B[i][1] || 0) >= 900); return !m || m.r < 1 || m.r > 3 ? null : {r: m.r, si: m.si, lis: m.lis && !!b, i: m.r === 2 ? b : 0}; };
-  /* las misiones de los aumentos de ARAM: Caos. La lista la lleva la ventana del juego, que es la que ve las cartas */
+   
   let AU = null, AUN = {}, AUV = 0; const ponAu = (l, n, v) => { AU = l; if (n) AUN = n; AUV = v || 0; }, misAu = () => AU ? listaAu(AU, x?.t || 0) : {si: [], dud: []}, conAu = () => { const q = misAu(); return !!E?.yo && q.si.length + q.dud.length > 0; };
-  /* las letras de Caos con tu campeón. Mientras llegan, null */
+   
   const datC = () => { const c = caos(), M = c && modo('caos', cambio); if (M && M.au) AUN = M.au; return M && M.ch[c] ? M.ch[c].ta : null; };
   const icA = (i, s) => im('https://opgg-static.akamaized.net/meta/images/lol/latest/aram-augment/' + (AUN[i]?.[1] || ''), s, AUN[i]?.[0] || 'Aumento'), nmA = i => esc(AUN[i]?.[0] || 'Aumento'), leA = (ta, i) => { const t = ta ? ta.findIndex(l => l.includes(i)) : -1; return LET[t] === undefined ? '' : `<em class="lt t${CLA[t]}">${LET[t]}</em>`; };
-  /* las cuatro rondas: la que ya eligió, la que le toca y las que faltan. fuera: las de antes de abrir Quinteto, que no se vieron */
+   
   const rondas = () => { const nv = E.yo?.nv || 1, f = AU ? AUV - AU.length : 0; return [...Array(Math.max(4, AUV)).keys()].map(r => r < f ? {r, fuera: 1} : AU && r < AUV ? {r, k: r - f, e: AU[r - f]} : {r, nv: NAU[r], toca: AU ? NAU[r] <= nv : false}); };
   const tocaAu = () => !!E?.yo && !!caos() && !!AU && rondas().find(q => q.toca) || null;
   const filaA = R => `<div class="aus">${R.map(q => q.e ? q.e.i ? `<div class="au1 r${AUN[q.e.i]?.[2] || 1}">${icA(q.e.i, 52)}${leA(datC(), q.e.i)}</div>` : '<div class="au1 no" title="No se vio cuál elegiste"><b>?</b></div>' : q.fuera ? '<div class="au1 no" title="Fue antes de abrir Quinteto"><b>–</b></div>' : `<div class="au1 ${q.toca ? 'va' : 'no'}"><b>${q.nv}</b><small>nivel</small></div>`).join('')}</div>`;
@@ -3524,7 +3526,7 @@ function crear({jugador, cambio, partes = () => false}) {
     if (!caos()) return ''; const ta = datC(), R = rondas(), t = tocaAu(), s = R.find(q => q.nv > (E.yo.nv || 1)), sin = R.filter(q => q.e && !q.e.i).at(-1);
     return `<div class="jg ja">${mango}${AU ? filaA(R) : ''}<p class="aup">${t ? '<b>Te toca elegir uno.</b> Las cartas salen en la base, al morir.' : s ? `El próximo llega en el <b>nivel ${s.nv}</b>.` : R.every(q => q.e || q.fuera) || !AU ? 'Ya no quedan aumentos por elegir.' : ''}</p>${sin ? `<div class="qd"><span>¿Cuál elegiste en la ronda ${sin.r + 1}?</span>${sin.e.de.map(i => `<button type="button" data-aum="${sin.k},${i}">${icA(i, 24)}${nmA(i)}${leA(ta, i)}</button>`).join('')}</div>` : ''}${conAu() ? pMisAu('') : ''}</div>`;
   }
-  /* los que mejor le van, sin los que ya lleva. Solo la letra: nunca porcentajes */
+   
   const mejA = () => { const ta = datC(); if (!ta) return modo('caos', cambio) === false ? '' : espera('Buscando sus aumentos…'); const ya = (AU || []).map(e => e.i), L = ta.flatMap((l, t) => t < 6 ? l : []).filter(i => AUN[i] && !ya.includes(i)); return `<div class="jg"><h3>Los que mejor le van a ${esc(E.yo.c)}</h3>${[8, 4, 1].map(r => [r, L.filter(i => AUN[i][2] === r).slice(0, 4)]).filter(q => q[1].length).map(([r, l]) => `<h4 class="ar${r}">${RAREZA[r]}</h4><div class="aum">${l.map(i => `<div>${icA(i, 34)}<span>${nmA(i)}</span>${leA(ta, i)}</div>`).join('')}</div>`).join('')}</div>`; };
   function pMisAu(mango) {
     const {si, dud: d0} = misAu(), dud = d0.filter(q => AU[q.r]?.i), O = listo()?.obj || {}, ic = icA, nm = nmA, A = si.map(e => [e, avanceAu(e, E.yo.it, (E.yo.k || 0) + (E.yo.a || 0))]);
@@ -3534,16 +3536,16 @@ function crear({jugador, cambio, partes = () => false}) {
     if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta;
     return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto: LoL no da el número.</p>'}</div>`;
   }
-  /* los CS que lleva alguien hasta este segundo. Los del rival también avanzan: antes solo se veía su promedio, que casi no se mueve */
+   
   const csDe = p => p.cs || 0;
-  /* a un soporte no se le miden los súbditos: se le enseña la visión, en cuántas bajas estuvo y si trae centinela de control */
+   
   const esSop = p => !!p && E.grieta && p.lin && p.r === 4;
   function ritmoS(R, mango) {
     const pf = F[R.p.id]?.pf, S = leeS(), g = pf && (x.cola === 440 ? pf.flex || pf.solo : pf.solo || pf.flex), k0 = S.meta || g?.k, k = k0 === 'CHALLENGER' ? 'GRANDMASTER' : k0, nor = E.clasica ? NOR[4].kp[RAN.indexOf(k)] : 0, c = R.conEl && pf.ch.find(y => y.c === R.p.c), mio = c?.kp ? Math.round(c.kp * 100) : 0, m = (x.t || 0) / 60, ctl = R.p.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0);
     const b = (n, v, k) => v ? `<div class="rl ${k}"><span>${n}</span><i style="--w:${Math.min(100, v)}%"></i><b>${Math.round(v)}%</b></div>` : '';
     return `<div class="rt">${mango}<div class="rg3"><b>${Math.round(R.vi || 0)}</b><span>Puntos de visión<small>${m >= 2 ? uno((R.vi || 0) / m) + ' por minuto' : ''}${c?.vi && c.min ? `${m >= 2 ? '. ' : ''}Con ${esc(R.p.c)} terminas en ${uno(c.vi / c.min)}` : ''}</small></span></div>${R.kp === null ? '<p class="sv">Tu participación sale con la primera baja de tu equipo.</p>' : `<div class="rls">${b('Bajas en las que estás', R.kp, 'a')}${nor ? b(emblema(k, 26) + esc(RCS[k]), nor, 'g') : ''}${b('Tú, con ' + esc(R.p.c), mio, 'p')}</div>`}<p class="dcs ${ctl ? 'b' : ''}">${ctl ? `Traes ${ctl} ${ctl === 1 ? 'centinela' : 'centinelas'} de control` : 'No traes centinela de control: compra uno al volver a base'}</p><div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div><div><b>${csDe(R.p)}</b><span>CS</span></div></div></div>`;
   }
-  /* tu partida: súbditos por minuto contra tu rival y contra lo tuyo de siempre */
+   
   const nota = (m, v) => m === null || !v ? '' : m >= v - .15 ? 'b' : m >= v * .85 ? 'n' : 'm';
   function pRitmo(mango = '', cambiar = false) {
     const R = E && ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!R) return `<div class="rt">${mango}<p class="nt">Estás de espectador.</p></div>`; if (esSop(R.p)) return ritmoS(R, mango);
@@ -3551,50 +3553,50 @@ function crear({jugador, cambio, partes = () => false}) {
     const mis = csDe(R.p), sus = R.riv ? csDe(R.riv) : 0, dif = mis - sus, vj = R.riv?.hace ? Math.floor(R.riv.hace / 60) + ' min' : '';
     return `<div class="rt">${mango}<div class="rg3"><b class="${nota(R.m, R.me?.v)}">${R.m === null ? '–' : uno(R.m)}</b>${R.me ? `<em>/ ${uno(R.me.v)}</em>` : ''}<span>CS por minuto<small>${mis} CS${R.me ? ', meta de este minuto' : ''}</small></span></div>${R.m === null ? '<p class="sv">Sale desde el minuto 2.</p>' : `<div class="rls">${b('Tú', R.m, 'a', mis)}${R.riv ? b(esc(R.riv.c), R.mr, 'r', sus) : ''}${R.me ? b(emblema(R.me.k, 26) + esc(R.me.n), R.me.v, 'g') : ''}${b(R.conEl ? 'Tú, con ' + esc(R.p.c) : 'Tú, en esta línea', R.mio, 'p')}</div>${R.riv?.falta ? `<p class="dcs">${esc(R.riv.c)} lleva más de ${R.riv.cs} CS. LoL no cuenta los que hace sin que lo vean</p>` : vj ? `<p class="dcs">Último dato de ${esc(R.riv.c)}: hace ${vj}. Cambia al tener visión</p>` : R.riv && !(R.p.lin && R.p.r > 3) ? `<p class="dcs ${Math.abs(dif) < 4 ? '' : dif > 0 ? 'b' : 'm'}">${Math.abs(dif) < 4 ? 'Van parejos en CS' : dif > 0 ? `Llevas ${dif} CS más que ${esc(R.riv.c)}` : `${esc(R.riv.c)} te lleva ${-dif} CS`}</p>` : ''}`}${R.me ? `<p class="mt"><span>Meta: ${esc(R.me.n)}, ${uno(R.me.fin)} al terminar</span>${cambiar ? '<button type="button" data-pest="a">Cambiar</button>' : ''}</p>` : ''}<div class="rx"><div><b>${R.p.k || 0}/${R.p.d || 0}/${R.p.a || 0}</b><span>KDA</span></div>${R.kp === null ? '' : `<div><b>${R.kp}%</b><span>Participación</span></div>`}${!R.vi ? '' : `<div><b>${Math.round(R.vi)}</b><span>Visión</span></div>`}</div></div>`;
   }
-  /* la meta de esta partida: la que guardó la página para esta cuenta. En el ejemplo sale una inventada */
+   
   function meta_() {
     const g = E.yo?.id === 'Tú#EJEM' ? {k: 'mu', v: 6} : deLinea(guardada(), E.yo?.r ?? -1), mia = g && (!g.ids || g.ids.includes(plano(E.yo?.id))); anotaM(MM, E, x); const z = mia ? enVivo(g, E, x, MM) : null; mt = z && {g, ...z};
     const k = mt ? mt.s + mt.fin + (/^(mu|tem|sola|obj)$/.test(g.k) ? mt.v : '') : ''; if (k !== mt0) { mt0 = k; mtA = x.t || 0; }
   }
-  /* se asoma sola al empezar la partida y ocho segundos cuando algo cambia */
+   
   const avisa = () => !!mt && ((x.t || 0) < 75 || (x.t || 0) - mtA < 8);
   const pMeta = (mango = '') => !mt ? '' : `<div class="um ${mt.s}">${mango}<b>${mango ? '' : 'Meta: '}${esc(mango ? metaT(mt.g) : metaT(mt.g).replace(/^[A-ZÉ](?=[a-zé])/, c => c.toLowerCase()))}</b>${mt.v ? `<i style="--w:${Math.round(mt.p * 100)}%"></i>` : ''}<p>${mt.v ? `<strong>${mt.v}</strong>` : ''}<span>${mt.m}</span></p></div>`;
-  /* la tarjeta de CS: {m, v, n, k}. Solo en la Grieta y en las líneas elegidas */
+   
   const contador = () => { const p = E?.yo, S = leeS(), m = E?.grieta ? porMin(p, x?.t || 0) : null; if (esSop(p)) return (x?.t || 0) < 120 || !Number.isFinite(p.vi) ? null : {m: String(Math.round(p.vi)), v: '', n: uno(p.vi / x.t * 60) + '/min', k: '', w: 1, t: 'Visión'}; if (m === null || p.lin && (p.r > 3 || S.lin[p.r])) return null; const g = E.clasica && metaCS(p, F[p.id], x.cola, S.meta, x.t); return {m: uno(m), v: g ? uno(g.v) : '', n: p.cs + ' CS', k: nota(m, g?.v), w: g ? Math.min(1, m / g.v) : 1}; };
-  /* lo que va sobre el minimapa: [x, y, texto, fondo, tinta], con x e y de 0 a 1 */
+   
   function chapas() {
     const o = x && objetivos(x); if (!o) return []; const l = [], q = arriba(o), mio = E?.azul ? 'ORDER' : 'CHAOS';
     if (o.dragon.en > 0) l.push([.665, .70, reloj(o.dragon.en), '#ffb36b', '#0b1026']); if (q.en > 0) l.push([.335, .295, reloj(q.en), '#c9a2ff', '#0b1026']);
-    // lo que le queda a la mejora del Barón o del Anciano, debajo de su fosa y con el color del equipo que la lleva
+    
     for (const b of mejoras(x, MU)) if (b.van !== 0) l.push([b.k === 'ba' ? .335 : .665, b.k === 'ba' ? .375 : .78, 'Buff ' + reloj(b.en), b.eq === mio ? '#2b6fe0' : b.eq ? '#c42b45' : '#0b1026', '#ffffff']);
     for (const v of vuelven(x)) l.push([...v.p, reloj(v.en), '#060a16', v.eq === mio ? '#8fc4ff' : '#ff9aa5']);
     return l;
   }
 
-  /* dónde poner centinelas ahora, sin tapar los tiempos que ya están sobre el minimapa */
+   
   const vision = (hay, letra) => E && x && !E.yo?.mu ? deVivo(E, x, hay ? chapas() : [], letra) : [];
 
-  /* ---------- con Tab: build y habilidades, cada una en su panel ---------- */
-  /* cuánto oro le falta para el objeto que sigue */
+   
+   
   const falta = i => { const n = piezas(i, E.yo.it, listo().obj).falta - Math.floor(x.oro || 0); return n > 0 ? 'Faltan ' + mil(n) : 'Te alcanza'; };
-  /* cuánto del objeto ya está pagado, entre las piezas que lleva y el oro que tiene: de 0 a 100 */
+   
   const avance = i => { const c = listo().obj[i]?.[1] || 1; return Math.round(Math.max(0, Math.min(1, (c - piezas(i, E.yo.it, listo().obj).falta + Math.floor(x.oro || 0)) / c)) * 100); };
   function pBuild(mango = '', ab = null) {
     const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
-    // cada objeto es una estrella: apagada mientras falta, encendida al completarlo, y entonces se une con la anterior. Las botas van después del primero
+    
     const N = [l[0], bo, ...l.slice(1)].filter(Boolean), ya = i => i === bo ? botasYa() : tengo(i), an = 84, X = n => 46 + n * an, Y = n => [64, 38, 70, 34, 66, 42][n % 6];
     const nodo = (i, n) => { const si = ya(i), es = i === sig; return `<button type="button" class="nd${si ? ' si' : es ? ' es' : ''}${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}" style="left:${X(n)}px;top:${Y(n)}px${es ? `;--p:${avance(i)}%` : ''}"><span>${it(i, es ? 52 : 42)}</span><b>${si ? 'Listo' : es ? falta(i) : i === bo ? 'Botas' : M.pct(i) ? M.pct(i) + '%' : ''}</b></button>`; };
     const ini = (x.t || 0) < 100 && inicioS(conPocion(M.s.st?.[0]), M.r) || []; return `<div class="pb1">${mango}${franjaS()}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length || sopM()?.f === 'va' ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? (sig ? '' : `<div class="fulb"><p>Build completa. Ahora, el elixir:</p>${elixir()}</div>`) + opcM(M) : arbol(v, v === sig)}</div>`;
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
-  /* ---------- mientras vuelves, cierre y avisos ---------- */
+   
   const fila = (ic, a, b) => `<div class="mf">${ic}<span><small>${a}</small><b>${b}</b></span></div>`, muerto = () => !!E?.yo?.mu && !termino();
   const contraE = p => { const M = mia(); if (!M || M.esp) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
-  /* desde el minuto 14, lo que a la persona le sirve según van ganando, parejos o perdiendo. Sale de sus partidas (js/avances.js) */
+   
   const vasH = () => { if (!E.clasica || (x.t || 0) < 840) return ''; let V = null; try { V = JSON.parse(localStorage.getItem('flex-vas')); } catch {} const ej = E.yo?.id === 'Tú#EJEM'; if (!ej && (!V || V.id !== plano(E.yo?.id))) return ''; const d = oro(E).d, z = vaAhora(ej ? EJV : V, d); return z ? `<div class="mf vs1 ${z.k}"><i aria-hidden="true"></i><span><small>${z.k === 'g' ? 'Van ganando por ' + mil(d) : z.k === 'p' ? 'Van perdiendo por ' + mil(-d) : 'Van parejos'}</small><b>${esc(z.c)}</b></span></div>` : ''; };
   const EJV = {l: [{k: 'g', n: 9, w: 7, c: 'Con ventaja, no entres a solas en su jungla'}, {k: 'i', n: 8, w: 4, c: 'Llega un minuto antes al próximo objetivo'}, {k: 'p', n: 7, w: 2, c: 'No pelees sin ver a los cinco'}]};
-  /* en ARAM se compra todo de una vez: lo que cabe además de lo primero, y cuánto queda */
+   
   const masC = (sig, a, g) => { if (E.grieta || !a || !sig) return ''; const l0 = lista(mia()), c = compra(l0.slice(l0.indexOf(sig)).filter(i => !tengo(i)), E.yo.it, listo().obj, g), l = c.l.slice(1); return l.length ? fila(`<span class="mas2">${l.slice(0, 3).map(i => it(i, l.length > 1 ? 30 : 46)).join('')}</span>`, `También te alcanza, quedan ${mil(c.resta)}`, [...new Set(l)].map(i => { const n = l.filter(x => x === i).length; return (n > 1 ? n + ' × ' : '') + esc(onom(i)); }).join(', ').replace(/, ([^,]*)$/, ' y $1')) : ''; };
   function pMuerte(mango = '') {
     const M = mia(), g = Math.floor(x.oro || 0), sig = M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), a = n && alcanza(n, g), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => va(p)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
@@ -3605,23 +3607,23 @@ function crear({jugador, cambio, partes = () => false}) {
     const e = termino(), R = ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!e || !R) return ''; const gana = /win/i.test(e.r || ''), ok = mt && (FALLOS.test(mt.g.k) ? mt.s !== 'm' : mt.p >= 1), d = (n, v, k = '') => `<div><b class="${k}">${v}</b><span>${n}</span></div>`;
     return `<div class="pfi">${mango}<div class="fc">${rombo(R.p.c, 78, 'a')}<p><strong class="${e.r ? gana ? 'b' : 'm' : ''}">${e.r ? gana ? 'Victoria' : 'Derrota' : 'Fin de la partida'}</strong><span>${esc(R.p.c)}, ${reloj(x.t)}</span></p></div><div class="rx">${d('KDA', [R.p.k || 0, R.p.d || 0, R.p.a || 0].join('/'))}${R.m === null || esSop(R.p) || !E.grieta ? '' : d(csDe(R.p) + ' CS', uno(R.m) + '/min', nota(R.m, R.me?.v))}${R.kp === null ? '' : d('Participación', R.kp + '%')}${R.vi && E.grieta ? d('Visión', Math.round(R.vi)) : ''}</div>${caos() && AU?.some(e => e.i) ? filaA(rondas().filter(q => q.e?.i)) : ''}${mt ? `<p class="fm ${mt.v ? ok ? 'b' : 'm' : ''}"><b>${mt.v ? ok ? 'Meta cumplida' : 'Esta vez no salió' : 'Meta'}</b><span>${esc(metaT(mt.g))}.${mt.v ? ` Quedó en ${mt.v}.` : ' Se revisa en tu perfil.'}</span></p>` : ''}</div>`;
   }
-  /* el plan sale de los diez campeones, que no cambian: se calcula una vez */
+   
   let pl0 = '', pl1 = null; const planV = () => { if (!E.clasica || E.nos.length !== 5 || !E.nos.every(p => p.lin)) return null; const k = [...E.nos, ...E.riv].map(p => p.c).join(); if (k !== pl0) { pl0 = k; const ch = E.nos.map(p => p.c), p = planear({ch, en: E.riv.map(q => q.c)}); pl1 = p && corto(p, ch); } return pl1; };
-  /* la misma sugerencia que sale con Tab, en corto para el aviso */
+   
   const aviE = S => { const o = ofrece(); if (!o?.r) return null; const {r, c, n} = o; return {k: r.k, i: c.i, t: r.t, s: 'Opcional: ' + onom(c.i) + ', ' + r.por + '. ' + (estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b)}; };
-  /* dragones, Heraldo y Barón que tomó un equipo */
+   
   const tomo = q => (x.ev || []).filter(e => /^(Dragon|Baron|Herald)Kill$/.test(e.n) && deEquipo(x, e) === q).map(e => ({t: e.t, n: e.n === 'BaronKill' ? 'Barón' : e.n === 'HeraldKill' ? 'Heraldo' : /elder/i.test(e.dr || '') ? 'Dragón Anciano' : 'Dragón'}));
-  /* lo que js/avisos.js necesita saber cada segundo */
+   
   const paraAvisos = () => {
     if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
     return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, elx: M && !M.esp && !i ? cualE() : null, sop: (s => s?.f === 'ya' ? {i: s.l[0].i, n: onom(s.l[0].i), por: s.l[0].por} : null)(sopM()), mi: misA(), obs: conCentinelas(E.yo.it), ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], va, contra: p => { const c0 = contraE(p), c = c0 && {...c0, pri: primera(c0.i)}; return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, mej: mejoras(x, MU).filter(b => b.eq).map(b => ({n: b.n, en: b.en, mio: b.eq === mio, van: b.van})), vida: x.vd >= 0 ? x.vd : null, mana: x.mn >= 0 ? x.mn : null, alc: i ? (a => a && a.i !== i ? {i: a.i, n: onom(a.i)} : a && {i, n: onom(i)})(alcanza(piezas(i, E.yo.it, O), Math.floor(x.oro || 0))) || null : null,
       mue: (x.ev || []).filter(e => e.n === 'ChampionKill' && (e.v === E.yo.n || e.v === E.yo.n + '#' + E.yo.t)).map(e => ({t: e.t, c: E.riv.find(p => p.n && (p.n === e.k || p.n + '#' + p.t === e.k))?.c || ''})), per: tomo(su), viv: [E.nos, E.riv].map(l => l.filter(p => !p.mu).length), vue: Math.max(0, ...E.nos.filter(p => p.mu).map(p => p.rt || 0)), vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null, lin: E.clasica && E.yo.lin && (x.t || 0) < 130 ? (y => y && breve(y.l, y.riv))(tuL()) : null};
   };
   const imagen = a => a.hab ? {u: a.hab.h && nomH(a.hab.c, a.hab.h) ? dd(a.hab.h === 'P' ? 'passive' : 'spell', a.hab.h === 'P' ? listo().pas[a.hab.c][1] : listo().hab[a.hab.c]['QWER'.indexOf(a.hab.h)][1]) : 'img/icono-192.png'} : a.ob ? {u: 'img/objetivos.webp', x: Math.max(0, OBJ.findIndex(k => a.ob.startsWith(k) && (k !== 'Dragón' || a.ob !== 'Dragón Anciano')))} : {u: a.i ? dd('item', a.i + '.png') : 'img/icono-192.png'};
-  /* nombre e imagen de la habilidad del aviso de nivel */
+   
   const habil = q => { const h = listo()?.hab[E?.yo?.c]?.['QWER'.indexOf(q)]; return h ? {nom: h[0], img: dd('spell', h[1])} : {nom: '', img: ''}; };
 
-  /* ---------- las opciones, sin salir de la partida ---------- */
+   
   function ajustes(av = 9) {
     const S = leeS(), no5 = k => av < desde(k), seg = (k, l, v, n) => `<div class="sgm" role="group" aria-label="${n}">${l.map(([i, y]) => `<button type="button" data-op="${k}" data-v="${i}" aria-pressed="${String(v) === String(i)}">${y}</button>`).join('')}</div>`, f = (n, d, c) => `<div class="fa"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${c}</div>`, K = teclas(S), si = (k, v) => seg(k, [['', 'No'], ['s', 'Sí']], v, k);
     return `<div class="ajg"><section>${S.modo ? '<p class="sv">Estos son los ajustes de ARAM. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>' : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
@@ -3632,24 +3634,24 @@ function crear({jugador, cambio, partes = () => false}) {
 
   const cuerpo = (t, av) => !E ? '' : t === 'a' ? ajustes(av) : t === 'j' ? jugadores() : t === 'b' ? build() : !E.grieta && E.yo ? `<div class="dos">${escalera()}<div class="col">${caos() ? pAum('<h3>Tus aumentos</h3>') : pRitmo('<h3>Tu partida</h3>')}</div>${caos() ? `<div class="col">${mejA()}</div>` : ''}</div>` : `<div class="dos">${escalera()}${E.yo ? `<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${pRitmo('<h3>Tu partida</h3>')}</div>` : ''}<div class="col">${objs('<h3>Objetivos</h3>')}${pMision('<h3>Misión de cada línea</h3>')}</div></div>`;
   const cabeza = (t, cierra) => { const S = leeS(), K = teclas(S); return `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${pestM(modoP(x)).filter(([k]) => !cierra || !S.no['v' + k]).map(([k, n]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>Alt + ${K[k]}</kbd></button>`).join('')}<span class="hu"></span>${cierra ? `<button type="button" data-pest="a" aria-pressed="${t === 'a'}">Ajustes</button><button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>` : ''}</div>`; };
-  /* en ARAM: Caos, el número de tu campeón: con él se sabe la letra de cada aumento */
+   
   const caos = () => E?.yo && !E.grieta && (modoDe({mapa: 12, cola: x.cola}) === 'caos' || /kiwi/i.test(x.modo || '')) ? num(E.yo.c) : 0;
   return {ponAu, pAum, caos, cambio1, ofrece, pMuerte, pFin, muerto, termino, paraAvisos, imagen, habil, pon, cuerpo, cabeza, escalera, objs, pMision, conMis, chapas, vision, pRitmo, pMeta, meta: () => mt, avisa, contador, sube, granR, proxima, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
 }
 return {crear, pintaEn}; })();
 /*» partida.js */
-$m.partida = (() => { // «En partida»: lo mismo que se ve dentro del juego, en la página de la app, para tenerlo en otro monitor.
+$m.partida = (() => { 
 const {crear, pintaEn} = $m.tablero;
 const {leeS, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228c').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228d').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
-/* va en su propia caja (shadow DOM) para que los estilos de la página no la toquen y se vea igual que dentro del juego */
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228c"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
-/* con un estilo puesto en Quinteto, esta parte también lo lleva */
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228c">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
-/* la pestaña va junta con la ventana de dentro del juego: la que se cambie aquí cambia allá, y al revés */
+ 
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228d"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+ 
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228d">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+ 
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
 function pinta() {
@@ -3657,14 +3659,14 @@ function pinta() {
   if (hay) pintaEn(lugar(), tab().hay() ? tab().cabeza(t) + tab().cuerpo(t) : '<p class="nt gr">Leyendo la partida…</p>');
   else { $('pvt').textContent = o.av >= 4 ? 'Ahora no estás en una partida' : 'Tu partida, en vivo'; $('pvl').textContent = o.av >= 4 ? 'Cuando empiece, esta parte se abre sola. Déjala en tu otro monitor: tiene los diez jugadores, tu build y el oro.' : o.av ? 'Pide la versión nueva de la app de Windows. Con ella se abre sola al empezar la partida.' : 'Funciona con la app de Windows: los diez jugadores, tu build y el oro mientras juegas.'; }
 }
-/* d = lo que manda la app cada segundo; null = terminó */
+ 
 function llega(d) {
   if (d) { if (ej) fuera(); const nueva = !van; van = true; ponModo(modoP(d)); tab().pon(d); if (nueva) { t = 'j'; o.entra(); } }
   else if (van) { van = false; tab().pon(null); o.sale(); }
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261228c'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261228d'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -3672,8 +3674,8 @@ addEventListener('keydown', e => { const k = van || ej ? cual({...leeS(), no: {}
 addEventListener('storage', e => { if (/^flex-sobre/.test(e.key) || e.key === 'flex-cambio' || e.key === 'flex-puesta') pinta(); else if (e.key === 'flex-pest' && van && /^[jbo]$/.test(e.newValue)) { t = e.newValue; pinta(); } });
 return {conPartida, deja, enJuego, llega, pinta}; })();
 /*» sonidos8.js */
-$m.sonidos8 = (() => { // Los avisos del estilo Arcade, como los haría una máquina de 8 bits: dos ondas cuadradas, una triangular y ruido. Se arman aquí, sin grabaciones. Melodías propias.
-/* una voz. f: tono, lista de notas que se van tocando (paso = segundos por nota) o [de, a] con liso = 1; w: ancho de la onda cuadrada (.125, .25, .5), 't' triangular o 'r' ruido; k: qué tan rápido se apaga; vib: [veces por segundo, cuánto] */
+$m.sonidos8 = (() => { 
+ 
 function voz(v, R, {a = 0, d, f, paso = .06, liso = 0, w = .5, g = 1, k = 0, vib, at = .002}) {
   const n = Math.round(d * R), i0 = Math.round(a * R); let fa = 0, reg = 0x4A35, rn = 1; f = [f].flat();
   for (let i = 0; i < n && i0 + i < v.length; i++) {
@@ -3681,53 +3683,53 @@ function voz(v, R, {a = 0, d, f, paso = .06, liso = 0, w = .5, g = 1, k = 0, vib
     if (vib) h *= 1 + vib[1] * (Math.sin(t * vib[0] * 6.283) > 0 ? 1 : -1); if (!h) { fa = 0; continue; }
     fa += h / R; if (fa >= 1) { fa -= fa | 0; if (w === 'r') { const b = (reg ^ reg >> 1) & 1; reg = reg >> 1 | b << 14; rn = reg & 1 ? 1 : -1; } }
     const y = w === 'r' ? rn : w === 't' ? Math.round((fa < .5 ? 4 * fa - 1 : 3 - 4 * fa) * 7.5) / 7.5 : fa < w ? 1 : -1;
-    /* la fuerza baja por escalones, como en esas máquinas */
+     
     const e = Math.ceil((k ? Math.exp(-t * k) : 1) * 15) / 15; v[i0 + i] += y * g * e * Math.min(1, t / at) * Math.min(1, (d - t) / .012);
   }
 }
 const bum = (V, a, g = 1, d = .5, f = 5200) => { V({a, d, w: 'r', f: [f, f * .5, f * .2, f * .08], liso: 1, g, k: 5 / d * .9}); V({a, d: d * .6, w: 't', f: [150, 60, 38], liso: 1, g: g * 1.1, k: 6}); };
 const paso = (V, a, g = 1) => { V({a, d: .11, w: 't', f: [190, 70, 45], liso: 1, g: g * 1.2, k: 10}); V({a, d: .05, w: 'r', f: 1800, g: g * .45, k: 30}); };
-/* rugido de jefe: ruido grave a tirones y una onda que baja temblando */
+ 
 const ruge = (V, a, d, f, g = 1) => { V({a, d, w: 'r', f: [f * 14, f * 22, f * 16, f * 7], liso: 1, g: g * .7, vib: [27, .35], k: 1.2}); V({a, d, w: .25, f: [f, f * 1.5, f * 1.25, f * .6], liso: 1, g: g * .5, vib: [21, .09], k: 1}); V({a, d, w: 't', f: [f * .5, f * .75, f * .6, f * .3], liso: 1, g: g * .8, k: .8}); };
-/* [cuánto dura, cómo se hace] */
+ 
 const SON8 = {
-  // ya te alcanza: tres monedas, la última brilla
+  
   ao: [.75, V => { V({d: .06, f: 784, g: .5}); V({a: .07, d: .06, f: 1174.7, g: .5}); V({a: .14, d: .55, f: 1568, w: .25, g: .6, k: 6}); V({a: .17, d: .5, f: 2349.3, w: .125, g: .3, k: 8}); }],
-  // tus CS: golpe y punto
+  
   ac: [.42, V => { V({d: .07, w: 'r', f: [6000, 1500], liso: 1, g: .7, k: 25}); V({d: .08, f: [620, 210], liso: 1, g: .5, k: 12}); V({a: .1, d: .3, f: [987.8, 1318.5, 1975.5], paso: .045, w: .25, g: .5, k: 8}); }],
-  // dragón: dos aletazos y ruge
+  
   dr: [1.35, V => { for (const a of [0, .2]) V({a, d: .15, w: 'r', f: [900, 3200, 700], liso: 1, g: .7, k: 7}); ruge(V, .42, .85, 130); }],
-  // Dragón Anciano: tambor, fanfarria oscura y un rugido más largo
+  
   an: [2.05, V => { bum(V, 0, .8, .45); V({a: .12, d: .6, f: [164.8, 196, 233.1, 329.6], paso: .15, w: .5, g: .4}); V({a: .12, d: .6, f: [82.4, 82.4, 116.5, 82.4], paso: .15, w: 't', g: .9}); ruge(V, .74, 1.25, 88, 1.1); }],
-  // larvas: bichitos que corren
+  
   la: [.95, V => { [1320, 1760, 1480, 1980, 1660, 2220, 1480, 1980].forEach((f, i) => V({a: i * .075, d: .05, f: [f, f * 1.35], liso: 1, w: .125, g: .5, k: 9})); V({a: .64, d: .28, f: [1200, 2100, 1500, 900], liso: 1, w: .25, g: .5, vib: [38, .08], k: 4}); for (let i = 0; i < 10; i++) V({a: i * .06, d: .02, w: 'r', f: 9000, g: .3, k: 60}); }],
-  // Heraldo: pasos que aceleran y la embestida
+  
   he: [1.55, V => { [0, .24, .43, .57, .67, .75].forEach((a, i) => paso(V, a, .7 + i * .07)); V({a: .3, d: .55, f: [90, 130, 300], liso: 1, w: .25, g: .35}); bum(V, .87, 1.3, .65); V({a: .87, d: .3, f: [420, 90], liso: 1, g: .45, k: 6}); }],
-  // Barón: alarma de jefe final y rugido hondo
+  
   ba: [2.1, V => { V({d: .72, f: [233.1, 329.6, 233.1, 329.6, 233.1, 329.6], paso: .12, w: .25, g: .5}); V({d: .72, f: [58.3, 82.4], paso: .36, w: 't', g: 1}); ruge(V, .74, 1.15, 66, 1.2); bum(V, 1.45, .7, .6, 3400); }],
-  // punto de alma: sube como al ganar un poder
+  
   as: [1.5, V => { const n = [220, 277.2, 329.6, 440, 554.4, 659.3, 880, 1108.7, 1318.5, 1760]; V({d: .75, f: n, paso: .072, w: .5, g: .45}); V({a: .036, d: .75, f: n.map(x => x * 1.5), paso: .072, w: .125, g: .25}); V({a: .76, d: .7, f: [1760, 2217.5, 2637, 2217.5], paso: .045, w: .25, g: .4, k: 3.5}); V({a: .76, d: .7, f: 220, w: 't', g: .8, k: 3}); }],
-  // inhibidor o torre del nexo: se carga y encaja
+  
   ai: [1.2, V => { V({d: .55, f: [110, 180, 340, 720], liso: 1, w: .25, g: .45, vib: [24, .05]}); V({d: .55, f: [55, 90, 170, 360], liso: 1, w: 't', g: .8}); bum(V, .57, .45, .2); V({a: .6, d: .16, f: 1244.5, g: .45, k: 5}); V({a: .74, d: .44, f: 932.3, g: .5, k: 5}); }],
-  // centinelas: se clava y el radar hace pip, pip
+  
   av: [.95, V => { V({d: .13, f: [1500, 320], liso: 1, w: .25, g: .5}); paso(V, .13, .7); V({a: .3, d: .2, f: 1174.7, w: .5, g: .45, k: 9}); V({a: .52, d: .4, f: 1174.7, w: .5, g: .32, k: 7}); V({a: .52, d: .4, f: 1762, w: .125, g: .18, k: 7}); }],
-  // volver a base: el teletransporte
+  
   ab: [1.25, V => { const n = []; for (let i = 0; i < 8; i++) for (const m of [1, 1.25, 1.5]) n.push(196 * Math.pow(2, i / 5) * m); V({d: .8, f: n, paso: .033, w: .25, g: .42}); V({d: .8, w: 'r', f: [700, 1800, 5200], liso: 1, g: .18}); V({a: .82, d: .4, f: 1046.5, g: .45, k: 6}); V({a: .82, d: .4, f: 523.3, w: 't', g: .8, k: 5}); }],
-  // rival muy fuerte: sirena de peligro
+  
   ar: [1.15, V => { for (const a of [0, .34, .68]) { V({a, d: .15, f: 698.5, w: .5, g: .5}); V({a: a + .15, d: .15, f: 493.9, w: .5, g: .5}); paso(V, a, .9); } V({a: .98, d: .14, f: 349.2, w: .25, g: .4, k: 8}); }]
 };
 const hace8 = (k, v, R) => SON8[k][1](q => voz(v, R, q));
 return {SON8, hace8}; })();
 /*» sonidos.js */
-$m.sonidos = (() => { // Los sonidos de los avisos. Los de GRAB son grabaciones libres (CC0) mezcladas, en son/ (de dónde sale cada una: son/FUENTES.md). Si una no carga, suena la versión hecha aquí con ondas y ruido. Ninguno sale de LoL.
+$m.sonidos = (() => { 
 const {SON8, hace8} = $m.sonidos8;
 const R = 32000, TAU = Math.PI * 2;
-/* valor en el momento p (de 0 a 1) de una lista de puntos repartidos por igual */
+ 
 const en = (l, p) => { if (!Array.isArray(l)) return l; const x = Math.min(.9999, Math.max(0, p)) * (l.length - 1), i = x | 0; return l[i] + (l[i + 1] - l[i]) * (x - i); };
-/* ruido siempre igual para el mismo sonido */
+ 
 const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2147483648 - 1; };
-/* una capa: a empieza, d dura, g fuerza, o onda (seno, sierra o ruido), f tono, at subida en segundos, k qué tan rápido se apaga, forma: dibuja la fuerza,
-   tem [veces por segundo, cuánto] tiembla, ron ronquido, fi [[tipo, tono, estrechez, fuerza]] filtros a la vez: b banda, l graves, h agudos, sat aprieta */
+ 
+
 function capa(v, z, {a = 0, d, g = 1, o = 'seno', f = 440, at = .004, k = 0, forma, tem, ron = 0, fi, sat = 0}) {
   const n = Math.round(d * R), i0 = Math.round(a * R), m = fi ? fi.map(() => [0, 0]) : null; let fa = 0, rl = 0;
   for (let i = 0; i < n && i0 + i < v.length; i++) {
@@ -3739,11 +3741,11 @@ function capa(v, z, {a = 0, d, g = 1, o = 'seno', f = 440, at = .004, k = 0, for
     v[i0 + i] += y * g * Math.min(1, t / at) * Math.min(1, (d - t) / .03) * (k ? Math.exp(-t * k) : 1) * (forma ? en(forma, p) : 1);
   }
 }
-/* metal chico: una moneda. Sus tonos no son notas, por eso suena a metal */
+ 
 const moneda = (v, z, a, f, g = 1, k = 9) => { for (const [m, w, q] of [[1, 1, 1], [1.51, .7, 1.3], [2.13, .55, 1.8], [2.87, .3, 2.6]]) capa(v, z, {a, d: .55, f: f * m, g: g * w, k: k * q, at: .001}); capa(v, z, {a, d: .02, o: 'ruido', g: g * .9, k: 160, at: .0005, fi: [['h', 5000, .8]]}); };
 const golpe = (v, z, a, f, g = 1, d = .4) => { capa(v, z, {a, d, f: [f * 2.6, f * 1.15, f, f * .9], g: g * .65, k: 7, at: .002}); capa(v, z, {a, d: .13, o: 'ruido', g: g * 1.5, k: 26, at: .001, fi: [['b', 420, 1.3, 1.3], ['b', 1150, 1.5, .55]]}); capa(v, z, {a, d: .14, f: [f * 7, f * 3.4, f * 3], g: g * .5, k: 24, at: .001}); };
 const campana = (v, z, a, f, g = 1, d = .9, k = 4.5) => { for (const [m, w, q] of [[1, 1, 1], [2.01, .45, 1.6], [3.02, .2, 2.4], [5.4, .1, 4]]) capa(v, z, {a, d, f: f * m, g: g * w, k: k * q}); };
-/* una garganta: cuerdas ásperas y aire, con la boca que se abre y se cierra */
+ 
 const rugido = (v, z, a, d, f, boca, g = 1, forma = [0, .8, 1, .9, .6, 0]) => {
   const B = q => boca.map(x => x * q);
   capa(v, z, {a, d, o: 'sierra', f, g, ron: .7, forma, sat: 3, at: .03, tem: [31, .5], fi: [['b', B(1), 3.5, 2.6], ['b', B(2.3), 5, 1.9], ['b', B(4.2), 6, 1], ['l', 200, .8, .35]]});
@@ -3751,51 +3753,51 @@ const rugido = (v, z, a, d, f, boca, g = 1, forma = [0, .8, 1, .9, .6, 0]) => {
   capa(v, z, {a, d, o: 'ruido', g: g * .3, forma, at: .04, tem: [27, .6], fi: [['b', B(1.6), 2.4, 1], ['b', B(4.4), 3, .5]]});
 };
 const aleteo = (v, z, a, g = 1) => capa(v, z, {a, d: .26, o: 'ruido', g, forma: [0, 1, .35, 0], at: .02, fi: [['b', [260, 680, 200], 2.2, 2], ['l', 230, .9, .8]]});
-/* [cuánto dura, cómo se hace, cuánto eco] */
+ 
 const SON = {
-  // ya te alcanza: caen monedas en la bolsa y tintinea la última
+  
   ao: [1.05, (v, z) => { moneda(v, z, 0, 2350, .7, 14); moneda(v, z, .085, 2790, .75, 13); moneda(v, z, .15, 2210, .6, 15); moneda(v, z, .235, 3130, 1, 6); capa(v, z, {a: .02, d: .22, o: 'ruido', g: .25, k: 14, fi: [['b', 1500, 1.2]]}); }, .1],
-  // tus CS: espadazo al súbdito y su moneda
+  
   ac: [.75, (v, z) => { capa(v, z, {d: .13, o: 'ruido', g: .55, forma: [0, .5, 1, .1], fi: [['b', [900, 3800, 1700], 1.6, 1.2]]}); golpe(v, z, .11, 140, 1.1, .2); capa(v, z, {a: .11, d: .06, o: 'ruido', g: .9, k: 45, fi: [['b', 1300, 1]]}); moneda(v, z, .21, 2640, .55, 10); }, .06],
-  // dragón: dos aletazos y un rugido
+  
   dr: [1.75, (v, z) => { aleteo(v, z, 0, 1.3); aleteo(v, z, .27, 1.5); rugido(v, z, .5, 1.2, [105, 150, 142, 118, 84], [330, 620, 700, 540, 300], 1); }, .3],
-  // Dragón Anciano: retumba, ruge más grave y largo, y queda el fuego
+  
   an: [2.05, (v, z) => { golpe(v, z, 0, 48, .9, .9); rugido(v, z, .16, 1.75, [70, 104, 110, 98, 80, 56], [260, 480, 610, 560, 420, 230], 1.1, [0, .7, 1, 1, .8, .4, 0]); capa(v, z, {a: .3, d: 1.7, o: 'ruido', g: .32, forma: [0, .5, 1, .8, .3, 0], fi: [['b', [500, 1100, 800, 500], .9, .9]]}); for (let i = 0; i < 26; i++) capa(v, z, {a: .7 + i * .049 + z() * .02, d: .02, o: 'ruido', g: .5 + z() * .3, k: 150, at: .0005, fi: [['b', 2600 + z() * 1300, 2, 2]]}); }, .35],
-  // larvas: patitas que corren y chillidos de bicho
+  
   la: [1.15, (v, z) => { for (let i = 0; i < 17; i++) capa(v, z, {a: .01 + i * .058 + z() * .011, d: .022, o: 'ruido', g: .75 + z() * .25, k: 130, at: .0006, fi: [['b', 2100 + z() * 700, 4, 2.4]]}); for (const [a, f, d, g] of [[.12, 1050, .17, .5], [.4, 1320, .15, .5], [.64, 1180, .36, .75]]) capa(v, z, {a, d, o: 'sierra', f: [f, f * 1.5, f * 1.25, f * .8], g, forma: [0, 1, .8, 0], tem: [62, .8], fi: [['b', [f * 1.6, f * 2.4, f * 1.5], 3, 1.5]]}); }, .12],
-  // Heraldo: embiste. Pasos que aceleran y el choque contra la torre
+  
   he: [1.7, (v, z) => { for (const [a, g] of [[0, .65], [.27, .75], [.49, .85], [.66, .95], [.79, 1]]) golpe(v, z, a, 66, g, .22); capa(v, z, {a: .3, d: .64, o: 'sierra', f: [58, 74, 120], g: .5, ron: 1, forma: [0, .4, 1, .3], sat: 2, fi: [['b', [240, 380, 760], 2, 1.4]]}); golpe(v, z, .94, 50, 1.9, .7); capa(v, z, {a: .94, d: .6, o: 'ruido', g: 1.3, k: 7, at: .001, fi: [['l', [3200, 900, 400], .8, 1]]}); for (let i = 0; i < 9; i++) capa(v, z, {a: 1.05 + i * .058 + z() * .02, d: .05, o: 'ruido', g: .6 - i * .05, k: 60, at: .001, fi: [['b', 700 + z() * 380, 3, 2]]}); }, .25],
-  // Barón: tiembla el suelo, sale el gusano y escupe ácido
+  
   ba: [2.1, (v, z) => { capa(v, z, {d: 1, o: 'ruido', g: 1.5, forma: [0, .6, 1, .3], tem: [13, .6], fi: [['l', [110, 220, 150], 1.2, 1.5]]}); rugido(v, z, .3, 1.35, [48, 62, 88, 80, 46], [190, 300, 470, 400, 200], 1.25); capa(v, z, {a: .5, d: 1, f: [310, 420, 350, 210], g: .28, forma: [0, 1, .7, 0], tem: [19, .7], ron: .8}); capa(v, z, {a: 1.35, d: .7, o: 'ruido', g: .6, forma: [0, 1, .5, .2, 0], fi: [['h', [3600, 5200, 4200], .8, .7]]}); }, .28],
-  // punto de alma: un soplo que sube, voces y cristales
+  
   as: [1.9, (v, z) => { capa(v, z, {d: .8, o: 'ruido', g: .55, forma: [0, .4, 1, 0], fi: [['b', [350, 900, 2600], 2.5, 1.5]]}); for (const [f, g] of [[220, .5], [277.2, .4], [329.6, .4], [440, .3]]) for (const q of [.996, 1.005]) capa(v, z, {a: .3, d: 1.5, o: 'sierra', f: f * q, g: g * .6, forma: [0, .7, 1, .7, 0], at: .1, fi: [['b', 700, 5, 1.4], ['b', 1150, 7, .9], ['b', 2700, 8, .3]]}); [1318.5, 1760, 2217.5, 2637].forEach((f, i) => campana(v, z, .62 + i * .1, f, .22, .9, 4)); }, .4],
-  // inhibidor o torre del nexo: el cristal se carga, encaja y brilla
+  
   ai: [1.45, (v, z) => { for (const [m, g] of [[1, .8], [1.5, .45], [2.01, .35]]) capa(v, z, {d: .8, o: 'sierra', f: [92 * m, 130 * m, 330 * m], g: g * .6, forma: [.05, .4, 1, .7], tem: [23, .4], fi: [['l', [300, 900, 3200], 1.6, 1]]}); golpe(v, z, .8, 95, 1.2, .3); capa(v, z, {a: .8, d: .05, o: 'ruido', g: .9, k: 60, at: .0005, fi: [['b', 2300, 2, 1.6]]}); campana(v, z, .81, 1244.5, .5, .62, 5); campana(v, z, .81, 1864.7, .3, .62, 6); }, .22],
-  // centinelas: se clava en el suelo y se enciende el ojo
+  
   av: [1.15, (v, z) => { capa(v, z, {d: .16, o: 'ruido', g: .5, forma: [0, .4, 1, 0], fi: [['b', [700, 1500, 2600], 1.8, 1]]}); golpe(v, z, .15, 118, 1.2, .2); capa(v, z, {a: .15, d: .05, f: 610, g: .6, k: 50}); capa(v, z, {a: .3, d: .8, f: [590, 1174.7, 1174.7, 1174.7, 1174.7, 1174.7], g: .5, k: 3.6, at: .02, tem: [9, .5]}); capa(v, z, {a: .34, d: .75, f: 1762, g: .22, k: 4, at: .02, tem: [9, .5]}); }, .28],
-  // volver a base: el remolino que sube, y llegas
+  
   ab: [1.7, (v, z) => { capa(v, z, {d: 1.2, o: 'ruido', g: .8, forma: [0, .35, .7, 1, 0], tem: [7, .55], fi: [['b', [420, 760, 1500, 3400], 4, 1.8]]}); [392, 523.3, 659.3, 784, 1046.5].forEach((f, i) => capa(v, z, {a: .12 + i * .2, d: .5, f: [f, f * 1.015, f], g: .2 + i * .035, k: 4, at: .04})); golpe(v, z, 1.16, 110, .4, .25); campana(v, z, 1.16, 1046.5, .45, .54, 6); capa(v, z, {a: 1.16, d: .35, o: 'ruido', g: .5, k: 11, fi: [['b', [4200, 1500], 1, 1]]}); }, .25],
-  // rival muy fuerte: dos tambores de guerra y una espada que se desenvaina
+  
   ar: [1.5, (v, z) => { golpe(v, z, 0, 74, 1.4, .34); golpe(v, z, .27, 74, 1.6, .5); capa(v, z, {a: .5, d: .3, o: 'ruido', g: .8, forma: [0, .5, 1, .5], fi: [['b', [2600, 4300, 7800], 5, 2]]}); for (const [f, g, k] of [[2093, .3, 5], [3170, .42, 5], [4710, .34, 6], [6330, .24, 7], [8240, .14, 9]]) capa(v, z, {a: .72, d: .74, f: [f * .985, f, f], g, k, at: .012, tem: [11, .25]}); }, .2],
-  // subir de nivel: sube y destella
+  
   n: [1.15, (v, z) => { [523.3, 659.3, 784].forEach((f, i) => { campana(v, z, i * .085, f, .5, .35, 8); capa(v, z, {a: i * .085, d: .3, o: 'sierra', f, g: .16, k: 7, fi: [['l', 2600, .8]]}); }); for (const f of [1046.5, 1318.5, 1568]) campana(v, z, .27, f, .34, .85, 4.5); capa(v, z, {a: .2, d: .5, o: 'ruido', g: .22, forma: [0, 1, .4, 0], fi: [['h', [4000, 8000], .8, 1]]}); }, .25]};
-/* un cuarto con algo de eco, para que no suene seco */
+ 
 function eco(v, w) {
   const s = new Float32Array(v.length); for (const [d, g] of [[1187, .74], [1423, .72], [1777, .69]]) { const c = new Float32Array(d); let p = 0, lp = 0; for (let i = 0; i < v.length; i++) { const y = c[p]; lp += (y - lp) * .45; c[p] = v[i] + lp * g; if (++p === d) p = 0; s[i] += y / 3; } }
   for (let i = 0; i < v.length; i++) v[i] += s[i] * w;
 }
-/* todos igual de fuertes al oído: se mide el tramo más fuerte sin contar los graves, que casi no se oyen en parlantes chicos */
+ 
 function fuerza(v) { const L = R * .15 | 0, q = new Float32Array(v.length); let x = 0, y = 0, s = 0, m = 0; for (let i = 0; i < v.length; i++) { y = .955 * (y + v[i] - x); x = v[i]; q[i] = (y * y) + v[i] * v[i] * .08; s += q[i]; if (i >= L) s -= q[i - L]; if (s > m) m = s; } return Math.sqrt(m / L) || .001; }
-/* subir de nivel tiene uno por estilo, y otro más grande para la R (n + estilo + r). Si no cargan, suena el de siempre */
+ 
 const NIV = [...'CABTR'].flatMap(e => ['n' + e, 'n' + e + 'r']); for (const k of NIV) SON[k] = SON.n;
-/* los avisos del estilo Arcade: el mismo aviso con R al final */
+ 
 for (const k in SON8) SON[k + 'R'] = [SON8[k][0], v => hace8(k, v, R), 0];
 const BASE = 'ao ar dr an la he ba as ai av ab ac n'.split(' '), GRAB = [...BASE, ...NIV], VER = 1, hechos = new Map(), cintas = new Map();
-/* una grabación, lista en muestras. Si falla se intenta otra vez la próxima */
+ 
 const cinta = k => { if (!GRAB.includes(k) || typeof OfflineAudioContext === 'undefined') return Promise.resolve(null); if (!cintas.has(k)) cintas.set(k, fetch(new URL(`../son/${k}.mp3?v=${VER}`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OfflineAudioContext(1, 1, R).decodeAudioData(b)).then(a => a.getChannelData(0).slice(0, R * 2.3)).catch(() => { cintas.delete(k); return null; })); return cintas.get(k); };
-/* las trae antes de que hagan falta, para que el aviso y su sonido salgan juntos. mas: los de subir de nivel del estilo que se usa */
+ 
 const prepara = (mas = []) => Promise.all([...BASE, ...mas].map(cinta));
-/* k: qué sonido; vol: 1 bajo, 2 medio, 3 alto; bajo: la mitad de fuerte, para el primer aviso. Devuelve una promesa con un WAV en base64; cada uno se arma una sola vez */
+ 
 async function sonido(k, vol = 2, bajo = 0) {
   if (!SON[k]) k = 'n'; const id = k + vol + (bajo ? 'b' : ''); if (hechos.has(id)) return hechos.get(id);
   const c = await cinta(k), [d, arma, w] = SON[k], n = c ? c.length : Math.round(R * (d + .1)), v = c ? c.slice() : new Float32Array(n), b = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt()));
@@ -3806,7 +3808,7 @@ async function sonido(k, vol = 2, bajo = 0) {
 }
 return {prepara, sonido}; })();
 /*» camino.js */
-$m.camino = (() => { // «Tu camino»: un error a la vez, por línea. Elige el que más cuesta, lo sigue partida por partida y pasa al siguiente al cumplirlo en 7 de 10. Lógica pura, salvo guardar en este dispositivo.
+$m.camino = (() => { 
 const {TIPO, ok, plano, grandes, primera, media2, donde} = $m.objetivo;
 const {val, vale, suLinea, MIDE} = $m.progreso;
 const {muertes, temprana, sola, antesObj, girar, LINEA} = $m.mejorar;
@@ -3816,7 +3818,7 @@ const {NOR} = $m.roles;
 const META = 7, DE = 10, MINC = 5;
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), reloj = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), may = t => t[0].toUpperCase() + t.slice(1);
 
-/* cada paso: de qué parte del juego es, cómo se llama y qué hacer en la próxima partida (j: en jungla, s: de soporte) */
+ 
 const PASO = {
   cs: {g: 'farm', n: 'Farmear más', h: 'Entre una pelea y otra, limpia la oleada más cercana antes de volver a base.', j: 'Después de cada gank, salga bien o mal, limpia el campamento más cercano.'},
   c10: {g: 'farm', n: 'Farmear mejor los primeros 10 minutos', h: 'Hasta el minuto 10, primero el último golpe y después el golpe al rival.', j: 'Hasta el minuto 10, no dejes ningún campamento con vida por esperar un gank.'},
@@ -3835,7 +3837,7 @@ const PASO = {
 const AREA = {farm: 'Farmeo', mu: 'Muertes', pos: 'Posición', obj: 'Objetivos', vis: 'Visión', pel: 'Peleas'};
 const haz = (k, r) => (r === 1 && PASO[k].j) || (r === 4 && PASO[k].s) || PASO[k].h;
 
-/* niveles de cada paso, del más fácil al último. El último es lo que cumple más o menos la mitad de quienes juegan esa línea en Maestro o más */
+ 
 const NIV = [
   {cs: [5, 5.5, 6, 6.5, 7], c10: [50, 55, 60, 65, 70], cst: [4.5, 5, 5.5, 6, 6.5], vi: [8, 10], ctl: [1], est: [30, 40, 50]},
   {cs: [5, 5.5, 6, 6.5, 7], cst: [5, 5.5, 6, 6.5, 7], kp: [40, 45, 50, 55], ctl: [1, 2], est: [50, 65, 75]},
@@ -3843,7 +3845,7 @@ const NIV = [
   {cs: [5, 5.5, 6, 6.5, 7, 7.5, 8], c10: [50, 55, 60, 65, 70, 75], cst: [5, 5.5, 6, 6.5, 7, 7.5], kp: [40, 45, 50], vi: [8, 10], ctl: [1], est: [30, 40, 50]},
   {vi: [15, 20, 25, 30, 35], ctl: [2, 4, 6, 8, 10], kp: [45, 50, 55, 60], est: [40, 50, 60]}
 ].map(x => ({...x, mu: [7, 6, 5], tem: [2, 1], med: [2, 1], pos: [2, 1], sola: [1, 0], obj: [0]}));
-/* cuánto pesa cada cosa en cada línea: lo que más cambia al subir de rango y lo que esa línea tiene a su cargo */
+ 
 const PESO = [
   {cs: 1, c10: .9, cst: .9, mu: .9, tem: 1, med: .9, pos: .9, sola: .9, obj: .7, est: .5, vi: .4, ctl: .6},
   {cs: 1, cst: .8, kp: 1, mu: .9, tem: .8, med: .9, pos: .9, sola: .7, obj: 1, est: 1.1, ctl: .9},
@@ -3851,7 +3853,7 @@ const PESO = [
   {cs: 1.2, c10: 1, cst: 1.1, mu: .9, tem: .9, med: .95, pos: 1, sola: .9, obj: .8, est: .6, kp: .5, vi: .3, ctl: .4},
   {vi: 1.2, ctl: 1, kp: 1, est: 1, mu: .8, tem: .7, med: .8, pos: .9, sola: .7, obj: .9}
 ];
-/* cuántos de cada 100 jugadores lo cumplen: [Hierro a Oro, Platino y Esmeralda, Maestro o más]. 14.210 jugadores de 1.421 clasificatorias de LAN de 15 minutos o más, según OP.GG */
+ 
 const REF = [
   {cs: {5: [71, 91, 97], 5.5: [57, 82, 93], 6: [43, 72, 85], 6.5: [30, 54, 75], 7: [20, 39, 60]}, mu: {7: [54, 62, 77], 6: [43, 49, 67], 5: [34, 38, 55]}, ctl: {1: [30, 41, 53]}, vi: {8: [74, 75, 77], 10: [56, 55, 53]}},
   {cs: {5: [79, 92, 98], 5.5: [64, 84, 95], 6: [47, 67, 88], 6.5: [29, 50, 75], 7: [18, 33, 59]}, mu: {7: [52, 61, 77], 6: [42, 50, 66], 5: [32, 39, 55]}, kp: {40: [65, 72, 86], 45: [53, 60, 76], 50: [40, 49, 67], 55: [28, 35, 53]}, ctl: {1: [40, 61, 72], 2: [25, 42, 54]}},
@@ -3861,13 +3863,13 @@ const REF = [
 ];
 const ref = (k, v, r) => REF[r]?.[k]?.[v] || null;
 
-/* ---------- elegir ---------- */
-/* L = apuntes del diario (js/progreso.js). Solo cuentan las de 15 minutos o más en esa línea */
+ 
+ 
 const deR = (L, r) => L.filter(x => x.r === r && x.d >= 900);
 const sale = (l, k, v) => { const z = l.map(x => [val(x, k), x.w]).filter(q => Number.isFinite(q[0])), si = z.filter(q => ok(k, q[0], v)); return {n: z.length, ok: si.length, w: si.filter(q => q[1]).length, l: z.filter(q => !ok(k, q[0], v) && q[1]).length}; };
-/* cómo termina cuando lo cumple y cuando no: [ganadas, perdidas] */
+ 
 const cambia = (l, k, v) => { const q = sale(l, k, v); return {si: [q.w, q.ok - q.w], no: [q.l, q.n - q.ok - q.l]}; };
-/* RV[k] = lo que hicieron sus rivales de línea en las mismas partidas; S = pasos superados. Devuelve los pasos posibles, del que más cuesta al que menos */
+ 
 function opciones(L, r, S = [], RV = {}) {
   const l = deR(L, r).slice(0, 20), ult = S.filter(x => x.r === r).at(-1), R = [];
   for (const k in PESO[r]) {
@@ -3881,14 +3883,14 @@ function opciones(L, r, S = [], RV = {}) {
 const rivales = (F, r) => { const RV = {}; for (const o of F) if (o.e && o.y.r === r && o.m >= 15) { const z = {...o, y: o.e, e: o.y, i: o.j, j: o.i, nos: o.riv, riv: o.nos, w: !o.w}; for (const k in PESO[r]) { const x = TIPO[k].va(z); if (Number.isFinite(x)) (RV[k] ??= []).push(x); } } return RV; };
 const elige = (L, F, r, S) => opciones(L, r, S, rivales(F, r))[0] || null;
 
-/* siempre posterior al anterior, aunque el reloj de otro dispositivo vaya adelantado */
+ 
 const luego = (E, ahora) => Math.max(ahora, (E?.t || 0) + 1);
 
-/* ---------- avanzar ---------- */
-/* de sus partidas desde que empezó el paso: las últimas diez en que se pudo medir, de la más vieja a la más nueva */
+ 
+ 
 const cuenta = (L, r, x) => { const l = deR(L, r).filter(z => z.i > x.at && Number.isFinite(val(z, x.k))).sort((a, b) => a.i - b.i).map(z => ({i: z.i, c: z.c, x: val(z, x.k), si: ok(x.k, val(z, x.k), x.v)})), u = l.slice(-DE); return {l: u, n: l.length, ok: u.filter(z => z.si).length}; };
 const nuevo = (L, F, r, S, at, de) => { const A = L.filter(z => z.i <= at), q = elige(A, F.filter(o => o.x.id <= at), r, S); return q && {k: q.k, v: q.v, at, b: [q.ok, q.n], ...(de ? {de} : {})}; };
-/* E = {t, R: {línea: paso}, S: [superados]}. Recorre las partidas nuevas y pasa de paso cada vez que se cumple 7 de 10. La primera vez usa las últimas diez para ver si ya superó uno */
+ 
 function avanza(E, L, F, r, ahora = Date.now()) {
   const l = deR(L, r).sort((a, b) => a.i - b.i), S = [...(E?.S || [])], R = {...(E?.R || {})}; if (l.length < MINC) return {E: E || null, cambio: false}; let x = R[r], cambio = false;
   if (x && !(PASO[x.k] && vale(x.k, r))) x = null;
@@ -3900,51 +3902,51 @@ function avanza(E, L, F, r, ahora = Date.now()) {
   }
   if (x) R[r] = x; else delete R[r]; return {E: cambio ? {t: luego(E, ahora), R, S: S.slice(-40)} : E, cambio};
 }
-/* un paso superado que volvió a fallar: en sus últimas diez lo cumplió tres veces o menos */
+ 
 function vuelve(E, L, r) {
   const h = new Set(); for (const s of [...(E?.S || [])].reverse()) { if (s.r !== r || h.has(s.k)) continue; h.add(s.k); if (E.R?.[r]?.k === s.k) continue; const q = cuenta(L, r, {k: s.k, v: s.v, at: s.fin}); if (q.l.length >= 8 && q.ok <= 3) return {...s, ok: q.ok, n: q.l.length}; } return null;
 }
-/* volver a trabajar un paso viejo. El que estaba en curso se elige otra vez cuando este termine */
+ 
 const regresa = (E, r, s, at, ahora = Date.now()) => ({t: luego(E, ahora), S: E.S, R: {...E.R, [r]: {k: s.k, v: s.v, at, b: [s.ok, s.n], de: 'vuelve'}}});
 
-/* ---------- guardar ---------- */
+ 
 const llave = j => 'quinteto-camino-' + j.reg + '-' + plano(j.n + '#' + j.t), sirve = c => !!c && Number.isFinite(c.t) && !!c.R && Array.isArray(c.S);
 const guardado = j => { try { const c = JSON.parse(localStorage.getItem(llave(j))); return sirve(c) ? c : null; } catch { return null; } };
 const guardaC = (j, c) => { try { localStorage.setItem(llave(j), JSON.stringify(c)); } catch {} };
 const olvidaCam = j => { try { localStorage.removeItem(llave(j)); } catch {} };
-/* el de este dispositivo o el de la cuenta: manda el que cambió de último */
+ 
 const junta = (a, b) => !sirve(b) ? a : !a || b.t > a.t ? b : a;
-/* número del paso en el que va, contando los superados en esa línea */
+ 
 const numero = (E, r) => (E?.S || []).filter(x => x.r === r).length + 1;
 
-/* ---------- cómo juega, por tramos ---------- */
+ 
 const TRAMO = [['Inicio', 0, LINEA], ['Medio', LINEA, 1500], ['Final', 1500, 1e9]];
 const csEn = (o, i, s) => { const m = Math.min(35, Math.floor(s / 60)), y = i === o.i ? o.y : o.e; return s >= o.x.d ? y?.cs : o.t.m[m]?.[i]?.[2]; };
-/* de cada tramo: muertes suyas y del rival, CS por minuto de los dos, y muertes al ganar y al perder */
+ 
 function etapas(F, r) {
   const G = F.filter(o => o.t && o.e && o.j >= 0 && o.y.r === r && o.m >= 15), T = TRAMO.map(([n, a, b], e) => {
     const l = G.filter(o => o.m * 60 >= a + 300), mu = i => l.map(o => muertes(o, o[i]).filter(k => k[0] >= a && k[0] < b).length), y = mu('i'), z = mu('j'), G1 = y.filter((_, q) => l[q].w), P1 = y.filter((_, q) => !l[q].w);
     const cs = r === 4 ? [] : l.map(o => { const s0 = e ? e === 1 ? 900 : 1500 : 0, s1 = e === 0 ? 900 : e === 1 ? Math.min(1500, o.x.d) : o.x.d, f = i => (csEn(o, i, s1) - (s0 ? csEn(o, i, s0) : 0)) / Math.max(1, (s1 - s0) / 60); return s1 - s0 < 180 ? null : [f(o.i), f(o.j)]; }).filter(q => q && q.every(Number.isFinite));
     return {n, k: e, de: l.length, mu: media(y), rv: media(z), g: G1.length >= 3 ? media(G1) : null, p: P1.length >= 3 ? media(P1) : null, cs: cs.length >= 3 ? [media(cs.map(q => q[0])), media(cs.map(q => q[1]))] : null};
   }).filter(x => x.de >= 3);
-  /* donde más cambian sus derrotas: sale solo si la diferencia se nota */
+   
   const c = T.filter(x => x.g !== null && x.p !== null && x.p - x.g >= .7).sort((a, b) => (b.p - b.g) - (a.p - a.g))[0]; if (c) c.dec = 1;
   for (const x of T) { const m = x.mu - x.rv, f = x.cs ? x.cs[0] - x.cs[1] : 0; x.s = m >= .4 || f <= -.7 || x.dec && x.mu >= 1.5 ? 'm' : m <= -.2 && f > -.3 || f >= .5 && m < .2 ? 'b' : '';
     x.t = f <= -.7 && f / -.7 >= m / .4 ? de(x.cs[0]) + ' CS por minuto. Rival: ' + de(x.cs[1]) : cu(de(x.mu), 'muerte', 'muertes').replace('1,0 muertes', '1 muerte') + '. Rival: ' + de(x.rv); }
   return {n: G.length, l: T};
 }
-/* las seis partes del juego: lo suyo y con qué se compara. Maestro sale de partidas reales; lo que no es público se compara con sus rivales de línea */
+ 
 function partes(L, F, r) {
   const l = deR(L, r).slice(0, 20), RV = rivales(F, r), m = (k, por30) => { const z = l.filter(x => Number.isFinite(val(x, k))); return z.length < MINC ? null : por30 ? z.reduce((a, x) => a + val(x, k), 0) / z.reduce((a, x) => a + x.d / 60, 0) * 30 : media(z.map(x => val(x, k))); };
   const Q = [['farm', 'cs', 'cs', 0, .4, 'CS por minuto'], ['mu', 'mu', 'mu', 1, .8, 'muertes cada 30 minutos'], ['pos', 'pos', null, 0, .4, 'veces que caes primero'], ['vis', r === 4 ? 'vi' : 'ctl', r === 4 ? 'wa' : 'cw', 1, r === 4 ? 4 : .5, r === 4 ? 'centinelas cada 30 minutos' : 'de control cada 30 minutos'], ['obj', 'est', null, 0, 10, 'de los objetivos'], ['pel', 'kp', 'kp', 0, 5, 'de las bajas']];
   return Q.filter(q => vale(q[1], r) && !(q[0] === 'pel' && r === 0)).map(([g, k, n, p, u, t]) => { const yo = m(k, p), z = RV[k] || [], a = n ? NOR[r][n]?.[7] ?? null : z.length >= MINC ? media(z) : null; if (yo === null || a === null) return null; const d = (yo - a) * (TIPO[k].menos ? -1 : 1), f = x => (MIDE[k].u ? Math.round(x) : de(x)) + (MIDE[k].u || ''); return {g, n: AREA[g], yo: f(yo), t, a: f(a), con: n ? 'Maestro' : 'tu rival', s: d >= -u * .35 ? 'b' : d <= -u ? 'm' : ''}; }).filter(Boolean);
 }
 
-/* ---------- una partida ---------- */
+ 
 const CON = ['', 'contra uno', 'contra dos', 'contra tres', 'contra cuatro', 'contra cinco'], MON = {d: 'el dragón', e: 'el Dragón Anciano', b: 'el Barón', h: 'el Heraldo'}, l5 = i => i < 5 ? 0 : 1;
 const zona = (x, y, i) => { const [a, b] = girar(x, y, i), s = a + b; return Math.abs(s - 100) <= 10 ? 'cerca del río' : s > 100 ? 'en su lado del mapa' : 'en tu lado del mapa'; };
 const oroEn = (o, s) => { const g = o.t?.d?.[o.i]?.g, m = Math.floor(s / 60); return g && g[m] !== undefined ? parseInt(g[m], 36) * 100 : null; };
-/* lo que costó una muerte: lo que el rival tomó en el minuto siguiente y la ventaja de oro que sacó en unos dos minutos. Es lo que pasó después, no todo es por esa muerte: en pantalla se dice */
+ 
 const VALOR = {b: 1500, e: 1500, d: 700, h: 500, g: 250}, une = l => l.join(', ').replace(/, ([^,]*)$/, ' y $1');
 function costo(o, k) {
   if (!o.t) return null; const l = l5(o.i), s = k[0], cae = L => (L || []).filter(z => z[z.length > 2 ? 2 : 1] !== l && z[0] >= s && z[0] - s <= 60), ob = cae(o.t.o).map(z => z[1]).filter(z => VALOR[z]), tr = cae(o.t.t).length, ih = cae(o.t.ih).length, la = ob.filter(z => z === 'g').length;
@@ -3952,19 +3954,19 @@ function costo(o, k) {
   const q = [...new Set(ob.filter(z => z !== 'g'))].map(z => MON[z]).concat(la ? cu(la, 'larva', 'larvas').replace(/^1 /, 'una ') : [], tr ? cu(tr, 'torre', 'torres').replace(/^1 /, 'una ') : [], ih ? cu(ih, 'inhibidor', 'inhibidores').replace(/^1 /, 'un ') : [], oro ? 'unos ' + mil(oro) + ' de oro' : []);
   return q.length ? {s, t: une(q), peso: oro + ob.reduce((a, z) => a + VALOR[z], 0) + ih * 500, ob: ob.some(z => z !== 'g')} : null;
 }
-/* de una lista ya ordenada, las primeras n que no sean de la misma pelea: el mismo dragón no se cuenta dos veces */
+ 
 const aparte = (l, n) => l.reduce((a, k) => a.length < n && !a.some(q => Math.abs(q.s - k.s) <= 60) ? [...a, k] : a, []);
-/* las muertes que más costaron de una partida, de la peor a la menos mala */
+ 
 const costos = (o, n = 3) => aparte(muertes(o, o.i).map(k => costo(o, k)).filter(Boolean).sort((a, b) => b.peso - a.peso), n);
-/* lo que pasó en una muerte: dónde, contra cuántos y qué costó. Nunca dice si había visión: Riot no lo entrega */
+ 
 function muerte(o, k) {
   const i = o.i, n = k[1] < 0 ? 0 : 1 + k[3].filter(a => l5(a) !== l5(i)).length, c = costo(o, k), oro = oroEn(o, k[0]), pri = primera(o, k, i);
   return {s: k[0], t: 'Moriste ' + zona(k[4], k[5], i) + (n ? ', ' + CON[Math.min(5, n)] : ', sin que te matara un rival'), x: [c ? 'Les costó ' + c.t + '.' : '', pri && !c ? 'Caíste primero y tu equipo no se llevó a nadie a cambio.' : '', oro >= 1000 ? 'Tenías unos ' + mil(oro) + ' de oro sin gastar.' : ''].filter(Boolean).join(' '), oro, peso: c?.peso || 0, rep: 1};
 }
 const FILTRO = {mu: () => true, tem: temprana, med: media2, sola: (o, k) => sola(o, k), pos: primera, obj: antesObj}, suma = (c, a, b) => [...c.slice(a, b)].reduce((s, z) => s + parseInt(z, 36), 0);
-/* el rato más largo sin poner un centinela, desde el minuto 3 */
+ 
 function hueco(o) { const w = [180, ...o.t.d[o.i].w.map(Math.abs).filter(s => s > 180), o.x.d]; let m = [0, 0]; for (let i = 1; i < w.length; i++) if (w[i] - w[i - 1] > m[1] - m[0]) m = [w[i - 1], w[i]]; return m; }
-/* x = el paso; o = una fila con su minuto a minuto. {si, q: lo que hizo, l: en qué minutos se fue, bien: lo que sí hizo} o null si no se puede medir */
+ 
 function mira(o, x) {
   const v = TIPO[x.k].va(o); if (!Number.isFinite(v) || o.m < 15) return null; const si = ok(x.k, v, x.v), l = [], i = o.i, D = o.t?.d?.[i], E = o.t?.d?.[o.j], fin = Math.floor(o.x.d / 60);
   if (o.t && !si) {
@@ -3982,7 +3984,7 @@ function mira(o, x) {
   }
   return {si, v, q: TIPO[x.k].q(v), l, bien: bien(o, x.k)};
 }
-/* algo bueno y cierto de la partida, que no sea el mismo paso */
+ 
 function bien(o, no) {
   if (!o.t) return ''; const i = o.i, r = o.y.r, G = grandes(o), M = muertes(o, i), f = o.t.m[15], Q = [
     ['est', () => { const y = G?.filter(g => g.yo && g.mio).length; return y >= 2 && y === G.filter(g => g.mio).length ? 'Estuviste en ' + (y === 2 ? 'los dos' : 'los ' + y) + ' objetivos grandes que tomó tu equipo.' : ''; }],
@@ -3994,7 +3996,7 @@ function bien(o, no) {
     ['ctl', () => o.y.cw >= (r === 4 ? 6 : 2) ? 'Pusiste ' + o.y.cw + ' centinelas de control.' : '']];
   for (const [k, q] of Q) if (k !== no) { const t = q(); if (t) return t; } return '';
 }
-/* los tres tramos de una sola partida */
+ 
 function tramos(o) {
   if (!o.t || !o.e || o.j < 0) return []; const D = o.t.d, r = o.y.r;
   return TRAMO.filter(([, a]) => o.x.d >= a + 180).map(([n, a, b], e) => {
@@ -4003,32 +4005,32 @@ function tramos(o) {
     return {n, k: e, s: s >= 1.3 ? 'm' : s <= -.8 || !y && s <= 0 ? 'b' : '', t: [...p].sort((x, q) => Math.abs(q[0]) - Math.abs(x[0]))[0][1]};
   });
 }
-/* lo que se dice en una frase del paso: contra quién se compara y por qué se eligió */
+ 
 function porque(x, L, r) {
   const a = ref(x.k, x.v, r), [n, t] = x.b || [0, 0], p = q => q >= 95 ? 'casi todos' : Math.round(q / 10) + ' de cada 10';
   return (t ? 'Antes de empezar lo cumplías en ' + n + ' de ' + t + ' partidas. ' : '') + (a ? 'En Maestro o más lo cumplen ' + p(a[2]) + '; de Hierro a Oro, ' + p(a[0]) + '.' : 'Riot no publica este dato por rango, así que se compara con tus rivales de línea.');
 }
 return {AREA, DE, META, MINC, PASO, TRAMO, avanza, cambia, costo, costos, cuenta, deR, elige, etapas, guardaC, guardado, haz, junta, may, mira, numero, olvidaCam, opciones, partes, porque, ref, regresa, reloj, suLinea, tramos, vuelve}; })();
 /*» antes.js */
-$m.antes = (() => { // «Antes de jugar»: al entrar en cola, la meta y lo que más se repite. Lógica pura: recibe el diario propio y la meta guardada.
+$m.antes = (() => { 
 const {texto, ok} = $m.objetivo;
 const {PASO, haz} = $m.camino;
 const {repaso, suLinea, val, vale} = $m.progreso;
 
-/* L = apuntes de lo más nuevo a lo más viejo; g = meta guardada de esta cuenta o null; s = lo que se repite en sus muertes de los últimos 7 días y nt = lo que más anotó (js/apuntes.js); p = lo que dice descanso() (js/practica.js): solo cuenta si sus partidas muestran que conviene parar. Null si no hay nada que recordar */
+ 
 function antes(L, g, p = null, s = null, nt = null) {
   const r = L.length ? suLinea(L) : -1, z = r >= 0 ? repaso(L, '', r) : null, cam = g?.de === 'camino', S = g ? L.filter(x => (!cam || x.r === g.r && x.i > g.at && x.d >= 900) && vale(g.k, x.r) && Number.isFinite(val(x, g.k))).slice(0, 10) : [];
   const para = p?.para ? p : null; if (!g && !z && !para && !s && !nt) return null;
   return {meta: g ? texto(g) : '', paso: cam && PASO[g.k] ? {n: g.n, t: PASO[g.k].n, h: haz(g.k, g.r)} : null, n: S.length, ok: S.filter(x => ok(g.k, val(x, g.k), g.v)).length, z, r, para, s, nt};
 }
-/* sin líneas (ARAM y otros modos) la meta no aplica: se mira la última selección, si fue hace poco */
+ 
 const sinLineas = (u, ahora = Date.now()) => !!u && ahora - u.at < 2 * 36e5 && !!u.m && u.m !== 11;
 return {antes, sinLineas}; })();
 /*» bajar.js */
-$m.bajar = (() => { // Descarga de la app de Windows: un solo aviso con los pasos, que se abre desde cualquier botón con data-baja. En la app y en el celular no sale.
+$m.bajar = (() => { 
 const {CEL} = $m.celular;
 const {PC} = $m.lol;
-// LISTA apaga la descarga en toda la página. Encendida el 2026-12-27 por decisión del dueño, con el aviso de Defender a la vista: el instalador está en revisión de Microsoft por falso positivo. Nunca pedir que apaguen el antivirus ni que permitan la amenaza.
+
 const LISTA = true, BAJA = 'descargas/Instalar-Quinteto.exe', HAY = LISTA && !PC && !CEL;
 let d = null;
 function abreBaja() {
@@ -4049,11 +4051,11 @@ if (HAY) document.getElementById('bajb').hidden = false;
 document.documentElement.classList.toggle('sinbaja', !LISTA);
 return {BAJA, HAY, LISTA, abreBaja}; })();
 /*» jugando.js */
-$m.jugando = (() => { // Quién del equipo está jugando ahora mismo. Lógica pura: recibe lo que contesta el servidor y arma la tarjeta.
+$m.jugando = (() => { 
 const {COLAVIVA} = $m.maestria;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
 const y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
-/* quienes comparten partida van juntos. l = [{n: nombre, c: número del campeón, q: cola, ini: inicio, g: partida, e: equipo}] */
+ 
 function grupos(l, ahora = Date.now()) {
   const G = new Map(); for (const x of l) if (!x.ini || ahora - x.ini < 54e5) { const k = x.g || x.n; G.has(k) ? G.get(k).push(x) : G.set(k, [x]); }
   return [...G.values()].sort((a, b) => b.length - a.length);
@@ -4064,11 +4066,11 @@ const jugandoH = (l, pic, ahora = Date.now()) => grupos(l, ahora).map(g => {
 }).join('');
 return {grupos, jugandoH}; })();
 /*» comparar.js */
-$m.comparar = (() => { // Comparar los números de un jugador con los de su rango. Lógica pura.
-// Riot empareja las clasificatorias por nivel: los rivales de su misma línea son la muestra de su rango.
+$m.comparar = (() => { 
+
 const COLAS = ['SOLORANKED', 'FLEXRANKED', 'RANKED'], media = l => l.reduce((a, x) => a + x, 0) / l.length;
 const MINIMO = 5;
-/* n: nombre; f: qué se mide por partida; mas: si más es mejor; d: decimales; sop: si también vale para soportes */
+ 
 const FILAS = [
   {n: 'CS por minuto', f: (y, m) => y.cs / m, mas: 1, d: 1, sin: 4},
   {n: 'Oro por minuto', f: (y, m) => y.g / m, mas: 1, d: 0},
@@ -4089,13 +4091,13 @@ function contraRango(X, p) {
 }
 return {MINIMO, contraRango}; })();
 /*» ejercicios.js */
-$m.ejercicios = (() => { // ¿Te sirvió practicar? La persona marca que hizo el ejercicio de su meta y, diez partidas después, se compara ese número con el de antes.
-// Se guarda solo en este dispositivo: qué se practicó y cuándo. Sin nombres.
+$m.ejercicios = (() => { 
+
 const {TIPO, plano} = $m.objetivo;
 const {cotejo, MIDE, vale, MINP} = $m.progreso;
 
 const FALTAN = 10; const TOPE = 20, DIA = 864e5;
-/* si el número no cambió, se propone otro ejercicio para lo mismo. j: el que va en la jungla */
+ 
 const OTRO = {
   mu: {e: 'En las próximas tres partidas, si ya moriste tres veces, avanza solo cuando tengas a un compañero cerca.'},
   tem: {e: 'Hasta el minuto 6, no pases de la mitad de tu línea si no sabes dónde está su jungla.', j: 'Antes de entrar al río, busca a su jungla en el mapa. Si no sabes dónde está, haz otro campamento primero.'},
@@ -4119,63 +4121,63 @@ const practicas = j => { try { const l = JSON.parse(localStorage.getItem(llave(j
 const pon = (j, l) => { try { if (l.length) localStorage.setItem(llave(j), JSON.stringify(l.slice(0, TOPE))); else localStorage.removeItem(llave(j)); return true; } catch { return false; } };
 const olvidaP = j => { pon(j, []); };
 
-/* p = {k, r, at}; L = el diario. Antes: hasta 20 partidas de esa línea. Después: las diez primeras, y ahí el resultado queda fijo aunque se siga jugando */
+ 
 function mide(p, L) {
   const l = L.filter(x => x.r === p.r).sort((a, b) => b.i - a.i), an = l.filter(x => x.i <= p.at).slice(0, 20), de = l.filter(x => x.i > p.at).slice(-FALTAN);
   if (an.length < MINP) return {fin: 0, pocas: 1, faltan: FALTAN - de.length}; if (de.length < FALTAN) return {fin: 0, faltan: FALTAN - de.length};
   const c = cotejo(de, an, p.k, p.r), hasta = de[0].i; return c ? {fin: 1, hasta, va: c.va, claro: c.claro, ahora: c.ahora, antes: c.antes, n: MIDE[p.k].n, w: [de, an].map(q => Math.round(q.filter(x => x.w).length / q.length * 100))} : {fin: 1, hasta, nada: 1};
 }
-/* lo que se enseña junto a la meta k en la línea r: el ejercicio que toca, si está practicando y el último resultado. Cada vez que uno no cambió nada, sigue el otro */
+ 
 function toca(P, L, k, r, ahora = Date.now()) {
   if (!TIPO[k] || !vale(k, r)) return null; const mias = P.filter(p => p.k === k && p.r === r).sort((a, b) => b.at - a.at).map(p => ({p, m: mide(p, L)})), E = lista(k, r);
   const sin = mias.filter(x => x.m.fin && !x.m.nada && x.m.va <= 0).length, u = mias[0], otra = P.filter(p => p.k !== k || p.r !== r).sort((a, b) => b.at - a.at).map(p => ({p, m: mide(p, L)})).find(x => x.m.fin && !x.m.nada && ahora - x.m.hasta < 7 * DIA);
   return {e: E[sin % E.length], cambia: sin > 0 && !!u?.m.fin && u.m.va <= 0 && E.length > 1, va: u && !u.m.fin ? u : null, fin: u?.m.fin ? u : null, otra: otra || null};
 }
-/* marcar o quitar la marca. Una marca sin terminar por meta y línea: tocar dos veces no la repite */
+ 
 function marca(j, k, r, L, ahora = Date.now()) { const P = practicas(j); if (P.some(p => p.k === k && p.r === r && !mide(p, L).fin)) return false; return pon(j, [{k, r, at: ahora}, ...P]); }
 function quita(j, k, r, L) { const P = practicas(j), i = P.findIndex(p => p.k === k && p.r === r && !mide(p, L).fin); if (i < 0) return false; P.splice(i, 1); return pon(j, P); }
 return {FALTAN, marca, mide, olvidaP, practicas, quita, toca}; })();
 /*» apuntes.js */
-$m.apuntes = (() => { // Lo que la persona anota de sus propias partidas («¿Qué harías distinto?») y lo que se repitió en sus muertes de los últimos 7 días. Todo queda en este dispositivo, sin nombres.
+$m.apuntes = (() => { 
 const {plano} = $m.objetivo;
-/* [clave, el botón, cómo se le recuerda]; la última no pide cambiar nada */
+ 
 const OPC = [['map', 'Mirar el mapa antes de avanzar', 'mirar el mapa antes de avanzar'], ['equ', 'Esperar a mi equipo', 'esperar a tu equipo'], ['per', 'No perseguir tanto', 'no perseguir tanto'], ['bas', 'Volver a base antes', 'volver a base antes'], ['obj', 'Llegar antes al objetivo', 'llegar antes al objetivo'], ['no', 'Nada, valió la pena', '']];
 const DIA = 864e5, K = (que, j) => 'quinteto-' + que + '-' + j.reg + '-' + plano(j.n + '#' + j.t), lee = k => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-/* i = cuándo fue la partida: sirve de clave y para contar por semana */
+ 
 const notas = (j, i) => (q => Array.isArray(q) ? q.filter(k => OPC.some(o => o[0] === k)) : [])(lee(K('notas', j))[i]);
 function anotaN(j, i, k) {
   const T = lee(K('notas', j)), a = notas(j, i), l = a.includes(k) ? a.filter(z => z !== k) : k === 'no' ? ['no'] : [...a.filter(z => z !== 'no'), k];
   if (l.length) T[i] = l; else delete T[i]; pon(K('notas', j), Object.fromEntries(Object.entries(T).sort((a, b) => b[0] - a[0]).slice(0, 80))); return l;
 }
-/* lo que más anotó entre dos fechas, desde dos partidas: {t, n} o null */
+ 
 function masN(j, a, b) {
   const n = {}; for (const [i, l] of Object.entries(lee(K('notas', j)))) if (+i >= a && +i < b && Array.isArray(l)) for (const k of l) n[k] = (n[k] || 0) + 1;
   const m = OPC.filter(o => o[2] && n[o[0]] > 1).sort((x, y) => n[y[0]] - n[x[0]])[0]; return m ? {t: m[2], n: n[m[0]]} : null;
 }
-/* q = lo que dio caidas() (js/momento.js) con las partidas de los últimos 7 días, o null */
+ 
 const dejaC = (j, q, ahora = Date.now()) => pon(K('semana', j), q?.t ? {at: ahora, v: q.v, n: q.n, t: q.t, c: q.c} : {at: ahora});
 const leeC = (j, ahora = Date.now()) => { const q = lee(K('semana', j)); return q.t && q.v > 0 && ahora - q.at < 2 * DIA ? q : null; };
 const olvidaA = j => { try { for (const q of ['notas', 'semana']) localStorage.removeItem(K(q, j)); } catch {} };
 const SEMANA = 7 * DIA;
 return {OPC, SEMANA, anotaN, dejaC, leeC, masN, notas, olvidaA}; })();
 /*» momento.js */
-$m.momento = (() => { // «Tu mejor momento»: la pelea en que más pesó una persona en una partida, y qué hizo bien ahí. Lógica pura: sale del minuto a minuto de Riot, sin suponer nada que no esté en él.
+$m.momento = (() => { 
 const {en, lado, girar, muertes, sola, antesObj} = $m.mejorar;
 const OBJ = {b: ['el Barón', 4], e: ['el Dragón Anciano', 4.5], d: ['un dragón', 2.5], h: ['el Heraldo', 2], g: ['larvas del Vacío', 1]}, NU = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'], num = n => NU[n] || String(n);
 const y = l => l.length < 2 ? l[0] || '' : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
-/* una pelea: bajas seguidas, con menos de 15 segundos entre una y otra, en la misma zona del mapa */
+ 
 function peleas(K) {
   const P = []; for (const k of [...K].sort((a, b) => a[0] - b[0])) { const p = P.findLast(p => p.some(z => k[0] - z[0] <= 15 && Math.hypot(k[4] - z[4], k[5] - z[5]) <= 30)); if (p) p.push(k); else P.push([k]); }
   return P;
 }
-/* lo que siguió: el objetivo, la torre o el final, solo si llegó enseguida y fue de su equipo */
+ 
 function despues(o, fin, l) {
   const c = [], v = o.t.o.filter(z => z[2] === l && z[0] >= fin && z[0] - fin <= 75).map(z => ({t: OBJ[z[1]][0], p: OBJ[z[1]][1], s: z[0] - fin})); c.push(...v);
   for (const [k, t, p] of [['ih', 'un inhibidor', 3], ['t', 'una torre', 1.5]]) { const z = (o.t[k] || []).find(z => z[1] === l && z[0] >= fin && z[0] - fin <= 60); if (z) c.push({t, p, s: z[0] - fin}); }
   if (o.w && o.x.d - fin >= 0 && o.x.d - fin <= 75) c.push({t: '', p: 2, s: o.x.d - fin, fin: 1});
   return c.sort((a, b) => b.p - a.p)[0] || null;
 }
-/* o = una fila de filas(...) con su minuto a minuto. [tuyo|de otra persona] se resuelve con voz() */
+ 
 function momento(o) {
   if (!o?.t?.k || o.i < 0) return null; const i = o.i, l = lado(i), mis = q => q[1] === i, ayu = q => q[1] !== i && q[1] >= 0 && lado(q[1]) === l && q[3].includes(i), de = k => o.riv.p[k[2] % 5]?.c || '';
   let M = null; for (const p of peleas(o.t.k)) {
@@ -4192,7 +4194,7 @@ function momento(o) {
   const c = d ? d.fin ? 'Con rivales fuera de juego, lo mejor es ir a terminar. Y así fue.' : 'Primero la pelea y enseguida algo que se queda: así se hace la ventaja.' : na && solo === na && !cae ? '[Elegiste|Eligió] bien cuándo pelear: sin ayuda y sin morir.' : cae ? 'Aun cayendo, el cambio salió a favor.' : na > 1 ? '[Pegaste|Pegó] sin morir: una pelea vale más si [sales|sale] con vida.' : '[Llegaste|Llegó] a tiempo a la pelea y [saliste|salió] con vida.';
   return {k: 'p', s: s0, x, y: yy, t, l: L, c, mata: a.map(k => ({c: de(k), s: k[0]})), ayuda: b.map(k => ({c: de(k), s: k[0]})), pts: M.pts, ob: !!d && !d.fin, so: na > 0 && solo === na, ap: nb > na};
 }
-/* los objetivos que tomó el rival y quién de su equipo acababa de morir (45 segundos o menos). Las larvas seguidas cuentan como una sola vez. l: [{t, s, yo: segundos desde su muerte, n: cuántos cayeron, c: quién si fue solo uno, tr: a cambio tumbaron una torre}], v: en cuántos hubo una muerte antes */
+ 
 function perdidos(o) {
   if (!o?.t?.o || !o.t.k || o.i < 0) return null; const l = lado(o.i), L = []; for (const [s, k, e] of [...o.t.o].sort((a, b) => a[0] - b[0])) {
     if (e === l || !OBJ[k]) continue; if (k === 'g' && L.some(z => z.k === 'g' && s - z.u <= 90)) { L.findLast(z => z.k === 'g').u = s; continue; }
@@ -4201,7 +4203,7 @@ function perdidos(o) {
   }
   return L.length ? {l: L, v: L.filter(z => z.n).length} : null;
 }
-/* qué ganó su equipo mientras duró cada buff de Barón o de Dragón Anciano. El oro se cuenta desde el minuto antes, así que incluye lo que da el propio Barón */
+ 
 const DURA = {b: 180, e: 150}, cu = (n, a, b, f) => (n === 1 ? f ? 'una' : 'un' : n) + ' ' + (n === 1 ? a : b);
 function buffs(o) {
   if (!o?.t?.o || !o.t.k || o.i < 0) return null; const l = lado(o.i), C = String(o.t.c ?? '').split(',').map(Number), L = [];
@@ -4214,12 +4216,12 @@ function buffs(o) {
   return L.length ? L : null;
 }
 const cuando = s => s < 8 ? 'enseguida' : s < 60 ? s + ' segundos después' : 'un minuto después';
-/* sin una pelea que contar: la ventaja que sacó en su línea, si fue clara */
+ 
 function linea(o) {
   for (const c of [15, 10]) { const g = en(o, c, 0), q = o.y.r === 4 ? null : en(o, c, 2), a = g ? g[0] - g[1] : 0, b = q ? q[0] - q[1] : 0; if (a >= 600 || b >= 15 && a >= 0) return {k: 'l', s: c * 60, t: a >= 600 ? '+' + mil(a) + ' de oro sobre [tu|su] rival al minuto ' + c : b + ' CS más que [tu|su] rival al minuto ' + c, l: [a >= 600 && b >= 8 ? 'También [llevabas|llevaba] ' + b + ' CS más' : ''].filter(Boolean), c: 'Salir con ventaja de la línea hace más fácil todo lo que sigue.', mata: [], ayuda: [], pts: 0}; }
   return null;
 }
-/* qué tienen en común las mejores peleas de la semana. El segundo número es cada cuánto pasa normalmente (104 mejores peleas de partidas reales): solo se dice cuando salir así por casualidad sería raro */
+ 
 const cerca = (x, y) => q => Math.hypot(q.x - x, q.y - y) <= 22, COMUN = [
   [cerca(68, 32), .25, 'cerca del dragón', 'Un minuto antes de que salga, empuja tu línea y ve hacia allá.'], [cerca(32, 68), .2, 'cerca del Barón', 'Pon visión ahí y llega con tu equipo antes que ellos.'],
   [q => q.x + q.y > 112, .35, 'en el lado rival del mapa', 'Te va bien atacando. Entra con visión y con tu equipo cerca.'], [q => q.x + q.y < 88, .27, 'en [tu|su] lado del mapa', 'Te va bien cuando ellos entran. Espera ahí y pelea cuando se pasen.'],
@@ -4227,13 +4229,13 @@ const cerca = (x, y) => q => Math.hypot(q.x - x, q.y - y) <= 22, COMUN = [
   [q => q.so, .09, 'sin ayuda de nadie', 'Se te da el uno contra uno. Búscalo cuando veas a los demás en el mapa.'], [q => q.ap, .37, 'ayudando más que matando', 'Pesas más acompañando. Quédate cerca de quien hace el daño en tu equipo.'],
   [q => q.ob, .57, 'seguidas de una torre o un objetivo', 'Sigue así: primero la pelea y enseguida lo que se queda.']];
 const azar = (n, v, p) => { let s = 0; for (let k = v; k <= n; k++) { let c = 1; for (let j = 0; j < k; j++) c = c * (n - j) / (j + 1); s += c * p ** k * (1 - p) ** (n - k); } return s; };
-/* F = filas de la semana con su minuto a minuto. l: hasta ocho peleas, de mejor a peor; si: cuáles cumplen lo que se repite */
+ 
 function comun(F) {
   const l = F.map(o => ({o, q: momento(o)})).filter(z => z.q?.k === 'p').map(z => ({...z.q, id: z.o.x.id, ch: z.o.y.c})).sort((a, b) => b.pts - a.pts).slice(0, 8), n = l.length; if (n < 3) return null;
   const m = COMUN.map(([f, p, t, c]) => ({v: l.filter(f).length, f, t, c, p})).filter(z => z.v >= 3).map(z => ({...z, z: azar(n, z.v, z.p)})).filter(z => z.z <= .02).sort((a, b) => a.z - b.z)[0];
   return {n, l: l.map(q => ({...q, si: !!m?.f(q)})), v: m?.v || 0, t: m?.t || '', c: m?.c || ''};
 }
-/* lo mismo con las muertes de la semana. Lo normal sale de 725 muertes en 120 partidas reales. Las de una misma partida se parecen entre sí, así que cada una cuenta menos que una suelta (entre 1,6) */
+ 
 const CAE = [
   [cerca(68, 32), .23, 'cerca del dragón', 'Antes de entrar ahí, pon un centinela y espera a tu equipo.'], [cerca(32, 68), .19, 'cerca del Barón', 'No entres a revisar sin tu equipo. Pon un centinela desde lejos.'],
   [q => Math.abs(q.x + q.y - 100) <= 12, .45, 'en el río', 'Cruza después de empujar tu línea, o cuando veas a su jungla en el mapa.'], [q => q.x + q.y > 112, .23, 'en el lado rival del mapa', 'Antes de avanzar, cuenta cuántos rivales ves. Si faltan dos, vuelve.'],
@@ -4241,7 +4243,7 @@ const CAE = [
   [q => q.s >= 1500, .3, 'después del minuto 25', 'Al final se tarda mucho en volver. Muévete siempre con tu equipo.'], [q => q.so, .09, 'a solas, sin que hubiera pelea', 'Después del minuto 14, no vayas a una línea lejana si no ves a los rivales.'],
   [q => q.ob, .12, 'justo antes de que el rival tomara un objetivo', 'Un minuto antes de un dragón o del Barón, evita pelear: llega con vida.'], [q => q.ju, .56, 'con su jungla en la jugada', 'Pon un centinela por donde entra y fíjate dónde apareció la última vez.'],
   [q => q.tr, .43, 'contra tres rivales o más', 'Espera a que tu equipo llegue primero y entra después.']];
-/* l: cada muerte; si: cuáles cumplen lo que se repite; ej: la partida donde más pasó */
+ 
 function caidas(F) {
   const G = F.filter(o => o.t && o.i >= 0), l = G.flatMap(o => muertes(o, o.i).map(k => { const [x, y] = girar(k[4], k[5], o.i), A = [k[1], ...k[3]].filter(z => z >= 0); return {x, y, s: k[0], id: o.x.id, ch: o.y.c, so: sola(o, k), ob: antesObj(o, k, o.i), ju: A.some(z => o.riv.p[z % 5]?.r === 1), tr: A.length >= 3}; })), n = l.length; if (n < 6 || G.length < 3) return null;
   const e = z => Math.round(z / 1.6), m = CAE.map(([f, p, t, c]) => { const a = l.filter(f); return {f, p, t, c, v: a.length, j: new Set(a.map(q => q.id)).size}; }).filter(z => z.j >= 3 && z.v * 2 >= n && z.v / n >= z.p + .15).map(z => ({...z, z: azar(e(n), e(z.v), z.p)})).filter(z => z.z <= .02).sort((a, b) => a.z - b.z)[0];
@@ -4249,8 +4251,8 @@ function caidas(F) {
 }
 return {buffs, caidas, comun, momento, peleas, perdidos}; })();
 /*» reportes.js */
-$m.reportes = (() => { // «Reportar o sugerir»: la gente cuenta qué falla, qué dato está mal o qué le gustaría, y ve en qué va. Quien cuida la página tiene la lista completa en #cuenta/reportes.
-// perfiles.js le presta la cuenta y los pedidos al servidor (R). El servidor comprueba todo otra vez.
+$m.reportes = (() => { 
+
 const {ALL} = $m.campeones;
 const {AV} = $m.lol;
 const {nave} = $m.fallos;
@@ -4260,14 +4262,14 @@ const hace = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); r
 const TIPOS = {falla: ['Algo falla', 'Qué estabas haciendo y qué salió mal'], dato: ['Un dato está mal', 'Qué dato, de qué campeón o partida, y qué debería decir'], idea: ['Tengo una idea', 'Qué te gustaría y para qué te serviría']}, TIP1 = {falla: 'Falla', dato: 'Dato mal', idea: 'Idea'};
 const ESTADO = {n: 'Nuevo', e: 'En eso', l: 'Listo'}, PLURAL = {n: 'Nuevos', e: 'En eso', l: 'Listos'};
 const LUGAR = {juego: 'Dentro de la partida', vivo: 'Draft', builds: 'Builds', tier: 'Tier list', perfil: 'Perfil o historial', review: 'Review', progreso: 'Mi progreso', equipos: 'Equipos', cuenta: 'Cuenta y ajustes', app: 'La app de Windows', otra: 'Otra parte'};
-/* en qué pantalla está, para no preguntarlo */
+ 
 const donde = h => { const [a, b, c] = h.replace(/^#/, '').split('/'); if (a === 'yo' || a === 'perfil') { const s = h.match(/\/(review|informe)/)?.[1]; return s === 'review' ? 'review' : s ? 'progreso' : 'perfil'; } return {draft: 'vivo', vivo: 'vivo', partida: 'vivo', builds: 'builds', tier: 'tier', historial: 'perfil', review: 'review', buscar: 'perfil', partidas: 'progreso', equipos: 'equipos', equipo: 'equipos', inicio: 'equipos', jugadores: 'equipos', cuenta: 'cuenta'}[a] || 'otra'; };
 const norm = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase(), campeonDe = h => { const m = h.match(/^#builds\/[a-z]+\/([a-z0-9]+)/); return m && ALL.find(c => norm(c) === m[1]) || ''; };
-let ult = '', B = null, van = false; // B: lo que se está escribiendo; se queda si se cierra sin enviar
+let ult = '', B = null, van = false; 
 const nota = () => { if (!/^#cuenta/.test(location.hash)) ult = location.hash; }; nota(); addEventListener('hashchange', nota);
 const datosDe = () => 'página ' + V + (AV ? ', app ' + AV : '') + ', ' + nave().replace(',', ' en').replace(' en ', ' en ');
 
-/* ---------- el cuadro ---------- */
+ 
 function caja() { let d = $('tkd'); if (!d) { d = document.createElement('dialog'); d.id = 'tkd'; d.setAttribute('aria-labelledby', 'tkt'); document.body.append(d); } return d; }
 function abre() {
   const d = caja(), h = /^#cuenta/.test(location.hash) ? ult : location.hash;
@@ -4289,7 +4291,7 @@ async function manda() {
   try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave()}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-tk="cierra">Entendido</button><button type="button" data-tk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
   catch (x) { van = false; if (caja().open) pinta(x.t || 'No se pudo enviar. Prueba otra vez.'); else R.di(x.t || 'No se pudo enviar tu reporte.'); } finally { van = false; }
 }
-/* la captura se achica aquí hasta que quepa: nunca sale del dispositivo la original */
+ 
 async function foto(f) {
   if (!f || !/^image\//.test(f.type)) return; lee(); let b; try { b = await createImageBitmap(f); } catch { return pinta('Esa imagen no se pudo abrir. Prueba con otra.'); }
   const c = document.createElement('canvas'); let r = '';
@@ -4297,7 +4299,7 @@ async function foto(f) {
   b.close?.(); if (!B) return; if (r.length > 34e4) return pinta('Esa imagen es muy pesada. Prueba con un recorte.'); lee(); B.foto = r; pinta(); $('tke').focus();
 }
 
-/* ---------- lo que reportó esta persona ---------- */
+ 
 let MIS = null, misE = '';
 const tarjeta = () => '<section class="card" id="tkM"></section>' + (R.cuida() ? '<section class="card" id="tkT"></section>' : '');
 function pintaM() {
@@ -4307,7 +4309,7 @@ function pintaM() {
 const marca = e => '<i class="tke ' + e + '">' + ESTADO[e] + '</i>';
 async function mios() { pintaM(); if (R.cuida()) pintaR(); try { MIS = (await R.pide('reportes', {visto: 1})).l; misE = ''; quitaAviso(); } catch (x) { misE = x.t || 'No se pudo leer tu lista.'; } pintaM(); if (R.cuida()) casos(); }
 
-/* ---------- «ya quedó lo que reportaste» ---------- */
+ 
 const quitaAviso = () => { $('tkA')?.remove(); };
 function avisa(av) {
   if (!av?.length || $('tkA') || $('tkM')) return; const e = document.createElement('div'), [a] = av; e.id = 'tkA'; e.className = 'card'; e.setAttribute('role', 'status');
@@ -4315,7 +4317,7 @@ function avisa(av) {
   $('apn')?.after(e);
 }
 
-/* ---------- la lista de quien cuida la página ---------- */
+ 
 let T = null, tE = '', ver = 'n', cierra = '', junta = '', FO = {}, abT = new Set();
 const grupos = () => { const m = new Map(); for (const x of T || []) (m.get(x.g) || m.set(x.g, []).get(x.g)).push(x); return [...m.values()].map(l => ({l, a: l[0], e: l[0].e, p: new Set(l.map(x => x.p)).size, at: Math.max(...l.map(x => x.at))})).sort((a, b) => b.p - a.p || b.at - a.at); };
 const cuantos = G => ({n: G.filter(g => g.e === 'n').length, e: G.filter(g => g.e === 'e').length, l: G.filter(g => g.e === 'l').length});
@@ -4337,7 +4339,7 @@ function pintaT() {
 }
 function lista() { $('v').innerHTML = '<h1 class="t">Reportes de la gente</h1><p class="lead">Primero lo que le pasa a más personas. Al marcar uno como listo, se le avisa a quien lo mandó.</p><div id="tkL"></div><p style="margin-top:22px"><a class="btn" href="#cuenta">Volver a Cuenta</a></p>'; if (!R.cuida()) tE = 'Esta lista solo la ve quien hace Quinteto.'; pintaT(); if (R.cuida()) { tE = ''; pintaT(); casos(); } }
 
-/* ---------- toques ---------- */
+ 
 const vuelveA = i => $(i)?.focus({preventScroll: true});
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-tic],[data-tk]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.tic !== undefined) return abre(); const {tk, v} = b.dataset;
@@ -4361,18 +4363,18 @@ document.addEventListener('toggle', e => { const g = e.target.dataset?.tkg; if (
 document.addEventListener('cancel', e => { if (e.target.id === 'tkd' && B) lee(); }, true);
 return {R, abre, avisa, baja, lista, mios, tarjeta}; })();
 /*» tunel.js */
-$m.tunel = (() => { // El puente entre la app de la PC y el celular. Todo lo que pasa va cifrado con una clave (K) que la PC hace y que viaja solo dentro del código QR: el servidor une los dos lados, pero no puede leer ni inventar nada.
+$m.tunel = (() => { 
 const aT = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), deT = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());
 const ABC = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const clave = () => aT(crypto.getRandomValues(new Uint8Array(32))), azar = n => { let s = ''; while (s.length < n) for (const x of crypto.getRandomValues(new Uint8Array(n))) if (x < 224 && s.length < n) s += ABC[x % 56]; return s; };
 const huella = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
-/* cada lado firma con su nombre: un mensaje de la PC no se puede devolver como si fuera del celular */
+ 
 async function cifra(K, yo) {
   const k = await crypto.subtle.importKey('raw', deT(K), 'AES-GCM', false, ['encrypt', 'decrypt']), de = l => new TextEncoder().encode('quinteto-' + l), otro = yo === 'pc' ? 'tel' : 'pc';
   return {cierra: async x => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: de(yo)}, k, new TextEncoder().encode(JSON.stringify(x)))), t = new Uint8Array(12 + c.length); t.set(iv); t.set(c, 12); return t; },
     abre: async b => { b = new Uint8Array(b); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12), additionalData: de(otro)}, k, b.slice(12)))); }};
 }
-/* la conexión, que se vuelve a abrir sola. cambio('si' | 'no' | 'fuera' | 'otra'): fuera = ese enlace ya no existe; otra = se abrió en otro lado */
+ 
 function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
   let w = null, va = 0, t = 0, pulso = 0, vivo = 0, fin = false, C = null, fila = Promise.resolve(); const espera = [500, 1500, 4000, 8000, 15000];
   const cierra = () => { clearInterval(pulso); clearTimeout(t); if (w) { w.onclose = w.onmessage = w.onopen = null; try { w.close(); } catch {} w = null; } };
@@ -4388,11 +4390,11 @@ function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
 }
 return {azar, cifra, clave, huella, tubo}; })();
 /*» qr.js */
-$m.qr = (() => { // Dibuja un código QR (versiones 1 a 10, corrección L, modo bytes) sin pedirle nada a nadie: el enlace del celular no sale de esta PC.
+$m.qr = (() => { 
 const EX = [], LO = []; for (let i = 0, x = 1; i < 255; i++) { EX[i] = x; LO[x] = i; x <<= 1; if (x > 255) x ^= 285; }
 const mul = (a, b) => a && b ? EX[(LO[a] + LO[b]) % 255] : 0;
 const control = (d, n) => { let g = [1]; for (let i = 0; i < n; i++) { const h = Array(g.length + 1).fill(0); g.forEach((c, j) => { h[j] ^= c; h[j + 1] ^= mul(c, EX[i]); }); g = h; } const r = [...d, ...Array(n).fill(0)]; for (let i = 0; i < d.length; i++) { const c = r[i]; if (c) g.forEach((q, j) => r[i + j] ^= mul(q, c)); } return r.slice(d.length); };
-// por versión: letras de control de cada bloque y cuántos datos lleva cada bloque
+
 const V = [0, [7, [19]], [10, [34]], [15, [55]], [20, [80]], [26, [108]], [18, [68, 68]], [20, [78, 78]], [24, [97, 97]], [30, [116, 116]], [18, [68, 68, 69, 69]]];
 const CEN = [0, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
 const MAS = [(y, x) => (y + x) % 2, y => y % 2, (y, x) => x % 3, (y, x) => (y + x) % 3, (y, x) => ((y >> 1) + (x / 3 | 0)) % 2, (y, x) => y * x % 2 + y * x % 3, (y, x) => (y * x % 2 + y * x % 3) % 2, (y, x) => ((y + x) % 2 + y * x % 3) % 2];
@@ -4412,17 +4414,17 @@ function qr(texto) {
   const pena = G => { let p = 0; for (const g of [G, G[0].map((_, i) => G.map(r => r[i]))]) for (const r of g) { const s = r.join(''); for (const k of s.match(/0{5,}|1{5,}/g) || []) p += k.length - 2; for (let i = 0; i < N - 10; i++) if (['10111010000', '00001011101'].includes(s.slice(i, i + 11))) p += 40; } for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) if (G[y][x] === G[y][x + 1] && G[y][x] === G[y + 1][x] && G[y][x] === G[y + 1][x + 1]) p += 3; return p + Math.floor(Math.abs(G.flat().filter(Boolean).length * 100 / N / N - 50) / 5) * 10; };
   let mejor; for (let m = 0; m < 8; m++) { const G = F.map(r => [...r]); orden.forEach(([y, x], i) => G[y][x] = +(bits[i] || 0) ^ (MAS[m](y, x) === 0 ? 1 : 0)); forma(G, m); const p = pena(G); if (!mejor || p < mejor.p) mejor = {p, G}; } return mejor.G;
 }
-/* con borde claro de cuatro cuadros, que las cámaras necesitan */
+ 
 const qrSvg = t => { const G = qr(t), n = G.length + 8; return '<svg viewBox="0 0 ' + n + ' ' + n + '" role="img" aria-label="Código QR para el celular" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h' + n + 'v' + n + 'H0z"/><path fill="#060a1b" d="' + G.map((r, y) => r.map((c, x) => c ? 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z' : '').join('')).join('') + '"/></svg>'; };
 return {qr, qrSvg}; })();
 /*» timbre.js */
-$m.timbre = (() => { // El aviso que llega al celular con la pantalla apagada. La PC lo cifra para ese celular (RFC 8291), el servidor se lo entrega a Google, Apple, Mozilla o Microsoft, y ninguno de ellos puede leerlo.
+$m.timbre = (() => { 
 const aT = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), deT = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()), te = t => new TextEncoder().encode(t);
 const junta = (...l) => { const s = new Uint8Array(l.reduce((a, x) => a + x.length, 0)); let i = 0; for (const x of l) { s.set(x, i); i += x.length; } return s; }, EC = {name: 'ECDH', namedCurve: 'P-256'};
 const saca = async (sal, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt: sal, info}, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
 
-/* ---------- en la PC ---------- */
-/* s: {e: dirección, p: clave del celular, a: secreto}. fijo es solo para la prueba con el ejemplo de la norma */
+ 
+ 
 async function sella(s, x, fijo) {
   const mio = fijo?.par || await crypto.subtle.generateKey(EC, true, ['deriveBits']), sal = fijo?.sal || crypto.getRandomValues(new Uint8Array(16)), p = deT(s.p), yo = new Uint8Array(await crypto.subtle.exportKey('raw', mio.publicKey));
   const nos = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: await crypto.subtle.importKey('raw', p, EC, false, [])}, mio.privateKey, 256)), ikm = await saca(deT(s.a), nos, junta(te('WebPush: info\0'), p, yo), 32);
@@ -4431,43 +4433,43 @@ async function sella(s, x, fijo) {
 }
 const vale = s => !!s && typeof s.e === 'string' && /^https:\/\/[^\s]{10,900}$/.test(s.e) && /^[\w-]{87}$/.test(s.p) && /^[\w-]{22}$/.test(s.a);
 
-/* ---------- en el celular ---------- */
+ 
 const IOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, puesta = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const de = s => { const j = s.toJSON(); return {e: s.endpoint, p: j.keys?.p256dh, a: j.keys?.auth}; };
-/* 'no': este navegador no puede. 'inicio': iPhone, falta ponerlo en la pantalla de inicio */
+ 
 const puede = () => IOS() && !puesta() ? 'inicio' : 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window ? Notification.permission === 'denied' ? 'negado' : 'si' : 'no';
 const reg = async () => { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; };
 async function hay() { try { if (puede() !== 'si' || Notification.permission !== 'granted') return null; const s = await (await reg()).pushManager.getSubscription(); return s ? de(s) : null; } catch { return null; } }
-/* k: la clave pública de esta sala. Si el celular tenía el aviso de otra sala, se cambia */
+ 
 async function prende(k) {
   const r = await reg(), v = await r.pushManager.getSubscription(), b = v?.options?.applicationServerKey; if (v && b && aT(b) === k) return de(v); if (v) await v.unsubscribe();
   return de(await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: deT(k)}));
 }
 async function apaga() { try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); await s?.unsubscribe(); } catch {} }
 async function limpia() { try { const r = await navigator.serviceWorker?.getRegistration(); for (const n of await r?.getNotifications({tag: 'quinteto-lol'}) || []) n.close(); } catch {} }
-/* tocó «Aceptar» en la notificación: lo escribe sw.js, y vale quince segundos */
+ 
 async function tocado() { try { const c = await caches.open('quinteto-aviso'), r = await c.match('si'); if (!r) return 0; await c.delete('si'); const t = +await r.text(); return Date.now() - t < 15e3 ? t : 0; } catch { return 0; } }
 return {apaga, hay, limpia, prende, puede, sella, tocado, vale}; })();
 /*» espejo.js */
-$m.espejo = (() => { // El mismo Draft en el celular (app 6.0 o más nueva). La PC manda las partes de su Draft que cambian y el celular las enseña con los mismos estilos; lo que la persona toca allá se toca aquí.
-// Solo viaja lo que está en la pantalla «Draft», cifrado como todo lo demás, y desde el celular solo se pueden tocar los botones de esa misma pantalla.
-/* cada parte se manda por separado: así un cambio chico no obliga a mandar todo */
+$m.espejo = (() => { 
+
+ 
 const PIEZAS = ['pkh', 'pkn', 'pkx', 'trn', 'msg3', 'pkt', 'pkw', 'pkl', 'masB', 'pkc', 'rvq', 'vfoes', 'vbanb', 'plb', 'arh', 'arn', 'arl', 'are', 'arb', 'encb', 'vbox', 'autb'];
-/* lo que en el celular sobra o se hace de otra forma: conectar LoL, agregar o quitar campeones a mano, la lista completa y los enlaces a otras pantallas */
+ 
 const FUERA = '.vih,.mod,#plcp,#eab,#eam,#pka,#outs,#foeclr2,#arbox,.sx,.qs,.qb,a[href],script,iframe,object,datalist,#lpu1:empty,#lpu2:empty';
 const PARTE = 40000, $ = i => document.getElementById(i);
 const PUEDE = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
 const aB = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }, deB = t => Uint8Array.from(atob(t), c => c.charCodeAt()), pasa = (b, z) => new Response(new Blob([b]).stream().pipeThrough(z)).arrayBuffer();
 const encoge = async x => aB(new Uint8Array(await pasa(new TextEncoder().encode(JSON.stringify(x)), new CompressionStream('deflate-raw')))), estira = async t => JSON.parse(new TextDecoder().decode(await pasa(deB(t), new DecompressionStream('deflate-raw'))));
-/* con qué se reconoce el mismo botón en los dos lados: su nombre o, si no tiene, sus datos y su texto */
+ 
 const senal = b => b.id ? '#' + b.id : b.tagName + JSON.stringify({...b.dataset}) + b.textContent.trim().slice(0, 80);
 const SEL = 'button,input[type=checkbox],select,summary';
 
-/* ---------- en la PC ---------- */
-/* manda(x): se lo pasa a los celulares. sigue(): si hay alguno mirando una selección. abre(): vuelve a la pantalla del Draft */
+ 
+ 
 function espejo({manda, sigue, abre}) {
   let va = {}, n = 0, ojo = null, pend = false, toda = true, oc = false, ult = 0, sale = 0; const canal = new MessageChannel(), raiz = () => $('v-vivo');
-  // los relojes de una página tapada se atrasan hasta un minuto; los mensajes no
+  
   canal.port1.onmessage = () => { pend = false; pasaYa(); };
   const pide = () => { if (pend || !sigue()) return; pend = true; const f = 300 - (Date.now() - sale); f > 0 ? setTimeout(() => canal.port2.postMessage(0), f) : canal.port2.postMessage(0); };
   function saca() {
@@ -4488,9 +4490,9 @@ function espejo({manda, sigue, abre}) {
     } catch (x) { console.error('espejo', x); toda = true; } finally { oc = false; if (ult) { ult = 0; pide(); } }
   }
   return {
-    /* empieza o deja de mirar la pantalla según haya un celular en una selección */
+     
     mira() { const si = sigue(); if (si && !ojo && raiz()) { ojo = new MutationObserver(pide); ojo.observe(raiz(), {subtree: true, childList: true, attributes: true, characterData: true}); toda = true; if (raiz().hidden) abre(); pide(); } else if (!si && ojo) { ojo.disconnect(); ojo = null; va = {}; toda = true; } },
-    /* un celular recién llegado, o uno al que le faltó una parte, necesita todo */
+     
     todo() { toda = true; pide(); }, van: () => n,
     toca(d) {
       if (!sigue()) return {estado: 'tarde'}; const v = raiz(); if (v.hidden) abre(); if (typeof d.z !== 'string' || d.z.length > 400) return {estado: 'error'};
@@ -4501,8 +4503,8 @@ function espejo({manda, sigue, abre}) {
   };
 }
 
-/* ---------- en el celular ---------- */
-/* nada de lo que llega puede ejecutar algo: se quitan guiones, marcos, enlaces y órdenes escritas en las etiquetas, y la página tampoco los permite */
+ 
+ 
 function limpia(h) {
   const d = new DOMParser().parseFromString(h, 'text/html'); for (const e of d.querySelectorAll('script,style,link,meta,base,iframe,object,embed,form,a,template')) e.remove();
   for (const e of d.body.querySelectorAll('*')) for (const a of [...e.attributes]) if (/^on/i.test(a.name) || /^(srcdoc|formaction|action|href|xlink:href|srcset|ping)$/i.test(a.name) && !(e.namespaceURI.endsWith('svg') && /^#/.test(a.value)) || a.name === 'src' && !/^(img\/|https:\/\/ddragon\.leagueoflegends\.com\/)/.test(a.value)) e.removeAttribute(a.name);
@@ -4510,7 +4512,7 @@ function limpia(h) {
 }
 const AJUSTE = 'html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important;padding:0!important;background:none!important}html{background:transparent!important}main{display:block!important}#v-vivo .band{padding:0!important;border:0!important;background:none!important}#v-vivo .in{width:auto!important;max-width:none!important;padding:0 14px 8px!important;margin:0!important}'
   + 'body[data-ver=d] :is(#vbox,#autb),body[data-ver=d] #arb{display:none!important}body[data-ver=b] :is(.sel>:not(#vbox,#autb,#arv),#encb,.arp){display:none!important}body[data-ver=b] .sel{display:block!important;padding:0!important;border:0!important;background:none!important}body[data-ver=b] #arv{border:0;margin:0;padding:0}body[data-ver] #autb{margin-top:20px}button,select,summary{touch-action:manipulation}#v-vivo .pe{font-size:0}#v-vivo .pe::after{content:"Tocar para marcarlo en LoL";font-size:13px}#v-vivo [aria-pressed=true]>.pe::after{content:"Marcado"}img{max-width:100%}';
-/* toca(señal, botón): lo que se hace con cada toque. listo(): cambió algo */
+ 
 function reflejo({toca, listo}) {
   let P = {}, W = null, nu = 0, part = [], f = null, alto = null, ver = 'd', vivo = true; const doc = () => f?.contentDocument, ab = new Set();
   function marco() {
@@ -4529,10 +4531,10 @@ function reflejo({toca, listo}) {
     d.documentElement.className = W.h[0]; if (W.h[1]) d.documentElement.dataset.tema = W.h[1]; else delete d.documentElement.dataset.tema; d.body.className = W.b; d.body.dataset.ver = ver;
   }
   function pon(e, h) { const op = [...e.querySelectorAll('details')].map(x => [x.id || x.querySelector('summary')?.textContent, x.open]); e.innerHTML = limpia(h); for (const x of e.querySelectorAll('details')) { const k = x.id || x.querySelector('summary')?.textContent; if (ab.has(k) || op.some(([a, b]) => a === k && b)) x.open = true; } }
-  /* si el armazón es el mismo, solo se ponen al día sus atributos y textos: lo de adentro no se vuelve a dibujar */
+   
   function iguala(a, b) { const x = [...a.children], y = [...b.children]; if (PIEZAS.includes(b.id)) return true; if (x.length !== y.length) return false; if (!x.length) { if (a.textContent !== b.textContent) a.textContent = b.textContent; return true; }
     return x.every((e, i) => { const o = y[i]; if (e.tagName !== o.tagName || e.id !== o.id) return false; for (const k of [...e.attributes]) if (!o.hasAttribute(k.name) && k.name !== 'open') e.removeAttribute(k.name); for (const k of o.attributes) if (e.getAttribute(k.name) !== k.value) e.setAttribute(k.name, k.value); if (e.type === 'checkbox') e.checked = o.hasAttribute('checked'); return iguala(e, o); }); }
-  /* solo cambian las partes nuevas, así la página no salta mientras se lee */
+   
   function pinta(l) {
     const d = doc(); if (!d || !f.ya || !P['']) return; if (!l || !d.body.firstElementChild) { pon(d.body, P['']); l = Object.keys(P); } else if (l.includes('')) { const b = d.createElement('div'); b.innerHTML = limpia(P['']); if (!iguala(d.body, b)) { pon(d.body, P['']); l = Object.keys(P); } }
     for (const i of l) { const e = i && d.getElementById(i); if (e) pon(e, P[i]); } d.body.dataset.ver = ver;
@@ -4543,22 +4545,22 @@ function reflejo({toca, listo}) {
       if (!x.todo && nu && m.n !== nu + 1 || !x.todo && !nu) return false; nu = m.n; if (x.todo) P = {}; if (x.w) { W = x.w; viste(); } vivo = x.v; if (x.p) { Object.assign(P, x.p); pinta(Object.keys(x.p)); } listo(); return true;
     },
     va: () => nu, hay: () => !!P[''], vivo: () => vivo, olvida() { P = {}; nu = 0; part = []; ab.clear(); if (f?.ya) doc().body.textContent = ''; },
-    /* el marco se queda en su sitio: moverlo lo volvería a cargar */
+     
     en(caja, v) { if (ver !== v) { ver = v; if (doc()?.body) doc().body.dataset.ver = v; } if (!f || f.parentNode !== caja) { f?.remove(); marco(); caja.append(f); } },
     doc, trae: s => doc()?.querySelector(s)
   };
 }
 return {PUEDE, encoge, espejo, estira, reflejo, senal}; })();
 /*» control.js */
-$m.control = (() => { // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
-// Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
+$m.control = (() => { 
+
 const {celular, AV} = $m.lol;
 const {tubo, clave, azar, huella} = $m.tunel;
 const {qrSvg} = $m.qr;
 const {sella, vale} = $m.timbre;
 const {SERVIDOR} = $m.config;
 const {espejo, PUEDE} = $m.espejo;
-/* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
+ 
 const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 const HAY = AV >= 6;
 const G = 'quinteto-celular', $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
@@ -4566,31 +4568,31 @@ const lee = () => { try { const x = JSON.parse(localStorage.getItem(G)); return 
 let g = lee(), T = null, red = 'no', n = 0, R = '', E = {estado: 'sin-cliente'}, eT = 0, ult = '', cod = null, codT = 0, msg = '', oc = false; const van = new Map();
 const conectados = () => red === 'si' ? n : 0, puesto = () => !!g;
 
-/* ---------- el Draft en el celular ---------- */
-/* un celular dice en su saludo si puede enseñarlo. Se manda solo durante la selección */
+ 
+ 
 let quiere = false; const ES = espejo({manda: x => fila(() => T?.manda(x)), sigue: () => PUEDE && quiere && n > 0 && !!E.sel, abre: () => H.draft()});
-/* los mensajes salen uno tras otro: dos a la vez podían llegar cruzados, y el celular se quedaba con el viejo */
+ 
 let cola = Promise.resolve(); const fila = f => cola = cola.then(f, f).catch(x => { console.error('celular', x); return false; });
 
-/* ---------- el puente ---------- */
+ 
 function arranca() {
   if (!HAY || !g || T) return; R = azar(16); van.clear();
   T = tubo({base: SERVIDOR, sala: g.s, ficha: () => 'pc.' + g.k, K: g.K, yo: 'pc', recibe, aviso, cambio: e => { red = e; if (e !== 'si') n = 0; ES.mira(); if (e === 'fuera') { suelta(); msg = 'Ese enlace ya no existe. Conecta tu celular otra vez.'; } if (e === 'otra') msg = 'El control está abierto en otra ventana de Quinteto.'; mira(); pinta(); }});
 }
 function suelta() { T?.fin(); T = null; g = null; n = 0; red = 'no'; cod = null; clearInterval(codT); try { localStorage.removeItem(G); } catch {} mira(); }
-/* con un celular mirando, la app avisa cada cambio de LoL; sin celulares no se pregunta nada */
-/* desde cuándo busca partida. Solo se sabe si se vio empezar: si no, no se dice */
+ 
+ 
 let fA = null, bus = 0; const busca = f => { if (f === fA) return; bus = f === 'Matchmaking' ? fA === 'ReadyCheck' ? bus : fA === null ? 0 : Date.now() : f === 'ReadyCheck' ? bus : 0; fA = f; };
-/* sin celular mirando, lo cuenta lo que la página ya lee de LoL: así no se pierde si el celular se va y vuelve */
+ 
 const sinCel = j => { if (mirando || !j) return; const f = j.estado === 'cliente' ? j.flujo : j.estado === 'seleccion' ? 'ChampSelect' : j.estado === 'sin-cliente' ? 'None' : ''; if (f) busca(f); };
 let mirando = false; function mira() { const si = n > 0 || red === 'si' && !!g?.av?.length; if (si === mirando) return; mirando = si; celular({que: 'mira', si}).catch(() => { mirando = !si; }); if (si) trae(); }
 function aviso(j) {
   if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); ES.mira(); pinta(); }
   if (j.ev === 'codigo' && cod) { cod.ya = true; pinta(); }
-  if (j.ev === 'aviso' && [400, 403, 404, 410].includes(j.cod)) avisos(l => l.filter(x => x.e !== j.u)); // ese celular quitó el permiso
+  if (j.ev === 'aviso' && [400, 403, 404, 410].includes(j.cod)) avisos(l => l.filter(x => x.e !== j.u)); 
 }
-/* ---------- el aviso con la pantalla apagada ---------- */
-/* av: los celulares que lo pidieron, tres como máximo. viendo: los que tienen el control a la vista, que ya suenan solos */
+ 
+ 
 const viendo = new Set(); let avU = '';
 function avisos(f) { if (!g) return; g.av = f(g.av || []).slice(-3); try { localStorage.setItem(G, JSON.stringify(g)); } catch {} mira(); }
 async function toca(k, ttl, l) { for (const s of l) try { T?.pide({op: 'aviso', u: s.e, b: await sella(s, {k}), ttl}); } catch (x) { console.error('aviso', x); } }
@@ -4600,14 +4602,14 @@ function timbra() {
 }
 const trae = () => celular({que: 'ver'}).then(llega, () => {});
 function llega(d) { if (!d) return; E = d; eT = Date.now(); if (d.f) busca(d.f); T?.late(); timbra(); manda(true); ES.mira(); }
-/* la build tarda en llegar: se manda otra vez solo si cambió */
+ 
 const repasa = () => { if (n > 0) manda(false); };
 async function manda(fuerza) {
   if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]); if (!fuerza && c === ult) return; ult = c;
   await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT)), lleva: bus ? Date.now() - bus : -1}, x}));
 }
 const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x']}, MUEVE = ['aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
-/* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
+ 
 async function recibe(m) {
   if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
   if (m?.k === 'av') { const e = String(m.s?.e || ''); if (m.quita) { viendo.delete(e); return avisos(l => l.filter(x => x.e !== e)); } if (!vale(m.s)) return; m.ve ? viendo.add(e) : viendo.delete(e); if (!g?.av?.some(x => x.e === e && x.p === m.s.p)) avisos(l => [...l.filter(x => x.e !== e), {e, p: m.s.p, a: m.s.a}]); return; }
@@ -4623,7 +4625,7 @@ async function hace(op, d) {
   if (!Object.hasOwn(LOL, op)) return {estado: 'error'}; const q = {que: op}; for (const k of LOL[op]) if (['string', 'number'].includes(typeof d[k])) q[k] = d[k]; return celular(q);
 }
 
-/* ---------- la pantalla «Tu celular» ---------- */
+ 
 const casa = () => location.hostname === 'quinteto.app' ? 'https://quinteto.app/celular' : new URL('celular.html', location.href.split(/[?#]/)[0]).href;
 async function nuevoCod() { if (!T || red !== 'si') return; const c = azar(24); cod = {u: casa() + '#' + g.s + '.' + c + '.' + g.K, at: Date.now(), ya: false}; T.pide({op: 'codigo', h: await huella(c)}); clearInterval(codT); codT = setInterval(() => { if (!cod) return clearInterval(codT); if (Date.now() - cod.at > 29e4) { cod = null; msg = 'El código venció. Pide otro.'; clearInterval(codT); pinta(); } }, 5e3); pinta(); }
 async function crea() {
@@ -4647,8 +4649,8 @@ function pinta() {
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-ctl]'); if (!b || b.disabled) return; const k = b.dataset.ctl; if (k === 'crea') crea(); else if (k === 'quita') quita(); else if (k === 'no') { cod = null; msg = ''; pinta(); } else if (k === 'copia' && cod) H.copia(cod.u, 'Enlace copiado. Ábrelo solo en tu celular.'); });
 return {H, HAY, arranca, conectados, llega, puesto, repasa, sinCel, vista}; })();
 /*» uso.js */
-$m.uso = (() => { // Qué pantallas se usan, sin saber quién: una vez al día por pantalla y por dispositivo se manda su nombre, y nada más. Sin cuenta, sin Riot ID y sin guardar la IP.
-// También lo que ve quien cuida la página: ese resumen y el respaldo de cuentas y equipos.
+$m.uso = (() => { 
+
 const {SERVIDOR} = $m.config;
 const G = 'quinteto-uso', app = new URLSearchParams(location.search).has('app'), local = /^(localhost|127\.)/.test(location.hostname), hoy = () => new Date(Date.now() - 216e5).toISOString().slice(0, 10), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const lee = () => { try { return JSON.parse(localStorage[G] || '{}'); } catch { return {}; } };
@@ -4661,7 +4663,7 @@ function marca(w = pantalla(location.hash)) {
 function manda() { clearTimeout(T); if (!falta.length) return; const y = lee(), u = y.u ? 0 : 1; if (u) try { localStorage[G] = JSON.stringify({...y, u: 1}); } catch {} const l = falta; falta = []; fetch(SERVIDOR + '/q/usa', {method: 'POST', headers: {'content-type': 'application/json'}, keepalive: true, body: JSON.stringify({l, u, a: app ? 1 : 0, c: !app && matchMedia('(max-width:700px)').matches ? 1 : 0})}).catch(() => {}); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) manda(); }); addEventListener('pagehide', manda);
 
-/* ---------- solo para quien cuida la página ---------- */
+ 
 const NOM = {portada: 'Portada', perfil: 'Perfil', review: 'Review', progreso: 'Progreso', buscar: 'Buscar jugador', equipos: 'Lista de equipos', equipo: 'Un equipo', cuenta: 'Cuenta', draft: 'Preparar draft', vivo: 'Draft', builds: 'Builds', tier: 'Tier list', inicio: 'Inicio del equipo', jugadores: 'Jugadores', partida: 'Ejemplo de partida', celular: 'Conectar celular', mando: 'Control en el celular'}, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 async function resumen(e, r, pide, di) {
   if (r) r.innerHTML = '<h2 class="h0">Respaldo de cuentas y equipos</h2><p class="note">Un archivo con las cuentas, los equipos, sus drafts, baneos y metas. Trae nombres de personas: guárdalo en un lugar tuyo y no lo compartas. Sirve 30 días; borra los más viejos.</p><div class="row" style="margin-top:14px"><button type="button" class="main" data-resp="baja">Descargar respaldo</button><button type="button" data-resp="sube">Devolver lo que falte</button></div><p class="note" id="respM" role="status"></p><input type="file" id="respF" accept="application/json,.json" hidden>';
@@ -4686,8 +4688,8 @@ async function sube(f, pide) {
 }
 return {marca, pantalla, resumen}; })();
 /*» perfiles.js */
-$m.perfiles = (() => { /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
-   La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
+$m.perfiles = (() => {  
+
 const {HAY} = $m.bajar;
 const {deEquipo, tier} = $m.tier;
 const {dia, pieDia} = $m.portada;
@@ -4719,12 +4721,12 @@ const CT = $m.control;
 const US = $m.uso;
 const {antes: antesDe} = $m.antes;
 const {lineasDe, COLAVIVA, puntos} = $m.maestria;
-/* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
+ 
 const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
 const R=['Top','Jungla','Mid','ADC','Soporte'],REG={la1:['LAN','Latinoamérica Norte'],la2:['LAS','Latinoamérica Sur'],na1:['NA','Norteamérica'],br1:['BR','Brasil'],euw1:['EUW','Europa Oeste'],eun1:['EUNE','Europa Nórdica y Este'],kr:['KR','Corea'],jp1:['JP','Japón'],tr1:['TR','Turquía'],ru:['RU','Rusia'],me1:['ME','Medio Oriente'],oc1:['OCE','Oceanía'],sg2:['SEA','Sudeste Asiático'],tw2:['TW','Taiwán'],vn2:['VN','Vietnam']};
 const COLAS={SOLORANKED:'SoloQ',FLEXRANKED:'Flex',RANKED:'5 contra 5',RECLUTA:'Reclutamiento',NORMAL:'Normal',ARAM:'ARAM',CAOS:'ARAM: Caos',OTRA:'Otro modo'},MODOS={todas:'Todas',solo:'SoloQ',flex:'Flex',recluta:'Reclutamiento',caos:'ARAM: Caos',aram:'ARAM normal',cinco:'5 contra 5'};
-/* la etiqueta con la que nace una cuenta en cada región */
+ 
 const ETI={la1:'LAN',la2:'LAS',na1:'NA1',br1:'BR1',euw1:'EUW',eun1:'EUNE',kr:'KR1',jp1:'JP1',tr1:'TR1',ru:'RU1',me1:'ME1',oc1:'OCE',sg2:'SG2',tw2:'TW2',vn2:'VN2'};
 const TIER={Iron:['Hierro','#8a7f7a'],Bronze:['Bronce','#b97a50'],Silver:['Plata','#a9b8c6'],Gold:['Oro','#e3bd6a'],Platinum:['Platino','#4fc3c9'],Emerald:['Esmeralda','#4fd08a'],Diamond:['Diamante','#7fa8ff'],Master:['Maestro','#c07bf0'],Grandmaster:['Gran Maestro','#ff6b6b'],Challenger:['Retador','#f6dfa4']};
 const te=t=>{const[a,b]=String(t).split(' ');return(TIER[a]?.[0]||a)+(b?' '+b:'')},color=t=>TIER[String(t).split(' ')[0]]?.[1]||'#56639c';
@@ -4735,60 +4737,60 @@ const dd=(t,f)=>'https://ddragon.leagueoflegends.com/cdn/'+(t==='img'?'img/':lis
 const hueco=s=>'<span class="bi vac" style="width:'+s+'px;height:'+s+'px"></span>';
 const itI=(l,s=28)=>{const a=l.filter(Boolean).slice(0,7);return'<span class="its">'+a.map(i=>listo()?im(dd('item',i+'.png'),s,listo().obj[i]?.[0]||'Objeto'):hueco(s)).join('')+Array.from({length:Math.max(0,6-a.length)},()=>hueco(s)).join('')+'</span>'};
 const hzI=(i,s)=>{const x=listo()?.hz[i];return x?im(dd('spell',x[1]),s,x[0]):hueco(s)},rnI=(i,s)=>{const x=listo()?.run[i];return x?im(dd('img',x[1]),s,x[0]):hueco(s)};
-/* íconos de invocador: todos los de Data Dragon; los recién salidos, de CommunityDragon; si tampoco está, el de siempre */
+ 
 const ico=(i,s)=>'<img class="bi" data-ico="'+(+i||29)+'" src="'+dd('profileicon',(+i||29)+'.png')+'" width="'+s+'" height="'+s+'" alt="" loading="lazy">';
 document.addEventListener('error',e=>{const g=e.target,i=g.dataset?.ico;if(!i)return;const p=(g.dataset.va=+(g.dataset.va||0)+1);if(p===1)g.src='https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/'+i+'.jpg';else if(p===2)g.src=dd('profileicon','29.png')},true);
-/* ---------- servidor ---------- */
+ 
 const ERR={riotid:'Escribe el Riot ID completo, con su etiqueta. Por ejemplo: Nombre#LAN',noexiste:'Riot no encuentra esa cuenta. Revisa el nombre, la etiqueta y la región.',region:'Elige una región de la lista.',cerrada:'La prueba está cerrada: para entrar hace falta el enlace de invitación de un equipo.',invitacion:'Esa invitación ya no sirve. Pide un enlace nuevo a tu equipo.',lleno:'Ese equipo ya está completo.',cupo:'La prueba llegó a su límite por ahora.',propias:'Llegaste al máximo: cuatro cuentas por persona.',usado:'Ese enlace ya no tiene lugares. Pide otro a quien te invitó.',muchos:'Llegaste al máximo permitido en la prueba.',corto:'Cuéntalo con un poco más de detalle.',reportes:'Ya enviaste cinco reportes hoy. Mañana puedes enviar más.',reportesT:'Hoy llegaron muchos reportes. Prueba mañana.',despacio:'Son muchos intentos seguidos. Espera un rato y prueba otra vez.',clave:'La conexión con Riot está pausada. DrVolibear tiene que renovarla.',riot:'Riot no responde ahora. Prueba otra vez en un minuto.',nombre:'El nombre del equipo necesita entre 3 y 24 letras.',equipo:'Ya no estás en ese equipo.',confianza:'Para crear o anular enlaces, abre aquí tu enlace privado: cópialo en Cuenta, desde el dispositivo donde ya estabas.',dueno:'Eso solo lo puede hacer quien creó el equipo.',datos:'Faltan datos, o hay un campeón repetido.',servidor:'El servidor no responde. Prueba otra vez en un momento.',red:'No hay conexión. Revisa tu internet y prueba otra vez.'};
 let llave=load('quinteto-llave',null),yo=null,ruta='',vuelta=0;
 async function pide(op,d={}){
  let r,j;try{r=await fetch(SERVIDOR+'/q/'+op,{method:'POST',headers:{'content-type':'application/json',...(llave?{'x-llave':llave}:{})},body:JSON.stringify(d),signal:AbortSignal.timeout(3e4)});j=await r.json()}catch{throw Object.assign(Error('red'),{t:ERR.red})}
  if(j.error==='entrar'&&op!=='entrar'){olvida();llave=yo=null;keep('quinteto-llave',null);keep('quinteto-casa',null);location.hash=CASAH();throw Object.assign(Error('entrar'),{t:'Tu sesión terminó. Entra otra vez.'})}
  if(j.error)throw Object.assign(Error(j.error),{t:j.error==='espera'?'Riot pide esperar '+(j.seg||60)+' segundos. Prueba otra vez después.':ERR[j.error]||ERR.servidor,seg:j.seg});return j}
-/* varias cuentas en el mismo dispositivo: cada una guarda su llave aquí, y la que está en uso es «quinteto-llave». Al cambiar se abre todo de nuevo, para que nada de la otra quede a la vista */
+ 
 const CTS=()=>load('quinteto-cuentas',[]).filter(x=>x?.k&&x.n),mismaC=(x,j)=>x.reg===j.reg&&plano(x.n+'#'+x.t)===plano(j.n+'#'+j.t),olvida=()=>{const L=CTS().filter(x=>x.k!==llave);keep('quinteto-cuentas',L.length?L:null)};
 function anota(){const j=yo?.j;if(!llave||!j)return;const r=j.rg?.SOLORANKED,m={k:llave,reg:j.reg,n:j.n,t:j.t,ic:j.ic,r:r?r[0]+'|'+r[1]:''},L=CTS().filter(x=>x.k!==llave||mismaC(x,j)),i=L.findIndex(x=>mismaC(x,j));if(i<0)L.push(m);else L[i]=m;keep('quinteto-cuentas',L)}
-/* con el perfil propio a la vista, su ícono y su rango quedan al día en la lista */
+ 
 function anotaF(F){const L=CTS(),x=L.find(x=>x.k===llave),r=F.rg?.SOLORANKED,q=r?r[0]+'|'+r[1]:'';if(!x||!mismaC(x,F)||x.ic===(F.ic??null)&&x.r===q)return;x.ic=F.ic??null;x.r=q;keep('quinteto-cuentas',L)}
-/* sola: la cambió Quinteto porque es la cuenta abierta en LoL, así que se queda en la misma página. Si la persona eligió otra a mano, se respeta hasta cerrar la app */
+ 
 function usaC(x,sola){const h=location.hash;try{if(sola)sessionStorage['quinteto-sigue']=x.n+'#'+x.t;else if(C.lol()&&!enLol(x))sessionStorage['quinteto-mano']=plano(C.lol());else delete sessionStorage['quinteto-mano']}catch{}const d=x.reg==='la1'&&dueno(x.n,x.t);keep('quinteto-llave',x.k);keep('quinteto-casa',!!d);if(d)keep('flex-yo',d);history.replaceState(null,'',sola&&/^#(vivo|draft|builds|tier|partida)/.test(h)?h:'#yo');location.reload()}
-/* la cuenta abierta en LoL manda: si está guardada aquí y hay otra puesta, se cambia sola */
+ 
 function sigueLol(n){let m='';try{m=sessionStorage['quinteto-mano']||''}catch{}if(!llave||!n||m===plano(n))return false;const x=CTS().find(x=>plano(x.n+'#'+x.t)===plano(n));if(!x||x.k===llave)return false;usaC(x,true);return true}
 setTimeout(()=>{try{const n=sessionStorage['quinteto-sigue'];if(n){delete sessionStorage['quinteto-sigue'];di('Ahora estás con '+n+', la cuenta abierta en LoL.')}}catch{}},900);
-/* si la de LoL no está guardada, se ofrece agregarla. Con «Ahora no» no vuelve a preguntar por esa */
+ 
 const ofreceC=()=>{const n=C.lol(),j=yo?.j;return!llave||!n||!j||plano(j.n+'#'+j.t)===plano(n)||CTS().some(x=>plano(x.n+'#'+x.t)===plano(n))||load('quinteto-lolno',[]).includes(plano(n))?'':'<div class="ctl" role="group" aria-label="Cuenta abierta en LoL"><span>En LoL tienes abierta '+esc(n)+'</span><a class="btn main" href="#cuenta/otra">Agregar esta cuenta</a><button type="button" data-lno="1">Ahora no</button></div>'};
 const enLol=x=>!!C.lol()&&plano(C.lol())===plano(x.n+'#'+x.t),cuentaB=(x,i)=>'<button type="button" class="ctb" data-cam="'+i+'">'+(x.ic!==null&&listo()?ico(x.ic,34):LET(x.n))+'<span><b>'+esc(x.n)+'<i>#'+esc(x.t)+'</i></b><small>'+(enLol(x)?'Abierta en LoL ahora':(x.r?rangoT(x.r)+', ':'')+(REG[x.reg]?.[1]||''))+'</small></span></button>';
-/* las otras cuentas guardadas aquí, para pasar a ellas con un toque */
+ 
 const otrasC=t=>{const L=CTS(),o=L.map((x,i)=>x.k===llave?'':cuentaB(x,i)).join('');return o?'<div class="ctl" role="group" aria-label="'+t+'"><span>'+t+'</span>'+o+'</div>':''};
 let diT=0;const di=t=>{$('dice').textContent=t;$('dice').hidden=!t;clearTimeout(diT);if(t)diT=setTimeout(()=>$('dice').hidden=true,6000)};
 const intenta=async(b,f)=>{if(b)b.disabled=true;try{return await f()}catch(x){if(!x.t)console.error(x);di(x.t||ERR.servidor)}finally{if(b)b.disabled=false}};
 const copia=t=>Promise.resolve().then(()=>navigator.clipboard.writeText(t)).catch(()=>{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();if(!ok)throw Object.assign(Error('copiar'),{t:'No se pudo copiar. Mantén pulsado el enlace para copiarlo.'})});
 const CASA=location.hostname==='drvolibear.github.io'?'https://quinteto.app/':location.origin+location.pathname,aPerfil=(reg,n,t)=>'#perfil/'+reg+'/'+encodeURIComponent(n+'#'+t);
 const regs=v=>Object.entries(REG).map(([k,[a,b]])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+a+', '+b+'</option>').join('');
-/* tier list del parche, la misma que usa la página del equipo */
+ 
 let TI=null;const SLUG={nunu:'Nunu & Willump',renata:'Renata Glasc'};ALL.forEach(c=>SLUG[c.toLowerCase().replace(/[^a-z]/g,'')]=c);
 const cargaTier=()=>TI?Promise.resolve():deEquipo().then(({mix:t})=>{TI=lineas(t).map(l=>Object.fromEntries(l.map(x=>[x.c,{...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}])))}).catch(()=>{TI=[{},{},{},{},{}]});
 
-/* ---------- partidas de un perfil ---------- */
+ 
 const abre=(m,q)=>{const x=abrir(m.at,{...m.g,p:m.g.p.map((f,i)=>(q(i)||'')+f)});x.nom=m.n;x.m=m.m;x.org=m;const n=k=>m.g.p.filter((_,i)=>i>=k&&i<k+5&&q(i)).length;x.base=n(5)>n(0)?5:0;return x};
 const cabe=x=>!x.r&&x.d>=300;
-/* lo que destacó en la partida, de lo más raro a lo más común */
+ 
 function insignias(x,y,n){const mio=x.nos.p,todos=[...mio,...x.riv.p],max=(l,k)=>Math.max(...l.map(z=>z[k])),l=[];if(!cabe(x))return l;
  if(y.pos===1)l.push(['oro','MVP de la partida']);else if(!x.nos.w&&y.pos&&y.pos===Math.min(...mio.map(z=>z.pos||99)))l.push(['azul','MVP de su equipo']);
  if(n[6]>=3)l.push(['oro',{3:'Triple',4:'Cuádruple',5:'Penta'}[Math.min(5,n[6])]]);
  if(!y.d&&y.k+y.a>=5)l.push(['oro','Sin morir']);if(y.dm===max(todos,'dm'))l.push(['vio','Más daño']);if(n[7])l.push(['vio','Primera sangre']);
  if(y.kp>=75)l.push(['azul','En casi todas las peleas']);if(y.g===max(todos,'g'))l.push(['azul','Más oro']);if(y.wa>=15&&y.wa===max(todos,'wa'))l.push(['azul','Más visión']);return l.slice(0,4)}
-/* PL que dio la partida, con flecha. Si jugó varias seguidas antes de la lectura solo se sabe el total: se dice una vez, en la última, y sin flecha para que no parezca de esa partida */
+ 
 const plT=y=>y&&y.n>1?y.ult?'<span class="plb tot" title="Riot no publica los PL de cada partida. Quedó en '+esc(te(y.tx))+', '+y.lp+' PL">'+(y.d>0?'+':y.d<0?'−':'')+Math.abs(y.d)+' PL entre '+y.n+' partidas</span>':'':y?'<span class="plb '+(y.d>0?'up':y.d<0?'dn':'')+'" title="Quedó en '+esc(te(y.tx))+', '+y.lp+' PL"><i aria-hidden="true">'+(y.d>0?'▲':y.d<0?'▼':'')+'</i><span class="vh">'+(y.d>0?'Ganó ':y.d<0?'Perdió ':'')+'</span>'+Math.abs(y.d)+' PL</span>':'';
-/* las cuentas del equipo tienen además la lectura del equipo, que se hace partida por partida */
+ 
 const plF=F=>{const q=F.reg==='la1'&&dueno(F.n,F.t);return q?[...C.pl().filter(y=>y[1]===q).map(y=>[y[0],'Y',...y.slice(2)]),...(F.pl||[])]:F.pl||[]};
 const plB=(P,x,p='Y')=>plT(plDe(P||[],x,p));
 const nomL=(reg,n,c)=>n[0]&&n[1]?'<a href="'+aPerfil(reg,n[0],n[1])+'" title="'+esc(n[0]+'#'+n[1])+'">'+esc(n[0])+'</a>':'<span>'+esc(n[0]||c||'Oculto')+'</span>';
 const lado=(x,e)=>{const b=e===x.nos?x.base:5-x.base;return e.p.map((z,i)=>({z,n:x.nom[b+i]}))};
 function tabla(x,reg,noms){const mx=Math.max(1,...[...x.nos.p,...x.riv.p].map(z=>z.dm)),t=(e,n)=>'<table class="gt5"><caption><b class="'+(e.w?'up':'dn')+'">'+n+': '+(e.w?'victoria':'derrota')+'</b> '+e.k+' bajas, '+mil(e.oro)+' de oro, '+cu(e.t,'torre','torres')+', '+cu(e.d,'dragón','dragones')+', '+cu(e.b,'barón','barones')+'</caption><thead><tr><th>Jugador</th><th>KDA</th><th>Daño</th><th>CS</th><th>Oro</th><th>Visión</th><th>Nota</th><th>Objetos</th></tr></thead><tbody>'+lado(x,e).map(({z,n})=>'<tr'+(z.p?' class="mio"':'')+'><td>'+pic(z.c,34)+'<span><b>'+nomL(reg,n,z.c)+'</b><small>'+esc(z.c)+(z.r>=0?', '+R[z.r]:'')+'</small></span></td><td data-l="KDA">'+z.k+'/'+z.d+'/'+z.a+'</td><td data-l="Daño"><span>'+mil(z.dm)+'<i><i style="width:'+z.dm/mx*100+'%"></i></i></span></td><td data-l="CS">'+z.cs+'</td><td data-l="Oro">'+mil(z.g)+'</td><td data-l="Visión">'+z.wa+'</td><td data-l="Nota">'+(z.s?de(z.s):'Sin nota')+'</td><td data-l="Objetos">'+itI(z.it,26)+'</td></tr>').join('')+'</tbody></table>';return'<div class="gd">'+t(x.nos,typeof noms==='string'?noms:noms?'Ustedes':'Su equipo')+t(x.riv,'Rival')+'</div>'}
 const marcador=(x,w,pl)=>{const v=!x.r&&x.d>=300;return'<span class="gr"><small>'+(COLAS[x.q]||'Otro modo')+', '+hace(x.id)+'</small>'+pl+'<b>'+(v?w?'Victoria':'Derrota':'Remake')+'</b><small>'+dur(x.d)+' min</small></span>'};
-/* o: {y: a quién se mira, pl: PL ya pintados, reg, ab, ins: destacados, tabla: detalle, k: atributo del botón} */
-/* la página principal corrige la nota de las partidas que ya tienen la de OP.GG y dice cuáles tienen review */
+ 
+ 
 let notaU=x=>x,revU=()=>'';
 const ponNotas=(f,g)=>{notaU=f;revU=g};
 function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=300,id=String(x.id),k=o.k||'ab',ab=o.ab;
@@ -4797,41 +4799,41 @@ function filaP(x,o){const{y}=o,n=lado(x,x.nos).find(z=>z.z===y).n,v=!x.r&&x.d>=3
  +'<div class="gk"><b>'+y.k+' / '+y.d+' / '+y.a+'</b><small>KDA '+kda(y)+(y.s||x.un?', nota '+de(y.s):'')+'</small></div><div class="gs"><small>'+y.cs+' CS, '+de(y.cm)+'/min<br>'+mil(y.dm)+' de daño<br>'+cu(y.wa,'centinela','centinelas')+'</small></div>'+itI(y.it,30)
  +'<div class="quien">'+[x.nos,x.riv].map(e=>'<ul>'+lado(x,e).map(o2=>'<li'+(o2.z===y?' class="mio"':'')+'>'+pic(o2.z.c,18)+nomL(o.reg,o2.n,o2.z.c)+'</li>').join('')+'</ul>').join('')+'</div>'
  +'<button type="button" class="mas" id="'+k+'-'+id+'" data-'+k+'="'+id+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Cerrar':'Ver')+' la partida completa"><i aria-hidden="true"></i></button></div>'+(l=>l.length||o.rev?'<div class="paf">'+(l.length?'<p class="ins">'+l.map(([c,t])=>'<span class="'+c+'">'+t+'</span>').join('')+'</p>':'')+(o.rev||'')+'</div>':'')(insignias(x,y,n))+(ab?o.tabla():'')+'</article>'}
-/* una partida del historial, por dentro: qué salió bien, qué falló y qué hacer la próxima */
+ 
 function deUna(x,mia){if(!cabe(x)||[...x.nos.p,...x.riv.p].some((z,i)=>z.r!==i%5))return'';const i=x.nos.p.findIndex(z=>z.p==='Y'),r=i>=0&&revisar(leer(x.id,aDetalle(x)),{}).jug[i];if(!r)return'';const tu=mia?tuteo:z=>z,l=(q,c)=>q.length?'<ul class="'+c+'">'+q.slice(0,3).map(z=>'<li>'+esc(tu(z))+'</li>').join('')+'</ul>':'<p class="note">Nada que destacar.</p>';
  return'<div class="una"><section><h3>Lo que falló</h3>'+l(r.con,'mal2')+'</section><section><h3>Lo que salió bien</h3>'+l(r.pro,'bien2')+'</section><section><h3>La próxima vez</h3>'+r.pasos.slice(0,2).map(p=>'<p><b>'+esc(tu(p.t))+'.</b> '+esc(tu(p.c))+'</p>').join('')+'</section></div>'}
 const fila=(x,F,ab)=>filaP(x,{y:x.nos.p.find(z=>z.p==='Y'),pl:plB(plF(F),x),reg:F.reg,ab,rev:verR(x)+revU(x),tabla:()=>momH(x,F0?.mia)+deUna(x,F0?.mia)+muerH(x,F0?.mia)+objH(x,F0?.mia)+tabla(x,F.reg,F0?.mia?'Tu equipo':'')});
-/* «Ver»: la app abre en LoL la repetición de una partida propia, unos segundos antes de esa muerte. La página pregunta cómo va hasta que termina */
+ 
 let REP=null;const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),conRep=x=>AV>=5.8&&/^[A-Z0-9]{2,5}_\d+$/.test(x.m||'');
 const REPT={pide:'Buscando la repetición…',listo:'Lista: la repetición empieza 20 segundos antes.',jugando:'Ahora estás en una partida o en cola. Cuando termines, toca otra vez.',otra:'Ya hay una repetición abierta. Ciérrala y toca otra vez.',vieja:'Esta partida es de otro parche. LoL solo abre repeticiones del parche actual.',noesta:'LoL no tiene la repetición de esta partida.',limite:'LoL tiene demasiadas descargas a la vez. Espera un momento y toca otra vez.',region:'La cuenta abierta en LoL es de otra región.',parche:'LoL se está actualizando. Cuando termine, toca otra vez.','sin-cliente':'Abre League of Legends y toca otra vez.','solo-lectura':'La configuración de LoL está protegida y no se pudo cambiar. Abre la repetición desde el historial de LoL.',cerrada:'La repetición se cerró.'};
 const repT=m=>{const v=REP;if(v?.m!==m)return'';const en=mmss(v.s);return v.e==='permiso'?'<p>LoL trae apagada la función que salta a un minuto de la repetición. ¿La encendemos? Cambia un solo renglón de la configuración de LoL (game.cfg), y antes se guarda una copia.</p><p class="row"><button type="button" class="main" data-rep="'+esc(m)+'|'+v.s+(v.mo?'|'+v.mo:'')+'" data-ok="1">Encender y ver</button><button type="button" data-repno="1">Ahora no</button></p>':'<p>'+(v.e==='bajando'?'LoL está bajando la repetición'+(v.p?': '+v.p+' %':'')+'…':v.e==='abriendo'?'Abriendo la repetición en LoL. Tarda un poco en cargar…':v.e==='lenta'?'No se pudo saltar solo. Si la repetición abrió, búscala en el minuto '+en+'.':REPT[v.e]||'No se pudo abrir la repetición. En LoL, búscala en tu historial y ve al minuto '+en+'.')+'</p>'};
-/* el aviso sale en la tarjeta donde se tocó «Ver»: la del mejor momento (1), la de los objetivos (2) o la de las muertes */
+ 
 const repE=(m,s='')=>REP?.m===m&&String(s)===(REP.mo||'')?repT(m):'';
 const pintaRep=()=>document.querySelectorAll('.repe').forEach(e=>{const t=repE(e.dataset.m,e.dataset.s);if(e.innerHTML!==t)e.innerHTML=t});
 async function verRep(m,s,ok,mo){const v=REP={m,s,mo,e:'pide'};pintaRep();for(let n=0;n<400;n++){let j;try{j=await repeticion(n?{m,s,sigue:true}:{m,s,ok})}catch{j={estado:'error'}}if(REP!==v)return;v.e=String(j?.estado||'error');v.p=+j?.p||0;pintaRep();if(v.e==='permiso')document.querySelector('.repe .main')?.focus({preventScroll:true});if(v.e!=='bajando'&&v.e!=='abriendo')return;await new Promise(f=>setTimeout(f,1500));if(REP!==v)return}}
-/* la pelea en que más pesó: qué pasó, qué siguió y qué hizo bien. Si no hubo ninguna que contar, no sale nada */
+ 
 function momH(x,mia){if(sinL()||!cabe(x))return'';const o=filas(misP([x],-1),TM)[0];if(!o)return'';const cab='<h3>'+(mia?'Tu':'Su')+' mejor momento</h3>';if(!o.t)return F0?.mn?.falta?'<div class="mrt mjo">'+cab+'<p class="note" role="status">Buscándolo en la partida…</p></div>':'';
  const q=momento(o);if(!q)return'';const V=z=>esc(voz(z,mia)),R1=mia&&conRep(x)&&q.k==='p',dn=z=>Math.min(95,Math.max(5,z)).toFixed(1),fo=(l,c,t)=>l.map(k=>'<span class="'+c+'" title="'+t+' a '+esc(k.c)+', '+mmss(k.s)+'">'+pic(k.c,40)+'</span>').join('');
  return'<div class="mrt mjo"><div>'+(q.k==='p'?'<div class="mp" aria-hidden="true"><img src="'+dd('map','map11.png')+'" alt="" loading="lazy"><i class="n" style="left:'+dn(q.x)+'%;top:'+dn(100-q.y)+'%"><b></b></i></div>':'')+'<div class="mjt">'+cab+'<p class="mjg">'+V(q.t)+'</p>'+(q.mata.length+q.ayuda.length?'<p class="mjf"><b>'+mmss(q.s)+'</b>'+fo(q.mata,'k',mia?'Mataste':'Mató')+fo(q.ayuda,'a',mia?'Ayudaste a matar':'Ayudó a matar')+'</p>':'')+(q.l.length?'<p>'+q.l.map(V).join('. ')+'.</p>':'')+'<p class="mjb"><b>'+(mia?'Lo que hiciste bien':'Lo que hizo bien')+'</b> '+V(q.c)+'</p>'+(R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(q.s)+'|1"><i aria-hidden="true"></i>Ver en la repetición</button>':'')+'</div></div>'+(R1?'<div class="repe" role="status" data-s="1" data-m="'+esc(x.m)+'">'+repE(x.m,1)+'</div>':'')+'</div>'}
-/* pensar un momento en la partida es lo que más ayuda a cambiarla: se marca con un toque y se recuerda antes de jugar */
+ 
 const notaP=x=>{const j=F0?.j;if(!j)return'';const l=notasA(j,x.id);return'<div class="nto"><h4 id="nt-'+x.id+'">¿Qué harías distinto?</h4><div class="row" role="group" aria-labelledby="nt-'+x.id+'">'+NOP.map(([k,t])=>'<button type="button" id="nt-'+x.id+'-'+k+'" data-nto="'+x.id+'|'+k+'" aria-pressed="'+l.includes(k)+'">'+t+'</button>').join('')+'</div><p class="note">'+(l.length&&l[0]!=='no'?'Anotado. Si se repite en la semana, te lo recordamos antes de jugar.':'Se guarda solo en este dispositivo.')+'</p></div>'};
-/* cada muerte de la partida en el mapa, con su base siempre abajo a la izquierda */
+ 
 function muerH(x,mia){if(sinL()||!cabe(x))return'';const o=filas(misP([x],-1),TM)[0];if(!o)return'';if(!o.t)return F0?.mn?.falta?'<div class="mrt"><p class="note" role="status">Leyendo las muertes de esta partida…</p></div>':'';
  const q=repaso(o);if(!q)return'';if(!q.l.length)return'<div class="mrt"><h3>'+(mia?'No moriste':'No murió')+' en esta partida</h3></div>';
- // dos muertes en el mismo sitio se separan un poco para que se lean los dos números
+ 
  const Q=q.l.map(k=>({x:Math.min(96,Math.max(4,k.x)),y:Math.min(96,Math.max(4,k.y))}));for(let v=0;v<12;v++)for(let i=0;i<Q.length;i++)for(let j=0;j<i;j++){const a=Q[i],b=Q[j],dx=a.x-b.x||.1*(i-j),dy=a.y-b.y||.1,d=Math.hypot(dx,dy);if(d<7.5){const f=(7.5-d)/2/d;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f}}
  const t=mmss,R1=mia&&conRep(x),dn=z=>Math.min(97,Math.max(3,z)).toFixed(1);
  const CO=CA.costos(o),cz=k=>CO.find(z=>z.s===k.s);return'<div class="mrt"><h3>'+(mia?'Dónde moriste':'Dónde murió')+'</h3>'+(mia&&q.f?'<p class="mrf">'+esc(q.f)+'</p>':'')+'<div><div class="mp" aria-hidden="true"><img src="'+dd('map','map11.png')+'" alt="" loading="lazy">'+q.l.map((k,i)=>'<i class="n'+(k.tem?' t':'')+'" style="left:'+dn(Q[i].x)+'%;top:'+dn(100-Q[i].y)+'%"><b>'+k.n+'</b></i>').join('')+'</div><ol>'+q.l.map(k=>'<li><b class="nm'+(k.tem?' t':'')+'">'+k.n+'</b><span class="mi">'+t(k.s)+'</span>'+(k.c?pic(k.c,34):'<span class="bi vac"></span>')+'<span>'+(k.c?esc(k.c)+(k.con?' y '+k.con+' más':''):'Sin rival')+(l=>l.length?'<small>'+l.map(p=>esc(p[1])).join('. ')+'</small>':'')(k.por.filter(p=>p[0]!=='obj'||!cz(k)?.ob))+(z=>z?'<small class="cto">'+(z===CO[0]?'<b>La que más costó.</b> ':'')+'Les costó '+esc(z.t)+'</small>':'')(cz(k))+'</span>'+(R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(k.s)+'" aria-label="Ver la muerte '+k.n+' en la repetición" title="Ver en la repetición de LoL"><i aria-hidden="true"></i>Ver</button>':'')+'</li>').join('')+'</ol></div>'+(R1?'<div class="repe" role="status" data-m="'+esc(x.m)+'">'+repE(x.m)+'</div>':'')+(mia?notaP(x):'')+'<p class="note">'+(mia?'Tu':'Su')+' base está abajo a la izquierda. Dorado: antes del minuto 14.'+(CO.length?' El costo es lo que el rival tomó en el minuto siguiente y el oro de ventaja que sacó en unos dos minutos. No todo es por esa muerte.':'')+'</p></div>'}
-/* lo que se llevó el rival y si alguien acababa de caer: casi siempre se pierde antes de llegar */
+ 
 function objH(x,mia){if(sinL()||!cabe(x))return'';const q=perdidos(filas(misP([x],-1),TM)[0]);if(!q)return'';const R1=mia&&conRep(x),tu=mia?'tu':'su',seg=n=>n<2?'justo antes':n+' segundos antes';
  return'<div class="mrt obp"><h3>Objetivos que se llevó el rival</h3>'+(q.l.length>1&&q.v*2>=q.l.length?'<p class="mrf">En '+q.v+' de '+q.l.length+', alguien de '+tu+' equipo acababa de morir. Un minuto antes de un objetivo, vale más llegar con todos que buscar otra pelea.</p>':'')+'<ol>'+q.l.map(z=>'<li><span class="mi">'+mmss(z.s)+'</span><span>'+z.t+'<small>'+[z.yo!==null?(mia?'Moriste ':'Murió ')+seg(z.yo)+(z.n>1?', con '+(z.n-1)+' más de '+tu+' equipo':''):z.n>1?'Acababan de caer '+z.n+' de '+tu+' equipo':z.n?'Acababa de caer '+esc(z.c||'alguien de '+tu+' equipo'):'Nadie de '+tu+' equipo acababa de morir',z.tr?'A cambio cayó una torre rival':''].filter(Boolean).join('. ')+'</small></span>'+(R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(z.s)+'|2" aria-label="Ver '+z.t+', minuto '+mmss(z.s)+', en la repetición" title="Ver en la repetición de LoL"><i aria-hidden="true"></i>Ver</button>':'')+'</li>').join('')+'</ol>'+(R1?'<div class="repe" role="status" data-s="2" data-m="'+esc(x.m)+'">'+repE(x.m,2)+'</div>':'')+'</div>'}
-/* qué hicieron con cada Barón y cada Dragón Anciano propio */
+ 
 const uneY=l=>l.join(', ').replace(/, ([^,]*)$/,' y $1'),bufQ=x=>sinL()||!cabe(x)?null:buffs(filas(misP([x],-1),TM)[0]);
 function bufH(x,mia){const q=bufQ(x);if(!q)return'';const R1=mia&&conRep(x);return'<div class="mrt obp buf"><h3>Qué ganaron con cada buff</h3><ol>'+q.map(z=>'<li><span class="mi">'+mmss(z.s)+'</span><span><b class="'+z.nota+'">'+z.t+(z.nota==='m'?', sin aprovechar':'')+'</b><small>'+(z.q.length||z.fin?voz(z.fin?'Ganaron la partida'+(z.q.length?', con '+uneY(z.q):''):'Se llevaron '+uneY(z.q),mia)+'. ':'No cayó ninguna torre. ')+(z.oro>=300?'La ventaja subió '+mil(z.oro)+' de oro.':z.oro<=-300?'Aun así, en ese rato el rival sacó '+mil(-z.oro)+' de oro más.':z.fin?'':'La ventaja de oro quedó igual.')+'</small>'+(z.x?'<small class="cto">'+esc(voz(z.x,mia))+'</small>':'')+'</span>'+(R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(z.s)+'|3" aria-label="Ver '+z.t+', minuto '+mmss(z.s)+', en la repetición" title="Ver en la repetición de LoL"><i aria-hidden="true"></i>Ver</button>':'')+'</li>').join('')+'</ol>'+(R1?'<div class="repe" role="status" data-s="3" data-m="'+esc(x.m)+'">'+repE(x.m,3)+'</div>':'')+'</div>'}
 
-/* rombos de las últimas partidas, de la más vieja a la más nueva: lleno si ganó, hueco si perdió. l = [[ganó, texto]] de la más nueva a la más vieja */
+ 
 const tira=l=>{const u=l.slice(0,10),w=u.filter(x=>x[0]).length;return u.length?'<div class="tira"><p><span>'+(u.length<10?cu(u.length,'última partida','últimas partidas'):'Últimas 10')+'</span><b><span class="up">'+w+'</span>-<span class="dn">'+(u.length-w)+'</span></b></p><div role="img" aria-label="'+cu(w,'victoria','victorias')+' y '+cu(u.length-w,'derrota','derrotas')+'">'+[...u].reverse().map(([g,t])=>'<i class="'+(g?'w':'l')+'" title="'+esc(t)+'"></i>').join('')+'</div></div>':''};
-/* línea con los PL guardados: empieza el día en que se abrió el perfil por primera vez. Sigue a la cola elegida arriba */
+ 
 const fcorta=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'short'}),DIVS=['Iron','Bronze','Silver','Gold','Platinum','Emerald','Diamond'],enPL=v=>v>=2800?'Maestro':(TIER[DIVS[Math.floor(v/400)]]?.[0]||'')+' '+(4-Math.floor(v%400/100));
 let plq='';
 function curva(hl){const Q=['SOLORANKED','FLEXRANKED','RANKED'],de0=k=>hl.filter(h=>h[1]===k),fija=QM[cola],hay=Q.filter(k=>de0(k).length),k=Q.includes(fija)?fija:hay.includes(plq)?plq:hay.sort((a,b)=>de0(b).length-de0(a).length)[0]||'SOLORANKED',q=de0(k),l=q.slice(-30);
@@ -4840,11 +4842,11 @@ function curva(hl){const Q=['SOLORANKED','FLEXRANKED','RANKED'],de0=k=>hl.filter
  const v=l.map(h=>h[2]),mn=Math.min(...v),mx=Math.max(...v),al=Math.max(60,mx-mn),a=mn-al*.18,b=mx+al*.18,X=i=>+(i/(l.length-1)*100).toFixed(2),Y=z=>+(100-(z-a)/(b-a)*100).toFixed(2),f=v.at(-1)-v[0],ps=b-a>1600?400:b-a>500?200:100,ej=[];for(let z=Math.ceil(a/ps)*ps;z<b;z+=ps)if(z<=2800)ej.push(z);
  return cab('<b class="'+(f>0?'up':f<0?'dn':'')+'">'+(f>0?'+':f<0?'−':'')+Math.abs(f)+' PL</b>')+'<div class="cur" role="img" aria-label="'+COLAS[k]+': de '+te(l[0][3])+' con '+l[0][4]+' PL a '+te(l.at(-1)[3])+' con '+l.at(-1)[4]+' PL"><div class="cuG">'+ej.map(z=>'<span style="top:'+Y(z)+'%"><b>'+enPL(z)+'</b></span>').join('')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="r" d="M0 100L'+l.map((h,i)=>X(i)+' '+Y(h[2])).join('L')+'L100 100Z"/><path class="n" d="M'+l.map((h,i)=>X(i)+' '+Y(h[2])).join('L')+'"/></svg>'+l.map((h,i)=>'<i class="'+(X(i)>70?'z':X(i)<30?'a':'')+(i===l.length-1?' u':'')+'" style="left:'+X(i)+'%;top:'+Y(h[2])+'%" data-t="'+te(h[3])+', '+h[4]+' PL, '+fcorta(h[0])+'"></i>').join('')+'</div><p><span>'+fcorta(l[0][0])+'</span><span>'+fcorta(l.at(-1)[0])+'</span></p></div>'}
 const rango=(F,q,g)=>{const r=F.rg[q];return r?'<div class="rk'+(g?' gr1':'')+'">'+emblema(r[0],g?104:46)+'<div><small>'+COLAS[q]+'</small><b style="color:'+color(r[0])+'">'+te(r[0])+'</b>'+(g?'<i class="ba"><i style="width:'+Math.min(100,r[1])+'%;background:'+color(r[0])+'"></i></i>':'')+'<small>'+r[1]+' PL, <span style="white-space:nowrap">'+r[2]+'-'+r[3]+' ('+pct(r[2],r[3])+'%)</span></small></div></div>':'<div class="rk">'+emblema('',g?104:46)+'<div><small>'+COLAS[q]+'</small><b>Sin rango</b></div></div>'};
-/* al filtrar sale enseguida lo que ya se leyó; lo que falte llega del servidor */
+ 
 const QM={solo:'SOLORANKED',flex:'FLEXRANKED',caos:'CAOS',aram:'ARAM',cinco:'RANKED'},ya=()=>(PF[dePerfil()[1]+'/todas']?.X||[]).filter(x=>x.q===QM[cola]);
-/* cómo le va a su rango con ese campeón, según OP.GG. Sale cuando llega; si no, no se muestra */
+ 
 function rangoCon(F){const q={todas:'SOLORANKED',solo:'SOLORANKED',flex:'FLEXRANKED'}[cola],r=q&&(F.rg[q]||(cola==='todas'&&F.rg.FLEXRANKED)),k=r&&String(r[0]).split(' ')[0];if(!TIER[k])return null;const v=tier(cola==='flex'?'flex':'ranked',k.toLowerCase(),'global',()=>{if(F0?.j===F)pintaPerfil()});return v?{n:TIER[k][0],de:(c,l)=>{const x=v.L[l]?.find(y=>y.c===c);return x?.a?x:null}}:null}
-/* sus números al lado de los de su rango: la barra crece hacia la derecha cuando va mejor */
+ 
 function rangoH(X,mia){const q=contraRango(X,'Y');if(!q.l.length)return'';const f=(v,x)=>de(v,x.d)+x.u,m=q.l.filter(x=>x.mejor>0).length,w=[...q.l].sort((a,b)=>a.v-b.v)[0];
  return'<details class="card crg" id="crg"'+(crgA?' open':'')+'><summary><h2>'+(mia?'Tus números y los de tu rango':'Sus números y los de su rango')+'</h2><span>'+(m===q.l.length?'Por encima en todo.':'Por encima en '+m+' de '+q.l.length+'.')+(w.mejor<0?' Lo que más conviene mejorar: <b>'+w.n[0].toLowerCase()+w.n.slice(1)+'</b>.':'')+'</span></summary><ul><li class="hd" aria-hidden="true"><span></span><b>'+(mia?'Tú':'Jugador')+'</b><i></i><span>Su rango</span></li>'.replace('Su rango',mia?'Tu rango':'Su rango')+q.l.map(x=>'<li><span>'+x.n+'</span><b class="'+(x.mejor>0?'up':x.mejor<0?'dn':'')+'">'+f(x.a,x)+'</b><i title="'+(Math.abs(x.dif)<1?'Igual':de(Math.abs(x.dif),0)+'% '+(x.dif>0?'más':'menos'))+'"><i class="'+(x.v>=0?'w':'l')+'" style="'+(x.v>=0?'left':'right')+':50%;width:'+Math.min(50,Math.abs(x.v))+'%"></i></i><span>'+f(x.b,x)+'</span></li>').join('')+'</ul><p class="note">Promedio de los '+q.n+' rivales de '+(mia?'tu':'su')+' misma línea en estas clasificatorias, que Riot empareja por nivel.</p></details>'}
 let crgA=null;document.addEventListener('toggle',e=>{if(e.target.id==='crg')crgA=e.target.open},true);
@@ -4852,7 +4854,7 @@ const PF={};let F0=null,cant=20,cola='todas',abN=new Set(),pfT=0,todosC=false,ca
 const PEST=[['h','Historial'],['r','Review'],['i','Mi progreso'],['c','Campeones']],nCol=v=>v>=55?'b':v<45?'m':'n',rec=c=>'<b class="'+(c.w>c.l?'up':c.w<c.l?'dn':'')+'">'+pct(c.w,c.l)+'%</b>';
 const rombo=(v,t)=>'<div class="rom '+nCol(v)+'"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5L95 50L50 95L5 50Z"/><path class="v" pathLength="100" stroke-dasharray="'+v+' 100" d="M50 5L95 50L50 95L5 50Z"/></svg><p><b>'+v+'%</b>'+t+'</p></div>';
 const poco=S=>S.falta||S.cargando?'<p class="note">Leyendo sus partidas…</p>':'';
-/* historial: lo primero que se ve es cómo viene; después, partida por partida */
+ 
 function pfHist(S,O){const F=S.j,X=lin<0?S.X:S.X.filter(x=>x.nos.p.some(z=>z.p==='Y'&&z.r===lin)),t=cuenta(O),J={};
  O.forEach(({x,y})=>{for(const{z,n}of lado(x,x.nos))if(z!==y&&n[0]&&n[1]){const j=J[n[0]+'#'+n[1]]??={n,w:0,l:0};j[x.nos.w?'w':'l']++}});const js=Object.values(J).filter(j=>j.w+j.l>1).sort((a,b)=>b.w+b.l-a.w-a.l).slice(0,5);
  return'<div class="card rsm"><section><div class="rsg"><div><b class="'+(t.w>t.l?'up':t.w<t.l?'dn':'')+'">'+(t.n?t.pct+'%':'Sin datos')+'</b><small>'+t.w+'-'+t.l+' en '+cu(t.n,'partida','partidas')+'</small></div><div><b>'+(t.n?kda(t):'0')+'</b><small>KDA</small></div><div><b>'+de(t.cm)+'</b><small>CS por min</small></div></div>'+tira(O.map(({x,y,w})=>[w,(w?'Victoria':'Derrota')+' con '+y.c+', '+hace(x.id)]))
@@ -4861,53 +4863,53 @@ function pfHist(S,O){const F=S.j,X=lin<0?S.X:S.X.filter(x=>x.nos.p.some(z=>z.p==
  +(js.length?'<section class="jun"><h2>Juega seguido con</h2><ul class="cam sin">'+js.map(j=>'<li>'+ico(S.ic?.[j.n[0]+'#'+j.n[1]],36)+'<span><b>'+nomL(F.reg,j.n)+'</b><small>'+(j.w+j.l)+' partidas juntos</small></span><span class="fin">'+rec(j)+'<small>'+j.w+'-'+j.l+'</small></span></li>').join('')+'</ul></section>':'')+maeH(S)+'</aside><div>'
  +(X.map(x=>fila(x,F,abN.has(String(x.id)))).join('')||poco(S)||'<p class="note">No hay partidas recientes'+(lin<0?' en este modo.':' de '+R[lin]+' en este modo.')+'</p>')+(S.X.length&&S.falta?'<p class="note">Faltan '+cu(S.falta,'partida','partidas')+' por leer.</p>':masB(S))+'</div></div>'}
 const masB=S=>S.X.length>=cant&&cant<60&&!S.falta?'<button type="button" id="masP" data-masp="1">Leer 20 partidas más</button>':'';
-/* ---------- maestría ---------- */
+ 
 const campN=i=>ALL[NUM.indexOf(i)]||'',maeDe=(l,c)=>(l||[]).find(x=>campN(x[0])===c),maeT=x=>'Maestría '+x[1]+', '+puntos(x[2])+(x[2]>=1e6?' de':'')+' puntos';
-/* los que más ha jugado en toda la vida de la cuenta, según Riot */
+ 
 const maeH=S=>{const l=(S.ma||[]).filter(x=>campN(x[0])).slice(0,4);return l.length?'<section class="jun mae"><h2>'+(S.mia?'Tus campeones de siempre':'Sus campeones de siempre')+'</h2><ul class="cam">'+l.map(x=>'<li>'+pic(campN(x[0]),36)+'<span><b>'+esc(campN(x[0]))+'</b><small>'+puntos(x[2])+(x[2]>=1e6?' de':'')+' puntos</small></span><span class="fin"><b>'+x[1]+'</b><small>maestría</small></span></li>').join('')+'</ul></section>':''};
-/* los que ya conoce bien, están fuertes en este parche en su línea y no aparecen en estas partidas */
+ 
 function retoma(S,cs){if(sinL())return'';if(!TI){cargaTier().then(()=>{if(F0===S&&vistaP==='c')pintaPerfil()});return''}const n=[0,0,0,0,0];cs.forEach(c=>c.r.forEach((v,i)=>n[i]+=v));const r=lin>=0?lin:n.indexOf(Math.max(...n)),ya=new Set(cs.map(c=>c.c));
  const l=(S.ma||[]).map(x=>({c:campN(x[0]),x})).filter(o=>o.c&&o.x[2]>=5e4&&!ya.has(o.c)).map(o=>({...o,t:TI[r][o.c]})).filter(o=>o.t&&(PTS[o.t.t]??-1)>=.4).sort((a,b)=>PTS[b.t.t]-PTS[a.t.t]||b.x[2]-a.x[2]).slice(0,3);
  return l.length?'<section class="card ret"><h2>Vale la pena retomar</h2><p class="note">'+(S.mia?'Ya los conoces bien':'Ya los conoce bien')+', no salen en estas partidas y en '+R[r]+' están fuertes este parche.</p><ul class="cam">'+l.map(o=>'<li>'+pic(o.c,44)+'<span><b><a href="#builds/'+['top','jungla','mid','adc','soporte'][r]+'/'+o.c.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase()+'">'+esc(o.c)+'</a></b><small>'+maeT(o.x)+'</small></span><span class="fin"><b>Tier '+o.t.t+'</b><small>'+de(o.t.w)+'% de victorias</small></span></li>').join('')+'</ul></section>':''}
-/* ---------- en partida ahora ---------- */
-/* se le pregunta a Riot al abrir el perfil, no todo el tiempo */
+ 
+ 
 const VV={};let vvA=false;document.addEventListener('toggle',e=>{if(e.target.id==='vva')vvA=e.target.open},true);
 async function traeVivo(d,k){const q=VV[k];if(q&&Date.now()-q.t<6e4)return;VV[k]={t:Date.now(),v:q?.v||null};cargaTier().then(()=>{if(VV[k].v&&F0&&dePerfil()[1]===k)pintaPerfil()});let v=null;try{v=(await pide('vivo',d)).v}catch(x){if(x.message==='entrar')return}const antes=VV[k].v;VV[k]={t:Date.now(),v};if((v||antes)&&F0&&dePerfil()[1]===k)pintaPerfil()}
 function vivoH(S){const v=VV[dePerfil()[1]]?.v,yo2=v?.p.find(x=>x.yo);if(!yo2)return'';const aram=v.mapa===12||[450,2400].includes(v.q),min=v.ini?Math.floor((Date.now()-v.ini)/6e4):-1;if(min>90)return'';
  const parte=(c,r)=>{const n=campN(c),t=(TI||[]).map(l=>l[n]?.p||0),s=t.reduce((a,b)=>a+b,0);return s?t[r]/s:.2},eq=e=>{const l=v.p.filter(x=>x.e===e);if(aram||l.length!==5)return l.map(x=>({...x,r:-1}));const a=lineasDe(l,parte);return l.map((x,i)=>({...x,r:a[i]})).sort((x,y)=>x.r-y.r)},A=eq(yo2.e),B=eq(1-yo2.e);
  const col=(t,l)=>'<section><h3>'+t+'</h3><ul>'+l.map(x=>'<li'+(x.yo?' class="mio"':'')+'>'+(x.r>=0?'<span class="lnv" title="'+R[x.r]+'">'+LI[x.r]+'</span>':'')+pic(campN(x.c),38)+'<span class="hr">'+hzI(x.h[0],18)+rnI(x.ru[0],18)+hzI(x.h[1],18)+rnI(x.ru[1],18)+'</span><span class="qn"><b>'+esc(campN(x.c)||'Campeón')+'</b><small>'+(x.n[0]?nomL(S.j.reg,x.n):'Nombre oculto')+'</small></span></li>').join('')+'</ul></section>';
  return'<details class="card vva" id="vva"'+(vvA?' open':'')+'><summary><span class="vvt"><b>En partida ahora</b><small>'+(COLAVIVA[v.q]||'Otro modo')+(min<0?', cargando':', minuto '+min)+'</small></span><span class="vvc"><span>'+A.map(x=>pic(campN(x.c),34)).join('')+'</span><i>contra</i><span>'+B.map(x=>pic(campN(x.c),34)).join('')+'</span></span></summary><div class="vvd">'+col(S.mia?'Tu equipo':'Su equipo',A)+col('Equipo rival',B)+'</div>'+(aram?'':'<p class="note">Riot no dice la línea de cada uno: se deduce por el campeón y los hechizos.</p>')+'</details>'}
-/* ---------- qué mejorar ---------- */
-/* minuto a minuto de cada partida, por su hora. Sirve para cualquiera de los diez, así que se comparte entre perfiles */
+ 
+ 
 const TM={},sinL=()=>['caos','aram'].includes(cola);
 async function traeMin(S){if(S.mn||S.falta||S.cargando||sinL()||!S.X.length)return;const sg=x=>new Promise(r=>setTimeout(r,x)),[d]=dePerfil(),q={...d,cola,n:S.cant||20};S.mn={de:0,falta:1};
  for(let n=0;n<14&&F0===S;n++){let j;try{j=await pide('minutos',q)}catch(x){S.mn={de:0,falta:0,av:x.message==='noexiste'?'':x.t};break}
   Object.assign(TM,j.t);S.mn={de:j.de,falta:j.faltan,mas:j.mas||0,sin:j.sin,av:j.aviso?j.aviso.c==='espera'?'Riot pide esperar unos segundos; el resto llega solo.':ERR[j.aviso.c]||ERR.riot:''};if(F0===S&&(vistaP!=='h'||abN.size||S.mia&&!(j.faltan&&!j.aviso)))pintaPerfil();if(!j.faltan&&!j.mas||j.aviso&&j.aviso.c!=='espera')break;await sg(j.aviso?Math.min(90,j.aviso.seg||20)*1000:200)}
  if(S.mn?.mas){S.mn.mas=0;if(F0===S)pintaPerfil()}if(F0!==S&&S.mn?.falta)S.mn=null}
-/* el diario de quien entró: los números de sus partidas quedan en este dispositivo para poder comparar después */
+ 
 function anotaD(S){if(!S.mia||!S.X.length)return;const k=[S.X.length,S.X[0].id,S.mn?.falta,Object.keys(TM).length].join();if(S.dk!==k){S.dk=k;S.dia=apunta(S.j,filas(misP(S.X,-1),TM));dejaV(S.j,S.dia);if(S.mn?.de&&!S.mn.falta&&!S.mn.av&&cola==='todas')dejaR(S.j,S.X)}}
-/* qué se repite en sus muertes de los últimos 7 días, para «Antes de jugar» */
+ 
 const dejaR=(j,X)=>dejaC(j,caidas(filas(misP(X.filter(x=>x.id>Date.now()-SEMANA&&cabe(x)),-1),TM)));
-/* la ventana del juego lee de aquí qué le sirve al ir ganando, parejo o perdiendo */
+ 
 const dejaV=(j,L)=>keep('flex-vas',{id:idM(j.n+'#'+j.t),l:vas(L).map(x=>({k:x.k,n:x.n,w:x.w,p:x.t?1:0,c:x.c}))}),TQ=c=>FRONT.includes(c);
 const miDiario=()=>{const j=yo?.j||CTS().find(x=>x.k===llave);return j&&llave?diario(j):[]};
-/* la meta guardada, solo si es de la cuenta abierta */
-const miMeta=()=>{const j=yo?.j||CTS().find(x=>x.k===llave),g=j&&llave?guardada():null;return g&&(!g.ids||g.ids.includes(idM(j.n+'#'+j.t)))?g:null};/* parar o seguir se decide con la última partida ya leída: si Riot todavía no la entrega, no se dice nada */
+ 
+const miMeta=()=>{const j=yo?.j||CTS().find(x=>x.k===llave),g=j&&llave?guardada():null;return g&&(!g.ids||g.ids.includes(idM(j.n+'#'+j.t)))?g:null}; 
 let diaT=0,ultJ=+load('flex-ultj',0)||0;
 const faltaU=()=>Date.now()-ultJ<6*36e5&&!(miDiario()[0]?.i>ultJ-6e5);
 const antesQ=()=>{const L=miDiario(),j=llave?yo?.j||CTS().find(x=>x.k===llave):null;return antesDe(L,miMeta(),Date.now()-diaT<36e5&&!faltaU()?descanso(racha(deDiario(L)),Date.now()):null,j&&leeC(j),j&&masN(j,Date.now()-SEMANA,Date.now()+864e5))};
-/* el Draft lo usa sin abrir el perfil: se pone al día una vez por hora */
+ 
 async function traeDiario(){if(!llave||Date.now()-diaT<(faltaU()?3e4:36e5))return false;diaT=Date.now();const q={cola:'todas',n:20},j=await pide('perfil',q),X=j.g.map(m=>notaU(abre(m,i=>i===m.yo?'Y':'')));let ls=false;try{const u=await pide('minutos',q);Object.assign(TM,u.t);ls=u.de&&!u.faltan&&!u.aviso;if(ls)dejaR(j.j,X);ls=ls&&!u.mas}catch{}const F=filas(misP(X,-1),TM),L=apunta(j.j,F);dejaV(j.j,L);if(!valida(yo?.me)){const E=sigueC(j.j,L,F,ls);if(E&&L.length)pasoG(E,L,[j.j.n+'#'+j.j.t])}return true}
-/* qué mejoró, qué empeoró y qué sigue igual, siempre en la misma línea */
+ 
 const susD=(S,O)=>{const q={...QM,recluta:'RECLUTA'}[cola];return(S.mia&&S.dia?S.dia:filas(O,TM).map(apunte).filter(Boolean)).filter(x=>!q||x.q===q)};
 function progH(S,O){const mia=S.mia,T=susD(S,O),r=lin>=0?lin:suLinea(T),L=T.filter(x=>x.r===r),c=compara(L,r),en=r===3?'ADC':R[r].toLowerCase(),su=t=>mia?t:t.replace(/\btu\b/g,'su'),cab='<section class="card prg"><h2>¿'+(mia?'Estás':'Está')+' mejorando?</h2>';if(!L.length)return'';
  if(c.falta)return cab+'<p class="lead">Con '+cu(c.falta,'partida más','partidas más')+' de '+en+' se '+(c.falta===1?'compara':'comparan')+' las nuevas con las de antes.'+(mia?' Se guardan solas en este dispositivo.':'')+'</p></section>';
  const li=(l,p)=>'<ul>'+l.slice(0,4).map(x=>'<li><b>'+su(x.n)+(x.claro?'':'<i>Por confirmar</i>')+'</b><p><span>Antes '+x.antes+'</span><strong>Ahora '+x.ahora+'</strong></p>'+(p&&mia?'<small>'+esc(x.e)+'</small>':'')+'</li>').join('')+'</ul>',caja=(l,k,t)=>l.length?'<div class="'+k+'"><h3>'+t+'</h3>'+li(l,k==='dn')+'</div>':'';
  return cab+'<p class="lead">'+(mia?'Tus':'Sus')+' últimas '+c.a+' partidas de '+en+' ('+c.wa+'-'+(c.a-c.wa)+') contra las '+c.b+' de antes ('+c.wb+'-'+(c.b-c.wb)+').</p>'+(c.mejor.length+c.peor.length?'<div class="prc">'+caja(c.mejor,'up',mia?'Mejoraste':'Mejoró')+caja(c.peor,'dn',mia?'Empeoraste':'Empeoró')+'</div>':'<p>Todavía nada cambió lo suficiente para asegurarlo.</p>')
  +(c.igual.length?'<p class="pri"><b>Sigue igual</b> '+c.igual.map(x=>'<span>'+su(x.n)+': '+x.ahora+'</span>').join('')+'</p>':'')+(S.mn?.falta?leyendo(S):'')+'<p class="note">Al ganar casi todos los números suben. Eso se descuenta, para que una buena racha no parezca una mejora.</p></section>'}
-/* la semana: cómo fue, qué salió mejor y peor que antes y su mejor partida */
+ 
 let semN=0;const LINT=r=>r===3?'ADC':R[r].toLowerCase();
-/* sus mejores peleas y sus muertes de esa semana, cada una en su mapa, con lo que se repite */
+ 
 function pelH(S,O,k,ahora){if(sinL()||S.mn?.falta&&!S.mn.av)return'';const mia=S.mia,[a,b]=semanaDe(ahora,k),NT=mia?masN(S.j,a,b):null,F=filas(O.filter(o=>o.x.id>=a&&o.x.id<b&&cabe(o.x)),TM),P=comun(F),M=caidas(F),dn=z=>Math.min(95,Math.max(5,z)).toFixed(1),su=mia?'Tus ':'Sus ',V=z=>esc(voz(z,mia));
  const H=(q,cl,tit,no,id,ver)=>'<div class="smf '+cl+'"><div class="mp" aria-hidden="true"><img src="'+dd('map','map11.png')+'" alt="" loading="lazy">'+[...q.l].sort((x,y)=>x.si-y.si).map(p=>'<i class="n'+(p.si||!q.t?' s':'')+'" style="left:'+dn(p.x)+'%;top:'+dn(100-p.y)+'%"></i>').join('')+'</div><div><small>'+su+q.n+' '+tit+'</small>'+(q.t?'<b>'+(q.v===q.n?'Todas':q.v+' de '+q.n)+' fueron '+V(q.t)+'</b>'+(mia?'<p>'+esc(q.c)+'</p>':''):'<b>'+no[0]+'</b><p>'+no[1]+'</p>')+'<a href="'+baseP()+'/review/'+id+'">'+ver+'</a></div></div>';
  return(P?H(P,'',"mejores peleas",['Cada una fue distinta','Todavía no se repite ni el lugar ni el momento.'],P.l[0].id,'Ver la mejor, con '+esc(P.l[0].ch)):'')+(NT?'<p class="nts"><b>Lo que más anotaste</b> '+esc(NT.t[0].toUpperCase()+NT.t.slice(1))+', en '+NT.n+' partidas.</p>':'')+(M?H(M,'mcai','muertes',['Nada se repite de más','Ni el lugar ni el momento salen de lo normal.'],M.ej.id,'Ver la partida donde más '+(M.t?'pasó':mia?'moriste':'murió')+', con '+esc(M.ej.ch)):'')}
@@ -4915,52 +4917,52 @@ function semH(S,O){const mia=S.mia,L=susD(S,O).filter(x=>lin<0||x.r===lin),ahora
  return'<section class="card sem"><div class="cuT"><h2>'+(k?'La semana pasada':'Esta semana')+'</h2>'+(a.n&&b.n?'<div class="seg" role="group" aria-label="Qué semana ver"><button type="button" id="sm-0" data-sem="0" aria-pressed="'+!k+'">Esta</button><button type="button" id="sm-1" data-sem="1" aria-pressed="'+!!k+'">La pasada</button></div>':'')+'</div><p class="lead"><b class="'+(q.w*2>q.n?'up':q.w*2<q.n?'dn':'')+'">'+q.w+'-'+(q.n-q.w)+'</b> en '+cu(q.n,'partida','partidas')+(q.a<q.n?', '+q.a+' de '+LINT(q.r):' de '+LINT(q.r))+'.</p>'
  +(q.sube.length+q.baja.length?'<div class="prg smp">'+li(q.sube,'up','Salió mejor')+li(q.baja,'dn','Salió peor')+'</div>':'<p class="note">'+(q.a<4?'Con cuatro partidas de una misma línea se ve qué salió mejor y qué peor.':q.b<5?'Todavía no hay suficientes partidas de antes para comparar.':'Todo salió parecido a lo de antes.')+'</p>')
  +(x?'<'+(f?'a href="'+baseP()+'/review/'+x.i+'"':'div')+' class="smj">'+pic(x.c,46)+'<span><small>'+(mia?'Tu':'Su')+' mejor partida</small><b>'+esc(x.c)+(x.k?', '+x.k.join('/'):'')+'</b><small>Nota '+de(x.s)+', '+(x.w?'victoria':'derrota')+'</small></span></'+(f?'a':'div')+'>':'')+pelH(S,O,k,ahora)+'</section>'}
-/* cómo adaptarse: qué hacer según cómo va la partida y contra qué equipos le cuesta más */
+ 
 const ESTN={g:'Si van ganando',i:'Si van parejos',p:'Si van perdiendo'};
 function adaH(S,O){const mia=S.mia,L=susD(S,O).filter(x=>lin<0||x.r===lin),V=vas(L),n=V.reduce((a,x)=>a+x.n,0),q=contraE(L,TQ),su=t=>mia?t:t.replace(/\btu\b/g,'su').replace(/\btus\b/g,'sus'),rc=(w,n)=>'<b class="'+(w*2>n?'up':w*2<n?'dn':'')+'">'+w+'-'+(n-w)+'</b>';if(!mia||!n&&!q.l.length)return mia?leyendo(S):'';const p=q.peor;
  return'<h2 class="h">Cómo adaptarte</h2><div class="dosc ada">'+(n?'<section class="card"><h2>Según cómo va la partida</h2><p class="note">Por el oro de los dos equipos al minuto 15, en '+cu(n,'partida','partidas')+'.</p><ul class="vas">'+V.map(x=>'<li class="'+x.k+'"><div><b>'+ESTN[x.k]+'</b>'+(x.n?'<span>'+rc(x.w,x.n)+'</span>':'<span>Sin partidas</span>')+'</div>'+(x.t?'<p>'+x.t+'</p>':'')+'<p class="q">'+x.c+(x.t?'':' <small>Consejo general: tus partidas todavía no muestran algo más concreto.</small>')+'</p></li>').join('')+'</ul>'+leyendo(S)+'</section>':S.mn?.falta?'<section class="card"><h2>Según cómo va la partida</h2>'+leyendo(S)+'</section>':'')
  +(q.l.length?'<section class="card"><h2>Según el equipo rival</h2><p class="note">'+(p?'Donde más te cuesta: <b>'+p.nom.toLowerCase()+'</b>'+(q.claro?'.':'. Por confirmar, con más partidas se sabe.'):'Ninguno te cuesta claramente más que los demás.')+'</p><ul class="vas">'+q.l.map(x=>'<li class="'+(x===p?'p':'')+'"><div><b>'+x.nom+'</b><span>'+rc(x.w,x.n)+'</span></div><p>'+(x.m?x.m.n+': '+x.m.a+'; contra los demás, '+x.m.b+'.':x.x+'.')+'</p><p class="q">'+x.c+'</p></li>').join('')+'</ul><p class="note">Un mismo equipo puede contar en varias.</p></section>':'')+'</div>'}
-/* después de dos derrotas seguidas: gana menos o le va igual. En todas sus clasificatorias, sin los filtros de arriba */
+ 
 function pausaH(S){const q=S.mia?pausa(racha(deDiario(S.dia||[]))):null;if(!q)return'';const li=(t,[w,n,p])=>'<li><div><b>'+t+'</b><span>'+(n?'<b>'+p+'%</b> '+w+' de '+n:'Sin partidas')+'</span></div></li>';
  return'<section class="card pau"><h2>Cuándo parar</h2><p class="lead">'+q.t+'</p><ul class="vas">'+li('Tras dos derrotas seguidas',q.s)+li('El resto del tiempo',q.r)+'</ul><p class="note">Tus clasificatorias seguidas, de todas las líneas.'+(q.k==='para'?' Si te pasa otra vez, la app te avisa al buscar partida.':'')+'</p></section>'}
-/* en qué campeones apoyarse, cuáles practicar y cuáles dejar por ahora */
+ 
 function cuaH(S,O){if(sinL())return'';const mia=S.mia,L=susD(S,O).filter(x=>lin<0||x.r===lin),q=camps(L),ti=(l,c,t,f)=>l.length?'<div class="'+c+'"><h3>'+t+'</h3><ul>'+l.slice(0,3).map(x=>'<li>'+pic(x.c,44)+'<div><b>'+esc(x.c)+'<span>'+x.w+'-'+(x.n-x.w)+'</span></b><p>'+f(x)+'</p></div></li>').join('')+'</ul></div>':'',no=x=>x.s&&x.o?'Nota '+de(x.s)+'; con los demás, '+de(x.o)+'.':'';if(!q.rinde.length&&!q.practica.length&&!q.deja.length)return'';
  return'<section class="card cua3"><h2>'+(mia?'En quién apoyarte':'En quién se apoya')+'</h2><p class="note">Con cinco partidas o más de cada uno, en '+cu(q.n,'partida','partidas')+'.</p><div>'+ti(q.rinde,'up',mia?'Te rinden':'Le rinden',no)+ti(q.practica,'','Para practicar',x=>x.z&&mia?x.z.t[0].toUpperCase()+x.z.t.slice(1)+', en '+x.z.n+' de '+x.z.de+'. '+x.z.s:no(x))+ti(q.deja,'dn','Mejor dejar por ahora',x=>no(x)+(mia?' Si te gusta, practícalo fuera de clasificatorias.':''))+'</div></section>'}
-/* cómo quedó la meta de la semana en esta partida */
+ 
 function metaR(S,x){const g=S.mia&&guardada();if(!g||x.id<g.sem||!(g.ids||[]).includes(idM(S.j.n+'#'+S.j.t)))return'';const F=filas(misP(S.X,-1),TM),o=F.find(o=>o.x.id===x.id),z=o&&revisa(g,o),h=avance(g,F).hoy;
  return'<p class="mrm '+(z?z.si?'si':'no':'')+'"><b>'+(z?z.si?'Meta cumplida':'Esta vez no salió la meta':'Tu meta de la semana')+'</b><span>'+esc(metaT(g))+(z?'. Hiciste: '+esc(z.t):o&&!o.t&&S.mn?.falta?'. Leyendo la partida':'. No se puede medir en esta partida')+'.'+(h.n?' Esta semana, '+h.ok+' de '+h.n+'.':'')+'</span></p>'}
 const leyendo=S=>S.mn?.falta?'<p class="lee" role="status"><span>Leyendo tus partidas minuto a minuto'.replace('tus',S.mia?'tus':'sus')+(S.mn.de?': '+(S.mn.de-S.mn.falta)+' de '+S.mn.de:'')+'</span><i style="--w:'+(S.mn.de?(S.mn.de-S.mn.falta)/S.mn.de*100:4)+'%"></i></p>':S.mn?.sin?'<p class="note">Riot no entregó el minuto a minuto de '+cu(S.mn.sin,'partida','partidas')+'. Se prueba otra vez mañana.</p>':S.mn?.av?'<p class="note">'+esc(S.mn.av)+'</p>':'';
-/* cada cosa por mejorar: el dato, contra quién, cómo corregirlo y la meta */
+ 
 function fallos(m,mia){const V=x=>voz(x,mia),n=(v,x)=>x.d?de(v,x.d):mil(v);return'<ol class="fal">'+m.mal.map((x,i)=>{const mx=x.rec?1:Math.max(x.a,x.b,.01),ba=(q,v,c)=>'<div class="'+c+'"><span>'+q+'</span><i style="--w:'+Math.max(1,v/mx*100)+'%"></i><b>'+n(v,x)+'</b></div>';
  return'<li><div><h3>'+V(x.t)+'</h3>'+(x.rec?'<p class="dt">Con 400 de oro o más de ventaja al minuto 15: <b>'+x.rec[0]+' ganadas y '+x.rec[1]+' perdidas</b>.</p>':'<div class="vsb">'+(x.der?ba('Al perder',x.a,'yo')+ba('Al ganar',x.b,'el'):ba(mia?'Tú':'Este perfil',x.a,'yo')+ba(mia?'Tu rival':'Su rival',x.b,'el'))+'</div><p class="dt">'+(x.u[0]==='%'?'Porcentaje'+x.u.slice(1):x.u[0].toUpperCase()+x.u.slice(1))+'. '+(x.der?'Contra '+(mia?'tu':'su')+' rival va parejo; esto es lo que cambia en las derrotas.':'Pasa en '+x.ve+' de '+x.n+' partidas'+(x.claro?'.':'; tómalo como pista.'))+(x.wl&&n(x.wl[0],x)!==n(x.wl[1],x)?' Al ganar: '+n(x.wl[0],x)+'; al perder: '+n(x.wl[1],x)+'.':'')+'</p>')
  +'</div><div><p class="como"><b>Cómo corregirlo.</b> '+x.c+'</p><p class="mta"><span><b>Meta:</b> '+x.m+'</span>'+(x.ej?'<button type="button" data-ej="'+x.ej.x.id+'">Ver una partida: '+esc(x.ej.y.c)+', '+hace(x.ej.x.id)+'</button>':'')+'</p></div></li>'}).join('')+'</ol>'}
 const buenas=(m,mia)=>m.bien.length?'<div class="byn"><h3>Lo que ya '+(mia?'haces':'hace')+' bien</h3><ul>'+m.bien.map(x=>'<li>'+voz(x.t,mia)+' <small>'+(x.rec?x.rec[0]+'-'+x.rec[1]:x.ve+' de '+x.n+' partidas')+'</small></li>').join('')+'</ul></div>':'';
-/* dónde muere: la base propia siempre abajo a la izquierda */
+ 
 function mapaH(F,mia){const q=mapa(F);if(q.juegos<3||!q.n)return'';const p=Math.round(q.rio/q.n*100);
  return'<div class="mapa"><h3>Dónde '+(mia?'mueres':'muere')+'</h3><div class="mp" role="img" aria-label="Mapa con '+q.n+' muertes. '+p+'% pasando el río"><img src="'+dd('map','map11.png')+'" alt="" loading="lazy">'+q.l.map(k=>'<i class="'+(k.tem?'t':'')+'" style="left:'+k.x+'%;top:'+(100-k.y)+'%" title="Minuto '+Math.floor(k.s/60)+(k.c?', '+esc(k.c):'')+'"></i>').join('')+'</div><p class="ley"><span class="t">Antes del 14: '+q.tem+'</span><span>Después: '+(q.n-q.tem)+'</span></p><p class="note">'+(mia?'Tu':'Su')+' base está abajo a la izquierda. El '+p+'% de las muertes fue pasando el río.</p></div>'}
-/* el plan de la semana: una sola meta, el ejercicio y si va saliendo. La meta sale de todas sus colas, no del filtro que tenga puesto */
+ 
 let plA=false;
-/* el ejercicio, si ya lo practicó y, diez partidas después, si ese número cambió */
+ 
 const diaS=S=>S.dia||diario(S.j),cuandoF=t=>new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(t);
 function ejeR({p,m},otra){const c=m.va>0?'up':m.va<0?'dn':'';return'<p class="sirv '+c+'"><b>'+(m.va>0?m.claro?'Practicar te sirvió':'Parece que practicar te sirvió':m.va<0?'Este número empeoró':'Todavía no se nota el cambio')+'</b><span>'+esc(m.n)+(otra||LINR[p.r]?', de '+LINR[p.r]:'')+': antes, '+m.antes+'; en las '+FALTAN+' partidas después de practicar, <b>'+m.ahora+'</b>.'+(m.va>0&&!m.claro?' Con más partidas se confirma.':'')+'</span></p>'}
 function ejeH(S,g,r){const q=tocaE(practicas(S.j),diaS(S),g.k,r);if(!q)return'<p class="eje"><b>Ejercicio</b>'+esc(ejercicio(g,r))+'</p>';const d='data-eje="'+g.k+'|'+r+'"',v=q.va;
  return(q.fin&&!q.fin.m.nada?ejeR(q.fin):'')+(q.otra?ejeR(q.otra,1):'')+'<p class="eje"><b>'+(q.cambia&&!v?'Prueba este otro ejercicio':'Ejercicio')+'</b>'+esc(q.e)+'</p>'
  +(v?'<p class="hech" role="status"><span><b>Practicado el '+cuandoF(v.p.at)+'.</b> '+(v.m.pocas?'Hacían falta 7 partidas de '+LINR[r]+' de antes para poder comparar. Quita la marca y vuelve a ponerla cuando las tengas.':'Te '+(v.m.faltan===1?'falta 1 partida':'faltan '+v.m.faltan+' partidas')+' de '+LINR[r]+' para saber si cambió.')+'</span><button type="button" '+d+' data-no="1">Quitar la marca</button></p>':'<p class="hech"><button type="button" '+d+'>Ya lo practiqué</button><span>'+FALTAN+' partidas después, te dice si ese número cambió.</span></p>')}
-/* ---------- «Tu camino»: un error a la vez, por línea ---------- */
-/* pone el camino al día con las partidas ya leídas y deja el paso donde lo leen el juego y «Antes de jugar» */
+ 
+ 
 function sigueC(j,L,F,listo){const r=L.length?suLinea(L):-1;let E=CA.junta(CA.guardado(j),yo?.cam);const t0=E?.t||0;if(r<0)return E;
  if(listo){for(const l of new Set(L.map(x=>x.r)))E=CA.avanza(E,L,F,l).E;if(E&&E.t!==t0)CA.guardaC(j,E)}
  if(E&&E.t>(yo?.cam?.t||0)&&yo&&llave&&camT!==E.t){camT=E.t;const y=yo;pide('camino',{cam:E}).then(q=>{if(q.cam)y.cam=q.cam},()=>{camT=0})}
  return E}
 let camT=0;const minu=t=>/^[A-ZÁÉÍÓÚ][a-záéíóú]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
 const pasoG=(E,L,ids)=>{const r=suLinea(L),x=E?.R?.[r];if(!x)return null;const f=(q,l)=>({k:q.k,v:q.v,h:CA.haz(q.k,l)});return guarda({...f(x,r),de:'camino',r,n:CA.numero(E,r),at:x.at,R:Object.fromEntries(Object.entries(E.R).map(([l,q])=>[l,f(q,+l)])),sem:lunes(Date.now()),por:'perfil',mn:1},ids)};
-/* todo lo que hace falta para pintarlo, una vez por pintada */
+ 
 function caminoS(S){if(!S.mia||sinL())return null;const k=[S.dk,S.mn?.falta,S.mn?.mas,Object.keys(TM).length,yo?.cam?.t,camV].join();if(S.ck===k&&S.cm)return S.cm;const T=PF['yo/todas'],F=filas(misP((T?.X.length>=S.X.length?T:S).X,-1),TM),L=S.dia||diario(S.j),lee=!!(S.X.length||S.falta)&&(!S.mn||!!S.mn.falta||!!S.mn.mas);
  const E=sigueC(S.j,L,F,!lee&&!S.mn?.av&&cola==='todas');S.ck=k;return S.cm={E,L,F,lee}}
 let camV=0;
 const rombos=(l,mia)=>'<div class="cjp">'+Array.from({length:CA.DE},(_,i)=>{const q=l[i],t=q&&q.c+': '+TIPO[q.k].q(q.x)+(q.si?', cumplido':', no se cumplió');return q?'<a href="'+baseP()+'/review/'+q.i+'" class="'+(q.si?'s':'n')+'" title="'+esc(t)+'" aria-label="'+esc(t)+'"></a>':'<i aria-hidden="true"></i>'}).join('')+'</div>';
 const barraT=l=>'<div class="cjt">'+l.map(x=>'<div class="'+(x.s||'')+' t'+x.k+'"><b>'+x.n+'</b><span>'+esc(x.t)+(x.dec?'. Aquí se deciden tus derrotas':'')+'</span></div>').join('')+'</div>';
-/* cómo juega: los tres tramos, lo que cambia al cumplir el paso y las seis partes del juego */
+ 
 function comoH(L,F,r,x,mia){const e=CA.etapas(F,r),P=CA.partes(L,F,r),c=x&&CA.cambia(CA.deR(L,r),x.k,x.v),n=c?c.si[0]+c.si[1]:0,m=c?c.no[0]+c.no[1]:0,su=t=>mia?t:t.replace(/tu rival/g,'su rival').replace('tus derrotas','sus derrotas'),v=(q,t,k)=>'<div class="'+k+'"><b>'+q[0]+'-'+q[1]+'</b>'+t+'</div>';if(!e.l.length&&!P.length)return'';
  return'<section class="card cjB"><h2>Cómo '+(mia?'juegas':'juega')+'</h2>'+(e.l.length?'<p class="note">'+cu(e.n,'partida','partidas')+' de '+LINT(r)+', por tramos: hasta el minuto 14, del 14 al 25 y después.</p>'+su(barraT(e.l)):'')
  +(n>=3&&m>=3&&c.si[0]/n>c.no[0]/m?'<div class="cjv">'+v(c.si,mia?'cuando cumples el paso':'cuando lo cumple','s')+v(c.no,'cuando no','n')+'</div>':'')
@@ -4976,7 +4978,7 @@ function camH(S,todo){const q=caminoS(S);if(!q)return planH(S);const{E,L,F,lee}=
  +(b?'<p class="cjz"><b>Volvió un error que ya habías superado:</b> '+esc(CA.PASO[b.k].n.toLowerCase())+'. En tus últimas '+b.n+' partidas lo cumpliste '+(b.ok===1?'una vez':b.ok?b.ok+' veces':'cero veces')+'. <button type="button" data-cvu="'+b.k+'">Volver a ese paso</button></p>':'')
  +(todo?'<details class="cje"><summary>Ejercicio para practicarlo</summary>'+ejeH(S,x,r)+'</details>':'')+'<div class="row">'+(vistaP==='h'?'<button type="button" data-pvi="i">Ver mi progreso</button>':'')+'<button type="button" id="plB" data-pla="1" aria-expanded="'+ab+'">Elegir yo la meta</button></div>'+(ab?metaF('cs',TIPOS.cs.op[4],false):'')+'</section>';
  return todo?'<div class="cjn"><div>'+A+recH(E,L,r)+'</div>'+(comoH(L,F,r,x,true)||'<section class="card cjB"><h2>Cómo juegas</h2>'+leyendo(S)+'</section>')+'</div>':A}
-/* la primera vez que alguien abre su perfil: una sola cosa, lo que más le cuesta. Lo demás sale con un botón y ya no se vuelve a esconder */
+ 
 const CUESTA={cs:'Farmeas poco',c10:'Empiezas atrás en súbditos',cst:'Dejas de farmear después del minuto 15',mu:'Mueres demasiado',tem:'Mueres mucho en la fase de líneas',med:'Mueres mucho entre el minuto 14 y el 25',pos:'Caes primero en las peleas',sola:'Mueres a solas',obj:'Mueres justo antes de los objetivos',est:'Faltas cuando se pelea un objetivo',vi:'Pones poca visión',ctl:'Compras pocos centinelas de control',kp:'Participas en pocas peleas'};
 const primera1=S=>S.mia&&cola==='todas'&&vistaP==='h'&&!load('quinteto-primera',0)&&load('flex-guia',null)?.fin===0;
 function primeraH(S){const q=caminoS(S);if(!q)return'';const{E,L,lee}=q,r=L.length?suLinea(L):-1,x=E?.R?.[r],bot=t=>'<div class="row"><button type="button" class="main" data-pri="1">'+t+'</button></div>';
@@ -4984,18 +4986,18 @@ function primeraH(S){const q=caminoS(S);if(!q)return'';const{E,L,lee}=q,r=L.leng
  if(!x){const l=r<0?0:CA.deR(L,r).length;return'<section class="card pri1"><h2>'+(l<CA.MINC?'Juega '+(CA.MINC-l)+(l?' más':'')+' y te decimos qué corregir primero':'No encontramos un error que te cueste partidas')+'</h2><p>'+(l<CA.MINC?'Hacen falta '+CA.MINC+' partidas de 15 minutos o más en una misma línea.':'Cumples lo normal de tu línea. Si algo empieza a fallar, sale en tu perfil.')+'</p>'+bot('Ver mi perfil')+'</section>'}
  const c=CA.cambia(CA.deR(L,r),x.k,x.v),n=c.si[0]+c.si[1],m=c.no[0]+c.no[1],pesa=n>=3&&m>=3&&c.si[0]/n>c.no[0]/m;
  return'<section class="card pri1"><p>'+(pesa?'Lo que más te está costando partidas de ':'Lo primero que te conviene corregir en ')+LINT(r)+'</p><h2>'+esc(CUESTA[x.k]||CA.PASO[x.k].n)+'</h2><p>'+'Una buena meta es '+esc(minu(metaT(x)))+(x.b?.[1]?', y hoy la cumples en '+x.b[0]+' de '+cu(x.b[1],'partida','partidas'):'')+'. '+esc(CA.porque({...x,b:null},L,r))+(pesa?' Cuando sí lo cumples ganaste '+c.si[0]+' de '+n+'; cuando no, '+c.no[0]+' de '+m+'.':'')+'</p><p class="cjr"><b>En tu próxima partida</b> '+esc(CA.haz(x.k,r))+'</p>'+bot('Entendido, ver mi perfil')+'<p class="note">Lo seguimos partida por partida en «Tu camino», arriba en tu perfil.</p></section>'}
-/* lo superado, dónde va y lo que sigue */
+ 
 function recH(E,L,r){const S=(E?.S||[]).filter(z=>z.r===r),x=E?.R?.[r],b=x?.b;return'<section class="card cjC"><h2>Tu recorrido</h2><ol>'+S.map((z,i)=>({z,i})).slice(-6).map(({z,i})=>'<li class="h" value="'+(i+1)+'"><b>'+esc(CA.PASO[z.k]?.n||'')+'</b><p>'+esc(metaT(z))+'. '+(z.a?.[1]?'Antes, en '+z.a[0]+' de '+z.a[1]+' partidas; ':'')+(z.a?.[1]?'al superarlo':'Superado')+', en '+z.d[0]+' de '+z.d[1]+'.</p></li>').join('')+(x?'<li class="y"><b>'+esc(CA.PASO[x.k].n)+'</b><p>Estás aquí.</p></li>':'')+'<li><b>El que siga</b><p>Se elige con tus partidas nuevas'+(x?' cuando superes este':'')+'. Se revisan farmeo, muertes, posición, visión, objetivos y peleas.</p></li></ol></section>'}
-/* el paso en una partida ya jugada: si se cumplió, en qué minutos se fue y qué hacer la próxima */
+ 
 function camR(S,x){if(sinL()||!cabe(x))return'';const mia=S.mia,q=mia?caminoS(S):null,o=(q?.F.find(z=>z.x.id===x.id))||filas(misP([x],-1),TM)[0];if(!o)return mia?metaR(S,x):'';if(!mia)return'';const r=o.y.r,E=q?.E,viejo=(E?.S||[]).filter(z=>z.r===r).find(z=>z.fin>=x.id),p=viejo||E?.R?.[r];if(!p||guardada()?.de==='tuya')return metaR(S,x);
  const m=CA.mira(o,p),P=CA.PASO[p.k],n=viejo?E.S.filter(z=>z.r===r).indexOf(viejo)+1:CA.numero(E,r),c=viejo?null:CA.cuenta(q.L,r,p),cu1=c?.l.some(z=>z.i===x.id),nom='Paso '+n+': '+esc(P.n[0].toLowerCase()+P.n.slice(1)),R1=mia&&conRep(x);
  if(!m)return'<div class="card cjR"><header><h3>'+nom+'</h3><p>'+(o.m<15?'Duró menos de 15 minutos, así que no cuenta para tu paso.':!o.t&&S.mn?.falta?'Leyendo la partida minuto a minuto…':'No se puede medir en esta partida.')+'</p></header></div>';
  return'<div class="card cjR '+(m.si?'si':'no')+'"><header><h3>'+(m.si?viejo||cu1?'Cumpliste tu paso':'Aquí sí lo cumplías':viejo||cu1?'Esta vez no lo cumpliste':'Aquí todavía no lo cumplías')+'</h3><p>'+nom+'. Tu meta: '+esc(minu(metaT(p)))+'. Esta vez: <b>'+esc(m.q)+'</b>.'+(cu1?' Llevas '+c.ok+' de '+c.l.length+'.':viejo?' Ya superaste este paso.':'')+'</p>'+(cu1?rombos(c.l.map(z=>({...z,k:p.k})),true):'')+'</header>'
  +(m.l.length?'<section><h3>Dónde se fue</h3><ul>'+m.l.map(z=>'<li class="'+(z.cl?'cl':'')+'"><b>'+(z.s?mmss(z.s):'')+'</b><p><strong>'+esc(z.t)+'</strong>'+(z.x?esc(z.x):'')+'</p>'+(z.rep&&R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(z.s)+'" aria-label="Ver esta muerte, minuto '+mmss(z.s)+', en la repetición"><i aria-hidden="true"></i>Ver</button>':'')+'</li>').join('')+'</ul></section>':'')
  +(m.bien?'<section class="bi1"><h3>Lo que sí hiciste</h3><p>'+esc(m.bien)+'</p></section>':'')+(viejo?'':'<p class="cjr"><b>Para la próxima, solo esto</b> '+esc(CA.haz(p.k,r))+'</p>')+'</div>'}
-/* la misma partida por tramos: inicio, medio y final */
+ 
 function traR(S,x){if(sinL()||!cabe(x))return'';const o=filas(misP([x],-1),TM)[0],T=o?CA.tramos(o):[];return T.length?'<div class="card cjR">'+(S.mia?barraT(T):barraT(T).replace(/[Tt]u rival/g,z=>z[0]==='T'?'Su rival':'su rival'))+'</div>':''}
-/* el perfil de otra persona: cómo juega y por dónde conviene empezar, sin tareas */
+ 
 function camO(S,O){if(sinL())return'';const F=filas(O,TM),L=F.map(apunte).filter(Boolean),r=lin>=0?lin:L.length?suLinea(L):-1;if(r<0||CA.deR(L,r).length<CA.MINC)return'';const x=S.mn?.falta?null:CA.elige(L,F,r,[]);
  return'<div class="cjO">'+comoH(L,F,r,x,false)+(x?'<p class="cjr"><b>Lo que más le ayudaría</b> '+esc(CA.PASO[x.k].n.replace(/te\b/,'se'))+'. '+'Meta: '+esc(minu(metaT(x)))+'. Hoy la cumple en '+x.ok+' de '+x.n+' partidas.</p>':leyendo(S))+'</div>'}
 const metaF=(k,v,fija)=>{const op=TIPOS[k];return'<div class="row plc2"><label class="vh" for="meT">Qué quieres mejorar</label><select id="meT">'+Object.entries(TIPOS).map(([i,x])=>'<option value="'+i+'"'+(i===k?' selected':'')+'>'+x.n+'</option>').join('')+'</select><label class="vh" for="meV">Cuánto</label><select id="meV">'+op.op.map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>'+op.t(x)+'</option>').join('')+'</select><button type="button" class="main" data-meta="1">Guardar meta</button>'+(fija?'<button type="button" data-meta="0">Volver a la del análisis</button>':'')+'</div>'};
@@ -5006,18 +5008,18 @@ function planH(S){const T=PF['yo/todas'],F=filas(misP((T?.X.length>=S.X.length?T
  return'<section class="card plan"><div><small>Tu plan de la semana</small><h2>'+esc(metaT(g))+'</h2><p>'+(g.de==='tuya'?g.por==='equipo'?'La eligió el equipo.':'La elegiste tú.':g.de==='peor'?'Al empezar la semana, era lo que más había empeorado: '+esc(g.n[0].toLowerCase()+g.n.slice(1)).replace(/^cS/,'CS')+', de '+g.antes+' a '+g.hoy+'.'+(g.fin?' Es un primer paso: después, '+esc(metaT({k:g.k,v:g.fin}))+'.':''):g.t?esc(voz(g.t,true))+'.'+(g.fin?' Es un primer paso: después, '+esc(metaT({k:g.k,v:g.fin}))+'.':''):'Sale de lo que has jugado.')+(ENVIVO.includes(g.k)?' En la app la sigues mientras juegas.':' Se revisa al terminar cada partida.')+'</p>'+ejeH(S,g,r)+'</div>'
  +'<div class="pla2"><p><b>'+(h.n?h.ok+' de '+h.n:'Sin partidas')+'</b> esta semana</p>'+(h.n?'<div class="pts" role="img" aria-label="Cumplida en '+h.ok+' de '+h.n+'">'+[...h.l].reverse().slice(-14).map(q=>'<i class="'+(q[0]?'s':'')+'" title="'+esc(q[3]+': '+q[1])+'"></i>').join('')+'</div>':'')+(z.n?'<p>Antes: '+z.ok+' de '+z.n+(va?'. <span class="'+a.va+'">'+va+'</span>':'')+'</p>':'')+(q=>q.baja?'<p class="dsc">Después de dos derrotas seguidas ganas el '+Math.round(q.s.w/q.s.n*100)+'% ('+q.s.w+' de '+q.s.n+'); el resto del tiempo, el '+Math.round(q.r.w/q.r.n*100)+'%. Ahí conviene parar.</p>':'')(racha(F.filter(o=>['SOLORANKED','FLEXRANKED','RANKED'].includes(o.x.q)).map(o=>({at:o.x.id,d:o.x.d,w:o.w}))))+'<div class="row">'+(vistaP==='i'?'':'<button type="button" data-pvi="i" data-abg="num">Cómo corregirlo</button>')+'<button type="button" id="plB" data-pla="1" aria-expanded="'+plA+'">Cambiar la meta</button></div></div>'
  +(plA?metaF(k,v,fija):'')+'</section>'}
-/* lo primero que hay que corregir, en una frase, al abrir el perfil. En el propio se lee el minuto a minuto; en los demás sale con lo que ya esté leído */
+ 
 function unoH(S,O){if(sinL())return'';if(S.mia)return camH(S);const mia=S.mia,m=mejorar(filas(O,TM)),x=m.mal[0];if(m.n<5)return'';if(mia&&(!S.mn||S.mn.falta))return'<section class="card uno" role="status"><div><small>Tu error principal</small><b>Buscando lo que más se repite…</b></div></section>';if(!x||!mia&&!m.con)return'';
  return'<section class="card uno"><div><small>'+(mia?'Tu':'Su')+' error principal</small><b>'+voz(x.t,mia)+'</b><p>'+(x.rec?x.rec[0]+' ganadas y '+x.rec[1]+' perdidas con ventaja':x.der?'Es lo que más cambia en las derrotas':'Pasa en '+x.ve+' de '+x.n+' partidas')+'. Meta: '+x.m+'.</p></div><button type="button" data-pvi="i" data-abg="num">Cómo corregirlo</button></section>'}
 function mejH(S,F){const mia=S.mia,m=mejorar(F),mp=mapaH(F,mia);if(m.n<5)return'';
  return'<section class="card mej'+(mp?' con':'')+'"><div><h2>Qué mejorar</h2><p class="lead">Lo que más se repite en '+cu(m.n,'partida','partidas')+(m.con?', '+(m.con===m.n?'leídas':m.con+' de ellas leídas')+' minuto a minuto':'')+'. La medida es '+(mia?'tu':'su')+' rival de línea, que tiene un nivel parecido.</p>'+leyendo(S)
  +(m.mal.length?fallos(m,mia):S.mn?.falta?'':'<p class="nada">Nada se repite lo suficiente para llamarlo error: contra '+(mia?'tus':'sus')+' rivales va parejo. '+(lin<0?'Elige arriba una sola línea para verlo más fino.':'Con más partidas se ve más fino.')+'</p>')+buenas(m,mia)+'</div>'+mp+'</section>'}
-/* oro contra su rival según el minuto, y con qué campeones se cruza */
+ 
 function etaH(F,mia){const E=etapas(F),C=cazas(F),mx=Math.max(300,...E.map(e=>Math.abs(e.v))),l=(t2,q)=>'<div><h3>'+t2+'</h3><ul class="cam">'+q.slice(0,3).map(c=>'<li>'+pic(c.c,36)+'<span><b>'+esc(c.c)+'</b></span><span class="fin"><b>'+cu(c.n,'vez','veces')+'</b><small>en '+cu(c.p,'partida','partidas')+'</small></span></li>').join('')+'</ul></div>';if(E.length<2)return'';
  return'<div class="dosc"><section class="card eta"><h2>Oro contra '+(mia?'tu':'su')+' rival</h2><p class="note">Ventaja promedio en cada minuto.</p><ol>'+E.map(e=>'<li class="'+(e.v<0?'m':'b')+'"><b>'+sg(Math.round(e.v/10)*10)+'</b><span><i style="--h:'+Math.abs(e.v)/mx*50+'%"></i></span><small>Min '+e.c+'</small></li>').join('')+'</ol></section>'+(C.le.length&&C.a.length?'<section class="card riv cz2"><h2>Bajas, campeón por campeón</h2><div>'+l(mia?'Te matan más':'Le matan más',C.le)+l(mia?'Tú matas más':'Mata más',C.a)+'</div></section>':'')+'</div>'}
-/* cómo se corrige cada número del regaño */
+ 
 const ARR={cs:'Primero el último golpe, después la pelea.',oro:'Pega a la torre cada vez que tu rival vuelva a base.',nivel:'Quédate cerca de los súbditos aunque no puedas tocarlos: la experiencia también cuenta.',kp:'Empuja tu oleada y muévete antes de que empiece la pelea.',kda:'Entra después de quien inicia, no antes.',dano:'Pega a quien tengas más cerca sin arriesgarte.',muertes:'Si no ves a tres rivales en el mapa, retrocede.',dragones:'Un minuto antes de que salga, vuelve a base, compra y camina con tu equipo.',larvas:'Empuja tu línea antes de que salgan, para llegar primero.',baron:'Antes del Barón, quiten la visión rival y júntense.',torres:'Después de ganar una pelea, a la torre más cercana.',wards:'Usa el amuleto cada vez que se carga.',control:'Compra uno en cada vuelta a base.',limpia:'Cambia al lente cuando termine la línea, o lleva un centinela de control.'};
-/* qué mejorar en cada línea: lo que cambia al subir de rango, contra su rival y contra lo normal. Se puede ver cualquier línea; sin partidas en ella, queda de guía */
+ 
 const rgN=k=>TIER[k[0]+k.slice(1).toLowerCase()][0],LINR=['top','jungla','mid','ADC','soporte'];let rolV=-1;
 function rolH(S,O){const F=S.j,mia=S.mia,r=rolV>=0?rolV:lin>=0?lin:O.length?rolDe(O):0,rg=F.rg[QM[cola]]||F.rg.SOLORANKED||F.rg.FLEXRANKED,q=rol(misP(S.X,-1),r,rg?.[0]),n=q.k&&rgN(q.k),x=q.peor||q.sigue,u=(k,v)=>de(v,k==='kp'||k==='pd'?0:1)+(UNI[k]||''),G=q.clave,at=k=>k==='pd'&&!mia?'Su parte del daño':NOMR[k],cosa={cs:' CS por minuto',mu:' muertes',wa:' centinelas',cw:' centinelas de control',kp:' de las bajas',pd:' del daño'},meta=y=>y.nor===null?'':y.meta&&(y.v>=0||!q.peor)?'En '+rgN(y.meta.r)+' lo normal es '+u(y.k,y.meta.v)+cosa[y.k]+'.':'Lo normal en '+n+' es '+u(y.k,y.nor)+cosa[y.k]+'.';
  const ba=y=>{const mx=Math.max(y.yo||0,y.el||0,y.nor||0,.1),b=(s,v,c)=>v===null?'':'<div class="'+c+'"><span>'+s+'</span><i style="--w:'+Math.max(1,v/mx*100)+'%"></i><b>'+u(y.k,v)+'</b></div>';return'<div class="'+(y===x&&q.peor?'aqui ':'')+['rm','','rb'][y.v+1]+'"><h3>'+at(y.k)+(y.v?'<small>'+(y.v>0?'Bien':'Por mejorar')+'</small>':'')+'</h3><div class="vsb">'+b(mia?'Tú':'Este perfil',y.yo,'yo')+b(mia?'Tu rival':'Su rival',y.el,'el')+b(n?'En '+n:'',n?y.nor:null,'el')+(y.meta&&!q.hay?b('En '+rgN(y.meta.r),y.meta.v,'yo'):'')+'</div></div>'};
@@ -5025,7 +5027,7 @@ function rolH(S,O){const F=S.j,mia=S.mia,r=rolV>=0?rolV:lin>=0?lin:O.length?rolD
  +(q.hay?'<p class="lead"><b>'+voz(q.t,mia)+'.</b> '+(x&&mia?(q.peor?'':'Lo que sigue: '+(x.k==='mu'?'morir menos':NOMR[x.k].replace(/^[A-Z](?![A-Z])/,c=>c.toLowerCase()))+'. ')+QUE[r][x.k]+' ':'')+(x?meta(x):mia&&n?'Aquí juegas por encima de lo normal: lo que sigue es repetirlo en cada partida.':'')+'</p>'
   :'<p class="lead"><b>Lo que más cambia al subir de rango: '+NOMR[G.k].replace(/^[A-Z](?![A-Z])/,c=>c.toLowerCase())+'.</b> '+QUE[r][G.k]+'</p>')
  +'<div class="rold">'+q.L.map(ba).join('')+'</div><p class="note">'+(q.hay?'En '+q.n+' partidas de '+LINR[r]+'.':q.n?(mia?'Llevas ':'Lleva ')+cu(q.n,'partida','partidas')+' de '+LINR[r]+' aquí: con cinco se compara contigo.'.replace('contigo',mia?'contigo':'con este perfil'):'Sin partidas de '+LINR[r]+' en este filtro: esto es lo normal en su rango.'.replace('su rango',mia?'tu rango':'su rango'))+' Muertes y centinelas, por cada 30 minutos.'+(r===1?' En jungla el amuleto se cambia por el lente: por eso cuenta más el centinela de control.':'')+(n?' Lo normal sale de '+MUESTRA+', según OP.GG.':'')+'</p></section>'}
-/* estadísticas de la cuenta: contra quien tuvo enfrente en su línea */
+ 
 function pfEst(S,O){const FI=filas(O,TM),mia=S.mia,D=duelos(O),su=mia?'tu':'su',arriba=(D.l.length&&(mia||dueno(S.j.n,S.j.t))?'<section class="card fra"><h2>¿Cómo '+(mia?'vas':'va')+'?</h2><p aria-live="polite">'+(fra?(z=>z?'<b>'+z.n+': '+(mia?'le ganas':'le gana')+' a '+(mia?'tu':'su')+' rival en el '+z.v+'% de las partidas.</b> '+z.t+(fra[0]?'':' <b>Cómo corregirlo:</b> '+ARR[z.k]):fra[0]?'Todavía ningún número pasa del 50%. El primero que lo logre sale aquí.':'Nada que regañar: todo está por encima del 50%.')(frase(D,fra[0],fra[1])):'Pide un elogio o un regaño. Los dos salen de los números de abajo.')+'</p><div class="row"><button type="button" id="fr-1" data-fra="1">Halágame</button><button type="button" id="fr-0" data-fra="0">Regáñame</button></div></section>':'');
  const pie='<div class="pie2"><p class="note">'+(D.n?'Con '+cu(D.n,'partida','partidas')+' de este filtro.':'')+(S.falta?' Faltan '+S.falta+' por leer.':'')+'</p></div>';
  if(!D.l.length)return poco(S)||'<p class="note">'+(['caos','aram'].includes(cola)?'En ARAM no hay líneas, así que no hay un rival directo con quien comparar. Elige otra cola arriba.':'Hacen falta cinco partidas con línea para sacar las demás estadísticas. Prueba con otra cola u otra línea.')+'</p>'+(['caos','aram'].includes(cola)?'':rolH(S,O))+pie;
@@ -5036,12 +5038,12 @@ function pfEst(S,O){const FI=filas(O,TM),mia=S.mia,D=duelos(O),su=mia?'tu':'su',
  +(C.length?'<section class="card"><h2>Al ganar y al perder</h2><p class="note">Lo que más cambia: '+may.n.toLowerCase().replace('cs','CS')+'.</p><table class="cmb"><thead><tr><th></th><th>Gana</th><th>Pierde</th></tr></thead><tbody>'+C.map(c=>'<tr><th>'+c.n+'</th><td>'+f(c.g,c)+'</td><td>'+f(c.p,c)+'</td></tr>').join('')+'</tbody></table></section>':'')
  +'<section class="card"><h2>Según lo que dura</h2><p class="note">Victorias en partidas cortas, medias y largas.</p><ul class="par drn">'+U.map(u=>'<li class="'+(u.pct===null?'':nCol(u.pct))+'"><span>'+u.n+'</span><b>'+(u.pct===null?'Ninguna':u.pct+'%')+'</b><i style="--w:'+(u.pct||0)+'%"></i><small>'+(u.pct===null?'':u.w+'-'+u.l)+'</small></li>').join('')+'</ul></section></div>'
  +rangoH(O.map(o=>o.x),mia)+pie}
-/* un campeón por dentro: sus números al lado de los demás campeones del jugador, y qué mejorar con él */
+ 
 function unCamp(S,O,c,foto){const mia=S.mia,A=O.filter(o=>o.y.c===c),Z=O.filter(o=>o.y.c!==c),a=cuenta(A),z=cuenta(Z),dm=l=>l.reduce((s,o)=>s+o.y.dm/o.m,0)/Math.max(1,l.length),F=filas(A,TM),m=mejorar(F),V=rivales(A),nm=esc(c),va=(t,x,y,f,men)=>{const d=Z.length>=3?(x-y)*(men?-1:1):0;return'<div><dt>'+t+'</dt><dd class="'+(Math.abs(x-y)<Math.abs(y)*.04?'':d>0?'up':d<0?'dn':'')+'">'+f(x)+'</dd>'+(Z.length>=3?'<small>'+f(y)+' con los demás</small>':'')+'</div>'},kd=q=>(q.k+q.a)/Math.max(1,q.d);
  return'<section class="card unc" id="unc" tabindex="-1"><div class="unf">'+foto(c)+'<div><h2>'+nm+'</h2><p>'+cu(a.n,'partida','partidas')+', '+a.w+'-'+a.l+'</p>'+(maeDe(S.ma,c)?'<p>'+maeT(maeDe(S.ma,c))+'</p>':'')+'</div></div><div><div class="row unb"><button type="button" data-cv="">Volver a todos</button><a class="btn" href="#builds/'+(sinL()?'caos':['top','jungla','mid','adc','soporte'][A.length?campeones(A)[0].r.reduce((k,x,i,l)=>x>l[k]?i:k,0):0])+'/'+c.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase()+'">Ver su build</a></div><dl>'+va('Victorias',a.pct,z.pct,v=>v+'%')+va('KDA',kd(a),kd(z),v=>de(v))+va('Muertes',a.d/a.n,z.d/Math.max(1,z.n),v=>de(v),1)+va('CS por min',a.cm,z.cm,v=>de(v))+va('Daño por min',dm(A),dm(Z),v=>mil(v))+'</dl>'
  +'<h3>Qué mejorar con '+nm+'</h3>'+leyendo(S)+(m.n<5?'<p class="note">Para opinar en serio hacen falta cinco partidas con línea. '+(mia?'Llevas ':'Lleva ')+m.n+'.'+(cant<60?' Leer más partidas, abajo, puede completarlas.':'')+'</p>':m.mal.length?fallos(m,mia):S.mn?.falta?'':'<p class="note">Nada se repite lo suficiente para llamarlo error con este campeón.</p>')+buenas(m,mia)
  +(V.mal.length||V.bien.length?'<p class="note vsr">'+[V.mal.length&&(mia?'Te cuesta contra ':'Le cuesta contra ')+V.mal.map(x=>esc(x.c)+' ('+x.w+'-'+x.l+')').join(', '),V.bien.length&&(mia?'Le ganas a ':'Le gana a ')+V.bien.map(x=>esc(x.c)+' ('+x.w+'-'+x.l+')').join(', ')].filter(Boolean).join('. ')+'.</p>':'')+'</div></section>'}
-/* estadísticas de cada campeón */
+ 
 function pfCam(S,O){const F=S.j,t=cuenta(O),cs=campeones(O),V=rivales(O),n=cs.length,k=reparto(n),RG=rangoCon(F),B=listo(),enR=c=>{const x=RG?.de(c.c,c.r.indexOf(Math.max(...c.r)));return x?de(x.w,0)+'%':''};if(!n)return poco(S)||'<p class="note">No hay partidas completas con este filtro.</p>';
  const foto=c=>{const i=B?.pas?.[c]?.[2];return i?'<img src="'+esc(dd('img','champion/loading/'+i+'_0.jpg'))+'" alt="" loading="lazy" data-foto="1">':''},rv=(t2,l)=>'<div><h3>'+t2+'</h3>'+(l.length?'<ul class="cam">'+l.map(c=>'<li>'+pic(c.c,38)+'<span><b>'+esc(c.c)+'</b></span><span class="fin">'+rec(c)+'<small>'+c.w+'-'+c.l+'</small></span></li>').join('')+'</ul>':'<p class="note">Ninguno se repite todavía.</p>')+'</div>',ve=todosC?cs:cs.slice(0,8);
  const elegido=campV&&cs.some(c=>c.c===campV);
@@ -5049,18 +5051,18 @@ function pfCam(S,O){const F=S.j,t=cuenta(O),cs=campeones(O),V=rivales(O),n=cs.le
  +(elegido?unCamp(S,O,campV,foto):cuaH(S,O)+'<p class="note toc">Toca un campeón para ver qué mejorar con él.</p><div class="top3">'+cs.slice(0,3).map(c=>'<article>'+foto(c.c)+'<div><h2><button type="button" data-cv="'+esc(c.c)+'">'+esc(c.c)+'</button></h2><p>'+cu(c.n,'partida','partidas')+(c.r.some(Boolean)?', '+R[c.r.indexOf(Math.max(...c.r))]:'')+'</p><dl><div><dt>Victorias</dt><dd>'+rec(c)+'</dd></div><div><dt>KDA</dt><dd>'+kda(c)+'</dd></div><div><dt>CS por min</dt><dd>'+de(c.cm)+'</dd></div></dl></div></article>').join('')+'</div>'+retoma(S,cs))
  +'<div class="cyr"><section class="card"><h2>Todos sus campeones</h2>'.replace('sus',S.mia?'tus':'sus')+'<table class="tca"><thead><tr><th>Campeón</th><th>Partidas</th><th>Victorias</th><th>KDA</th><th>CS/min</th><th>Daño/min</th>'+(RG?'<th>En '+RG.n+'</th>':'')+'</tr></thead><tbody>'+ve.map(c=>'<tr'+(elegido&&c.c===campV?' class="on"':'')+'><td><button type="button" class="cvb" data-cv="'+esc(c.c)+'" aria-label="Analizar '+esc(c.c)+'">'+pic(c.c,34)+'<b>'+esc(c.c)+'</b></button></td><td data-l="Partidas">'+c.n+'</td><td data-l="Victorias"><span>'+rec(c)+' <small>'+c.w+'-'+c.l+'</small></span></td><td data-l="KDA">'+kda(c)+'</td><td data-l="CS/min">'+de(c.cm)+'</td><td data-l="Daño/min">'+mil(c.dm)+'</td>'+(RG?'<td data-l="En '+RG.n+'">'+(enR(c)||'Sin dato')+'</td>':'')+'</tr>').join('')+'</tbody></table>'+(n>8?'<button type="button" id="todosC" data-tc="1">'+(todosC?'Ver menos':'Ver los '+n)+'</button>':'')+(RG?'<p class="note">«En '+RG.n+'» es cuánto gana ese campeón en ese rango, según OP.GG.</p>':'')+'</section>'
  +(V.bien.length||V.mal.length?'<section class="card riv"><h2>Rivales de línea</h2>'+rv(S.mia?'Les ganas':'Les gana',V.bien)+rv(S.mia?'Te cuestan':'Le cuestan',V.mal)+'</section>':'')+'</div><div class="pie2"><p class="note"></p>'+masB(S)+'</div>'}
-/* ---------- review e informe de una sola persona ---------- */
-/* una parte cerrada, con su título y un resumen. Lo de adentro se arma al abrirla, y lo que cada quien abre se queda abierto en ese dispositivo */
+ 
+ 
 const gru=(k,t,x,f)=>{const on=ABL.has('g-'+k);return'<section class="gpo'+(on?' on':'')+'" data-g="'+k+'"><h2><button type="button" id="gp-'+k+'" data-gpo="'+k+'" aria-expanded="'+on+'"><span>'+t+(x?'<small>'+x+'</small>':'')+'</span><i aria-hidden="true"></i></button></h2>'+(on?'<div>'+(f()||'<p class="note">'+(F0?.mn?.falta?'Se está leyendo. Sale aquí en un momento.':'Todavía no hay datos para esto con este filtro.')+'</p>')+'</div>':'')+'</section>'};
 const abreG=(k,v)=>{ABL[v?'add':'delete']('g-'+k);keep('quinteto-abre',[...ABL])};
 const RU={};let pr=0,irR=0,ruX=null,ruFo=0;
 const SUF=/\/(review(\/\d+)?|informe)$/,sinSuf=h=>h.replace(SUF,''),baseP=()=>{const[a,b,c]=location.hash.slice(1).split('/');return a==='perfil'?'#perfil/'+b+'/'+c:'#yo'};
 const verR=x=>conLineas(x)?'<a class="rvl" href="'+baseP()+'/review/'+x.id+'">Ver review</a>':'';
-/* la misma partida con su minuto a minuto, si ya se leyó */
+ 
 const conMin=x=>{const m=x.org,v=RU[x.m];return v?.c?v.x??=notaU(abre({...m,g:{...m.g,c:v.c,ev:v.ev}},i=>i===m.yo?'Y':'')):x};
 async function traeRU(S,x){if(!x.m||RU[x.m]?.leo||RU[x.m]?.c)return;const k=x.m,[d]=dePerfil();RU[k]={leo:1};try{const j=await pide('review',{...d,m:k});RU[k]=j.t?alReview(j.t):{av:j.aviso?j.aviso.c==='espera'?'Riot pide esperar '+(j.aviso.seg||60)+' segundos para leer esta partida minuto a minuto.':ERR[j.aviso.c]||ERR.riot:'',no:!j.aviso}}catch(e){RU[k]={av:e.t||ERR.servidor}}
  if(F0===S&&vistaP==='r'&&ruX?.m===k&&$('rvr')){const f=$('pfb').contains(document.activeElement)&&document.activeElement.id;pintaPerfil();if(f)$(f)?.focus({preventScroll:true})}}
-/* la partida pedida: Riot y LoL le ponen horas que difieren por poco */
+ 
 const pedida=S=>pr?S.X.find(x=>x.id===pr)||S.X.find(x=>Math.abs(x.id-pr)<9e5):null;
 function pfRev(S,O){const l=lin<0?S.X:S.X.filter(x=>x.nos.p.some(z=>z.p==='Y'&&z.r===lin)),p=pedida(S),su=S.mia?'tu':'su';ruX=null;
  if(!l.length&&!p)return poco(S)||'<p class="note">No hay partidas con este filtro. Prueba con otra cola u otra línea.</p>';
@@ -5068,19 +5070,19 @@ function pfRev(S,O){const l=lin<0?S.X:S.X.filter(x=>x.nos.p.some(z=>z.p==='Y'&&z
  if(pr&&!p){const nueva=Date.now()-pr<18e5;if(nueva){clearTimeout(pfT);pfT=setTimeout(()=>F0===S&&verPerfil(...dePerfil(),true),25e3)}return tira+'<h2 class="h">'+(nueva?'Riot todavía no entrega esta partida':'Esta partida ya no está entre las leídas')+'</h2><p class="lead">'+(nueva?'Suele tardar uno o dos minutos. Aparece aquí sola.':S.falta?'Todavía se están leyendo '+su+'s partidas.':'Elige otra arriba'+(S.X.length>=cant&&cant<60?' o lee más partidas.':'.'))+'</p>'+masB(S)}
  const x=ruX=p||l.find(conLineas)||l[0],bien=conLineas(x),t=RU[x.m];
  return tira+(bien?'<div id="rvr" class="rvq"></div>'+(t?.av?'<div class="row"><p class="note" role="status">'+esc(t.av)+'</p><button type="button" data-ruo="1">Probar otra vez</button></div>':''):'<h2 class="h">'+(x.r?'Remake':x.nos.w?'Victoria':'Derrota')+' en '+(COLAS[x.q]||'otro modo')+', '+dur(x.d)+'</h2><p class="note">'+(x.r?'Un remake no tiene nada que revisar.':'En este modo no hay líneas, así que solo mostramos los números.')+'</p>'+tabla(x,S.j.reg,S.mia?'Tu equipo':'Su equipo'))+'<div class="pie2"><p class="note"></p>'+masB(S)+'</div>'}
-/* K del review compartido, con una sola persona al centro */
+ 
 function ruK(S,x){const V=S.X.filter(conLineas).map(z=>z===x?conMin(x):z),t=RU[x.m],c=x.nos.p.find(z=>z.p==='Y').c,m=S.X.filter(z=>cabe(z)&&z.nos.p.some(q=>q.p==='Y'&&q.c===c)),w=m.filter(z=>z.nos.w).length;
  return{uno:1,mia:S.mia,yo:x.nos.p.findIndex(z=>z.p==='Y'),P:{Y:S.j.n},N:lado(x,x.nos).map(o=>o.n[0]||''),NR:lado(x,x.riv).map(o=>o.n[0]||''),L:V.map(z=>leer(z.id,aDetalle(z))),V:{},q:COLAS[x.q]||'',rec:w+'-'+(m.length-w),sin:t?.leo||!t&&x.m?'Leyendo la partida minuto a minuto…':t?.no?'Riot no entregó el minuto a minuto de esta partida.':'El oro y los momentos clave salen cuando se lea minuto a minuto.'}}
 function montaR(S){const x=ruX,q=$('rvu');if(x&&$('rvr')){traeRU(S,x);const X=leer(x.id,aDetalle(conMin(x))),K=ruK(S,x);Object.assign(K,miaH(S,x,X,K));C.revista($('rvr'),X,K)}
  if(x&&q){const b=$('ru-'+x.id);if(b){b.setAttribute('aria-pressed','true');q.scrollLeft=b.offsetLeft-q.offsetLeft-q.clientWidth/2+b.offsetWidth/2;if(ruFo)b.focus({preventScroll:true})}ruFo=0}
  if(irR&&x){irR=0;document.querySelector('#pfb .pft')?.scrollIntoView({block:'start'})}}
-/* lo propio primero: qué falló, qué salió bien, qué hacer la próxima y los números contra su rival directo */
+ 
 function miaH(S,x,X,K){const mia=S.mia,y=revisar(X,K.P).jug[K.yo],e=y.e,tu=mia?tuteo:z=>z,li=(l,n)=>l.length?'<ul>'+l.map(z=>'<li>'+esc(tu(z))+'</li>').join('')+'</ul>':'<p>'+n+'</p>',pos=x.nos.p[K.yo].pos;
  const ant=S.X.filter(z=>z.id<x.id&&conLineas(z)).slice(0,4).map(z=>mira(z)?.ids||[]),q=unaCosa(y.todos,[idsPaso(y.todos),...ant]),F=[['Oro',y.g,e.g],['Daño a campeones',y.dm,e.dm],...(y.r===4?[]:[['CS',y.cs,e.cs]]),['Bajas y asistencias',y.k+y.a,e.k+e.a],['Muertes',y.d,e.d,1],['Centinelas puestos',y.wa,e.wa],['Centinelas de control',y.cw,e.cw],['Centinelas limpiados',y.wk,e.wk]].filter(z=>!isNaN(z[1])&&!isNaN(z[2]));
  const num=()=>'<article class="mre dosm"><header>'+pic(y.c,68)+'<div><h3>'+esc(y.c)+', '+y.k+'/'+y.d+'/'+y.a+'</h3><p>'+R[y.r]+' contra '+esc(e.c)+'. '+plB(plF(S.j),x)+'</p></div>'+(y.s?'<b class="cn">'+de(y.s)+'<small> de 10'+puesto+'</small></b>':'')+'</header>'
  +'<div><section class="m"><h4>Lo que falló</h4>'+li(y.con.slice(0,3),'Nada que destacar.')+'</section><section class="b"><h4>Lo que salió bien</h4>'+li(y.pro.slice(0,3),'Ningún número destacó esta vez.')+'</section></div></article>'
  +'<section class="card vsU"><h3>'+(mia?'Tú':esc(S.j.n))+' contra '+esc(e.c)+'</h3><div class="vs">'+F.map(([t,a,b,men])=>'<div><b class="'+((men?a<b:a>b)?'win':'')+'">'+mil(a)+'</b><span>'+t+'</span><b class="'+((men?b<a:b>a)?'win':'')+'">'+mil(b)+'</b><i><i style="width:'+(a+b?a/(a+b)*100:50)+'%"></i></i></div>').join('')+'</div></section>';
- /* una sola cosa arriba: el paso de «Tu camino» o, si no hay, lo que más se repite */
+  
  const top=camR(S,x),una=q&&!top.includes('class="cjr"')?'<section class="card cos unaR"><h3>'+(mia?'Para la próxima, solo esto':'Una cosa para corregir')+'</h3><p class="note">'+(q.n>1?'De lo que falló aquí, es lo que más se repite en '+(mia?'tus':'sus')+' últimas partidas.':'Lo más importante de esta partida.')+'</p><ol><li>'+pic(y.c,46)+'<div><b>'+esc(tu(q.t))+'</b><p>'+esc(tu(q.c))+'</p></div>'+(q.n>1?'<p class="cor"><span aria-hidden="true">'+Array.from({length:q.de},(_,i)=>'<i class="'+(i<q.n?'s':'')+'"></i>').join('')+'</span>En '+q.n+' de '+q.de+'</p>':'')+'</li></ol></section>':'';
  const o=!sinL()&&cabe(x)?filas(misP([x],-1),TM)[0]:null,peor=o?.t?CA.costos(o,1)[0]:null,mue=muerH(x,mia),obj=objH(x,mia),buf=bufH(x,mia),mom=momH(x,mia),tra=traR(S,x),puesto=pos===1?', la mejor de los diez':pos>1&&pos<11?', puesto '+pos+' de diez':'';
  return{tu:top+una,mas:({a,b,c})=>'<p class="toq">¿Quieres ver más de esta partida?</p>'
@@ -5091,7 +5093,7 @@ function miaH(S,x,X,K){const mia=S.mia,y=revisar(X,K.P).jug[K.yo],e=y.e,tu=mia?t
  +gru('rhis','Qué pasó en la partida',buf?'Dónde se decidió y qué ganaron con cada Barón':'Dónde se decidió, minuto a minuto',()=>buf+a())
  +gru('rjug','Los diez jugadores','Pros, contras y consejo de cada quien',()=>tabla(x,S.j.reg,mia?'Tu equipo':'Su equipo')+'<h3 class="h">Uno por uno</h3>'+b())
  +gru('rdra','Draft','Cómo quedó cada equipo',c)}}
-/* qué se repite en sus últimas derrotas y casi no cuando gana, con cada una a un toque */
+ 
 function derH(S,O){if(sinL()||S.mn?.falta&&!S.mn.av)return'';const mia=S.mia,D=derrotas(filas(O,TM));if(!D)return'';const q=D.q,L=S.cm?.L,r=lin>=0?lin:L?.length?suLinea(L):-1,x=mia&&S.cm?.E?.R?.[r],ig=x&&q?.paso&&CA.PASO[x.k].g===CA.PASO[q.paso].g;
  return'<section class="card der"><h2>'+(mia?'Tus':'Sus')+' últimas '+D.de+' derrotas</h2><p class="lead">'+(q?'<b>En '+q.n+' de '+q.de+', '+voz(q.t,mia)+'.</b> '+(q.wd?'En '+(q.wd===1?(mia?'tu':'su')+' última victoria':(mia?'tus':'sus')+' últimas '+q.wd+' victorias')+', '+(q.w?q.w===1?'solo en una':'en '+q.w:'en ninguna')+'.':''):'Cada una se perdió por algo distinto. No hay un mismo error que corregir en todas.')+'</p><ul class="drt">'+[...D.l].reverse().map(z=>'<li class="'+(z.si?'s':'')+'"><a href="'+baseP()+'/review/'+z.id+'" aria-label="Ver la derrota con '+esc(z.c)+(q?z.si?', aquí pasó':', aquí no pasó':'')+'">'+pic(z.c,48)+(q?'<i aria-hidden="true"></i>':'')+'</a></li>').join('')+'</ul>'+(q&&x?'<p class="note">'+(ig?'Es justo lo que trabajas en tu paso de ahora.':'Primero termina tu paso de ahora: un error a la vez.')+'</p>':'')+'</section>'}
 function pfInf(S,O){const mia=S.mia,V=O.map(o=>mira(o.x)).filter(Boolean),su=mia?'tus':'sus',tu=t=>mia?t:t.replace(/\btu\b/g,'su'),va=([w,l])=>'<b class="'+(w>l?'up':w<l?'dn':'')+'">'+w+'-'+l+'</b>',ver=x=>baseP()+'/review/'+x.id,ro=(n,d,c)=>'<p class="cor'+c+'">'+(d<=20?'<span aria-hidden="true">'+Array.from({length:d},(_,i)=>'<i class="'+(i<n?'s':'')+'"></i>').join('')+'</span>':'')+'En '+n+' de '+d+'</p>';
@@ -5105,9 +5107,9 @@ function pfInf(S,O){const mia=S.mia,V=O.map(o=>mira(o.x)).filter(Boolean),su=mia
  +gru('num',mia?'Todos tus números':'Todos sus números','Oro, daño, CS y visión contra '+(mia?'tu rival y tu rango':'su rival y su rango'),()=>pfEst(S,O))
  +gru('pxp','Partida por partida','Nota, oro y qué corregir en cada una',pxp)
  +(M.length?gru('mar',mia?'Tus mejores marcas':'Sus mejores marcas','Mejor KDA, más daño y más bajas',mar):'')+'<div class="pie2"><p class="note"></p>'+masB(S)+'</div>'}
-/* en el celular las pestañas se deslizan: la elegida siempre queda a la vista */
+ 
 const pestV=()=>{const b=$('pfb')?.querySelector('.pft [aria-pressed=true]'),c=b?.parentNode;if(c&&c.scrollWidth>c.clientWidth+1)c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2};
-/* en el celular lo importante queda a la vista y lo demás, cerrado con su título y un resumen. Lo que cada quien abre se queda abierto en ese dispositivo */
+ 
 const CEL=matchMedia('(max-width:700px)'),ABL=new Set(load('quinteto-abre',[]));CEL.addEventListener('change',()=>{if(F0&&$('pfb'))pintaPerfil()});
 const nLi=(e,a,b)=>{const n=e.querySelectorAll('ol>li').length;return n?cu(n,a,b):''},nTr=(e,a,b)=>{const n=e.querySelectorAll('tbody>tr').length;return n?cu(n,a,b):''},txt=(e,q)=>e.querySelector(q)?.textContent.trim().replace(/\.$/,'')||'';
 const PLIEGA=[['.mjo','mom',e=>txt(e,'.mjg')],['.mrt:not(.mjo,.obp)','mue',e=>nLi(e,'muerte','muertes')+(e.querySelector('.nto')?' en el mapa y qué harías distinto':'')],['.obp','obj',e=>nLi(e,'objetivo','objetivos')],['.gd','tab',()=>'Daño, CS, oro y objetos de los diez','Jugador por jugador'],['.jun:not(.mae)','con'],['.mae','sie'],
@@ -5124,7 +5126,7 @@ function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;requestAnimationFrame(
  +'<div class="modos"><div class="row" role="group" aria-label="Modo de juego">'+Object.entries(MODOS).map(([k,t])=>'<button type="button" id="mo-'+k+'" data-mo="'+k+'" aria-pressed="'+(k===cola)+'">'+t+'</button>').join('')+'</div>'
  +(['caos','aram'].includes(cola)?'':'<div class="seg lns" role="group" aria-label="Línea">'+['Todas',...R].map((n,i)=>'<button type="button" id="ln-'+i+'" data-lin="'+(i-1)+'" aria-pressed="'+(i-1===lin)+'" aria-label="'+(i?n:'Todas las líneas')+'" title="'+(i?n:'Todas las líneas')+'">'+(i?LI[i-1]:'Todas')+'</button>').join('')+'</div>')+'</div>'
  +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')+({h:pfHist,r:pfRev,i:pfInf,c:pfCam})[vistaP](S,O));if(vistaP==='r')montaR(S);pliega();if(vistaP!=='h'||S.mia||abN.size)traeMin(S)}
-/* al terminar una partida se lee el rango enseguida: así los PL salen de esa partida y no de varias juntas. Riot tarda un poco en actualizarlo, por eso se pregunta dos veces */
+ 
 function trasPartida(at){if(!llave)return;ultJ=at||0;keep('flex-ultj',ultJ);diaT=0;for(const s of[50,240])setTimeout(()=>pide('perfil',{cola:'todas',n:20}).then(()=>{if(F0?.mia&&$('pfb')?.offsetParent)verPerfil(...dePerfil(),true)},()=>{}),s*1000)}
 document.addEventListener('error',e=>{if(e.target.dataset?.foto)e.target.remove()},true);
 async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pfT);const kk=k+'/'+cola,S=PF[kk];
@@ -5134,16 +5136,16 @@ async function verPerfil(d,k,fuerza,n=0){const mi=vuelta,ct=cant;clearTimeout(pf
   if(k!=='yo'&&!j.j.nv&&!j.g.length&&!j.faltan&&!n)try{const{reg}=await pide('donde',{id:d.id});if(mi!==vuelta)return;if(reg!==d.reg){di('Esa cuenta juega en '+REG[reg][1]+'.');location.replace(aPerfil(reg,...d.id.split('#')));return}}catch{}if(mi!==vuelta)return;
   if(k!=='yo')recuerda(j.j);if(j.j.reg==='la1'&&dueno(j.j.n,j.j.t))C.traePl();pintaPerfil();traeVivo(d,k);if(j.faltan&&n<7)pfT=setTimeout(()=>mi===vuelta&&verPerfil(d,k,true,n+1),j.aviso?Math.min(90,j.aviso.seg||30)*1000:300)}
  catch(x){if(mi!==vuelta)return;if(!x.t)console.error(x);if(F0&&S)di(x.t||ERR.servidor);else if($('pfb')&&x.message==='noexiste'&&d.id){$('v').innerHTML='<h1 class="t">No encontramos a '+esc(d.id)+'</h1><p class="lead">Puede que haya cambiado de nombre o que la etiqueta sea otra.</p>'+formaB(d.id.split('#')[0]);sugiere()}else if($('pfb'))$('pfb').innerHTML='<h1>No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><div class="row"><a class="btn" href="#buscar">Buscar otra cuenta</a></div>'}}
-/* ---------- inicio, búsqueda y cuenta ---------- */
+ 
 const ING=!/^es/i.test(navigator.language||'es');
 const forma=(inv,eq,mio='')=>'<form id="ent" class="card">'+(eq||otraC()?'':otrasC('Entrar como'))+'<h2>'+(otraC()?'Tu otra cuenta':eq?.pase?'Entra a la beta':eq?'Únete a '+esc(eq.nom):'Entra con tu Riot ID')+'</h2><p class="note">'+(eq?.pase?'Pon tu cuenta de League. Se comprueba con Riot y entras de una vez, sin correo ni contraseña.'+(ING?'</p><p class="note" lang="en">Pick a region and enter any Riot ID to see the whole site. No email or password.':''):eq?'Tienen '+cu(eq.n,'jugador','jugadores')+'. Pon tu cuenta de League y entras directo al equipo.':'Sin correo ni contraseña. '+(otraC()?'Se comprueba con Riot y queda guardada en este dispositivo.':'Se hace una sola vez. Por ahora se entra con una invitación.'))+'</p><label>Región<select id="enR">'+regs('la1')+'</select></label><label>Riot ID<input id="enI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nombre#LAN" maxlength="25" required value="'+esc(mio)+'"></label><input type="hidden" id="enV" value="'+esc(inv||'')+'"><p class="note">Al entrar aceptas los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">política de privacidad</a>.</p><p class="mal" id="enE" role="alert"></p><button class="main">'+(eq?.pase?'Entrar a la beta':eq?'Unirme al equipo':'Entrar')+'</button>'+(eq?(HAY?'<p class="note" style="margin-top:16px">¿Vas a usar la app de Windows? <button type="button" class="qb" data-baja>Descárgala</button> primero y pega ahí este mismo enlace. Así usas una sola cuenta.</p>':''):pega(otraC()?'¿Tienes el enlace privado de esa cuenta?':'¿Tienes una invitación o tu enlace privado?'))+'</form>';
-/* en la app no se puede abrir un enlace, así que se pega. La invitación entra a un equipo; el enlace privado, a la cuenta que ya existe */
+ 
 const otraC=()=>!!yo&&location.hash==='#cuenta/otra';
 function pega(t){return'<div class="pega"><label>'+t+'<input id="peg" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pégalo aquí"></label><button type="button" data-pega="1">Abrir</button></div>'}
 function abrePega(){const m=$('peg').value.match(/#(unirse|beta|llave)\/([\w.-]+)/);if(!m||yo&&m[1]!==(otraC()?'llave':'unirse')){di(m?otraC()?'Aquí va el enlace privado de tu otra cuenta.':'Tú ya entraste. Aquí va la invitación de un equipo.':'Ese enlace no es de Quinteto. Cópialo completo y pégalo otra vez.');return}location.hash=m[1]+'/'+m[2]}
 document.addEventListener('keydown',e=>{if(e.target.id==='peg'&&e.key==='Enter'){e.preventDefault();abrePega()}});
 const cincoG='<svg class="gran" viewBox="0 0 300 290" aria-hidden="true"><g><path d="M150 6l46 56-46 56-46-56z"/><path d="M244 78l46 56-46 56-46-56z"/><path d="M56 78l46 56-46 56-46-56z"/><path d="M208 172l46 56-46 56-46-56z"/><path d="M92 172l46 56-46 56-46-56z"/></g></svg>';
-/* portada para quien llega sin cuenta: qué hace Quinteto, antes de pedir el Riot ID */
+ 
 async function vPortada(){$('v').innerHTML='<div class="por"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Quinteto te dice qué elegir, qué comprar y qué corregir en League of Legends, solo o con tu equipo de Flex.</p><div class="row"><a class="btn main" href="#builds">Ver builds</a><a class="btn" href="#tier">Tier list de hoy</a><button type="button" data-bus="1">Buscar un campeón</button><button type="button" data-baja>Descargar la app</button></div></div><div id="porD">'+cincoG+'</div></div>'
  +'<ol class="mom"><li><h2>Antes de jugar</h2><p>Crea tu equipo, armen el draft con los campeones que cada uno gana de verdad y tengan listos los baneos.</p><a href="#equipos">Crear mi equipo</a></li><li><h2>Durante la selección</h2><p>La app de Windows lee la selección y sugiere campeón, runas y objetos contra ese rival.</p><a href="#vivo">Ver el draft en vivo</a></li><li><h2>Al terminar</h2><p>El review explica qué decidió la partida, qué falló y qué practicar, con o sin equipo.</p><a href="#yo/review">Ver mi review</a></li></ol>'
  +'<div class="ini"><div><h2>Tu perfil y tu equipo, en un solo lugar</h2><p class="lead">Rango, PL, campeones, metas y las partidas que jueguen juntos. Las builds y el tier list son libres: no hace falta entrar.</p><div class="eqs">'+C.grupo()+'</div></div>'+forma('',null,C.mio())+'</div>';
@@ -5154,28 +5156,28 @@ async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitac
  if(yo&&eq){$('v').innerHTML='<h1 class="t">Únete a '+esc(eq.nom)+'</h1><p class="lead">Entras como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. El equipo verá tu perfil, tus campeones y las partidas que jueguen juntos.</p><div class="row" style="margin-top:22px"><button type="button" class="main" data-une="'+esc(inv)+'">Unirme al equipo</button><a class="btn" href="#equipos">Ahora no</a></div>';return}
  if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'&&C.grupo()?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM y ARAM: Caos</small></a>'+(C.grupo()?'<a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de tu equipo</small></a>':'<a href="#vivo"><b>Draft</b><small>Qué elegir contra ese rival, con su build</small></a>')+'</div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>'+(location.hash==='#cuenta'?'<div id="ajc" style="margin-top:34px"></div>':'');C.ajustes();if(mal)$('enE').textContent=mal;return}
  $('v').innerHTML='<div class="ini"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Mira tu perfil y el de cualquier jugador, arma el draft con lo que cada uno rinde y revisen juntos qué pasó en cada partida.</p>'+cincoG+'</div>'+forma(eq?inv:'',eq)+'</div>';if(mal)$('enE').textContent=mal}
-/* cuentas públicas de profesionales, comprobadas en OP.GG el 23 de diciembre de 2026. Si alguno cambia de nombre, el botón avisa que no existe */
+ 
 const PROS=[['Faker','kr','Hide on bush','KR1'],['Keria','kr','Keria','zxcv'],['Rekkles','euw1','Rekkles','1996'],['TitaN','br1','TitaN','lsy'],['Blaber','na1','blaberfish2','NA1'],['Pobelter','na1','Pobelter','NA1']];
-/* lo buscado antes: los fijados con la estrella van primero y no se borran solos */
+ 
 const recuerda=j=>{if(!j.nv)return;const L=load('quinteto-bus',[]),es=x=>x[0]===j.reg&&x[1]===j.n&&x[2]===j.t,fijo=L.find(es)?.[5]||0,l=L.filter(x=>!es(x)),r=j.rg.SOLORANKED,mio=[j.reg,j.n,j.t,j.ic,r?r[0]+'|'+r[1]:'',fijo],F=l.filter(x=>x[5]),N=l.filter(x=>!x[5]);keep('quinteto-bus',(fijo?[mio,...F,...N]:[...F,mio,...N]).slice(0,Math.max(12,F.length+6)))};
 const LUPA='<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',LET=n=>'<span class="bi vac ltr" aria-hidden="true">'+esc([...n][0].toUpperCase())+'</span>';
 const rangoT=k=>k?emblema(k,22)+' '+te(k.split('|')[0])+' '+k.split('|')[1]+' PL'+(k.split('|')[2]==='F'?' en Flex':''):'';
-/* lo que se pega puede traer signos invisibles del cliente de LoL, o ser el enlace de un perfil: de ahí solo se leen la región y el nombre */
+ 
 const DEREG=Object.fromEntries(Object.entries(REG).flatMap(([k,[a]])=>[[k,k],[a.toLowerCase(),k]]).concat([['sg','sg2'],['ph','sg2'],['th','sg2'],['eun','eun1']]));
 function lee(t){let s=String(t||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'').trim(),reg='';
  if(/^(https?:\/\/|www\.)|\.(gg|com|lol|app|io)\//i.test(s)){try{s=decodeURIComponent(s)}catch{}const p=s.replace(/[?].*$/,'').split(/[\/#]/).map(x=>x.trim()).filter(Boolean),i=p.findIndex(x=>DEREG[x.toLowerCase()]);reg=i>=0?DEREG[p[i].toLowerCase()]:'';const q=i>=0?p.slice(i+1):p.slice(-1);s=/#perfil\//.test(t)&&q[1]?q[0]+'#'+q[1]:(q[0]||'').replace(/[-]([^-]{3,5})$/,'#$1').replace(/\+/g,' ')}
  return{reg,t:s.replace(/\s*#\s*/,'#').replace(/\s+/g,' ').slice(0,30)}}
 const plano=t=>String(t).normalize('NFD').replace(/[\p{M}\s]/gu,'').toLowerCase();
-/* marca en el nombre lo que coincide con lo escrito, aunque lleve tildes o espacios */
+ 
 function marcaN(n,q){const L=[...n],P=[];let s='';L.forEach((c,i)=>{for(const x of plano(c)){s+=x;P.push(i)}});const i=s.indexOf(q);if(!q||i<0)return esc(n);const a=P[i],b=P[Math.min(P.length,i+q.length)-1]+1;return esc(L.slice(0,a).join(''))+'<mark>'+esc(L.slice(a,b).join(''))+'</mark>'+esc(L.slice(b).join(''))}
 const pasa=(x,q)=>plano(x).includes(q),pros=(q,reg)=>PROS.filter(x=>(!reg||x[1]===reg)&&(pasa(x[0],q)||pasa(x[2]+'#'+x[3],q))).map(x=>({reg:x[1],n:x[2],t:x[3],d:x[0]+', profesional'}));
 const antes=(q,reg)=>load('quinteto-bus',[]).filter(x=>(!reg||x[0]===reg)&&pasa(x[1]+'#'+x[2],q)).map(x=>({reg:x[0],n:x[1],t:x[2],ic:x[3],r:x[4],fijo:x[5]}));
 const delSrv=l=>l.map(x=>({n:x[0],t:x[1],ic:x[2],nv:x[3],reg:x[4],r:x[5],srv:1})),clave=s=>s.reg+plano(s.n+'#'+s.t);
-/* junta las fuentes sin repetir a nadie; si una fuente trae algo que a la otra le falta, se completa */
+ 
 const junta=(...L)=>{const M=new Map();for(const s of L.flat()){const k=clave(s),y=M.get(k);if(!y)M.set(k,{...s});else{y.r||=s.r;y.nv||=s.nv;y.ic??=s.ic}}return[...M.values()]};
 const detalle=s=>[REG[s.reg]?.[0],s.d,rangoT(s.r)||(s.nv?'Nivel '+s.nv:'')].filter(Boolean).join('<i class="jsp"></i>');
 const cara=(s,z)=>s.ic!=null&&listo()?ico(s.ic,z):LET(s.n),filaJ=(s,q)=>cara(s,38)+'<span><b>'+marcaN(s.n,q)+' <i>#'+esc(s.t)+'</i></b><small>'+detalle(s)+'</small></span>';
-/* para el buscador general de la página */
+ 
 const conoce={ya:t=>{const{reg,t:x}=lee(t),q=plano(x);return yo&&q.length>1?junta(antes(q,reg),pros(q,reg)):[]},pide:async t=>{const{reg,t:x}=lee(t),q=plano(x);if(!yo||q.length<2)return[];return junta(antes(q,reg),pros(q,reg),delSrv((await pide('sugerir',{reg,q:x})).l))},fila:(s,t)=>'<a href="'+aPerfil(s.reg,s.n,s.t)+'">'+filaJ(s,plano(lee(t).t))+'</a>'};
 const formaB=v=>'<form id="bus" class="card"><label class="bqj">Jugador<span class="sgb"><input id="buI" type="search" role="combobox" aria-expanded="false" aria-controls="buS" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Nombre o Nombre#LAN" value="'+esc(v)+'"><ul id="buS" role="listbox" aria-label="Jugadores" hidden></ul></span></label><label>Región<select id="buR"><option value="">Todas</option>'+regs(load('quinteto-reg2',''))+'</select></label><button class="main">Buscar</button><div id="buT" class="buT" aria-live="polite"></div><p class="mal" id="buE" role="alert"></p></form>';
 function vBuscar(ya){let v='';try{v=decodeURIComponent(ya||'')}catch{}const l=load('quinteto-bus',[]);
@@ -5183,26 +5185,26 @@ function vBuscar(ya){let v='';try{v=decodeURIComponent(ya||'')}catch{}const l=lo
  +(l.length?'<h2 class="h">Búsquedas anteriores</h2><ul class="prev">'+l.map(([r,n,t,ic,k,f],i)=>'<li><a href="'+aPerfil(r,n,t)+'">'+cara({n,ic},40)+'<span><b>'+esc(n)+' <i>#'+esc(t)+'</i></b><small>'+(REG[r]?.[0]||'')+'<i class="jsp"></i>'+(rangoT(k)||'Sin rango')+'</small></span></a><button type="button" class="est" data-fij="'+i+'" aria-pressed="'+!!f+'" aria-label="Fijar a '+esc(n)+' arriba" title="Fijar arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3-5.6-3.2-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z"/></svg></button><button type="button" data-olv="'+i+'" aria-label="Quitar a '+esc(n)+' de la lista" title="Quitar">×</button></li>').join('')+'</ul>':'')
  +'<div id="buC"></div><h2 class="h">Mira a un profesional</h2><div class="pros">'+PROS.map(([a,r,n,t])=>'<a class="btn" href="'+aPerfil(r,n,t)+'"><b>'+a+'</b><small>'+REG[r][0]+'</small></a>').join('')+'</div>';
  sgL=[];if(v)sugiere();if(matchMedia('(hover:hover)').matches){const i=$('buI');i.focus({preventScroll:true});i.setSelectionRange(v.length,v.length)}contigo()}
-/* con quién jugaste hace poco: sale de tu propio perfil, que se lee una sola vez */
+ 
 let CTG=null;async function contigo(){const S=PF['yo/todas'];try{CTG=S?{j:S.j,g:S.X.map(x=>[x.nom,x.base])}:CTG||await pide('perfil',{cola:'todas',n:20}).then(j=>({j:j.j,g:j.g.map(m=>[m.n,m.yo<5?0:5])}))}catch{return}
  const e=$('buC');if(!e)return;const V={},yoK=plano(CTG.j.n+'#'+CTG.j.t),ya=new Set(load('quinteto-bus',[]).map(x=>x[0]+plano(x[1]+'#'+x[2])));for(const[n,b]of CTG.g)for(const p of(n||[]).slice(b,b+5))if(p?.[0]&&p[1]){const k=plano(p[0]+'#'+p[1]);if(k!==yoK&&!ya.has(CTG.j.reg+k))(V[k]??={p,n:0}).n++}
  const l=Object.values(V).sort((a,b)=>b.n-a.n).slice(0,8);if(l.length)e.innerHTML='<h2 class="h">Jugaron contigo</h2><div class="pros">'+l.map(({p,n})=>'<a class="btn" href="'+aPerfil(CTG.j.reg,p[0],p[1])+'"><b>'+esc(p[0])+'</b><small>'+cu(n,'partida','partidas')+'</small></a>').join('')+'</div>'}
-/* sugerencias mientras se escribe: lo buscado antes, los profesionales y los jugadores que ya salieron en partidas leídas */
+ 
 let sgT=0,sgN=0,sgL=[],sgS=-1,sgQ='',sgB=0;
 function pintaSug(){const u=$('buS'),i=$('buI');if(!u)return;u.hidden=!sgL.length;i.setAttribute('aria-expanded',!!sgL.length);i.removeAttribute('aria-activedescendant');if(sgS>=0)i.setAttribute('aria-activedescendant','sg'+sgS);
  u.innerHTML=sgL.map((s,k)=>'<li role="option" id="sg'+k+'" data-sg="'+k+'" aria-selected="'+(k===sgS)+'">'+(s.exacta?LUPA+'<span><b>'+esc(s.n)+' <i>#'+esc(s.t)+'</i></b><small>'+esc(s.d)+'</small></span>':filaJ(s,sgQ))+'</li>').join('')+(sgL.length&&!i.value.includes('#')?'<li class="buP" role="presentation">¿No está aquí? Agrega su etiqueta, por ejemplo '+esc(lee(i.value).t.slice(0,16))+'#LAN</li>':'');u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'})}
-/* sin etiqueta no se puede preguntar a Riot: se ofrecen las más comunes */
+ 
 function pistas(n){const e=$('buT');if(!e)return;const ok=n.length>2&&n.length<17,reg=$('buR').value;e.innerHTML=ok?'<span>'+'Todavía no conocemos a nadie con ese nombre. ¿Cuál es su etiqueta?'+'</span>'+(reg?[reg]:['la1','la2','na1','br1','euw1','kr']).map(r=>'<button type="button" data-eti="'+esc(n+'#'+ETI[r])+'">#'+ETI[r]+'</button>').join(''):''}
 function sugiere(){clearTimeout(sgT);const L=lee($('buI').value),rs=$('buR');if(L.reg&&rs.value!==L.reg)rs.value=L.reg;if(L.t!==$('buI').value.trim()&&(L.reg||$('buI').value.includes('/')))$('buI').value=L.t;
  const reg=rs.value,tx=L.t,q=plano(tx),mi=++sgN;sgS=-1;sgQ=q;$('buE').textContent='';$('buT').innerHTML='';if(!q){sgL=[];pintaSug();return}
  const[n,t]=tx.split('#'),exa=n.length>2&&t?.length>2?[{n,t,exacta:1,d:reg?'Buscar en '+REG[reg][1]:'Buscar en todas las regiones'}]:[],igual=s=>t?.length>2&&plano(s.n+'#'+s.t)===q;
  const arma=l=>{const J=junta(antes(q,reg),pros(q,reg),l).slice(0,8);sgL=[...J.filter(igual),...(J.some(igual)?[]:exa),...J.filter(s=>!igual(s))];pintaSug()};arma(sgL.filter(s=>s.srv&&(!reg||s.reg===reg)&&pasa(s.n+'#'+s.t,q)));
  sgT=setTimeout(async()=>{try{const j=await pide('sugerir',{reg,q:tx});if(mi!==sgN||!$('buS')||sgB)return;const s=sgS>=0&&sgL[sgS];arma(delSrv(j.l));sgS=s?sgL.findIndex(x=>x.exacta?s.exacta:clave(x)===clave(s)):-1;pintaSug();if(t===undefined&&!sgL.length)pistas(n)}catch(x){if(mi===sgN&&$('buE'))$('buE').textContent=x.t||ERR.red}},160)}
-/* abre a alguien. Si no se sabe la región, se averigua primero */
+ 
 async function abreJ(reg,n,t){const b=$('bus')?.querySelector('.main');if(sgB)return;sgN++;clearTimeout(sgT);sgL=[];pintaSug();if(!reg){sgB=1;if(b){b.disabled=true;b.textContent='Buscando…'}const h=location.hash;try{reg=(await pide('donde',{id:n+'#'+t})).reg}catch(x){if($('buE'))$('buE').textContent=x.message==='noexiste'?'Riot no encuentra a '+n+'#'+t+'. Revisa el nombre y la etiqueta: en LoL salen al pasar el mouse sobre su nombre.':x.t||ERR.servidor;return}finally{sgB=0;if(b){b.disabled=false;b.textContent='Buscar'}}if(location.hash!==h)return}location.hash=aPerfil(reg,n,t)}
 function eligeSug(k){const s=sgL[k];if(s)abreJ(s.reg||$('buR').value,s.n,s.t)}
 async function buscaYa(){const{t}=lee($('buI').value),[n,e]=t.split('#'),q=plano(t),reg=$('buR').value;let S=sgL.filter(s=>!s.exacta);
- /* con Enter rápido, o con la lista cerrada, se pregunta antes de decir que falta algo */
+  
  if(!S.length&&!(e?.length>2)&&q.length>1){clearTimeout(sgT);const mi=++sgN;try{S=junta(antes(q,reg),pros(q,reg),delSrv((await pide('sugerir',{reg,q:t})).l)).slice(0,8)}catch(x){if($('buE'))$('buE').textContent=x.t||ERR.red;return}if(mi!==sgN||!$('buS'))return;sgL=S;sgS=-1;sgQ=q;pintaSug();if(e===undefined&&!S.length)pistas(n)}
  const x=S.filter(s=>plano(s.n)===q||plano(s.n+'#'+s.t)===q);if(n.length<3&&!x.length){$('buE').textContent='Escribe al menos 3 letras del nombre.';return}
  if(x.length===1)return abreJ(x[0].reg,x[0].n,x[0].t);if(e?.length>2)return abreJ(reg,n,e);if(S.length===1)return abreJ(S[0].reg,S[0].n,S[0].t);$('buE').textContent=S.length?'Hay varios parecidos: elige uno de la lista o agrega su etiqueta.':'Falta la etiqueta, lo que va después del #. Por ejemplo: '+n+'#LAN'}
@@ -5213,27 +5215,27 @@ document.addEventListener('pointerdown',e=>{const li=e.target.closest('#buS li')
 document.addEventListener('click',e=>{const li=e.target.closest('#buS [data-sg]');if(li){e.preventDefault();eligeSug(+li.dataset.sg)}});
 function vCuenta(){const j=yo.j;$('v').innerHTML='<h1 class="t">Tu cuenta</h1><p class="lead">Entraste como '+esc(j?.n)+'#'+esc(j?.t)+', '+REG[j?.reg]?.[1]+'.</p><section class="card ctc"><h2 class="h0">Tus cuentas en este dispositivo</h2><p class="note">Agrega tus otras cuentas de LoL y pasa de una a otra con un toque. Cada una tiene su perfil, su review y sus equipos.</p>'+(otrasC('Cambiar a')||'')+'<div class="row" style="margin-top:16px"><a class="btn'+(CTS().length>1?'':' main')+'" href="#cuenta/otra">Agregar otra cuenta</a></div></section>'+(CT.HAY||load('quinteto-mando',null)?'<section class="card ctc"><h2 class="h0">LoL desde tu celular</h2><p class="note">Acepta la partida, elige, banea, pon la build y escribe a tus amigos desde el teléfono, si tienes que levantarte de la PC.</p><div class="row" style="margin-top:16px"><a class="btn main" href="#cuenta/celular">'+(CT.puesto()||load('quinteto-mando',null)?'Abrir':'Conectar mi celular')+'</a></div></section>':'')+'<div class="two"><section class="card"><h2 class="h0">Entrar desde otro dispositivo</h2><p class="note">Este enlace es tu llave: ábrelo en tu celular y entras con tu misma cuenta. No se lo pases a nadie.</p><div class="row" style="margin-top:14px"><button type="button" data-llave="1">Copiar mi enlace privado</button></div></section><section class="card"><h2 class="h0">Salir o borrar</h2><p class="note">Al salir, solo podrás volver con tu enlace privado. Al borrar, se quita tu cuenta y sales de tus equipos. No se puede deshacer. Más detalles en <a href="privacidad/">Privacidad</a>.</p><div class="row" style="margin-top:14px"><button type="button" data-sal="1">Salir en este dispositivo</button><button type="button" class="pel" data-bor="1">Borrar mi cuenta</button></div></section>'+TK.tarjeta()+(deCasa()?'<section class="card" id="beta"></section>':'')+(deT()?'<section class="card" id="fall"></section><section class="card" id="usoT"></section><section class="card" id="resp"></section>':'')+'<section class="card" id="ajc"></section></div>';C.ajustes();TK.mios();TK.baja();if(deCasa())pases();if(deT()){pintaFallos();leeF();US.resumen($('usoT'),$('resp'),pide,di)}}
 function vOtra(){const l=C.lol(),v=l&&!CTS().some(x=>plano(x.n+'#'+x.t)===plano(l))?l:'';$('v').innerHTML='<div class="ini"><div><h1 class="t">Agrega otra cuenta</h1><p class="lead">'+esc(yo.j?.n)+'#'+esc(yo.j?.t)+' sigue guardada aquí: vuelves a ella cuando quieras desde Cuenta o desde tu perfil.</p><p style="margin-top:18px"><a class="btn" href="#cuenta">Volver a Cuenta</a></p></div>'+forma('',null,v)+'</div>';if(!l)C.traeLol().then(n=>{const e=$('enI');if(n&&e&&!e.value&&otraC()&&!CTS().some(x=>plano(x.n+'#'+x.t)===plano(n)))e.value=n}).catch(()=>{})}
-/* enlaces de la beta cerrada: solo los ven las cuentas del equipo de la casa, y el servidor lo comprueba otra vez */
+ 
 const deCasa=()=>yo?.j?.reg==='la1'&&!!dueno(yo.j.n,yo.j.t);
-/* si esta cuenta es del equipo Flex LAN: sí, no, o null mientras no se sabe. Se recuerda para no preguntar en cada visita */
+ 
 let casaT=null;
 const cuentaCasa=()=>yo?deCasa():casaT??load('quinteto-casa',null);
 async function sabeCasa(){try{yo??=await pide('yo');anota();miraF();TK.avisa(yo.av);keep('quinteto-casa',deCasa())}catch{casaT=!!load('flex-yo','')}}
-/* la partida más nueva de esta cuenta, para el review al terminar */
+ 
 async function ultimaMia(){const j=await pide('perfil',{cola:'todas',n:20});return Math.max(0,...j.g.map(m=>m.at))}
 const CASAB=/^(localhost|127\.)/.test(location.hostname)?CASA:'https://quinteto.app/';let BP=null;
 function pintaPases(){const e=$('beta'),x=BP;if(!e)return;e.innerHTML='<h2 class="h0">Invitar a la beta</h2>'+(x?'<p class="note">Riot ID registrados: '+x.cu+' de '+x.tope+', en '+cu(x.ap,'dispositivo','dispositivos')+(x.libres?'. '+(x.libres===1?'Queda 1 lugar':'Quedan '+x.libres+' lugares')+' para apartar.':'. Ya no hay lugares para apartar.')+' La misma cuenta de LoL puede entrar en todos los dispositivos que quiera: cuenta una sola vez.</p>'+(x.l.length?'<ul class="bpas">'+x.l.map(p=>'<li><span><b>'+esc(p.nom)+'</b><small>'+p.u+' de '+cu(p.n,'lugar usado','lugares usados')+'</small></span><button type="button" data-cop="'+esc(CASAB+'#beta/'+p.cod)+'" data-dic="Enlace copiado. Pásalo por WhatsApp o Discord.">Copiar enlace</button><button type="button" class="pel" data-pan="'+p.cod+'" aria-label="Anular el enlace de '+esc(p.nom)+'">Anular</button></li>').join('')+'</ul>':'')+(x.libres&&x.l.length<5?'<form id="npa"><label>Para quién<input id="npN" maxlength="24" minlength="3" required autocomplete="off" placeholder="Amigos, o Riot"></label><label>Lugares<select id="npL">'+Array.from({length:x.libres},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select></label><button class="main">Crear enlace</button></form>':''):'<p class="note">Leyendo los lugares…</p>')}
 async function pases(d={}){pintaPases();try{BP=await pide('pases',d);pintaPases()}catch(x){if(d.nuevo||d.borra)di(x.t||ERR.servidor);else if($('beta'))$('beta').innerHTML='<h2 class="h0">Invitar a la beta</h2><p class="note">'+esc(x.t||ERR.servidor)+'</p>'}}
-/* fallos de la página que llegaron solos (js/fallos.js). Solo los ve quien la cuida: el servidor lo comprueba. Se mira cada hora y, si hay uno nuevo, «Cuenta» lleva un punto */
+ 
 const deT=()=>yo?.j?.reg==='la1'&&dueno(yo.j.n,yo.j.t)==='T';
-/* los reportes de la gente (js/reportes.js) cuentan en el mismo punto que los fallos */
+ 
 Object.assign(TK.R,{pide,yo:()=>yo,llave:()=>llave,cuida:deT,di,copia,cambio:l=>{keep('quinteto-fallos',{...load('quinteto-fallos',{v:0}),re:l.length});puntoF()}});Object.assign(CT.H,{pide,copia:(u,x)=>copia(u).then(()=>di(x))});let FL=null,flE='';
 const puntoF=()=>{const re=load('quinteto-fallos',{}).re||0,n=FL?FL.filter(x=>x.at>load('quinteto-fallos',{}).v).length:load('quinteto-fallos',{}).n||0;document.querySelectorAll('#nav a[href="#cuenta"]').forEach(a=>{a.classList.toggle('hayf',!!(n+re)&&deT());if(n+re&&deT())a.title='Hay '+[re&&cu(re,'reporte nuevo','reportes nuevos'),n&&cu(n,'fallo nuevo','fallos nuevos')+' de la página'].filter(Boolean).join(' y ');else a.removeAttribute('title')})};
 async function miraF(){if(!deT())return;const g=load('quinteto-fallos',{});if(!Number.isFinite(g.v))keep('quinteto-fallos',{...g,v:0});if(Date.now()-(g.t||0)<36e5)return puntoF();try{const r=await pide('fallos');FL=r.l;const h=load('quinteto-fallos',{v:0});keep('quinteto-fallos',{...h,t:Date.now(),n:FL.filter(x=>x.at>h.v).length,re:r.re?.length||0})}catch{}puntoF()}
 const DONF={juego:'en el juego',portada:'en la portada'},fallT=x=>x.m+' | '+x.p.join(' < ')+' | '+x.n+' veces, última '+new Date(x.at).toISOString().slice(0,16)+' | página '+(x.v||'?')+(x.a?', app '+x.a:'')+(x.w?', '+(DONF[x.w]||'en #'+x.w):'')+(x.nv?', '+x.nv:'');
 function pintaFallos(){const e=$('fall');if(!e)return;e.innerHTML='<h2 class="h0">Fallos de la página</h2><p class="note">Si algo se rompe en la página o en la app de alguien, llega aquí solo, sin su nombre. Se borran a los 14 días.</p>'+(flE?'<p class="note">'+esc(flE)+'</p>':!FL?'<p class="note">Leyendo…</p>':!FL.length?'<p class="fok">Sin fallos.</p>':'<ul class="bpas">'+FL.slice(0,12).map(x=>'<li><span><b>'+esc(x.m)+'</b><small>'+esc(x.p[0]==='servidor'?'En el servidor':x.p[0])+'. '+cu(x.n,'vez','veces')+', la última '+hace(x.at)+(x.a?', app '+esc(x.a):'')+(x.w?', '+esc(DONF[x.w]||'en #'+x.w):'')+(x.nv?', '+esc(x.nv):'')+'</small></span></li>').join('')+'</ul><div class="row" style="margin-top:14px"><button type="button" class="main" data-fcop="1">Copiar todos</button><button type="button" class="pel" data-fbor="1">Borrar todos</button></div>')}
 async function leeF(d={}){try{const r=await pide('fallos',d);FL=r.l;flE='';keep('quinteto-fallos',{re:r.re?.length||0,t:Date.now(),v:Math.max(0,load('quinteto-fallos',{}).v||0,...FL.map(x=>x.at)),n:0})}catch(x){flE=x.message==='dueno'?'Ábrelos en el dispositivo donde ya tenías tu cuenta de antes.':x.t||ERR.servidor}pintaFallos();puntoF()}
-/* ---------- equipos ---------- */
+ 
 function vEquipos(){const g=C.grupo(),sin=!g&&!yo.eq.length;$('v').innerHTML='<h1 class="t">'+(sin?'Crea tu equipo':'Tus equipos')+'</h1><p class="lead">'+(sin?'Todavía no tienes equipo. Ponle nombre, copia la invitación y pásala a tus amigos: tendrán su draft, sus baneos y el review de lo que jueguen juntos. Solo lo ven sus miembros.':g?'El de Quinteto es el de siempre, con todo su historial. Los que crees aparte tienen su propio draft, baneos y review, y solo los ven sus miembros.':'Cada equipo tiene su propio draft, sus baneos y su review. Solo lo ven sus miembros.')+'</p><div class="eqs">'+g+yo.eq.map(e=>'<a class="card" href="#equipo/'+e.id+'">'+marca(e.n)+'<b>'+esc(e.nom)+'</b><small>'+cu(e.n,'jugador','jugadores')+'</small></a>').join('')+'<form id="cre" class="card"><h2 class="h0">Crear un equipo</h2><label>Nombre<input id="crN" maxlength="24" minlength="3" required autocomplete="off"></label><button class="main">Crear equipo</button>'+pega('¿Te invitaron a '+(sin?'un':'otro')+' equipo?')+'</form></div>'+(sin?'<p class="note" style="margin-top:22px">Tu review y tu progreso no necesitan equipo: están en <a href="#yo/review">tu perfil</a>.</p>':'')}
 const marca=n=>'<svg class="cinco" viewBox="0 0 40 40" aria-hidden="true">'+['M20 1l6 7-6 7-6-7z','M6 12l6 7-6 7-6-7z','M34 12l6 7-6 7-6-7z','M11 25l6 7-6 7-6-7z','M29 25l6 7-6 7-6-7z'].map((d,i)=>'<path d="'+d+'" class="'+(i<n?'':'no')+'"/>').join('')+'</svg>';
 let E=null,sec='jugadores',D=null,rvI=0;const nm=id=>E.mi.find(m=>m.id===id)?.j?.n||'',tuyo=()=>E.man??E.due===E.yo;
@@ -5242,17 +5244,17 @@ const recs=(id,r)=>Object.entries(E.mi.find(m=>m.id===id)?.rec||{}).map(([k,v])=
 const linea=id=>{const n=[0,0,0,0,0];recs(id).forEach(x=>n[x.r]+=x.w+x.l);const m=Math.max(...n);return m?n.indexOf(m):-1};
 async function vEquipo(id,s){const mi=vuelta;sec=['jugadores','draft','baneos','review'].includes(s)?s:'jugadores';if(E?.id!==id){E=null;D=null;rvI=0;$('v').innerHTML='<p class="note">Abriendo el equipo…</p>'}else pintaEquipo();
  try{const j=await pide('equipo',{eq:id});await cargaTier();if(mi!==vuelta)return;E=j;pintaEquipo();alDia(mi)}catch(x){if(mi!==vuelta)return;if(E)di(x.t);else $('v').innerHTML='<h1 class="t">No se pudo abrir</h1><p class="lead">'+esc(x.t||ERR.servidor)+'</p><p style="margin-top:18px"><a class="btn" href="#equipos">Ver mis equipos</a></p>'}}
-/* trae lo nuevo de quien lleva más de diez minutos sin leerse, de uno en uno */
+ 
 async function alDia(mi){const l=E.mi.filter(m=>Date.now()-(m.j?.at||0)>6e5);if(!l.length)return;for(const m of l){try{const r=await pide('perfil',{cuenta:m.id,cola:'flex'});if(r.aviso)break}catch{break}if(mi!==vuelta)return}
  if(mi===vuelta&&!$('elige').open)try{const j=await pide('equipo',{eq:E.id});if(mi===vuelta&&document.activeElement?.closest('#v input,#v select,#v textarea')===null){E=j;pintaEquipo()}else if(mi===vuelta)E=j}catch{}}
 function pintaEquipo(){const T=[['jugadores','Jugadores'],['draft','Draft'],['baneos','Baneos'],['review','Review']];
  $('v').innerHTML='<header class="eqh">'+marca(E.mi.length)+'<h1 class="t">'+esc(E.nom)+'</h1><button type="button" data-cop="'+esc(CASA+'#unirse/'+E.cod)+'" data-dic="Invitación copiada. Pásala por WhatsApp o Discord.">Copiar invitación</button></header><nav class="tabs" aria-label="'+esc(E.nom)+'">'+T.map(([k,t])=>'<a href="#equipo/'+E.id+'/'+k+'"'+(k===sec?' aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav><div id="eqv" class="jugs" aria-live="polite"></div><div id="es"></div>';pintaJug();traeJug(E.id);({jugadores:sJug,draft:sDraft,baneos:sBan,review:sRev})[sec]()}
-/* quién del equipo está en partida ahora: se pregunta al abrir y cada minuto y medio mientras se mira */
+ 
 const JV={};let jvT=0;const pintaJug=()=>{const e=$('eqv');if(e)e.innerHTML=jugandoH((JV[E.id]?.l||[]).map(x=>({...x,n:nm(x.id)})).filter(x=>x.n),(c,s)=>pic(campN(c),s))};
 async function traeJug(id){clearTimeout(jvT);jvT=setTimeout(()=>{if(E?.id===id&&$('eqv'))traeJug(id)},9e4);if(document.hidden||Date.now()-(JV[id]?.t||0)<8e4)return;JV[id]={l:JV[id]?.l,t:Date.now()};try{JV[id].l=(await pide('vivos',{eq:id})).l;if(E?.id===id)pintaJug()}catch{}}
 function sJug(){$('es').innerHTML='<div class="mie">'+E.mi.map(m=>{const j=m.j,r=linea(m.id),l=recs(m.id).slice(0,4),k=j&&(j.rg.FLEXRANKED?'FLEXRANKED':'SOLORANKED');return'<article class="card">'+(j?'<header>'+ico(j.ic,48)+'<div><h2 class="h0"><a href="'+aPerfil(j.reg,j.n,j.t)+'">'+esc(j.n)+'</a></h2><small>'+(r<0?'Sin línea todavía':R[r])+(m.id===E.due?', creó el equipo':'')+'</small></div></header>'+rango(j,k)+(l.length?'<ul class="cam">'+l.map(c=>'<li>'+pic(c.c,32)+'<span><b>'+esc(c.c)+'</b><small>'+R[c.r]+', KDA '+kda(c)+'</small></span><span class="fin"><b class="'+(c.w>c.l?'up':c.w<c.l?'dn':'')+'">'+c.w+'-'+c.l+'</b></span></li>').join('')+'</ul>':'<p class="note">Sus partidas se leen al abrir su perfil.</p>'):'')+(m.id===E.yo||tuyo()?'<button type="button" class="chi" data-saca="'+m.id+'">'+(m.id===E.yo?'Salir del equipo':'Quitar del equipo')+'</button>':'')+'</article>'}).join('')
  +(E.mi.length<5?'<article class="card falta"><p>'+(E.mi.length===4?'Falta un jugador':'Faltan '+(5-E.mi.length)+' jugadores')+' para completar el quinteto. Pasa la invitación y entran con su Riot ID.</p></article>':'')+'</div>'+(tuyo()?'<div class="row" style="margin-top:22px"><button type="button" data-ren="1">Cambiar nombre</button><button type="button" data-cod="1">Anular la invitación y crear otra</button></div>':'')}
-/* ---------- draft ---------- */
+ 
 const TG={FRONT,INIT,HOOK,DIVE,STILL,phys,mag};
 function ideas(r){const p=D.qu[r],MA=(E.mi.find(m=>m.id===p)?.ma||[]).filter(x=>x[2]>=1e5),en=D.en[r],T=TI?.[r]||{},usa=[...D.pk.filter((_,i)=>i!==r),...D.en,...E.ba.map(b=>b.c)],lis=[...new Set([...(p?recs(p,r).map(x=>x.c):[]),...MA.map(x=>campN(x[0])).filter(c=>T[c]),...Object.values(T).sort((a,b)=>PTS[b.t]-PTS[a.t]||b.w-a.w).slice(0,p?6:14).map(x=>x.c)])].filter(c=>!usa.includes(c)),P=rival(D.en,TG);
  return lis.map(c=>{const x=p&&recs(p,r).find(y=>y.c===c),t=T[c];return puntuar({c,r,ma:maeDe(MA,c)?.slice(1),solo:null,flex:x?[x.w,x.l]:null,jun:null,tier:t,pts:t?PTS[t.t]:0,rival:en,rivalTier:en&&T[en],duelo:null,libres:[],otros:D.pk.map((k,i)=>i===r?'':k),parejas:[],p:P,T:TG,nombre:nm(p),linea:R[r],S:null})}).sort((a,b)=>b.bruto-a.bruto).slice(0,3)}
@@ -5266,9 +5268,9 @@ function sDraft(){if(!D){D=vacio();const li=E.mi.map(m=>[m.id,linea(m.id)]);li.f
 let el=null;function elige(k){el=k;$('elT').textContent=(k==='ban'?'¿A quién banean?':(k.startsWith('pk')?'Su campeón de ':'Rival en ')+R[+k[2]]);$('elX').hidden=k==='ban'||!D[k.slice(0,2)][+k[2]];$('elQ').value='';pintaEl();$('elige').showModal();if(matchMedia('(pointer:fine)').matches)$('elQ').focus()}
 const llano=t=>t.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
 function pintaEl(){const q=llano($('elQ').value),r=el==='ban'?-1:+el[2],de0=r<0?ALL:ROL[r],usa=el==='ban'?E.ba.map(b=>b.c):[...D.pk,...D.en],l=(q?ALL.filter(c=>llano(c).includes(q)):[...de0].sort()).filter(c=>ALL.includes(c));$('elL').innerHTML=l.map(c=>'<button type="button" data-el="'+esc(c)+'"'+(usa.includes(c)?' disabled':'')+'>'+pic(c,48)+'<span>'+esc(c)+'</span></button>').join('')||'<p class="note">Ningún campeón se llama así.</p>'}
-/* ---------- baneos y review ---------- */
+ 
 const quQ=m=>i=>{const k=E.mi.findIndex(z=>z.id===m.qu[i]);return k<0?'':String.fromCharCode(97+k)},JX=()=>E.jun.map(m=>({m,x:abre(RT[m.m]?.c?{...m,g:{...m.g,...RT[m.m]}}:m,quQ(m))}));
-/* minuto a minuto de las partidas del equipo: se pide solo la que se abre */
+ 
 const RT={};let rvT='a';
 async function traeRev(id){if(!id||RT[id]?.leo||RT[id]?.c)return;const eq=E.id;RT[id]={leo:1};try{const j=await pide('review',{eq,m:id});RT[id]=j.t?alReview(j.t):{av:j.aviso?j.aviso.c==='espera'?'Riot pide esperar '+(j.aviso.seg||60)+' segundos para leer esta partida minuto a minuto.':ERR[j.aviso.c]||ERR.riot:'',no:!j.aviso}}catch(x){RT[id]={av:x.t||ERR.servidor}}
  if(E?.id===eq&&sec==='review'&&$('rvr')&&E.jun[rvI]?.m===id){const f=$('es').contains(document.activeElement)&&document.activeElement.id;sRev();if(f)$(f)?.focus({preventScroll:true})}}
@@ -5281,9 +5283,9 @@ function sRev(){const l=JX();if(!l.length){$('es').innerHTML='<p class="lead">Aq
  +(bien?'<div id="rvr" class="rvq" data-t="'+rvT+'"></div>'+(t?.av?'<div class="row"><p class="note" role="status">'+esc(t.av)+'</p><button type="button" data-rvo="1">Probar otra vez</button></div>':'')+'<h2 class="h">Los diez jugadores</h2>':'<h2 class="h">'+(x.r?'Remake':x.nos.w?'Victoria':'Derrota')+' en '+COLAS[x.q]+', '+dur(x.d)+'</h2><p class="note">'+(x.r?'Un remake no tiene nada que revisar.':'En este modo no hay líneas, así que solo mostramos los números.')+'</p>')+tb;
  if(bien){if(!t&&m.m)traeRev(m.m);C.revista($('rvr'),leer(x.id,aDetalle(x)),revK(l.filter(o=>carr(o.x)),x.q,m.m,x))}
  const b=$('rv'+rvI),c=b.parentNode;c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2}
-/* lo que cambia respecto al review del equipo de siempre: sus nombres y sus propias partidas */
+ 
 const revK=(l,q,id,x)=>({N:x&&lado(x,x.nos).map(o=>o.n[0]||''),NR:x&&lado(x,x.riv).map(o=>o.n[0]||''),P:Object.fromEntries(E.mi.map((k,i)=>[String.fromCharCode(97+i),k.j?.n||''])),L:l.map(o=>leer(o.x.id,aDetalle(o.x))),V:{},q:COLAS[q],t:rvT,sin:RT[id]?.leo?'Leyendo la partida minuto a minuto…':RT[id]?.no?'Riot no entregó el minuto a minuto de esta partida.':'El oro y los momentos clave salen cuando se lea minuto a minuto.'});
-/* ---------- rutas y toques ---------- */
+ 
 async function ir(){const[a,b,c]=location.hash.slice(1).split('/');vuelta++;clearTimeout(pfT);const antes=ruta;ruta=location.hash;
  if(a==='llave'&&b){llave=b;keep('quinteto-llave',llave);history.replaceState(null,'','#yo');yo=null}
  if(llave&&!yo)try{yo=await pide('yo');anota();miraF();TK.avisa(yo.av);keep('quinteto-casa',deCasa())}catch(x){if(!yo&&x.message!=='entrar'){$('v').innerHTML='<h1 class="t">No se pudo abrir</h1><p class="lead">'+esc(x.t)+'</p><div class="row" style="margin-top:18px"><button type="button" class="main" data-otra="1">Probar otra vez</button></div>';return}}
@@ -5364,20 +5366,20 @@ document.addEventListener('submit',e=>{if(!e.target.closest('.qx'))return;e.prev
  else if(f.id==='cre')intenta(b,async()=>{E=await pide('crear',{nom:$('crN').value});yo=await pide('yo');location.hash='equipo/'+E.id});
  else if(f.id==='gua')intenta(b,async()=>{notas();const j=await pide('draft',{eq:E.id,d:D});E.dr=j.dr;D.id=j.id;sDraft();di('Guardado para todo el equipo.')})});
 const cierra=()=>{if($('elige').open)$('elige').close()};
-/* al salir de la sección, lo que venga en camino ya no se pinta */
+ 
 const sal=()=>{cierra();vuelta++;clearTimeout(pfT);ruta=''};
 const hayYo=()=>!!llave;
 cargar().then(()=>{const e=document.querySelector('#v .ctl');if(e&&location.hash.startsWith('#cuenta')&&yo)e.outerHTML=otrasC('Cambiar a');else if(F0)pintaPerfil();else if(location.hash==='#buscar'&&yo)vBuscar()}).catch(()=>{});
 return {C, COLAS, MODOS, abre, antesQ, cierra, color, conoce, cuentaCasa, dur, faltaU, filaP, hace, hayYo, ir, itI, kda, lee, marca, marcador, miDiario, miMeta, nomL, pintaPerfil, plT, ponNotas, sabeCasa, sal, sigueLol, te, tira, traeDiario, trasPartida, ultimaMia}; })();
 /*» plantel.js */
-$m.plantel = (() => { // El plantel del equipo: quiénes juegan, sus roles y sus cuentas de LoL. Se guarda en la base compartida como pools/plantel. Lógica pura: la usan la página y el servidor.
+$m.plantel = (() => { 
 const limpia = (t, n) => String(t ?? '').replace(/[<>&"'`|\\#\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const TOPES_P = {min: 5, max: 10, cuentas: 4, total: 14};
 const DE_FABRICA = [['W', 'Weedman', [0], ['WeedmanCR#4545']], ['T', 'THE C A N C E R', [1, 2, 4], ['THE C A N C E R#seak', 'Duck Chuzz#PATOS']], ['K', 'Kervö', [2, 4], ['FL Kervö#FEAR']], ['I', 'Îtry', [3], ['FL Îtry#FEAR']], ['R', 'Ruî', [4], ['Ruî#sago']], ['M', 'Maximus', [1, 2, 0], ['Maximus#2304']]].map(([p, n, r, c]) => ({p, n, r, c, on: true}));
 const mismaC = (a, b) => a.toLowerCase().replace(/\s/g, '') === b.toLowerCase().replace(/\s/g, '');
-/* «Nombre#ETIQUETA» limpio, o vacío si no tiene esa forma */
+ 
 function cuentaDe(t) { const s = String(t ?? '').normalize('NFC').split('#'); if (s.length !== 2) return ''; const n = limpia(s[0], 16), e = limpia(s[1], 5).replace(/\s/g, ''); return n.length >= 3 && e.length >= 2 ? n + '#' + e : ''; }
-/* de la base a la lista; null si no sirve, para seguir con la que ya había */
+ 
 function lee(c) {
   if (!Array.isArray(c)) return null; const l = [], ya = [];
   for (const t of c.slice(0, 40)) {
@@ -5390,7 +5392,7 @@ function lee(c) {
 }
 const escribe = l => l.map(x => [x.p, x.on ? 1 : 0, limpia(x.n, 20), x.r.join(''), ...x.c].join('|'));
 const letra = l => { const u = new Set([...l.map(x => x.p), 'J', ...DE_FABRICA.map(x => x.p)]); return [...'ABCDEFGHLNOPQSUVXYZ'].find(x => !u.has(x)) || ''; };
-/* qué falta para poder guardar; vacío si está bien */
+ 
 function falta(l) {
   const a = l.filter(x => x.on), cs = a.flatMap(x => x.c.map(c => [c, x.n]));
   if (a.length < TOPES_P.min) return 'Hacen falta al menos ' + TOPES_P.min + ' jugadores.'; if (a.length > TOPES_P.max) return 'Caben hasta ' + TOPES_P.max + ' jugadores.';
@@ -5399,14 +5401,14 @@ function falta(l) {
   for (let i = 0; i < cs.length; i++) { const d = cs.slice(0, i).find(y => mismaC(y[0], cs[i][0])); if (d) return 'La cuenta ' + cs[i][0] + ' está dos veces: con ' + d[1] + ' y con ' + cs[i][1] + '.'; }
   return '';
 }
-/* todas las cuentas que se leen, también las de quien ya no juega: así sus partidas viejas conservan el nombre */
+ 
 const cuentas = l => l.filter(x => x.on).flatMap(x => x.c.map(c => [x.p, ...c.split('#')]));
 const BASE = 'https://firestore.googleapis.com/v1/projects/centro-flex-lan/databases/(default)/documents/pools/plantel';
-/* lo que hay en la base, desde el servidor o las herramientas; sin nada guardado, el de fábrica. null: no se pudo leer */
+ 
 async function trae(url = BASE) {
   try { const r = await fetch(url, {signal: AbortSignal.timeout(5000)}); if (r.status === 404) return DE_FABRICA; if (!r.ok) return null; const j = await r.json(); return lee((j.fields?.c?.arrayValue?.values || []).map(x => x.stringValue)) || DE_FABRICA; } catch { return null; }
 }
-/* los campeones de clasificatoria de una cuenta según OP.GG: [campeón, ganadas, perdidas, bajas, muertes, asistencias, súbditos, segundos] */
+ 
 function perfilOP(t) {
   const c = [...t.matchAll(/MyChampionStat\((\d+),(\d+),(\d+),(\d+),Basic\((\d+),(\d+),(\d+),(\d+)\),\\?"((?:[^"\\]|\\(?!"))*)\\?"\)/g)].map(([, , w, l, s, k, d, a, cs, n]) => [n, +w, +l, +k, +d, +a, +cs, +s]);
   const r = t.match(/LeagueStat\(\\?"SOLORANKED\\?",TierInfo\(\\?"(\w+)\\?",(\d|null),(\d+)\),(\d+),(\d+)\)/); return {c, r: r ? [r[1][0] + r[1].slice(1).toLowerCase() + ' ' + r[2], +r[3], +r[4], +r[5]] : null};
@@ -5414,11 +5416,11 @@ function perfilOP(t) {
 const pidePerfil = (n, t) => ['lol_get_summoner_profile', {game_name: n, tag_line: t, region: 'LAN', desired_output_fields: ['data.summoner.ranked_most_champions.game_type', 'data.summoner.ranked_most_champions.my_champion_stats[].{champion_name,lose,play,win,game_second}', 'data.summoner.ranked_most_champions.my_champion_stats[].basic.{kill,death,assist,cs}', 'data.summoner.league_stats[].{game_type,win,lose}', 'data.summoner.league_stats[].tier_info.{tier,division,lp}']}];
 return {DE_FABRICA, TOPES_P, cuentaDe, cuentas, escribe, falta, lee, letra, mismaC, perfilOP, pidePerfil, trae}; })();
 /*» editor.js */
-$m.editor = (() => { // La ventana «Jugadores y cuentas»: agregar, quitar o recuperar jugadores, sus líneas y sus cuentas.
+$m.editor = (() => { 
 const {TOPES_P, cuentaDe, mismaC, letra, falta} = $m.plantel;
 const esc = t => String(t).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';'), R = ['Top', 'Jungla', 'Mid', 'ADC', 'Soporte'], $ = i => document.getElementById(i);
 let L = [], op = {}, aviso = '', donde = '', sucio = false, seguro = '';
-/* op: {iconos, estado(cuenta) → 'si'|'no'|'', guardar(lista) → promesa} */
+ 
 function abrirPlantel(lista, o) { L = structuredClone(lista); op = o; aviso = donde = seguro = ''; sucio = false; pinta(); $('plq').showModal(); $('plT').focus(); }
 const de = p => L.find(x => x.p === p);
 const EST = {si: ['ok', 'Riot ya la lee'], no: ['mal', 'No existe en LAN: revisen cómo está escrita'], '': ['', 'Se empieza a leer unos minutos después de guardar']};
@@ -5463,32 +5465,32 @@ function preparaPlantel() {
 }
 return {abrirPlantel, preparaPlantel}; })();
 /*» sobrevista.js */
-$m.sobrevista = (() => { // «Elegir qué se ve en el juego»: una pantalla de ejemplo con las piezas reales del overlay en su lugar, y una tarjeta con imagen para cada una. Lógica pura.
+$m.sobrevista = (() => { 
 const {sobM, VERP, VERM, AVI, estado, estilo, sinCS, dijoT} = $m.sobreop;
 const W = 1920, H = 1080, img = (k, e, cero) => 'img/sobre/' + (cero ? (k === 'mapa' ? 'C' : e) + '0/' : e !== 'C' && k !== 'mapa' ? e + '/' : '') + k + '.webp', deM = (q, k) => q.modo && /^(vo|mu|fin)$/.test(k) ? k + 'c' : k;
-/* ancho y alto de cada pieza en una pantalla de 1920 por 1080. Las imágenes salen del propio overlay, con la partida de ejemplo */
+ 
 const TAMP = {tus: [349, 359], voc: [1363, 759], muc: [356, 298], finc: [410, 322], oro: [398, 548], obj: [398, 260], orden: [548, 209], build: [554, 451], ritmo: [349, 371], mis: [349, 225], una: [339, 132], vj: [1534, 908], vb: [1517, 1040], vo: [1363, 602], cs: [210, 74], nivel: [475, 251], mapa: [148, 108], pv: [205, 205], mu: [356, 312], fin: [410, 325], ao: [299, 106], ar: [585, 106], ae: [587, 106], ad: [395, 106], av: [435, 106], ap: [432, 106], al: [555, 106], ah: [457, 106], as: [472, 106], ai: [527, 106], ab: [524, 106], ak: [529, 106], aq: [500, 106], ay: [514, 106], ac: [344, 106], vm: [488, 106], caos: [1100, 76]};
-/* lo que mide distinto en los otros estilos */
+ 
 const TAME = {A: {tus: [337, 347], voc: [1371, 760], muc: [364, 305], finc: [418, 330], oro: [384, 548], obj: [384, 256], orden: [527, 205], build: [532, 436], ritmo: [337, 367], mis: [337, 225], una: [328, 134], vj: [1542, 933], vb: [1450, 1040], vo: [1371, 624], cs: [188, 63], nivel: [507, 316], mu: [364, 335], fin: [418, 333], ao: [380, 100], ar: [661, 100], ae: [662, 100], ad: [485, 100], av: [511, 100], ap: [507, 100], al: [665, 100], ah: [558, 100], as: [549, 100], ai: [634, 100], ab: [618, 100], ak: [606, 100], aq: [577, 100], ay: [592, 100], ac: [429, 100], vm: [564, 100]}, B: {tus: [349, 364], voc: [1363, 760], muc: [356, 302], finc: [410, 324], oro: [398, 543], obj: [398, 277], orden: [548, 214], build: [554, 454], ritmo: [349, 384], mis: [349, 238], una: [339, 134], vj: [1534, 1000], vb: [1464, 1040], vo: [1363, 591], cs: [195, 63], nivel: [337, 132], mu: [356, 332], fin: [410, 324], ao: [320, 85], ar: [590, 85], ae: [591, 85], ad: [426, 85], av: [440, 85], ap: [451, 85], al: [600, 85], ah: [490, 85], as: [493, 85], ai: [565, 85], ab: [567, 85], ak: [534, 85], aq: [506, 85], ay: [521, 85], ac: [353, 85], vm: [492, 85]}, T: {tus: [349, 373], voc: [1363, 771], muc: [356, 349], finc: [410, 346], oro: [398, 588], obj: [398, 275], orden: [548, 224], build: [554, 465], ritmo: [349, 403], mis: [349, 248], una: [339, 164], vj: [1534, 930], vb: [1421, 1040], vo: [1363, 638], cs: [237, 83], nivel: [561, 329], mu: [356, 347], fin: [410, 353], ao: [404, 100], ar: [659, 100], ae: [660, 100], ad: [527, 100], av: [509, 100], ap: [557, 100], al: [720, 100], ah: [597, 100], as: [590, 100], ai: [685, 100], ab: [669, 100], ak: [638, 100], aq: [575, 100], ay: [590, 100], ac: [459, 100], vm: [562, 100]}, R: {tus: [339, 357], voc: [1372, 797], muc: [365, 322], finc: [419, 332], oro: [386, 517], obj: [386, 267], orden: [529, 214], build: [534, 449], ritmo: [339, 374], mis: [339, 231], una: [390, 152], vj: [1542, 912], vb: [1407, 1040], vo: [1372, 599], cs: [230, 70], nivel: [518, 340], mu: [365, 352], fin: [419, 335], ao: [363, 91], ar: [562, 91], ae: [573, 91], ad: [514, 91], av: [421, 91], ap: [546, 91], al: [617, 91], ah: [554, 91], as: [563, 91], ai: [560, 91], ab: [565, 91], ak: [550, 91], aq: [472, 91], ay: [516, 91], ac: [402, 91], vm: [460, 91]}};
-/* dónde empieza el aviso de habilidad en cada uno: llega hasta los botones de LoL */
+ 
 const NIV = {C: [642, 678], A: [625, 684], B: [711, 797], T: [598, 673], R: [620, 663]};
-/* el mismo lugar que les da js/sobre.js, o el que la persona les haya puesto */
+ 
 function lugares(q) {
   const z = q.z || 1, es = estilo(q), t = k => (TAME[es]?.[deM(q, k)] || TAMP[deM(q, k)] || TAMP[k]).map(v => v * (/^(mapa|pv|cs|nivel|vm|caos|a[a-z])$/.test(k) ? /^(mapa|pv|caos)$/.test(k) ? 1 : z : z * (q.tam?.[k[0] === 'v' ? 'ven' : k] || 1))), hay = k => estado(q, k), P = {};
   const [ow, oh] = t('oro'), [dw, dh] = t('orden'), [bw, bh] = t('build'), ab = Math.min(H * .68, H * .86 - Math.max(dh, bh)), d0 = hay('orden') ? dw : 0, iz = Math.max(hay('oro') ? W * .008 + ow + 8 : 0, (W - d0 - (hay('build') ? bw : 0) - 8) / 2);
   const fab = {oro: [W * .008, H * .05], obj: [W * .008, H * .05 + (hay('oro') ? oh : 0) + 8], orden: [iz, ab], build: [iz + d0 + 8, ab], ritmo: [W * .992 - t('ritmo')[0], H * .15], mis: [W * .992 - t('mis')[0], H * .15 + (hay('ritmo') ? t('ritmo')[1] + 8 : 0)], una: [(W - t('una')[0]) / 2, H * .012], tus: [W * .992 - t('tus')[0], H * .15]};
   for (const [k] of sobM(q.modo)) { let [w, h] = t(k); if (k[0] === 'v' && k !== 'vm') { const f = Math.min(1, (W - 16) / w, (H - 40) / h); w *= f; h *= f; }
     const p = q.pos?.[k], cen = c => [c[0] * W - w / 2, c[1] * H - h / 2], [x, y] = /^(a[a-z]|vm)$/.test(k) ? q.avi ? cen(q.avi) : [(W - w) / 2, hay('una') ? fab.una[1] + t('una')[1] + 6 : H * .02] : k === 'mu' ? p ? [p[0] * W, p[1] * H] : [W * .992 - w, H * .15] : k === 'fin' ? p ? [p[0] * W, p[1] * H] : [(W - w) / 2, H * .16] : k === 'nivel' ? [NIV[es][0] + t('nivel')[0] / z / 2 - w / 2, NIV[es][1] + t('nivel')[1] / z - h] : k[0] === 'v' ? [(W - w) / 2, 32] : k === 'pv' ? [1706, 866] : k === 'caos' ? [410, 795] : k === 'mapa' ? [1760, 909] : k === 'cs' ? (c => [c[0] * W - w / 2, c[1] * H - h / 2])(q.cs || [1 - 119 / W, .095]) : p ? [p[0] * W, p[1] * H] : fab[k];
-    P[k] = [Math.max(0, Math.min(W - w, x)), Math.max(0, Math.min(H - h, y)), w, h]; if (es === 'T' && !/^(mapa|pv|cs|nivel|vm|caos|a[a-z])$/.test(k)) { const [a, b] = P[k], i = Math.max(0, a - 18), j = Math.max(0, b - 18); P[k] = [i, j, a + w + 18 - i, b + h + 18 - j]; } /* el papel rasgado de Tinta sobresale 18 */ }
+    P[k] = [Math.max(0, Math.min(W - w, x)), Math.max(0, Math.min(H - h, y)), w, h]; if (es === 'T' && !/^(mapa|pv|cs|nivel|vm|caos|a[a-z])$/.test(k)) { const [a, b] = P[k], i = Math.max(0, a - 18), j = Math.max(0, b - 18); P[k] = [i, j, a + w + 18 - i, b + h + 18 - j]; }   }
   return P;
 }
-/* una pantalla pequeña con lo que trae cada modo: lo fijo, lo que sale con Tab (más tenue) y un aviso de ejemplo */
+ 
 const mini = q => { const es = estilo(q), P = lugares(q), pc = (v, t) => (v / t * 100).toFixed(2) + '%'; return '<span class="sbp' + (q.modo ? ' kao' : '') + '" aria-hidden="true"><i class="hud"></i><i class="mm"></i>' + sobM(q.modo).filter(([k]) => k === (q.modo ? 'ao' : 'ad') || !RATO.test(k) && estado(q, k)).map(([k]) => { const [x, y, w] = P[k]; return '<span class="' + (estado(q, k) === 't' ? 'tab' : 'si') + '" style="left:' + pc(x, W) + ';top:' + pc(y, H) + ';width:' + pc(w, W) + '"><img src="' + img(deM(q, k), es) + '" alt="" loading="lazy"></span>'; }).join('') + '</span>'; };
-/* lo que no está siempre: se enseña solo al mirar su tarjeta */
+ 
 const RATO = /^(v.|mu|fin|caos|a[a-z])$/, CUANDO = {caos: 'sale en cada carta mientras eliges, solo en ARAM: Caos', mu: 'sale al morir y se quita al volver', fin: 'sale al terminar la partida', ao: 'sale unos segundos, una vez por objeto', ar: 'sale unos segundos, una vez por rival', ae: 'sale unos segundos, una vez por cada cosa que cambia', al: 'sale una vez, al empezar', ah: 'sale una vez, al empezar', ap: 'sale 1:20 antes de cada objetivo', ad: 'sale 30 segundos antes de cada objetivo', as: 'sale una vez, cuando alguien junta tres dragones', ai: 'sale 30 segundos antes de que vuelva', av: 'sale otra vez mientras sigas sin visión', ab: 'sale una vez cada que juntas mucho oro', ac: 'sale en los minutos 5, 10 y 15', aq: 'sale una vez por cada bajón, ya fuera de la pelea', ay: 'sale al volver de una muerte, si hay algo que corregir', ak: 'sale 30 segundos antes de que acabe', vm: 'se enciende y se apaga con su tecla'};
 const nom = (q, k) => sobM(q.modo).find(x => x[0] === k)?.[1] || '';
-/* ve: la pieza que se está mirando; las que se abren con tecla solo salen así */
-/* con el fondo más claro se ponen dos imágenes: la pieza sin fondo y, encima, la normal ya aclarada. Así las letras quedan firmes, como en el juego */
+ 
+ 
 function pantalla(q, ap, ve) {
   const es = estilo(q), cl = (q.claro ?? 100) / 100, P = lugares(q), pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   return '<div class="sbp' + (q.modo ? ' kao' : '') + (ve ? ' ve' : '') + '" id="sbP" role="img" aria-label="Cómo queda la pantalla: ' + (ap ? 'todo apagado' : sobM(q.modo).filter(([k]) => estado(q, k)).map(x => x[1]).join(', ') || 'nada encendido') + '"><i class="hud"></i><i class="mm"></i>'
@@ -5496,42 +5498,42 @@ function pantalla(q, ap, ve) {
 }
 const pieP = (q, ap, ve) => { if (!ve) return ap ? 'Las ventanas dentro del juego están apagadas.' : 'Así queda la pantalla. Lo más tenue sale solo mientras aprietan Tab.'; const e = ap ? '' : estado(q, ve); return nom(q, ve) + ': ' + (!e ? 'apagado' : CUANDO[ve] && !(ve === 'mu' && e === 's') ? CUANDO[ve] : ve[0] === 'v' ? 'se abre y se cierra con su tecla' : e === 't' ? 'sale mientras aprietan Tab' : ve === 'nivel' ? 'sale al subir de nivel' : 'siempre a la vista') + (ve === 'cs' && e && sinCS(q) ? ', menos en ' + sinCS(q) : '') + '.'; };
 const GRU = [['Ventanas', 'Se abren con su tecla', y => y[3] === 'tecla'], ['Paneles', 'Con Tab o siempre a la vista', y => y[3] === 'panel'], ['Dentro de la partida', 'Salen solos cuando toca', y => y[3] === 'mu' || y[3] === 'si' && !AVI.test(y[0])], ['Avisos', 'Unos segundos, dos a la vez como mucho', y => AVI.test(y[0])]];
-/* tecla(k) y panel(k, nombre, estado) son los controles de la página */
+ 
 const tarjetas = (q, ap, {tecla, panel, llave}) => GRU.map(([g, x, si]) => '<h4 class="sbt">' + g + '<small>' + x + '</small></h4><div class="sbg">' + sobM(q.modo).filter(si).map(([k, n, x, t]) => { const e = estado(q, k); return '<article class="' + (e && !ap ? '' : 'no') + '" data-pz="' + k + '"><div class="pzi pz-' + k + '"><img src="' + img(k === 'caos' ? 'caost' : deM(q, k), estilo(q)) + '" alt="" loading="lazy"></div><h4>' + n + '</h4><p>' + (t === 'tecla' && !x ? 'Se abre y se cierra con su tecla' : k === 'cs' && q.cs ? 'Donde la pusiste, con tu meta. En soporte, tu visión' : x || {oro: 'Quién va ganando en cada línea', orden: 'Cuál subir en cada nivel'}[k] || '') + '</p>' + (k === 'cs' && dijoT() ? '<p class="pzn">' + dijoT() + '</p>' : '') + (k === 'cs' && e && !ap && sinCS(q) ? '<p class="pzl"><b>Apagada en ' + sinCS(q) + '</b><button type="button" id="sb-lint-s" data-sbs="lint" data-v="s">Que salga en todas</button></p>' : '') + (t === 'panel' || t === 'mu' ? panel(k, n, e, t === 'mu' ? VERM : VERP) : '<div class="pzc">' + (t === 'tecla' ? tecla(k) : '<span>' + (e ? 'Encendido' : 'Apagado') + '</span>') + llave(k, n, e) + '</div>') + '</article>'; }).join('') + '</div>').join('');
 return {TAMP, lugares, mini, pantalla, pieP, tarjetas}; })();
 /*» turnos.js */
-$m.turnos = (() => { // Cambio de turno en la selección: cuándo conviene que alguien de tu equipo elija antes que tú. Lógica pura: usa solo lo que LoL ya enseña.
-/* cuántos rivales faltan por elegir después de cada puesto, según quién empieza: 1-2-2-2-2-1 */
+$m.turnos = (() => { 
+ 
 const FALTAN = {1: [5, 3, 3, 1, 1], 2: [4, 4, 2, 2, 0]};
-const COLAS = [400, 420, 440]; // reclutamiento, SoloQ y Flex; en torneos y personalizadas LoL no deja cambiar
-/* quién empieza: 1 tu equipo, 2 el rival, 0 no se sabe. Se nota con la primera elección, y se guarda */
+const COLAS = [400, 420, 440]; 
+ 
 const empieza = (nos, riv, antes = 0) => { if (antes) return antes; const a = nos.filter(x => x.listo).length, b = riv.filter(x => x.c > 0).length; return a && !b ? 1 : b && !a ? 2 : 0; };
-/* el orden del equipo se cree solo si las elecciones van en ese orden: quienes ya eligieron, después a quien le toca, después el resto */
+ 
 function cuadra(nos, turno) { let f = 0; for (const x of nos) { const n = x.listo ? 0 : turno.includes(x.r) ? 1 : 2; if (n < f && !(n === 0 && f === 1)) return false; f = Math.max(f, n); } return true; }
 const rivales = (i, k, lado) => lado ? FALTAN[lado][i] - FALTAN[lado][k] : Math.min(FALTAN[1][i] - FALTAN[1][k], FALTAN[2][i] - FALTAN[2][k]);
-/* j: la selección; yo: tu línea (0 a 4); lin(r): línea de LoL a número; en: rivales por línea ('' si falta); lado: quién empieza
-   Devuelve {r: línea con quien cambiar, n: cuántos rivales más vas a ver, sale: su rival ya salió} o null */
+ 
+
 function cambio({j, yo, lin, en, lado = 0}) {
   const nos = j?.nos || []; if (!COLAS.includes(+j?.cola) || j.propia || j.fase === 'final' || nos.length !== 5 || yo < 0 || en[yo]) return null;
   const l = nos.map(x => ({r: lin(x.r), listo: !!x.listo})), i = l.findIndex(x => x.r === yo); if (new Set(l.map(x => x.r)).size !== 5 || l.some(x => x.r < 0) || i < 0 || l[i].listo) return null;
   if (!cuadra(nos, j.turno || [])) return null;
-  // primero quien ya vio a su rival, que no pierde nada; después, con quien ves a más rivales, y al final jungla o soporte
+  
   const o = l.map((x, k) => ({r: x.r, listo: x.listo, k, n: k > i ? rivales(i, k, lado) : 0, sale: !!en[x.r]})).filter(x => x.k > i && !x.listo && x.n >= 2).sort((a, b) => b.sale - a.sale || b.n - a.n || (b.r === 4 || b.r === 1) - (a.r === 4 || a.r === 1) || b.k - a.k)[0];
   return o ? {r: o.r, n: o.n, sale: o.sale} : null;
 }
 return {cambio, cuadra, empieza}; })();
 /*» rivales.js */
-$m.rivales = (() => { // Rivales a la vista en la selección (Clasificatorias de 5): nombre, rango y sus campeones más jugados. Solo cuando LoL enseña sus nombres; la app no pasa los ocultos.
-// Todo queda en memoria y se borra al terminar la selección: ni se guarda ni se manda a nuestro servidor.
+$m.rivales = (() => { 
+
 const {traer} = $m.traer;
 const {emblema, pic, ALL} = $m.campeones;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), cp = v => v >= 55 ? 'b' : v < 47 ? 'm' : '';
-/* jugador(n, t, que): lo que contesta la app; cambio(): volver a pintar */
+ 
 function rivales({jugador, cambio}) {
   let id = '', L = [], F = {};
   const pide = p => { const k = p.n + '#' + p.t; if (F[k]) return; const f = F[k] = {st: 'va'}; traer(f, p, {jugador, partes: true, cambio, vale: () => F[k] === f}); };
   return {
-    /* j: la lectura de la selección; nombre(c): número de LoL a campeón. Devuelve si algo cambió */
+     
     lee(j, nombre) {
       const l = j?.estado === 'seleccion' && !j.banca ? (j.riv || []).filter(p => p.n && p.t).map(p => ({n: p.n, t: p.t, c: nombre(p.c) || ''})) : [];
       if (!l.length) { if (!L.length) return false; L = []; F = {}; id = ''; return true; }
@@ -5551,43 +5553,43 @@ function rivales({jugador, cambio}) {
 }
 return {rivales}; })();
 /*» aliados.js */
-$m.aliados = (() => { // Quién va en cada línea de tu equipo durante la selección, con el nombre que LoL enseña, y sus campeones más jugados para poder sugerirle. A quien LoL esconde (SoloQ) no se le busca.
-// Todo queda en memoria y se borra cuando termina la partida: ni se guarda ni se manda a nuestro servidor.
+$m.aliados = (() => { 
+
 const {traer} = $m.traer;
 const EN = ['ChampSelect', 'GameStart', 'InProgress', 'Reconnect'];
-/* jugador(n, t, que): lo que contesta la app; cambio(): volver a pintar; partes(): si la app sabe buscar a los compañeros (5.6) */
+ 
 function aliados({jugador, cambio, partes = () => false}) {
   let id = '', L = [null, null, null, null, null], k = '', F = {};
   const borra = () => { if (!id) return false; id = k = ''; L = [null, null, null, null, null]; F = {}; return true; };
   const pide = p => { const q = p.n + '#' + p.t; if (F[q]) return; const f = F[q] = {st: 'va'}; traer(f, p, {jugador, partes: true, solo: true, cambio, vale: () => F[q] === f}); };
   return {
-    /* j: la lectura de LoL; linea(r): línea de LoL a número; conocido(n): si ya es del equipo y tenemos sus récords. Devuelve si cambió algún nombre */
+     
     lee(j, linea, conocido) {
       if (j?.estado !== 'seleccion') return !j || EN.includes(j.flujo) ? false : borra();
       if (j.banca) return borra();
       if (j.id !== id) { borra(); id = j.id; }
       const l = [null, null, null, null, null], pon = (r, n, t, yo) => { if (r >= 0 && n && !l[r]) l[r] = {n, t: t || '', yo: !!yo}; };
       for (const x of j.nos || []) pon(linea(x.r), x.n, x.t, x.yo);
-      // con la app 5.5 o anterior solo vienen los del grupo, como «nombre#etiqueta»
+      
       for (const x of j.grupo || []) { const i = String(x.n || '').lastIndexOf('#'); if (i > 0) pon(linea(x.r), x.n.slice(0, i), x.n.slice(i + 1), x.yo); }
       const q = JSON.stringify(l), cam = q !== k; k = q; L = l;
       if (cam && partes()) for (const p of l) if (p?.t && !conocido(p.n + '#' + p.t)) pide(p);
       return cam;
     },
-    /* quien va en la línea r: {n, t, yo, ch: [{c, n, w}] o null, va: si se está buscando}, o null si LoL no lo enseña */
+     
     de(r) { const p = L[r]; if (!p) return null; const f = F[p.n + '#' + p.t], ch = f?.pf?.ch?.filter(c => c.n > 0) || []; return {...p, ch: ch.reduce((a, c) => a + c.n, 0) >= 10 ? ch : null, va: f?.st === 'va'}; },
     yo: () => L.findIndex(p => p?.yo)
   };
 }
 return {aliados}; })();
 /*» contras.js */
-$m.contras = (() => { // Counters del campeón que eligió el rival: quién le gana en su línea. Lógica pura.
-// Ordena por lo que se gana casi seguro, no por el porcentaje a secas: así un cruce con pocas partidas no pasa por delante de uno muy jugado.
+$m.contras = (() => { 
+
 const MIN = 150, PARTE = .005;
 const seguro = (w, n) => w - 128 * Math.sqrt(.25 / n);
-/* cu: cruces de OP.GG del rival [número, partidas, ganadas por el rival] (null si vienen en camino, false si fallaron); g: respaldo de la tier list, [{c, w, n}] con w del counter;
-   nom(número): nombre; libre(c): si todavía se puede elegir; suyos: los campeones que ya juega quien va en esa línea.
-   Devuelve null mientras se busca, o hasta tres {c, w, mio}; w falta si no hay partidas suficientes para dar un porcentaje */
+ 
+
+
 function contras({cu, g = [], nom, libre, suyos = []}) {
   if (cu === null) return null;
   const mio = c => suyos.includes(c);
@@ -5595,19 +5597,19 @@ function contras({cu, g = [], nom, libre, suyos = []}) {
   const total = cu.reduce((a, q) => a + q[1], 0), l = cu.map(([i, n, v]) => ({c: nom(i), n, w: 100 - v / n * 100}))
     .filter(x => x.c && x.n >= Math.max(MIN, total * PARTE) && seguro(x.w, x.n) > 50 && libre(x.c)).sort((a, b) => seguro(b.w, b.n) - seguro(a.w, a.n));
   const t = l.slice(0, 3);
-  // si ninguno de los tres lo juega quien va en esa línea, el mejor de los suyos ocupa el último lugar
+  
   if (!t.some(x => mio(x.c))) { const m = l.find(x => mio(x.c)); if (m) t[Math.min(2, t.length)] = m; }
   return t.sort((a, b) => b.w - a.w).map(x => ({c: x.c, w: x.w, mio: mio(x.c)}));
 }
 return {contras}; })();
 /*» guia.js */
-$m.guia = (() => { // Guía de tres pasos para quien entra por primera vez. Se marca sola y desaparece al completarla o al cerrarla.
+$m.guia = (() => { 
 const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = v => { try { localStorage.setItem('flex-guia', JSON.stringify(v)); } catch {} };
 const SI = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const PASOS = [['Entra con tu Riot ID', 'Sin correo ni contraseña. Sin invitación, mira antes las builds y el tier list.', '#cuenta', 'Entrar'],
   ['Mira qué mejorar', 'Tu perfil dice tu error principal, revisa cada partida y mira si estás mejorando.', '#yo', 'Ver mi perfil'],
   ['Crea o abre tu equipo', 'Draft, baneos y review con quienes juegas. Es opcional.', '#equipos', 'Ver equipos']];
-/* g = {b: pasos hechos, fin}. dentro: ya entró. Quien ya usaba la página no la ve */
+ 
 function sigue(g, dentro, sec, conocida) {
   if (!g) g = {b: [0, 0, 0], fin: dentro || conocida ? 1 : 0}; if (g.fin) return g;
   const b = [...g.b]; b[0] = dentro ? 1 : 0; if (dentro && sec === 'yo') b[1] = 1; if (dentro && ['equipos', 'equipo', 'inicio'].includes(sec)) b[2] = 1;
@@ -5622,13 +5624,13 @@ function guia(e, sec, dentro, conocida) {
 const cierraGuia = e => { pon({...(lee('flex-guia') || {b: [0, 0, 0]}), fin: 1}); e.hidden = true; };
 return {PASOS, cierraGuia, guia, sigue}; })();
 /*» tutorial.js */
-$m.tutorial = (() => { // Tutorial de la primera vez: abre cada pestaña y explica qué hace. Se puede saltar, y se repite desde «Cuenta».
-// Va en español o en inglés según el navegador, para que también lo siga quien revisa la página desde Riot.
+$m.tutorial = (() => { 
+
 const {PC} = $m.lol;
 const {HAY, LISTA} = $m.bajar;
 const K = 'quinteto-tour', lee = () => { try { return localStorage.getItem(K); } catch { return '1'; } }, pon = v => { try { localStorage.setItem(K, v); } catch {} };
 const $ = i => document.getElementById(i), sec = () => location.hash.slice(1).split('/')[0], ancho = () => innerWidth > 700;
-/* [pestaña, título y texto en español, título y texto en inglés, qué se señala] */
+ 
 const APP = PC
   ? ['Dentro del juego', 'Alt + I: los diez jugadores. Alt + O: tu build. Alt + P: oro y objetivos. Con Tab salen los paneles. LoL tiene que estar en modo «Sin bordes». Todo se cambia o se apaga en Cuenta.', 'Inside the game', 'Alt + I: all ten players. Alt + O: your build. Alt + P: gold and objectives. Tab shows the panels. LoL must run in Borderless mode. Everything can be changed or turned off in Cuenta.']
   : ['La app de Windows', 'Lee tu selección de campeón, pone tus runas y objetos cuando tocas el botón y muestra avisos dentro de la partida. '+(LISTA?'Se actualiza sola.':'La descarga vuelve pronto.'), 'The Windows app', 'It reads your champion select, sets your runes and items when you press the button, and shows tips during the match. '+(LISTA?'It updates itself.':'The download will be back soon.')];
@@ -5646,7 +5648,7 @@ const PARADAS = [
 const T = {es: ['Empezar', 'Ahora no', 'Atrás', 'Siguiente', 'Cerrar el tutorial', 'Ver mi perfil', 'Entrar con mi Riot ID', 'Descargar la app', 'English', 'Tutorial', ' de '], en: ['Start', 'Not now', 'Back', 'Next', 'Close the tour', 'See my profile', 'Enter with my Riot ID', 'Download the app', 'Español', 'Tour', ' of ']};
 let e = null, i = 0, len = /^es/i.test(navigator.language || 'es') ? 'es' : 'en', C = {ocupado: () => false, dentro: () => false}, reloj = 0;
 const marca = q => { document.querySelectorAll('.tuy').forEach(x => x.classList.remove('tuy')); if (q) q.classList.add('tuy'); };
-/* mientras el tutorial está por abrirse, la guía de tres pasos espera: si no, aparecía un segundo y toda la página saltaba al quitarse */
+ 
 const espera = v => document.documentElement.toggleAttribute('data-tour', v);
 function senal(p) { const n = p[0] && document.querySelector('#nav a[href="#' + p[0] + '"]'), v = x => x && !x.hidden && x.offsetParent !== null; return v(n) ? n : p[5] && v(document.querySelector(p[5])) ? document.querySelector(p[5]) : null; }
 function pinta(foco = true) {
@@ -5662,10 +5664,10 @@ function ve(n) { i = Math.max(0, Math.min(PARADAS.length - 1, n)); const h = PAR
 function cierra(vista = true) { if (!e) return; if (vista) pon('1'); clearInterval(reloj); marca(null); e.remove(); e = null; }
 function empieza() {
   if (e) return; e = document.createElement('section'); e.id = 'tuto'; e.className = 'card'; e.setAttribute('role', 'dialog'); i = 0; document.body.append(e); pinta();
-  // si empieza una selección o una partida, el tutorial se quita y queda pendiente
+  
   reloj = setInterval(() => { if (C.ocupado()) cierra(false); }, 1000);
 }
-/* se llama al cambiar de pestaña. Quien ya usaba la página no lo ve solo; a una invitación o un enlace compartido no se le encima nada */
+ 
 function sigueRuta(c) {
   C = c; const s = sec(); if (lee() === null) pon(c.conocida ? '1' : '0');
   if (e) { if (c.ocupado()) return cierra(false); const n = PARADAS.findIndex(p => p[0] && p[0] === s); if (n > 0 && n !== i && PARADAS[i][0]) { i = n; pinta(false); } return; }
@@ -5679,10 +5681,13 @@ document.addEventListener('keydown', x => { if (x.key === 'Escape' && e && !docu
 addEventListener('resize', () => { if (e) marca(senal(PARADAS[i])); });
 return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
-$m.novedades = (() => { // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
-// Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228c';
+$m.novedades = (() => { 
+
+const VER = '?v=20261228d';
 const NOV = [
+  {id: '2026-12-28-4', f: '28 de diciembre', l: [
+    {t: 'Builds abre antes', x: 'Las builds se piden desde el primer instante, y si no han cambiado no se bajan otra vez. Se nota más con internet lento y cuando vuelves a entrar.', d: 'En la página y en la app. Las builds son las mismas de siempre.', ve: '#builds', img: ['buildsya', 1200, 560, 0, 0, 'Con internet lento: la primera vez baja de 6,2 a 4,6 segundos, y al volver, de 2,4 a 1,2']}
+  ]},
   {id: '2026-12-28-3', f: '28 de diciembre', l: [
     {t: 'Buscar y aceptar partida se ve épico en tu celular', x: 'Tus campeones más jugados salen a pantalla completa mientras esperas, con el tiempo que llevas buscando y tu meta para la partida. Al encontrarla, el botón «Aceptar» queda grande y cinco gemas se apagan para marcar cuánto te queda.', d: 'En tu celular, con la versión 6.0 de la app o más nueva. No tienes que actualizar nada.', ve: '#cuenta/celular', img: ['espera', 1200, 860, 800, 860, 'Tres pantallas del celular: en la sala, buscando partida y partida encontrada con el botón Aceptar']}
   ]},
@@ -5827,32 +5832,32 @@ const NOV = [
   ]}
 ];
 const K = 'quinteto-nov', lee = () => { try { return localStorage.getItem(K); } catch { return NOV[0].id; } }, pon = () => { try { localStorage.setItem(K, NOV[0].id); } catch {} };
-/* cuántos bloques no ha visto. Sin registro o con uno que ya no está en la lista, solo el último */
+ 
 const faltan = v => { const i = NOV.findIndex(n => n.id === v); return i < 0 ? 1 : i; };
 let e = null, C = {ocupado: () => false}, reloj = 0, espera = 0;
 const foto = ([f, w, h, cw, ch, alt]) => '<picture>' + (cw ? '<source media="(max-width:560px)" srcset="img/novedades/' + f + '-cel.webp' + VER + '" width="' + cw + '" height="' + ch + '">' : '') + '<img src="img/novedades/' + f + '.webp' + VER + '" width="' + w + '" height="' + h + '" alt="' + alt + '" decoding="async"></picture>';
 const cosa = c => '<li><h4>' + c.t + '</h4><p>' + c.x + '</p>' + (c.img ? foto(c.img) : '') + (c.d ? '<p class="nvd"><b>Dónde:</b> ' + c.d + '</p>' : '') + (c.ve ? '<a href="' + c.ve + '" aria-label="Ver ' + c.t + '">Verlo</a>' : '') + '</li>';
 const bloque = (n, h) => '<section>' + (h ? '<p class="nvf">' + n.f + '</p>' : '') + '<ul' + (n.l.some(c => c.img) ? '' : ' class="nvs"') + '>' + n.l.map(cosa).join('') + '</ul></section>';
-/* n: cuántos bloques van abiertos. Los demás quedan guardados abajo */
+ 
 function abre(n) {
   if (e?.open) return; clearTimeout(espera); espera = 0;
   if (!e) {
     e = document.createElement('dialog'); e.id = 'novd'; e.setAttribute('aria-labelledby', 'novt'); document.body.append(e);
     e.addEventListener('click', x => { if (x.target === e || x.target.closest('[data-nvx],a[href]')) cierra(); });
     e.addEventListener('cancel', () => pon());
-    e.addEventListener('close', () => clearInterval(reloj)); // no marca nada: quien lo cierra es cierra() o Escape
+    e.addEventListener('close', () => clearInterval(reloj)); 
   }
   const ya = NOV.slice(0, n), mas = NOV.slice(n);
   e.innerHTML = '<div class="nv0"><h3 id="novt" tabindex="-1">Novedades de Quinteto</h3><button type="button" class="tux" data-nvx aria-label="Cerrar">×</button></div><div class="nv1">' + ya.map(b => bloque(b, true)).join('')
     + (mas.length ? '<details><summary>Cambios anteriores</summary>' + mas.map(b => bloque(b, true)).join('') + '</details>' : '')
     + '</div><div class="nv2"><small>Las vuelves a ver en Cuenta.</small><button type="button" class="main" data-nvx>Entendido</button></div>';
   e.showModal(); e.querySelector('.nv1').scrollTop = 0; e.querySelector('h3').focus({preventScroll: true});
-  // si empieza una selección o una partida se quita, y queda pendiente
+  
   reloj = setInterval(() => { if (C.ocupado()) { e.close(); if (lee() !== NOV[0].id) avisa(C, 15000); } }, 1000);
 }
 function cierra() { pon(); e.close(); }
 const libre = () => !C.ocupado() && !document.hidden && !document.querySelector('dialog[open],#tuto') && !document.documentElement.hasAttribute('data-tour');
-/* se llama al cambiar de pestaña. A quien llega por primera vez le toca el tutorial, no esto */
+ 
 function avisa(c, ms = 2500) {
   C = c; const v = lee(); if (v === null && !c.conocida) return pon(); if (v === NOV[0].id || espera || e?.open) return;
   espera = setTimeout(() => { espera = 0; if (lee() === NOV[0].id) return; if (libre() && !/^#(unirse|beta|equipo|buscar)\b/.test(location.hash)) abre(faltan(lee())); else avisa(C, 15000); }, ms);
@@ -5866,7 +5871,7 @@ const {conectar} = $m.base;
 const {leer, revisar, alReves, minuto, tendencias, lineas, sugerir, mil, sg, ESTILO, PTS} = $m.analisis;
 const {desglose, cuadrar, PRUEBA} = $m.notas;
 const {perfil, consejos, puntuar, cambios, repartir, deAntes} = $m.recomendar;
-/* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Solo funciona en su dirección original; si algún día se muda, agreguen aquí la nueva. */
+ 
 const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://quinteto.app/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
 const {listo, cargar, armar, niveles} = $m.builds;
@@ -5919,13 +5924,13 @@ const {marca: usoP} = $m.uso;
 const {sigueRuta} = $m.tutorial;
 const {avisa: avisaNov} = $m.novedades;
 const {jugandoH} = $m.jugando;
-const {CUENTAS, ponCuentas, dueno, TOPE, leerVivo, texto, indice, partida, abrir, misma, esEquipo, aDetalle} = $m.partidas;
+const {CUENTAS, ponCuentas, dueno, TOPE, leerVivo, texto, indice, partida, abrir, misma, esEquipo, aDetalle, pide1} = $m.partidas;
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const P={W:'Weedman',T:'THE C A N C E R',K:'Kervö',I:'Îtry',R:'Ruî',M:'Maximus'},IDS=Object.keys(P);P[AJENO]='tu compañero';
 const MAIN={W:[0],T:[1,2,4],K:[2,4],I:[3],R:[4],M:[1,2,0]};
 const R=['Top','Jungla','Mid','ADC','Soporte'],XY=[[13,25],[31,46],[46,55],[65,88],[83,83]];
 const POOL={W0:"K'Sante|Dr. Mundo|Illaoi|Mordekaiser|Gnar|Shen",M0:"Gnar|Kayle|Shen",T1:"Graves|Lee Sin|Kayn|Viego|Sejuani|Shyvana",M1:"Wukong|Lillia|Shyvana",K2:"Ahri|Galio|Mel|Syndra",M2:"Malzahar|Anivia|Galio",T2:"Galio|Syndra",I3:"Twitch|Kai'Sa|Varus|Ashe|Jhin",W3:"Varus|Kog'Maw|Ashe",R4:"Nami|Lulu|Milio|Seraphine|Sona",K4:"Nami|Thresh|Seraphine|Milio|Rakan",T4:"Thresh|Soraka",W4:"Senna|Lulu|Milio|Soraka"};
-// Récords de respaldo por si la base de datos no carga (22 dic 2026)
+
 const REC0={W:"K'Sante 1-0|Dr. Mundo 3-1|Illaoi 1-0|Mordekaiser 2-0|Gnar 1-0|Shen 7-7|Senna 10-4|Varus 9-4|Kog'Maw 4-2|Ashe 15-13",T:"Graves 56-32|Lee Sin 12-5|Kayn 11-7|Viego 7-3|Syndra 2-1",K:"Ahri 17-16|Galio 1-1|Mel 6-4|Syndra 11-11|Nami 70-35|Thresh 28-17|Seraphine 13-10|Milio 32-28",I:"Twitch 31-16|Kai'Sa 16-9|Varus 44-31|Ashe 32-23|Jhin 5-2",R:"Nami 12-7|Lulu 10-9|Milio 8-6|Seraphine 11-13|Sona 3-0",M:"Wukong 54-23|Lillia 4-2|Shyvana 18-14|Malzahar 10-6|Anivia 7-4|Galio 2-2|Gnar 3-2|Kayle 14-1|Shen 2-2"};
 const hunt=['El jungla farmea y pelea el río cuando mid o bot tienen ventaja.','Pongan visión un minuto antes de cada dragón y esperen ocultos.','Encadenen el control sobre un solo rival y hagan el objetivo 5 contra 4.'].map(x=>x.split("|"));
 const guard=['Cuiden la línea de bot y no regalen peleas largas.','Agrupen en mid cuando el tirador tenga dos objetos.','El frente recibe el inicio rival. Nadie persigue: el tirador remata.'];
@@ -5941,12 +5946,12 @@ B('I1','Pelear alrededor de Varus','Weedman pasa a ADC y Maximus cubre top.','MT
 B('W1','Frente con Gnar y Galio','Maximus cubre top. Elijan algo seguro.','MTKIR','Gnar|Graves|Galio|Varus|Nami',hunt)];
 const BANS0=[['Sion','Lidera la jungla en tres listas del parche.'],['Blitzcrank','Un gancho a Twitch o Varus decide la pelea.'],['Malphite','Su armadura frena a Graves y al tirador.'],['Nocturne','Mejorado en 26.24 y salta sobre el tirador.']];
 
-/* ---------- datos: base compartida, con copia local si no se puede guardar ---------- */
+ 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const D={comps:{},pools:{},stats:{},matches:null,reports:{},config:{},solo:{},dias:{},detalle:{},tier:{}},LOC=load('flex-loc',{comps:{},pools:{},config:{}});
 let lastLx=null,vsel=-1,base=null,noAsk=false,eact=0,mode='pick',filt='all',lastDel=null,sugs=[],who='T',act=0,gf='rol',JU=null,use7=load('flex-solo',true);
 const get=(col,id)=>LOC[col]?.[id]??D[col][id];
-/* el plantel: P, MAIN, IDS y CUENTAS se cambian en su sitio. P conserva a quien salió, para nombrarlo en las partidas viejas */
+ 
 let PL=DE_FABRICA;
 function ponPlantel(c){const l=leePl(c)||DE_FABRICA,n=JSON.stringify(l);if(n===JSON.stringify(PL))return false;PL=l;for(const x of l){P[x.p]=x.n;MAIN[x.p]=x.r.length?x.r:[2]}IDS.splice(0,IDS.length,...l.filter(x=>x.on).map(x=>x.p));ponCuentas(cuPl(l));keep('flex-plantel',c||null);return true}
 const alinea=x=>{if([...x.pl].every(p=>IDS.includes(p)))return x;if(esSolo(x.pl))return{...x,pl:[...x.pl].map(p=>IDS.includes(p)?p:AJENO).join('')};const l=[...x.pl].map(p=>IDS.includes(p)?p:'');l.forEach((p,r)=>{if(!p)l[r]=[...IDS].filter(q=>!l.includes(q)).sort((a,b)=>MAIN[b].includes(r)-MAIN[a].includes(r))[0]});return{...x,pl:l.join(''),id:'',txt:null,ed:null}};
@@ -5959,28 +5964,28 @@ async function put(col,id,data){
   const r=await base.guardar(col,id,data);delete LOC[col][id];keep('flex-loc',LOC);if(data)D[col][id]=data;else delete D[col][id];
   say(r==='ok'?'Guardado para todo el equipo.':'Sin conexión: se enviará cuando vuelva el internet. No cierren la página.');return}catch(e){console.error(e)}
  LOC[col][id]=data||{del:true};keep('flex-loc',LOC);say(base?.jugador?'No se pudo guardar para el equipo; quedó en este navegador. Prueben otra vez.':base?LOCAL:'Guardado solo en este navegador.')}
-/* entrar con el código del equipo */
+ 
 let closing=null;
 function shut(){if($('login').open)$('login').close();if(!base?.jugador)noAsk=true;const f=closing;closing=null;f?.()}
 function askCode(){const ya=!!base?.jugador;$('l-c').value='';$('lerr').textContent='';$('lt').textContent=ya?'Tu cuenta en el equipo':'Entrar al equipo';$('lcod').hidden=$('lnote').hidden=ya;$('lout').hidden=!ya;$('lok').textContent=ya?'Guardar':'Entrar';$('lno').textContent=ya?'Cerrar':'Ahora no';$('l-j').value=base?.jugador||load('flex-yo','T');$('login').showModal();$(ya?'l-j':'l-c').focus();return new Promise(r=>closing=r)}
 const ponLJ=()=>{const v=$('l-j').value;$('l-j').innerHTML=IDS.map(p=>`<option value="${p}">${esc(P[p])}</option>`).join('');if(IDS.includes(v))$('l-j').value=v};
 function teamBtn(){const j=base?.jugador;$('team').hidden=!base;$('team').textContent=j?P[j]:'Código';$('team').classList.toggle('in-ok',!!j);$('team').title=j?'Guardas para todo el equipo. Toca para cambiar de jugador.':'Escribe el código para guardar para todo el equipo';$('basest').textContent=base?(j?'Conectado: lo que guardes lo ven todos.':'Los cambios del equipo llegan solos.'):'Sin base de datos: los cambios quedan en este navegador.'}
 async function uploadLocal(){let n=0,x=0;for(const col of ['comps','pools','config'])for(const id of Object.keys(LOC[col])){const v=LOC[col][id],y=D[col][id],sube=!y?!(v.del&&col!=='comps'):col==='comps'&&(v.at||0)>(y.at||0);if(!sube&&!(v.del&&!y))x++;if(sube)try{if(await base.guardar(col,id,v)!=='ok')continue;D[col][id]=v;n++}catch{continue}delete LOC[col][id]}keep('flex-loc',LOC);return{n,x}}
-/* copia al portapapeles; si el navegador lo bloquea, prueba el método antiguo */
+ 
 const copyTxt=t=>Promise.resolve().then(()=>navigator.clipboard.writeText(t)).catch(()=>{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();if(!ok)throw Error('copiar')});
 const say=t=>$('msg').textContent=$('msg2').textContent=$('msg3').textContent=t,note=t=>{const e=$('tmsg');if(e)e.textContent=t};
 const okPl=t=>typeof t==='string'&&t.length===5&&new Set(t).size===5&&[...t].every(p=>IDS.includes(p));
 const comps=()=>{const m={};BASE.forEach(c=>m[c.id]=c);for(const src of[D.comps,LOC.comps])for(const k in src){const c=src[k];if(c.del)delete m[k];else if(okPl(c.pl)&&Array.isArray(c.ch)&&c.ch.length===5&&c.ch.every(x=>ALL.includes(x)))m[k]={...c,n:String(c.n||'Sin nombre'),w:String(c.w||''),st:Array.isArray(c.st)?c.st.map(x=>String(x??'')):[],id:k}}return Object.values(m)};
-/* quien no tiene lista todavía empieza con los campeones de esa línea que más juega en clasificatoria */
+ 
 const suyosOP=(p,r)=>Object.entries(camDe(p)).filter(([c])=>prime(r,c)).sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]).slice(0,6).map(x=>x[0]);
 const poolOf=(p,r)=>{const k=p+r,x=get('pools',k);return[...new Set(Array.isArray(x?.c)?x.c:POOL[k]?L(POOL[k]):suyosOP(p,+r))].filter(c=>usual(+r,c))};
 
-/* ---------- récords: total, SoloQ y Flex ---------- */
+ 
 let SC={},RC={};const low=r=>r===3?'ADC':R[r].toLowerCase();
 const de=(n,d=1)=>Number(n).toFixed(d).replace('.',','),two=t=>t.split('-').map(Number),adj=(w,l)=>(w+5)/(w+l+10);
-/* cuentas que agregó el equipo: el servidor trae sus campeones de clasificatoria de OP.GG. {campeón: [ganadas, perdidas, bajas, muertes, asistencias, súbditos, segundos]} */
+ 
 let CAM={},CT={si:[],no:[]};
-/* maestría de cada quien, sumando sus cuentas: {campeón: [nivel más alto, puntos]}. Sale de Riot una vez al día */
+ 
 let MA={},MAP={};const maDe=p=>MAP[p]??=(()=>{const o={};for(const[k,l]of Object.entries(MA))if(dueno(...k.split('#'))===p)for(const[i,n,v]of l){const c=ALL[NUM.indexOf(i)];if(!c)continue;const y=o[c]??=[0,0];y[0]=Math.max(y[0],n);y[1]+=v}return o})();
 const camDe=p=>{const o={};for(const[k,x]of Object.entries(CAM))if(x.c&&dueno(...k.split('#'))===p)for(const[c,...v]of x.c)if(ALL.includes(c)){const a=o[c]??=[0,0,0,0,0,0,0];v.forEach((y,i)=>a[i]+=y)}return o};
 function solo(p){
@@ -6000,29 +6005,29 @@ const rec=(p,c)=>{if(!RC[p]){const t=D.stats[p]?.r||REC0[p]||'',m=RC[p]={};for(c
 const split=(p,c)=>{const t=rec(p,c),q=solo(p).c[c];return{t,s:q?[q.w,q.l]:null,f:t?(q?[t[0]-q.w,t[1]-q.l]:t):null}};
 const recTxt=(p,c)=>{const x=split(p,c);if(!x.t)return'sin récord';if(!solo(p).ok)return x.t.join('-');return[x.s&&'SoloQ '+x.s.join('-'),x.f&&x.f[0]+x.f[1]&&'Flex '+x.f.join('-')].filter(Boolean).join(', ')};
 const wr=(p,c)=>{const x=split(p,c),f=x.f||[0,0],q=x.s||[0,0];const j=juntos().c[p+c]||[0,0];return(f[0]+.7*q[0]+.3*j[0]+4)/(f[0]+f[1]+.7*(q[0]+q[1])+.3*(j[0]+j[1])+8)};
-/* partidas con al menos dos del equipo: las de matches y las de dias con p='J' ("segundos,cola,ganada,K2Ahri|I3Varus") */
+ 
 function juntos(){if(JU)return JU;const o={n:0,c:{},d:{},p:{}},seen={},add=(m,k,w)=>{const x=m[k]=m[k]||[0,0];x[w?0:1]++};
  const game=(id,w,t)=>{if(seen[id]||t.length<2)return;seen[id]=1;o.n++;t.forEach((a,i)=>{add(o.c,a.p+a.c,w);t.slice(i+1).forEach(b=>{const[x,y]=IDS.indexOf(a.p)<IDS.indexOf(b.p)?[a,b]:[b,a];add(o.p,x.p+y.p,w);add(o.d,[x.p,x.c,y.p,y.c].join('|'),w)})})};
  for(const id in D.matches||{}){const m=D.matches[id];game(Math.round(id/1000),m.w,(m.l||[]).map(x=>x.split('|')).filter(x=>P[x[0]]).map(x=>({p:x[0],c:x[1]})))}
  Object.values(D.dias).filter(x=>x.p==='J').forEach(x=>(x.g||[]).forEach(g=>{const a=g.split(',');if(a.length===4)game(+a[0],a[2]==='1',L(a[3]).filter(y=>P[y[0]]).map(y=>({p:y[0],c:y.slice(2)})))}));
- // SoloQ en dúo: la misma partida aparece en los datos de dos jugadores
+ 
  const par={};Object.values(D.dias).filter(x=>P[x.p]).forEach(x=>(x.g||[]).forEach(g=>{const a=g.split(',');if(a.length<9)return;const k=a[0]+','+a[3],y=par[k]=par[k]||{};y[x.p]=a[2]}));
  for(const k in par){const[id,w]=k.split(',');game(+id,w==='1',Object.entries(par[k]).map(([p,c])=>({p,c})))}
  return JU=o}
 const rank=a=>a.filter(x=>x.w>x.l).sort((a,b)=>adj(b.w,b.l)-adj(a.w,a.l));
 const bestF=p=>{rec(p,'');return rank(Object.keys(RC[p]).map(c=>{const f=split(p,c).f||[0,0];return{c,w:f[0],l:f[1]}}).filter(x=>x.w+x.l>=3))};
 const bestJ=p=>rank(Object.entries(juntos().c).filter(([k,x])=>k[0]===p&&x[0]+x[1]>=2).map(([k,x])=>({c:k.slice(1),w:x[0],l:x[1]})));
-/* roles: un campeón va en una línea si OP.GG lo tiene ahí este parche */
+ 
 let RL=null;
 const roles=()=>{if(RL)return RL;const u=lineas(D.tier.solo||D.tier.actual),n={},t={};for(let r=0;r<5;r++)(u[r]||[]).forEach(x=>{(n[x.c]??=[0,0,0,0,0])[r]=x.n;t[x.c]=(t[x.c]||0)+x.n});
  return RL=Object.fromEntries(ALL.map(c=>{const in_=[0,1,2,3,4].filter(r=>ROL[r].includes(c)||n[c]?.[r]),sh=r=>n[c]?n[c][r]/t[c]:ROL[r].includes(c)?1/in_.length:0,o=[...in_].sort((x,y)=>sh(y)-sh(x));return[c,{all:in_,main:o.filter((r,i)=>!i||sh(r)>=.2),sh:[0,1,2,3,4].map(r=>in_.includes(r)?sh(r):0)}]}))};
 const usual=(r,c)=>!!roles()[c]?.all.includes(r),prime=(r,c)=>!!roles()[c]?.main.includes(r),goes=c=>(roles()[c]?.main||[]).map(low).join(' o ');
 const share=(p,r)=>{const l=solo(p).ac,n=l.reduce((a,x)=>a+x.w+x.l,0);return n?Math.round(l.reduce((a,x)=>a+(x.rs[r]||0)*(x.w+x.l),0)/n):0};
-/* sus últimas partidas de la Grieta en todas sus cuentas; clas = solo clasificatorias */
+ 
 const ultR=(p,n=40,clas)=>PX.filter(x=>vale(x)&&x.quien.includes(p)&&(clas?['SOLORANKED','FLEXRANKED','RANKED'].includes(x.q):x.q!=='ARAM'&&x.q!=='CAOS')).map(x=>({x,w:x.de(p).w,y:x.de(p).p.find(y=>y.p===p)})).filter(o=>o.y?.r>=0).slice(0,n);
 const rolesR=p=>{const l=ultR(p),n=[0,0,0,0,0];l.forEach(o=>n[o.y.r]++);return l.length>=8?{n:l.length,t:n.map((k,i)=>[k,i]).filter(k=>k[0]/l.length>=.1).sort((a,b)=>b[0]-a[0]).map(([k,i])=>R[i]+' '+Math.round(k/l.length*100)+'%').join(', ')}:null};
 const rangos=p=>{const l=solo(p).ac;return l.map(a=>(l.length>1?esc(a.n)+': ':'')+te(a.t)+(a.t==='Sin rango'?'':', '+a.lp+' PL'))};
-/* cada campeón con SoloQ y Flex juntos, sumando todas sus cuentas */
+ 
 const totC=p=>{rec(p,'');return Object.keys(RC[p]).map(c=>{const[w,l]=rec(p,c);return{c,w,l,n:w+l}})},topT=p=>totC(p).filter(x=>x.n>=6&&adj(x.w,x.l)>=.53).sort((a,b)=>adj(b.w,b.l)-adj(a.w,a.l)),lowT=p=>totC(p).filter(x=>x.n>=6&&adj(x.w,x.l)<=.46).sort((a,b)=>adj(a.w,a.l)-adj(b.w,b.l));
 function roleOf(p,c){const o=solo(p),n=[0,0,0,0,0],m=roles()[c]?.main||[];let t=0;o.g.forEach(g=>{if(g.c===c&&usual(g.r,c)){n[g.r]++;t++}});ultR(p).forEach(({x,y})=>{if(x.q!=='SOLORANKED'&&y.c===c&&usual(y.r,c)){n[y.r]++;t++}});if(t>1)return n.indexOf(Math.max(...n));
  if(m.length<2)return m[0]??-1;if((o.c[c]?.cs||9)<2.6&&m.includes(4))return 4;return[...m].filter(r=>r!==4||(o.c[c]?.cs||9)<2.6).sort((a,b)=>share(p,b)-share(p,a))[0]??m[0]}
@@ -6038,7 +6043,7 @@ let s={pl:'WTKIR',pick:[...BASE[0].ch],out:[],en:['','','','',''],id:'M1',txt:nu
 const sano=(v,vivo)=>{if(!v||!(vivo?okVivo(v.pl,IDS):okPl(v.pl))||[v.pick,v.en,v.out].some(a=>!Array.isArray(a))||v.pick.length!==5||v.en.length!==5)return null;const ok=c=>ALL.includes(c)?c:'';return{...v,pick:v.pick.map(ok),en:v.en.map(ok),out:v.out.filter(ok),txt:Array.isArray(v.txt)?v.txt:null}};
 const vacio=pl=>({pl,pick:['','','','',''],out:[],en:['','','','',''],id:'',txt:['Draft en vivo','Elegido según el rival.','','','']});
 s=sano(load('flex-s'))||s;
-/* s es el draft en pantalla: el de «Draft» o, aparte, el de «Draft en vivo» */
+ 
 let enVivo=false,sA=s,sV=(v=>v&&v.lol!=='ejemplo'?v:null)(sano(load('flex-v'),true))||vacio(s.pl);
 function cambiar(v){if(v===enVivo)return;if(!v&&dem)finDemo();if(!v)devuelve();if(enVivo)sV=s;else sA=s;s=v?sV:sA;enVivo=v;mode='pick';eact=0;vsel=-1;act=Math.max(0,s.pick.indexOf(''));{const i=v?lineaYo():yo?s.pl.indexOf(yo):-1;if(i>=0&&(v||!s.pick[i]))act=i}lastLx=null;say('');if(!v)fields(s.id?cur():null);draw()}
 const cur=()=>comps().find(c=>c.id===s.id)||null,restos=pl=>IDS.filter(p=>!pl.includes(p)),resting=pl=>restos(pl)[0]||'',descansa=pl=>{const l=restos(pl).map(p=>P[p]);return l.length?(l.length>1?'Descansan ':'Descansa ')+l.join(', ').replace(/, ([^,]*)$/,' y $1'):''};
@@ -6046,10 +6051,10 @@ const free=(p,r,used=s.pick.filter((_,i)=>i!==r))=>{const ok=c=>!s.out.includes(
 function useComp(c){s.id=c.id;s.pl=c.pl;s.pick=c.ch.map((x,r)=>s.out.includes(x)||s.en.includes(x)?free(c.pl[r],r,c.ch):x);s.txt=null;fields(c)}
 function fields(c){const t=s.txt||[c?.n||'',c?.w||'',...(c?.st||['','',''])];['n','w',0,1,2].forEach((k,i)=>$('f-'+k).value=t[i]||'')}
 
-/* ---------- análisis de draft ---------- */
+ 
 function judge(pl,ch,en){
  const good=[],bad=[],pts=[];let n=5;const q0=(k,v,t='')=>{n+=v;pts.push([k,v,t])};
- // de quien no es del equipo no hay récords: cuentan su campeón y su línea, no su historial
+ 
  ch.forEach((c,r)=>{const p=pl[r];if(p===AJENO){if(!c){q0('j'+r,-.88,'falta elegir');bad.push(R[r]+': falta campeón')}else if(!usual(r,c)){q0('rol',-2,c+' no se juega en '+low(r));bad.push(c+' no se juega en '+low(r)+' este parche: va de '+goes(c))}return}
  const x=rec(p,c),t=recTxt(p,c);q0('j'+r,((c?wr(p,c):.3)-.5)*4.4,c?!x&&(juntos().c[p+c])?'Con el equipo '+juntos().c[p+c].join('-'):t:'falta elegir');
   if(!c)bad.push(R[r]+': falta campeón');
@@ -6076,7 +6081,7 @@ function judge(pl,ch,en){
  }
  return{n:Math.max(0,Math.min(10,n)),good,bad,pts}}
 const extra=(p,r)=>[...cands(p,r),...[...bestF(p),...bestJ(p)].filter(x=>x.w+x.l>=4&&usual(r,x.c)&&(prime(r,x.c)||roleOf(p,x.c)===r)).map(x=>x.c)].filter((c,i,a)=>a.indexOf(c)===i&&!poolOf(p,r).includes(c)).slice(0,5);
-/* de dónde salen los campeones automáticos: su lista, lo que le va bien y, si no alcanza, lo que ha jugado en ese rol y lo más fuerte del parche */
+ 
 const avail=(p,r)=>{const ok=c=>!s.out.includes(c)&&!s.en.includes(c),l=[...poolOf(p,r),...(use7?extra(p,r):[])].filter(ok).sort((a,b)=>wr(p,b)-wr(p,a)).slice(0,7);if(l.length>=3)return l;rec(p,'');
  const more=[...Object.keys(RC[p]).filter(c=>prime(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3).sort((a,b)=>wr(p,b)-wr(p,a)),...[...(lineas(D.tier.actual)[r]||[])].filter(x=>prime(r,x.c)).sort((a,b)=>PTS[b.t]-PTS[a.t]||b.w-a.w).map(x=>x.c)].filter(c=>ok(c)&&!l.includes(c));return[...l,...new Set(more)].slice(0,5)};
 function better(){
@@ -6104,7 +6109,7 @@ function place(r,c){if(s.en.includes(c)){say(c+' lo tiene el rival.');return}con
  const t=[];if(i>=0)t.push(c+' pasó de '+R[i]+' a '+R[r]+'.');if(!usual(r,c))t.push(c+' no se juega en '+low(r)+': va de '+goes(c)+'. Baja la nota.');
  const yoL=enVivo?lineaYo():-1,e=s.pick.indexOf('');if(e<0&&yoL>=0)act=yoL;else if(e>=0&&r!==yoL){act=e;t.push('Ahora elijan '+low(e)+' para '+P[s.pl[e]]+'.')}say(t.join(' '))}
 
-/* ---------- dibujo del draft ---------- */
+ 
 const norm=t=>t.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),ALIAS={'Master Yi':'maestroyi','Nunu & Willump':'nunuywillump',Bard:'bardo'};
 const shown=()=>{const q=norm($('find').value),foe=mode==='foe',r=foe?eact:act,p=s.pl[r];return ALL.filter(c=>(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q))&&(q||gf==='all'||(gf==='rol'?usual(r,c):foe?solo(p).v.some(x=>x.c===c):rec(p,c))))};
 function drawGrid(){
@@ -6125,7 +6130,7 @@ function drawTop(){
  $('duoc').innerHTML=rank(li.filter(x=>x.w+x.l>=2)).slice(0,6).map((x,i)=>{const no=!s.pl.includes(x.p)||!s.pl.includes(x.q),ot=!no&&(!usual(s.pl.indexOf(x.p),x.c)||!usual(s.pl.indexOf(x.q),x.e));return '<li>'+pic(x.c,40)+pic(x.e,40)+'<span>'+esc(x.c)+' y '+esc(x.e)+'<small>'+P[x.p]+' y '+P[x.q]+'</small></span><b>'+x.w+'-'+x.l+'</b><button type="button" id="du-'+i+'" data-duo="'+esc([x.p,x.c,x.q,x.e].join('|'))+'"'+(no||ot?' disabled':'')+'>'+(no?'Descansa':ot?'Otro rol':'Usar')+'</button></li>'}).join('')||'<li>Todavía no hay parejas con 2 partidas y récord positivo.</li>';
  $('duop').innerHTML=Object.entries(J.p).map(([k,x])=>({k,w:x[0],l:x[1]})).filter(x=>x.w+x.l>=4).sort((a,b)=>adj(b.w,b.l)-adj(a.w,a.l)).slice(0,8).map(x=>'<li><span>'+P[x.k[0]]+' y '+P[x.k[1]]+'<small>'+Math.round(x.w/(x.w+x.l)*100)+'% de victorias</small></span><b class="'+(x.w>x.l?'up':x.w<x.l?'dn':'')+'">'+x.w+'-'+x.l+'</b></li>').join('')||'<li>Cargando partidas…</li>'}
 const btn=(a,on,t,cls='')=>`<button type="button" ${a} class="${cls}" aria-pressed="${!!on}">${t}</button>`;
-/* dos composiciones lado a lado: '*' es la que están armando */
+ 
 let cA='*',cB='';
 function drawCmp(){const l=comps(),llena=s.pick.every(Boolean),o=[...(llena?[{id:'*',n:'La que están armando',pl:s.pl,ch:s.pick}]:[]),...l],e=$('cmpc');e.hidden=o.length<2;if(o.length<2)return;
  const en=s.en,nota=c=>judge(c.pl,c.ch,en);if(!o.some(c=>c.id===cA))cA=o[0].id;if(!o.some(c=>c.id===cB)||cA===cB)cB=o.filter(c=>c.id!==cA).map(c=>({c,n:nota(c).n})).sort((x,y)=>y.n-x.n)[0].c.id;
@@ -6135,13 +6140,13 @@ function drawCmp(){const l=comps(),llena=s.pick.every(Boolean),o=[...(llena?[{id
   d=J[0].n-J[1].n,g=d>=0?0:1,q=[...F].sort((x,y)=>(g?y.b-y.a-(x.b-x.a):y.a-y.b-(x.a-x.b)))[0],lado=(f,i)=>{const v=i?f.b:f.a,r=f.k[0]==='j'?+f.k[1]:-1,m=(i?f.b-f.a:f.a-f.b)>.05,t=r<0?J[i].pts.filter(x=>x[0]===f.k&&x[2]).map(x=>x[2]).join(', '):'';return'<td class="'+(m?'mj':'')+'">'+(r>=0?'<span class="cml">'+pic(C[i].ch[r],40)+'<span><b>'+esc(C[i].ch[r])+'</b><small>'+P[C[i].pl[r]]+'</small></span></span>':'<small>'+esc(t?t[0].toUpperCase()+t.slice(1):f.k==='com'?'Tiene inicio, frente y daño mezclado':'Sin cambios')+'</small>')+pt(v)+'</td>'};
  $('cmO').innerHTML='<p class="cmr">'+(Math.abs(d)<.15?'Valen casi lo mismo.':'<b>«'+esc(C[g].n)+'»</b> sale mejor por '+de(Math.abs(d))+'. Lo que más pesa: '+(q.k[0]==='j'?low(+q.k[1]):q.n.toLowerCase())+'.')+'</p><table class="cmt"><thead><tr><th><span class="vh">Parte</span></th>'+J.map((j,i)=>'<th class="'+(i===g&&Math.abs(d)>=.15?'mj':'')+'"><span class="cmn">'+de(j.n)+'</span><small>'+esc(C[i].n)+'</small></th>').join('')+'</tr></thead><tbody>'+F.map(f=>'<tr><th scope="row">'+f.n+'</th>'+lado(f,0)+lado(f,1)+'</tr>').join('')+'</tbody></table><div class="cmu">'+C.map((c,i)=>'<div>'+(c.id==='*'?'<span class="note">Es la que tienen abierta.</span>':'<button type="button" id="cmu-'+i+'" data-o="'+esc(c.id)+'" data-go="1">Abrir esta</button>')+'</div>').join('')+'</div>'}
 const compCard=(x,id,on,en,go)=>'<div class="cw"><button type="button" id="'+id+'" data-o="'+esc(x.id)+'"'+(go?' data-go="1"':' aria-pressed="'+on+'"')+'><span class="ct"><b>'+esc(x.n)+'</b><b>'+de(judge(x.pl,x.ch,en).n)+'</b></span><span class="cp">'+x.ch.map(c=>pic(c,go?48:30)).join('')+'</span>'+(go?'<small>'+x.ch.map((c,r)=>esc(c)+' ('+P[x.pl[r]]+')').join(', ')+'</small>':'')+(go||x.by?'<small>'+[go?descansa(x.pl)+lineup(x.pl):'',P[x.by]?'Guardada por '+P[x.by]:''].filter(Boolean).join('. ')+'</small>':'')+'</button><div class="cf"><button type="button" class="cx ce" id="e'+id+'" data-ed="'+esc(x.id)+'" aria-label="Editar '+esc(x.n)+'">Editar</button><button type="button" class="cx" id="x'+id+'" data-x="'+esc(x.id)+'" aria-label="Eliminar '+esc(x.n)+'">Eliminar</button></div></div>';
-/* modo de edición: s.ed es el draft guardado que se está cambiando */
+ 
 const editing=()=>s.ed&&s.ed===s.id?cur():null;
 const dirty=c=>c.pl!==s.pl||c.ch.some((x,i)=>x!==s.pick[i])||!!s.txt&&[c.n||'',c.w||'',...[0,1,2].map(i=>c.st?.[i]||'')].some((x,i)=>x!==(s.txt[i]||''));
 function startEdit(c){s.out=s.out.filter(x=>!c.ch.includes(x));s.en=s.en.map(x=>c.ch.includes(x)?'':x);useComp(c);s.ed=c.id;act=0;mode='pick';location.hash='draft';draw();say('');setTimeout(()=>{baja('edbar',{block:'start'});$('edt').focus({preventScroll:true})},80)}
 function drawEd(){const c=editing();$('edbar').hidden=!c;$('gosave').hidden=!!c;$('arm').classList.toggle('editing',!!c);if(!c)return;const d=dirty(c);$('edt').textContent='Editando: '+c.n;$('eds').textContent=d?'Hay cambios sin guardar.':'Cambien campeones, jugadores, el nombre o el plan.';$('edsave').disabled=!d;if(document.activeElement!==$('edn'))$('edn').value=$('f-n').value}
 async function delComp(c){lastDel=c;await put('comps',c.id,BASE.some(x=>x.id===c.id)?{del:true}:null);if(s.id===c.id){const n=comps().find(x=>x.pl===s.pl)||comps().find(x=>resting(x.pl)===resting(s.pl));if(n)useComp(n);else{s.id='';fields()}}const t='Eliminada: '+c.n+'. '+$('msg').textContent;draw();drawHome();say(t);$('hmsg').textContent=t;$('undo').hidden=$('undo2').hidden=false}
-/* lo de una pestaña cerrada no se dibuja: queda anotado y route() lo dibuja al abrirla. Lo que otras partes necesitan se calcula antes de preguntar */
+ 
 const PEND=new Set(),luego=(f,...v)=>v.every(x=>$('v-'+x).hidden)&&!!PEND.add(f),alDia=()=>{const l=[...PEND];PEND.clear();l.forEach(f=>f())};
 function draw(){
  if(enVivo){vistaM();if(vm)drawAr();else drawVivo();keep('flex-v',s);return}
@@ -6176,7 +6181,7 @@ function draw(){
  const rb=recBans(s.pl,s.pick,s.en,6);$('rbox').hidden=!rb.length;$('rbans').innerHTML=rb.map((x,i)=>'<li class="card"><h3>'+pic(x.c,40)+esc(x.c)+'</h3>'+esc(x.w)+'<br><button type="button" id="rb-'+i+'" data-sb="'+esc(x.c)+'" data-why="'+esc(x.w)+'">Agregar a baneos</button></li>').join('');
  keep('flex-s',s)}
 
-/* ---------- partidas y errores ---------- */
+ 
 const parse=(id,m)=>({id:+id,...m,t:(m.l||[]).map(x=>{const[p,c,kda,ln,kp,cs]=x.split('|'),[k,d,a]=(kda||'').split('/').map(Number);return{p,c,k,d,a,ln:+ln,kp:+kp,cs:+cs,ok:!!kda}})});
 function faults(m){
  const f=[],add=(w,k,t,p)=>f.push({w,k,t,p}),ch=m.t.map(x=>x.c);
@@ -6217,7 +6222,7 @@ function drawM(){
   return`<tr>${cells.map((c,i)=>`<td data-l="${['','Récord','KDA','Muertes','Líneas','A mejorar'][i]}">${c}</td>`).join('')}</tr>`}).join('');
  $('roles').innerHTML=R.map((n,r)=>`<div class="pool"><h3>${n}</h3><div class="row" style="gap:8px 28px">${IDS.map(p=>[p,M.filter(m=>m.t[r].p===p)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length).map(([p,g])=>`<span><b style="font-size:20px">${wl(g)}</b> ${P[p]}</span>`).join('')}</div></div>`).join('')}
 
-/* ---------- paneles de SoloQ ---------- */
+ 
 const TI=['Iron','Bronze','Silver','Gold','Platinum','Emerald','Diamond','Master','Grandmaster','Challenger'],TE=['Hierro','Bronce','Plata','Oro','Platino','Esmeralda','Diamante','Maestro','Gran Maestro','Retador'];
 const tn=t=>{const[a,b]=(t||'').split(' '),i=TI.indexOf(a);return i<0?-1:i*4+(b?4-b:0)},te=t=>{const[a,b]=(t||'').split(' '),i=TI.indexOf(a);return i<0?'Sin rango':TE[i]+(b?' '+b:'')},ts=t=>{const[a,b]=(t||'').split(' ');return(TE[TI.indexOf(a)]||'?')[0]+(b||'')};
 const pct=(w,l)=>w+l?Math.round(w/(w+l)*100):0,avg=(a,k)=>a.reduce((x,y)=>x+y[k],0)/Math.max(1,a.length);
@@ -6266,7 +6271,7 @@ function drawP(){
  +'<div class="card"><h3>Rivales contra los que gana</h3>'+(E.length?meter(E,''):'<p class="note">Sin rivales claros.</p>')+'</div><div class="card"><h3>Rivales que le cuestan</h3>'+(H.length?meter(H,'bad'):'<p class="note">Sin rivales claros.</p>')+'</div>'
  +'<div class="card"><h3>Errores en sus partidas recientes</h3>'+(g.length>=8?pt.map(x=>'<div class="pat" style="margin-top:10px"><b>'+x.t+'</b>'+[['l','Derrotas',x.l,x.L],['','Victorias',x.w,x.W]].map(([c,t,n,d])=>'<div class="bar '+c+'"><span>'+t+'</span><i><i style="width:'+(d?n/d*100:0)+'%"></i></i><span>'+n+' de '+d+'</span></div>').join('')+'</div>').join(''):'<p class="note">OP.GG solo muestra '+g.length+' partidas recientes una por una. Hacen falta 8.</p>')+'</div>'+'</div>'
  +(g.length?'<details style="margin-top:26px"><summary>Últimas '+g.length+' partidas de SoloQ</summary><div><table class="stack"><thead><tr><th>Resultado</th><th>Campeón</th><th>Rival</th><th>KDA</th><th>Línea</th><th>Error principal</th></tr></thead><tbody>'+g.map(x=>{const f=Object.values(SF).filter(y=>y[1](x)).map(y=>y[0]);return'<tr>'+[['','<span class="'+(x.w?'up':'dn')+'">'+(x.w?'Victoria':'Derrota')+'</span>'],['Campeón',esc(x.c)+', '+R[x.r]],['Rival',esc(x.e)],['KDA',x.k+'/'+x.d+'/'+x.a],['Línea',x.ln],['Error',f[0]||'Ninguno claro']].map(([l,v])=>'<td data-l="'+l+'">'+v+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div></details>':'')+'</div>';ponPest('jugadores',$('v-jugadores').dataset.t)}
-/* ---------- tier list del parche ---------- */
+ 
 const LK=['top','jungla','mid','adc','soporte'],TT=['S+','S','A','B','C','D'];let tl=1,tc=null;
 const SLUG={nunu:'Nunu & Willump',renata:'Renata Glasc'};ALL.forEach(c=>SLUG[c.toLowerCase().replace(/[^a-z]/g,'')]=c);
 const TL=r=>lineas(D.tier.actual)[r]||[],tb=t=>t?'<b class="tb t'+(t==='S+'?'SS':t)+'">'+t+'</b>':'',pc=(n,d=1)=>de(n,d)+'%';
@@ -6276,13 +6281,13 @@ function sugP(p,r){rec(p,'');const l=poolOf(p,r),juega=Object.keys(RC[p]).filter
 const rolesOf=p=>[...MAIN[p],...[0,1,2,3,4].filter(r=>!MAIN[p].includes(r)&&share(p,r)>=20)];
 const sgCard=(p,r,x,id)=>{const cs=x.e.c.filter(y=>y.c!==x.c).slice(0,2),q=x.q.slice(0,2).map(k=>SLUG[k]).filter(Boolean);
  return '<div class="card">'+pic(x.c,64)+'<div><h4>'+esc(x.c)+' '+tb(x.t)+'</h4><small>'+pc(x.w)+' de victorias en '+low(r)+'</small></div><p>Mismo estilo que '+cs.map(y=>esc(y.c)).join(' y ')+' ('+x.e.n+'): ahí va '+x.e.w+'-'+x.e.l+'. '+(x.r?'Con '+esc(x.c)+' lleva '+x.r.w+'-'+x.r.l+'.':maDe(p)[x.c]?.[1]>=2e4?'Ya lo conoce: maestría '+maDe(p)[x.c][0]+'.':'Todavía no lo juega.')+(x.dura?' Aguanta más, y eso le sirve porque muere mucho.':'')+(q.length?' Le ganan '+q.map(esc).join(' y ')+'.':'')+'</p><button type="button" id="'+id+'" data-ad="'+p+r+'" data-ch="'+esc(x.c)+'">Agregar a su lista</button></div>'};
-/* lo que se ve en Tier list y en Builds: la cola, el rango y el servidor que eligieron. null: en camino o no se pudo */
+ 
 const redT=()=>{if(!$('v-tier').hidden)drawT();if(!$('v-builds').hidden)drawB()};
 const vistaV=()=>tier(colB,rgo,regB,redT),vistaT=r=>{const v=vistaV();return v?v.L[r]:null};
 let tv=load('flex-tiervista','fichas'),to='k',tq='';
 const ORD={k:[1,'Puesto'],c:[1,'Campeón'],w:[-1,'Victorias'],p:[-1,'Uso'],b:[-1,'Baneo'],n:[-1,'Partidas']};
 const opR=()=>RANGOS.map(([g,o])=>'<optgroup label="'+g+'">'+Object.entries(o).map(([k,n])=>'<option value="'+k+'"'+(k===rgo?' selected':'')+'>'+n+'</option>').join('')+'</optgroup>').join('');
-/* el tier list también tiene ARAM y ARAM: Caos ('' es la Grieta); en Caos se ven campeones o aumentos */
+ 
 let mt=load('flex-tiermodo',''),ta='camp';
 function filT(){$('tcol').innerHTML=MODB.map(([k,n])=>btn('id="tk-'+k+'" data-tk="'+k+'"',k===(mt||colB),n)).join('');['tl','trk','trg'].forEach(k=>(k==='tl'?$(k):$(k).parentNode).hidden=!!mt);$('tvi').hidden=mt==='caos';$('tca').hidden=mt!=='caos';$('tca').innerHTML=[['camp','Campeones'],['aum','Aumentos']].map(([k,n])=>btn('id="ta-'+k+'" data-tav="'+k+'"',k===ta,n)).join('');$('tusT').closest('.band').hidden=!!mt||!casa();$('tq').placeholder=mt==='caos'&&ta==='aum'?'Buscar aumento':'Buscar campeón';$('tdue').hidden=!!mt||!casa();$('tit').textContent=mt==='caos'?(ta==='aum'?'Los mejores aumentos de ARAM: Caos':'Los mejores de ARAM: Caos'):mt?'Los mejores de ARAM':'Los mejores campeones de hoy';$('trk').innerHTML=opR();$('trg').innerHTML=Object.entries(REG).map(([k,n])=>'<option value="'+k+'"'+(k===regB?' selected':'')+'>'+n+'</option>').join('');
  $('tl').innerHTML=R.map((n,r)=>btn('id="tl-'+r+'" data-l="'+r+'"',r===tl,LI[r]+'<span>'+n+'</span>')).join('');$('tvi').innerHTML=[['fichas','Por tier'],['tabla','Tabla']].map(([k,n])=>btn('id="tw-'+k+'" data-tw="'+k+'"',k===tv,n)).join('')}
@@ -6307,14 +6312,14 @@ function drawT(){
  $('tdet').hidden=false;$('tdet').innerHTML='<div class="th">'+pic(x.c,72)+'<div><h3>'+esc(x.c)+' '+tb(x.t)+'</h3><small>'+R[tl]+(x.k?', puesto '+x.k+' de '+a.length:'')+(x.d?'<br><span class="'+(x.d>0?'up':'dn')+'">'+(x.d>0?'Sube ':'Baja ')+cu(Math.abs(x.d),'puesto','puestos')+' este parche</span>':'')+'</small></div></div><div class="kv"><div><span>Victorias</span><span>'+pc(x.w)+'</span></div><div><span>Uso</span><span>'+pc(x.p)+'</span></div><div><span>Baneo</span><span>'+pc(x.b)+'</span></div><div><span>Partidas</span><span>'+mil(x.n)+'</span></div></div>'+row('Le ganan',bad)+row('Le gana a',good)
   +'<div>'+(casa()?'<small>En el equipo</small><p>'+(who.map(o=>P[o.p]+' '+o.x.join('-')).join(', ')||'Nadie de esta línea lo juega.')+'</p>':'')+'<div class="row"><a class="btn main" href="#builds/'+LK[tl]+'/'+norm(x.c)+'">Ver su build</a>'+(casa()?'<button type="button" id="tban" data-tb="'+esc(x.c)+'" data-why="'+esc('Tier '+x.t+' en '+low(tl)+': '+pc(x.w)+' de victorias.')+'"'+(ban?' disabled':'')+'>'+(ban?'Ya está en baneos':'Agregar a baneos')+'</button>':'')+'</div><p id="tmsg" class="note" role="status" style="margin:6px 0 0"></p></div>'
   +'<p class="fia '+(m<=1?'a':m<=2.5?'m':'b')+'"><b>'+(m<=1?'Dato muy fiable':m<=2.5?'Dato fiable':'Pocas partidas')+'</b> El porcentaje de victorias puede variar '+(m<.1?'menos de 0,1':de(m))+' puntos por azar.</p>'}
-/* lo que más se movió en la línea con el parche; quedan fuera los que casi nadie usa */
+ 
 const cambiosT=l=>{const g=l.filter(y=>y.d&&(y.p===undefined||y.p>=1)),f=(t,a,c)=>a.length?'<div class="'+c+'"><h3>'+t+'</h3><div>'+a.map(y=>'<button type="button" data-tc="'+esc(y.c)+'">'+pic(y.c,36)+'<span>'+esc(y.c)+'</span>'+fle(y.d)+'</button>').join('')+'</div></div>':'';const up=g.filter(y=>y.d>0).sort((a,b)=>b.d-a.d).slice(0,4),dn=g.filter(y=>y.d<0).sort((a,b)=>a.d-b.d).slice(0,4);return up.length||dn.length?'<section class="cpa" aria-label="Cambios del parche">'+f('Suben este parche',up,'s')+f('Bajan este parche',dn,'b')+'</section>':''};
-/* ---------- tier list de ARAM y ARAM: Caos, y todos los aumentos ---------- */
+ 
 const auSrc=f=>'https://opgg-static.akamaized.net/meta/images/lol/latest/aram-augment/'+esc(f),auCl=t=>['SS','S','A','B','C','D','n'][t],auN=t=>TT[t]||'–';
 let auR=0,auQ='',auS=0,auT=load('flex-aumentos',false);
-/* de un campeón (con el tier que tiene cada aumento en él) o, sin campeón, los de todos */
+ 
 const auDe=(M,x)=>x?(x.ta||[]).flatMap((l,t)=>l.filter(i=>M.au[i]).map(i=>[i,t])):Object.entries(M.au).filter(([,a])=>RAREZA[a[2]]).map(([i,a])=>[+i,Math.max(0,Math.min(5,a[4]??5))]).sort((a,b)=>a[1]-b[1]);
-/* en el celular los tiers bajos vienen cerrados: se abren con un toque. Al buscar o filtrar se ve todo */
+ 
 const abT=new Set(),cerr=(k,t,n,q)=>{if(t<3||q)return['',''];const on=abT.has(k);return[on?' abi':' cer','<button type="button" class="abt" id="abt-'+k+'" data-abt="'+k+'" aria-expanded="'+on+'">'+(on?'Cerrar':'Ver '+n+' más')+'</button>']};
 const auBar=z=>'<div class="filt aub"><div class="seg" role="group" aria-label="Tipo de aumento">'+[[0,'Todos'],[8,'Prismáticos'],[4,'Oro'],[1,'Plata']].map(([k,n])=>btn('id="ar'+z+k+'" data-ar="'+k+'"',k===auR,n)).join('')+'</div>'+(z==='t'?'':'<label class="cre"><span class="vh">Buscar aumento</span><input id="auq" type="search" autocomplete="off" placeholder="Buscar aumento" value="'+esc(auQ)+'"></label>')+'</div>';
 const auRows=(M,L,z,q0)=>{const q=norm(q0),l=L.filter(([i])=>(!auR||M.au[i][2]===auR)&&(!q||norm(M.au[i][0]).includes(q)));return[0,1,2,3,4,5,6].map(t=>[t,l.filter(x=>x[1]===t)]).filter(g=>g[1].length).map(([t,g])=>{const[k,b]=cerr('a'+z+t,t,g.length,auR||q);return'<div class="tr'+k+'"><div class="tk t'+auCl(t)+'">'+auN(t)+'</div>'+b+'<div class="tc tau">'+(t===6?'<p class="note">Casi nadie los ha usado con este campeón: todavía no se sabe qué tan buenos son.</p>':'')+g.map(([i])=>'<button type="button" id="ai'+z+i+'" data-ai="'+i+'" class="r'+M.au[i][2]+'" aria-pressed="'+(i===auS)+'"><img src="'+auSrc(M.au[i][1])+'" width="52" height="52" alt="" loading="lazy"><span>'+esc(M.au[i][0])+'</span></button>').join('')+'</div></div>'}).join('')||'<p class="lead">Ningún aumento coincide.</p>'};
@@ -6339,7 +6344,7 @@ function drawTM(){
  if(!q&&!caos)$('trows').insertAdjacentHTML('afterbegin',cambiosT(l));
  const best=caos?[8,4,1].map(r=>auDe(M,x).find(([i,t])=>t<6&&M.au[i][2]===r)).filter(Boolean):[];
  $('tdet').hidden=false;$('tdet').innerHTML='<div class="th">'+pic(x.c,72)+'<div><h3>'+esc(x.c)+' '+tb(x.t)+'</h3><small>'+nom+', puesto '+x.n+' de '+T.length+'</small></div></div>'+(caos?'<div><small>Su mejor aumento de cada tipo</small><ul class="aul">'+best.map(([i,t])=>'<li class="r'+M.au[i][2]+'"><img src="'+auSrc(M.au[i][1])+'" width="40" height="40" alt=""><span><b>'+esc(M.au[i][0])+'</b><small>'+RAREZA[M.au[i][2]]+'</small></span>'+tb(auN(t))+'</li>').join('')+'</ul></div>':'<div class="kv"><div><span>Victorias</span><span>'+pc(x.w)+'</span></div><div><span>Uso</span><span>'+pc(x.p)+'</span></div><div><span>Partidas</span><span>'+mil(x.j)+'</span></div></div>')+'<div class="row"><a class="btn main" href="#builds/'+mt+'/'+norm(x.c)+'">'+(caos?'Ver todos sus aumentos':'Ver su build')+'</a></div>'}
-/* en la build de Caos: los cuatro mejores de cada tipo y, al desplegar, todos con su tier */
+ 
 function auSec(M,c,x){const L=auDe(M,x),n=L.length;
  return'<section class="zau"><div class="zq"><h3>Aumentos para '+esc(c)+'</h3><span class="wr"><small>Los cuatro mejores de cada tipo</small></span></div><div class="aum">'+[8,4,1].map(q=>[q,L.filter(([i,t])=>t<6&&M.au[i][2]===q).slice(0,4)]).filter(g=>g[1].length).map(([q,l])=>'<div class="r'+q+'"><h4>'+RAREZA[q]+'</h4><ol>'+l.map(([i,t])=>{const[nm,f,,d]=M.au[i];return'<li><img src="'+auSrc(f)+'" width="56" height="56" alt="" loading="lazy"><div><b>'+esc(nm)+' '+tb(auN(t))+'</b>'+(d?'<p>'+esc(d)+'</p>':'')+'</div></li>'}).join('')+'</ol></div>').join('')+'</div>'
  +'<button type="button" class="opt" id="auO" aria-expanded="'+auT+'" aria-controls="auP">'+(auT?'Ocultar la lista completa':'Ver los '+n+' aumentos con su tier')+'</button><div id="auP"'+(auT?'':' hidden')+'>'+(auT?auBar('b')+'<div id="auD" aria-live="polite">'+auElg(M,L)+'</div><div id="auL">'+auRows(M,L,'b',auQ)+'</div>':'')+'</div></section>'}
@@ -6350,22 +6355,22 @@ function sugPanel(p){if(!D.tier.actual)return'';
   +(q.nuevos.length?'<div class="sg">'+q.nuevos.map((x,i)=>sgCard(p,r,{...x,e:{...x.e,n:ESTILO[x.e.k].n}},'sg-'+r+i)).join('')+'</div>':q.mal?'<p class="note">Aquí pierde más de lo que gana con todo lo que juega. Mejor afianzar su lista antes de sumar otro.</p>':q.tot>=8?'<p class="note">Su lista ya cubre lo fuerte de su estilo en este parche.</p>':'')
   +(q.suyos.length?'<h5>Su lista en este parche</h5><div class="mini5">'+q.suyos.map(y=>'<span class="'+(y.x&&'CD'.includes(y.x.t)?'weak':'')+'">'+pic(y.c,44)+'<small>'+esc(y.c)+'</small>'+(y.x?tb(y.x.t)+'<small>'+pc(y.x.w)+'</small>':'<small>poco usado</small>')+'</span>').join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 
-/* ---------- review de cada partida ---------- */
+ 
 let XS=[],rid=null,PG={},PX=[],suX=null;
-/* Riot y OP.GG le ponen a la misma partida horas que difieren por segundos */
+ 
 const igualP=(at,d,x)=>Math.abs(at-x.id)<9e5&&Math.abs(d-x.d)<6,detDe=x=>Object.entries(D.detalle||{}).find(([i,d])=>igualP(+i,d.t,x))?.[1];
-/* una partida lleva una sola nota en toda la página: la de OP.GG cuando ya se leyó y, mientras tanto, la calculada */
-function unaNota(x){const d=detDe(x);if(!d||d.nc||x.un===d)return x;const F=[...d.a,...d.b].map(f=>f.split('|')),T=[...x.nos.p,...x.riv.p],q=T.map(y=>F.find(f=>f[1]===y.c&&f[4]===y.k+'/'+y.d+'/'+y.a));if(T.length!==10||q.some(f=>!f||f[2]==='')||!q.some(f=>+f[2]))return x; // un 0 es una nota válida
+ 
+function unaNota(x){const d=detDe(x);if(!d||d.nc||x.un===d)return x;const F=[...d.a,...d.b].map(f=>f.split('|')),T=[...x.nos.p,...x.riv.p],q=T.map(y=>F.find(f=>f[1]===y.c&&f[4]===y.k+'/'+y.d+'/'+y.a));if(T.length!==10||q.some(f=>!f||f[2]==='')||!q.some(f=>+f[2]))return x; 
  T.forEach((y,i)=>y.s=+q[i][2]);const mvp=q.findIndex(f=>f[3]==='1'),o=T.map((y,i)=>i).sort((i,j)=>(j===mvp)-(i===mvp)||T[j].s-T[i].s);o.forEach((i,n)=>T[i].pos=n+1);x.nc=false;x.un=d;return x}
 const carriles=x=>vale(x)&&[x.nos,x.riv].every(e=>e.p.length===5&&e.p.every((y,i)=>y.r===i)),revId=x=>XS.find(z=>igualP(z.id,z.mn*60,x))?.id??(carriles(x)?x.id:0),pxDe=x=>PX.find(z=>igualP(x.id,x.mn*60,z));
-/* el review de una partida que no fue de equipo (SoloQ, normal o reclutamiento) se arma al abrirlo y no entra en el informe */
+ 
 function revX(id){const e=XS.find(x=>x.id===id);if(e||!id)return e;const g=PX.find(x=>x.id===id);if(!g||!carriles(g))return;const v=revId(g);if(v!==id)return XS.find(x=>x.id===v);if(suX?.id!==id||suX.g!==g){try{suX=leer(id,{...aDetalle(g),rap:0});suX.g=g}catch(e){console.error('review',e);return}}return suX}
-/* el review de una sola persona, para lo que no jugó el equipo: SoloQ, normales o en dúo. Hace falta la cuenta de Quinteto */
+ 
 const miRev=(x,p)=>{const z=PX.find(y=>y.id===x.id)||pxDe(x);if(!z||!hayYo()||!conLineas(z)||esEquipo(z))return'';const i=z.nos.p.findIndex(y=>y.p&&y.p===p),k=i>=0?i:z.nos.p.findIndex(y=>y.p),n=k<0?'':nomDe(z,z.nos,z.riv)[k]?.[0]||'',c=k<0?null:CUENTAS.find(c=>c[0]===z.nos.p[k].p&&norm(c[1])===norm(n))||CUENTAS.find(c=>c[0]===z.nos.p[k].p);return c?'#perfil/la1/'+encodeURIComponent(c[1]+'#'+c[2])+'/review/'+z.id:''};
 const revL=(x,t='Ver review')=>{const u=miRev(x,hi.p||yoVivo());if(u)return'<a class="rvl" href="'+u+'">'+t.replace(', jugador por jugador','')+'</a>';const i=revId(x);return i?'<a class="rvl" href="#review/'+i+'/jugadores">'+t+'</a>':''};
 const loadX=()=>{PX.forEach(unaNota);const rap={};for(const x of PX)if(esEquipo(x)&&!Object.entries(D.detalle||{}).some(([i,d])=>Math.abs(i-x.id)<9e5&&Math.abs(d.t-x.d)<6))rap[x.id]=aDetalle(x);XS=Object.entries({...D.detalle,...rap}).map(([i,d])=>{try{return leer(i,d)}catch(e){console.error('detalle',i,e);return null}}).filter(Boolean).sort((a,b)=>b.id-a.id);if(!revX(rid))rid=XS[0]?.id??null};
 const fdia=new Intl.DateTimeFormat('es',{day:'numeric',month:'short'}),fhora=new Intl.DateTimeFormat('es',{hour:'numeric',minute:'2-digit'});
-/* una barra por cada tres minutos: arriba si iban ganando ustedes, abajo si iba ganando el rival */
+ 
 const tramos=x=>{const c=x.c,n=c.length-1,p=Math.max(2,Math.ceil(n/10)),l=[];for(let i=0;i<n;i+=p){const j=Math.min(n,i+p);if(l.length&&n-i<p/2){l.at(-1).j=n;break}l.push({i,j})}return l.map(t=>({...t,v:c[t.j]}))};
 const enMil=v=>{v=Math.abs(v);return v>=9950?Math.round(v/1000)+' mil':v>=1000?de(v/1000).replace(',0','')+' mil':mil(Math.round(v/100)*100)},vaA=v=>Math.abs(v)<1000?'iban parejos':v>0?'ustedes iban '+mil(v)+' de oro arriba':'el rival iba '+mil(-v)+' de oro arriba';
 function chart(x){const c=x.c,n=c.length-1;if(n<5)return'';const T=tramos(x),mx=Math.max(3000,...T.map(t=>Math.abs(t.v))),up=T.some(t=>t.v>=1000),dn=T.some(t=>t.v<=-1000),fin=c[n],N={d:'Dragón',e:'Dragón anciano',b:'Barón',h:'Heraldo'};
@@ -6374,15 +6379,15 @@ function chart(x){const c=x.c,n=c.length-1;if(n<5)return'';const T=tramos(x),mx=
  +T.map((t,k)=>{const pa=Math.abs(t.v)<1000,h=pa?3:Math.max(8,Math.abs(t.v)/mx*100);return'<button type="button" data-gb="'+k+'" class="'+(pa?'pa':t.v>0?'us':'ri')+'" aria-pressed="false" aria-label="Minutos '+t.i+' a '+t.j+': '+vaA(t.v)+'"><span class="u">'+(t.v>=1000?'<em>'+enMil(t.v)+'</em>':'')+'<i style="height:'+(t.v>0||pa?h:0)+'%"></i></span><span class="d"><i style="height:'+(t.v<0&&!pa?h:0)+'%"></i>'+(t.v<=-1000?'<em>'+enMil(t.v)+'</em>':'')+'</span><small>'+t.j+'</small></button>'}).join('')+'</div><p class="note gn">Minuto de la partida</p><div id="gt" aria-live="polite"></div>'
  +(ou||or?'<div class="obq">'+[['Ustedes','us',ou],['El rival','ri',or]].filter(z=>z[2]).map(([t,k,h])=>'<div class="'+k+'"><b>'+t+'</b>'+h+'</div>').join('')+'</div>':'')+'</div>'}
 const curX=()=>revX(rid),mTxt=(x,m,N=P)=>minuto(x,m,N).map(([us,t])=>(us===null?'':us?'Ustedes: ':'Rival: ')+esc(t)).join('. ');
-/* qué pasó en un tramo: bajas de cada lado y lo que se llevó cada equipo, en frases cortas */
+ 
 function setTr(k,R=$('rbody'),x=curX()){const gt=R.querySelector('#gt');if(!x||!gt)return;const T=tramos(x);k=Math.max(0,Math.min(T.length-1,k));const t=T[k],e=x.ev.filter(y=>y.m>(k?t.i:-1)&&y.m<=t.j),b=us=>e.filter(y=>y.t==='k'&&y.us===us).length,N={b:['el Barón','Barones'],e:['el dragón anciano','dragones ancianos'],d:['un dragón','dragones'],h:['el Heraldo','Heraldos'],t:['una torre','torres'],i:['un inhibidor','inhibidores']};
  const q=us=>{const g={};e.filter(y=>y.us===us&&N[y.t]).forEach(y=>g[y.t]=(g[y.t]||0)+1);const l=Object.entries(g).map(([z,v])=>v>1?v+' '+N[z][1]:N[z][0]);return l.length?l.join(', ').replace(/, ([^,]*)$/,' y $1'):''},A=b(true),B=b(false),d=t.v-(k?T[k-1].v:0),u=q(true),r=q(false);
  [...R.querySelector('#gb').children].forEach((z,i)=>z.setAttribute('aria-pressed',i===k));
  gt.innerHTML=voz('<b>Al minuto '+t.j+' '+vaA(t.v)+'</b><p>'+[Math.abs(d)<500?'Nadie sacó ventaja en este tramo.':(d>0?'Ustedes ganaron ':'El rival ganó ')+mil(Math.abs(d))+' de oro desde el minuto '+t.i+'.',A||B?'Mataron '+A+' y murieron '+B+'.':'',u?'Ustedes tomaron '+u+'.':'',r?'El rival tomó '+r+'.':''].filter(Boolean).join(' ')+'</p>',R.id==='rvr'?vozK:null)}
-/* de dónde salen los puntos de una nota */
+ 
 const filaPt=(f,to)=>'<li><span><b>'+esc(f.n)+'</b><small>'+esc(f.t)+'</small></span><b class="'+(f.base?'':f.v>0?'up':f.v<0?'dn':'')+'">'+(f.base?'':f.v>0?'+':f.v<0?'−':'')+de(Math.abs(f.v))+'</b></li>',
  puntos=(l,to,t)=>'<ul class="dsg">'+l.map(f=>filaPt(f)).join('')+'<li class="to"><span><b>'+t+'</b></span><b>'+de(to)+'</b></li></ul>';
-/* la nota del draft, sumada parte por parte */
+ 
 function filasDraft(pl,ch,en,j){
  const g=k=>j.pts.filter(x=>x[0]===k),v=k=>g(k).reduce((a,x)=>a+x[1],0),t=k=>{const u=g(k).map(x=>x[2]).filter(Boolean).join(', ');return u&&u[0].toUpperCase()+u.slice(1)},hay=en.some(Boolean),l=[{n:'Punto de partida',t:'Un draft parejo',v:5,base:1}];
  ch.forEach((c,r)=>l.push({n:P[pl[r]]+(c?' con '+c:' en '+low(r)),t:t('j'+r),v:v('j'+r),r}));
@@ -6391,11 +6396,11 @@ function filasDraft(pl,ch,en,j){
  const to=Math.round(j.n*10)/10,d=to-l.reduce((a,f)=>a+f.v,0);if(Math.abs(d)>.06)l.push({n:'Tope',t:'La nota va de 0 a 10',v:d});
  return{l:cuadrar(l,to),to}}
 const sumaDraft=(...q)=>{const{l,to}=filasDraft(...q);return puntos(l,to,'Nota del draft')};
-/* pros y contras de una nota */
+ 
 const pyc=(p,c,no='Ningún contra en los números.')=>{const u=(l,cl,n)=>'<ul class="list">'+(l.map(t=>'<li class="'+cl+'">'+esc(t)+'</li>').join('')||'<li class="na">'+n+'</li>')+'</ul>';return '<div class="pyc"><div><h5>Pros</h5>'+u(p,'','Ninguno destacó en los números.')+'</div><div><h5>Contras</h5>'+u(c,'bad',no)+'</div></div>'};
 const porque=(x,y)=>{const a=x.A.filter(z=>z.s),m=a.reduce((s,z)=>s+z.s,0)/Math.max(1,a.length),d=y.s-m;return de(y.s)+(y.pos==='1'?', la mejor de los diez':y.pos==='A'?', la mejor de su equipo':', puesto '+y.pos+' de diez')+'. '+(Math.abs(d)<.3?'Igual que el promedio':de(Math.abs(d))+(d>0?' por encima':' por debajo')+' del promedio')+' de su equipo ('+de(m)+').'};
 const dsgJ=(x,y)=>{const l=desglose(y,{w:x.w,mn:x.mn,dm:x.A.reduce((a,z)=>a+z.dm,0),dg:y.dg,nc:x.nc});return l?puntos(l,y.s,x.nc?'Nota':'Nota de OP.GG'):''};
-/* la nota del draft que jugaron, contra ese rival */
+ 
 const quinteto=(l,cl,centro)=>'<figure class="qd qp '+cl+'"><div>'+l.map((y,r)=>'<div class="q r'+r+'"><i><img src="'+arte(y.c)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()"></i><span><b>'+esc(y.c)+'</b><small>'+y.t+'</small></span></div>').join('')+'<p class="qc">'+centro+'</p></div></figure>';
 function notaDraft(x,K){if(K)return draftUno(x,K);const pl=x.A.map(y=>y.p),ok=!pl.some(p=>!P[p])&&new Set(pl).size===5,riv=quinteto(x.B.map(y=>({c:y.c,t:R[y.r]})),'ri','<span>Rival</span>');
  if(!ok)return'<div class="card dft"><div class="qs">'+quinteto(x.A.map(y=>({c:y.c,t:P[y.p]||'Invitado'})),'us','<span>Ustedes</span>')+riv+'</div><p class="note">Para calcular la nota del draft hacen falta los cinco del equipo.</p></div>';
@@ -6404,12 +6409,12 @@ function notaDraft(x,K){if(K)return draftUno(x,K);const pl=x.A.map(y=>y.p),ok=!p
  return '<div class="card dft"><h3>'+veredicto+'</h3><div class="qs">'+quinteto(x.A.map((y,r)=>({c:y.c,t:P[y.p]+' '+pt(jg[r].v)})),'us','<b>'+de(to)+'</b><span>de 10</span>')+riv+'</div>'
  +'<ul class="dsg dq"><li><span><b>Sus campeones</b><small>'+(suma>.3?'Los que eligieron les salen bien':suma<-.3?'Eligieron campeones que les cuestan':'Ni a favor ni en contra')+'</small></span><b class="'+(suma>0?'up':suma<0?'dn':'')+'">'+(suma<0?'−':'+')+de(Math.abs(suma))+'</b></li>'+otras.map(f=>filaPt(f)).join('')+'</ul>'
  +pyc(j.good,j.bad,'Ningún contra en la selección.')+'<details class="dd"><summary>Ver la suma completa</summary><div><p class="note" style="margin:0">Se parte de 5, que es un draft parejo. Cuenta el rival que les tocó y los récords de hoy.</p>'+puntos(l,to,'Nota del draft')+'</div></details></div>'}
-/* el draft de quien no tiene equipo aquí: composición, parche y rival. Los récords de los demás no se conocen, así que no cuentan */
+ 
 function draftUno(x,K){const ch=x.A.map(y=>y.c),en=x.B.map(y=>y.c),j=judge(AJENO.repeat(5),ch,en),{l,to}=filasDraft(AJENO.repeat(5),ch,en,j),t=(y,i)=>i===K.yo&&K.mia?'Tú':K.N[i]||R[i];
  return'<div class="card dft"><h3>'+(j.n>=6.5?x.w?'Buen draft y victoria: vale la pena repetirlo.':'El draft estaba bien. La derrota vino de la partida, no de la selección.':j.n>=4.5?x.w?'Draft parejo: ganaron por cómo jugaron.':'Draft parejo: la partida se decidió jugando.':x.w?'Ganaron con un draft en contra: pesó más cómo jugaron.':'El draft ya salía en desventaja.')+'</h3><div class="qs">'+quinteto(x.A.map((y,i)=>({c:y.c,t:esc(t(y,i))})),'us','<b>'+de(to)+'</b><span>de 10</span>')+quinteto(x.B.map(y=>({c:y.c,t:R[y.r]})),'ri','<span>Rival</span>')+'</div>'
  +'<ul class="dsg dq">'+(K.rec?'<li><span><b>'+(K.mia?'Tú':esc(K.P.Y))+' con '+esc(ch[K.yo])+'</b><small>En las partidas leídas. No suma a la nota</small></span><b>'+K.rec+'</b></li>':'')+l.filter(f=>f.r===undefined&&!f.base).map(f=>filaPt(f)).join('')+'</ul>'+pyc(j.good,j.bad,'Ningún contra en la selección.')+'<p class="note">Se parte de 5, que es un draft parejo. Cuentan la composición, el parche de hoy y el rival. El historial de tus compañeros no entra en la nota.</p></div>'.replace('tus',K.mia?'tus':'sus')}
-let rvD=false,rvL=0;/* rvL: 1 = se ven las tarjetas del rival */
-/* la tarjeta de cada quien: arte, tres números, qué hacer y dos pros y contras; lo demás se abre */
+let rvD=false,rvL=0; 
+ 
 const nomJ=(x,y,K,riv)=>{if(K)return(riv?K.NR:K.N)?.[y.r]||(riv?'Rival':'Compañero');const z=pxDe(x),[a,b]=z?riv?[z.riv,z.nos]:[z.nos,z.riv]:[],i=z?a.p.findIndex(q=>q.c===y.c):-1;return i>=0&&nomDe(z,a,b)[i][0]||(riv?'Rival':'Invitado')};
 function tarJ(x,y,K,riv){const z=!K&&pxDe(x),px=y.p&&z?plB(z,y.p):'',kv=l=>'<div class="kv">'+l.map(([a,b])=>'<div><span>'+a+'</span><span>'+b+'</span></div>').join('')+'</div>',pu=y.pos==='1'?'La mejor de los diez':y.pos==='A'?'La mejor del equipo':'Puesto '+y.pos+' de diez';
  return'<article class="card"><header><img src="'+arte(y.c,'centered')+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">'+(y.s?'<p class="nta"><b>'+de(y.s)+'</b><small>'+pu+'</small></p>':'')+'<div><h4>'+esc(y.nm||nomJ(x,y,K,riv))+'</h4><small>'+esc(y.c)+', '+low(y.r)+' contra '+esc(y.e.c)+'</small></div></header>'
@@ -6417,8 +6422,8 @@ function tarJ(x,y,K,riv){const z=!K&&pxDe(x),px=y.p&&z?plB(z,y.p):'',kv=l=>'<div
  +'<div class="pas"><h5>Para la próxima</h5><ol>'+y.pasos.map(q=>'<li class="'+q.k+'"><b>'+esc(q.t)+'</b><p>'+esc(q.c)+'</p></li>').join('')+'</ol></div>'+pyc(y.pro.slice(0,2),y.con.slice(0,2))
  +'<details class="dd"><summary>'+(y.s?'Más números y por qué esa nota':'Más números')+'</summary><div>'+kv([['CS por minuto',de(y.cm)],['Daño',mil(y.dm)],isNaN(y.wk)?['Centinelas puestos',y.wa]:['Visión puesta y quitada',y.wa+' y '+y.wk],...(px?[['PL ganados o perdidos',px]]:[])])
  +(y.pro.length>2||y.con.length>2?'<ul class="list">'+y.pro.slice(2).map(t=>'<li>'+esc(t)+'</li>').join('')+y.con.slice(2).map(t=>'<li class="bad">'+esc(t)+'</li>').join('')+'</ul>':'')+(y.s?'<p class="note" style="margin:0">'+porque(x,y)+'</p>'+dsgJ(x,y):'')+'</div></details></article>'}
-/* una cosa por persona: lo de esta partida que más se repite en sus últimas cinco con el equipo */
-/* K: el review de un equipo creado aparte. P = nombres, L = sus partidas, V = las ya revisadas */
+ 
+ 
 let RVS={};const rvDe=(x,K)=>K?K.V[x.id]??=revisar(x,K.P):(RVS[x.id]??=revisar(x,P)),cosaDe=(x,y,K)=>{const l=(K?K.L:XS).filter(z=>z.id!==x.id&&z.id<x.id&&z.A.some(a=>a.p===y.p)).slice(0,4).map(z=>idsPaso(rvDe(z,K).jug.find(a=>a.p===y.p).todos));return unaCosa(y.todos,[idsPaso(y.todos),...l])};
 const vecesT=q=>q.n>1?'Le pasó en '+q.n+' de sus últimas '+q.de+' con el equipo.':'';
 function cosas(x,jug,K){const l=jug.filter(y=>y.nm).map(y=>({y,q:cosaDe(x,y,K)})).filter(z=>z.q);return l.length?'<section class="card cos"><h3>Una cosa para cada quien</h3><p class="note">De lo que falló en esta partida, lo que más se repite en sus últimas partidas con el equipo.</p><ol>'+l.map(({y,q})=>'<li>'+pic(y.c,46)+'<div><small>'+esc(y.nm)+'</small><b>'+esc(q.t)+'</b><p>'+esc(q.c)+'</p></div>'+(q.n>1?'<p class="cor"><span aria-hidden="true">'+Array.from({length:q.de},(_,i)=>'<i class="'+(i<q.n?'s':'')+'"></i>').join('')+'</span>En '+q.n+' de '+q.de+'</p>':'')+'</li>').join('')+'</ol></section>':''}
@@ -6428,23 +6433,23 @@ function drawR(){
  const x=curX();if(!x){$('rbody').innerHTML='<h2>Todavía no hay partidas para revisar</h2><p class="lead">Aparecerán con la próxima lectura de OP.GG.</p>';return}
  const r=revisar(x,P);$('rbody').innerHTML=revH(x,r);
  ponPest('review',$('v-review').dataset.t);revOn($('rbody'),x,r)}
-/* el review de una partida, para el equipo de siempre y para los que se crean aparte (K) */
+ 
 function revH(x,r,K){const m=K?{q:K.q}:D.matches?.[x.id],li=(l,cl,no)=>'<ul class="list">'+(l.map(t=>'<li class="'+cl+'">'+esc(t)+'</li>').join('')||'<li>'+no+'</li>')+'</ul>';
  const cab='<div class="rcab"><div><p class="eye">'+(x.w?'Victoria':'Derrota')+(m?.q?', '+esc(m.q):'')+', '+fdia.format(x.id)+'</p><h2>'+esc(r.titulo)+'</h2><p class="lead">'+esc(K&&!x.c.length?K.sin:r.hist)+'</p><div class="row" style="margin-top:16px;align-items:center"><button type="button" '+(K?'data-rcp="1"':'id="rcopy"')+'>Copiar resumen para el chat</button>'+(K?'':'<span id="rmsg" class="note" role="status" style="margin:0"></span>')+'</div></div>'+marcR(x)+'</div>',pest=()=>'<div class="pest" role="group" aria-label="Partes del review">'+(K?PEST.review.slice(0,2).map((n,i)=>['ab'[i],n]).map(([k,n])=>btn('data-rvp="'+k+'"',K.t===k,n)).join(''):'')+'</div>',
  a=()=>'<div data-p="a"><ol class="tres">'+[r.clave&&[x.w?'Donde la ganaron':'Donde la perdieron','Minutos '+r.clave.i+' a '+r.clave.j+'. '+r.clave.t,x.w?'w':'l'],x.w?r.bien[0]&&['Lo mejor',r.bien[0],'w']:r.mal[0]&&['Lo que más costó',r.mal[0],'l'],r.oro[0]&&['Para la próxima',r.oro[0],'o'],x.w?r.mal[0]&&['Lo que pudo costarla',r.mal[0],'l']:r.bien[0]&&['Lo que salió bien',r.bien[0],'w']].filter(Boolean).slice(0,3).map(([t,p,c])=>'<li class="'+c+'">'+deQuien(p,r.jug)+'<div><b>'+t+'</b><p>'+esc(p)+'</p></div></li>').join('')+'</ol><div class="rdos">'+duelos(x,r.jug)+cronica(x,r.clave)+(K?.uno?'':cosas(x,r.jug,K))+'</div>'
  +'<details class="masd" id="rvD"'+(rvD?' open':'')+'><summary>Ver todo el detalle</summary><div>'+chart(x)+'<div class="dosc"><div class="card">'+[['Lo que estuvo bien',r.bien,''],['Lo que se hizo mal',r.mal,'bad'],...(r.oro.length>1?[['Cómo subir el oro',r.oro,'go']]:[])].map(([t,l,c])=>'<h3>'+t+'</h3>'+li(l,c,c?'Nada grave en los números.':'Nada destacó en los números.')).join('')+'</div><div class="card"><h3>Ustedes contra el rival</h3><div class="vs">'+r.vs.map(([t,a,b])=>'<div><b class="'+(a>b?'win':'')+'">'+mil(a)+'</b><span>'+t+'</span><b class="'+(b>a?'win':'')+'">'+mil(b)+'</b><i><i style="width:'+(a+b?a/(a+b)*100:50)+'%"></i></i></div>').join('')+'</div></div></div>'
  +(x.ev.length?'<details><summary>Todo lo que pasó, minuto a minuto</summary><div><table class="stack"><thead><tr><th>Minuto</th><th>Oro</th><th>Qué pasó</th></tr></thead><tbody>'+x.c.map((v,i)=>[i,v,mTxt(x,i,K?.P)]).filter(z=>z[2]).map(([i,v,t])=>'<tr><td data-l="Minuto">'+i+'</td><td data-l="Oro"><span class="'+(v>0?'up':v<0?'dn':'')+'">'+sg(v)+'</span></td><td data-l="Qué pasó"><span>'+t+'</span></td></tr>').join('')+'</tbody></table></div></details>':'')+'</div></details></div>',
  c=()=>'<div data-p="c">'+notaDraft(x,K)+'</div>',b=()=>'<div data-p="b"><div class="seg ladJ" role="group" aria-label="Qué equipo ver">'+['Ustedes','Equipo rival'].map((n,i)=>btn('data-lad="'+i+'"',rvL===i,n)).join('')+'</div><div class="pj arte" data-lj="0"'+(rvL?' hidden':'')+'>'+(K?.uno?[...r.jug].sort((a,b)=>!!b.nm-!!a.nm):r.jug).map(y=>tarJ(x,y,K)).join('')+'</div><div class="pj arte" data-lj="1"'+(rvL?'':' hidden')+'>'+(X2=>revisar(X2,{}).jug.map(y=>tarJ(X2,y,K,1)).join(''))(alReves(x))+'</div><p class="note">'+(x.nc?'La nota es un cálculo nuestro con los números de Riot, hecho con '+mil(PRUEBA.n)+' notas de OP.GG: en '+PRUEBA.cerca+' de cada 100 queda a menos de un punto de la suya.':'La nota es de OP.GG, que no publica su fórmula. Los puntos de cada desglose son un cálculo nuestro con '+mil(PRUEBA.n)+' notas de sus partidas: en '+PRUEBA.cerca+' de cada 100 queda a menos de un punto.')+'</p></div>';
- /* en el de una persona: una sola cosa arriba y lo demás cerrado, a un toque */
+  
  return K?.uno?cab+K.tu+K.mas({a,b,c}):cab+pest()+a()+(K?'':c())+b()}
-/* lo que se toca dentro del review */
+ 
 function revOn(R,x,r){const q=i=>R.querySelector('#'+i);
  if(q('rvD'))q('rvD').ontoggle=e=>{if(e.target.id==='rvD')rvD=e.target.open};
- /* en la compu se abren los cinco a la vez: se comparan y no quedan huecos entre tarjetas */
+  
  R.querySelectorAll('.arte .dd').forEach(d=>d.ontoggle=()=>{if(innerWidth>679)R.querySelectorAll('.arte .dd').forEach(z=>z.open=d.open)});
  R.querySelectorAll('[data-lad]').forEach(b=>b.onclick=()=>{rvL=+b.dataset.lad;R.querySelectorAll('[data-lad]').forEach(z=>z.setAttribute('aria-pressed',z===b));R.querySelectorAll('[data-lj]').forEach(z=>z.hidden=+z.dataset.lj!==rvL)});
  if(q('gb')){const T=tramos(x),k=r.clave?T.findIndex(t=>t.j>=r.clave.j):T.length-1;setTr(k<0?T.length-1:k,R,x);q('gb').onclick=e=>{const b=e.target.closest('button');if(b)setTr(+b.dataset.gb,R,x)}}}
-/* el review de una persona dice «tu equipo» (o «su equipo»); el de un equipo sigue diciendo «ustedes» */
+ 
 let vozK=null;const voz=(t,K=vozK)=>K?.uno?[['ustedes iban ','tu equipo iba '],['Ustedes ganaron ','Tu equipo ganó '],['Ustedes tomaron ','Tu equipo tomó '],['muertes de ustedes','muertes en tu equipo'],['Cayeron de ustedes','Cayeron de tu equipo'],['Ustedes','Tu equipo']].reduce((s,[a,b])=>s.split(a).join(K.mia?b:b.replace('Tu ','Su ').replace('tu ','su ')),t):t;
 PF.revista=(R,x,K)=>{vozK=K;const r=rvDe(x,K);R.innerHTML=voz(revH(x,r,K));revOn(R,x,r)};PF.revTxt=(x,K)=>shareTxt(x,K);
 function drawTd(){
@@ -6457,43 +6462,43 @@ function drawTd(){
  $('tdG').innerHTML=oroPromedio(XS)+alQuince(XS,i=>fdia.format(i));$('tdO').innerHTML=oroJugadores(t.jug,P);
  $('tdN').innerHTML=[['Derrotas con 3.000 a favor',k+' de '+t.lo,'iban ganando y la soltaron'],['Arriba en el minuto 15',t.arriba15.join(' de '),'terminaron en victoria'],['Oro al 15 cuando ganan',sg(t.v15),'promedio'],['Oro al 15 cuando pierden',sg(t.d15),'promedio']].map(z=>'<div class="tile">'+z[0]+'<b>'+z[1]+'</b>'+z[2]+'</div>').join('');
  $('tdJ').innerHTML=t.jug.map(j=>'<tr>'+[P[j.p],j.n,'<span class="'+(j.gm>10?'up':j.gm<-10?'dn':'')+'">'+sg(j.gm)+'</span>',j.cs===null?'Soporte':de(j.cs)+' (meta '+de(j.meta)+')',de(j.d),de(j.t14),j.sub].map((v,i)=>'<td data-l="'+['','Partidas','Oro/min','CS/min','Muertes','Antes del 14','Lo primero'][i]+'">'+(i?'<span>'+v+'</span>':v)+'</td>').join('')+'</tr>').join('')}
-/* ---------- historial de partidas ---------- */
+ 
 const COLA={FLEXRANKED:'Flex',RANKED:'5 contra 5',SOLORANKED:'SoloQ',RECLUTA:'Reclutamiento',NORMAL:'Normal',ARAM:'ARAM',CAOS:'ARAM: Caos'},cola=q=>COLA[q]||'Otra cola',OPGG={},ponOP=()=>{for(const k in OPGG)delete OPGG[k];CUENTAS.forEach(([p,n,t])=>(OPGG[p]??=[]).push('https://op.gg/lol/summoners/lan/'+encodeURIComponent(n)+'-'+encodeURIComponent(t)))};ponOP();
 let hi={p:'',q:'',n:20,ab:0,c:'',f:'',a:'',b:''},hiCarga=false,hiViaje=null,hiPub=0;
 const vale=x=>!x.r&&x.d>=300,hace=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':m<1440*7?'hace '+Math.round(m/1440)+(Math.round(m/1440)===1?' día':' días'):fdia.format(t)},dur=d=>Math.floor(d/60)+':'+String(d%60).padStart(2,'0');
-/* lo que ya está con nota de OP.GG no lo reemplaza la misma partida leída después de Riot */
+ 
 function ponPG(g){for(const[at,x]of Object.entries(g||{}).sort((a,b)=>!!b[1].m-!!a[1].m))try{abrir(at,x);if(!PG[at]&&Object.entries(PG).some(y=>misma(y,[at,x])))continue;if(PG[at]&&!PG[at].nc&&x.nc)continue;if(PG[at]?.q==='RECLUTA'&&x.q==='NORMAL')x.q='RECLUTA';PG[at]=x}catch(e){console.error('partida',at,e)}
- // quien se agregó después también aparece en las partidas que ya estaban
+ 
  for(const[at,x]of Object.entries(PG)){if(!x.p?.some(y=>!y[0]))continue;const e=NX.find(e=>Math.abs(e.at-at)<15*6e4&&Math.abs(e.d-x.d)<=5&&x.p.every(y=>e.x.some(z=>z[0]===y[1])));if(e)for(const y of x.p){if(y[0])continue;const z=e.x.find(z=>z[0]===y[1]&&z[1]===y[3]),q=z&&dueno(z[2],z[3]);if(q)y[0]=q}}
  PX=Object.entries(PG).map(([at,x])=>abrir(at,x)).filter(x=>x.nos.p.length===5&&x.riv.p.length===5).sort((a,b)=>b.id-a.id);PX.forEach(unaNota)}
-/* lo publicado se comparte con todos; flex-pg son partidas que este navegador guardó antes, hasta que se publiquen */
+ 
 async function cargaPub(){const j=await leerVivo('partidas.json',j=>j?.g&&Object.keys(j.g).length>50);hiPub=j.at;hiDe=j.de||'';const mias=load('flex-pg',{}),solo=Object.fromEntries(Object.entries(mias&&typeof mias==='object'?mias:{}).filter(([k])=>!j.g[k]&&Date.now()-k<14*864e5));keep('flex-pg',solo);ponPG({...solo,...j.g})}
-/* el servidor le pregunta a Riot en el momento; si no está o falla, queda lo publicado */
+ 
 let srvRev='',srvMal='',PLS=[],plDesde=0;
-/* PL que dio la partida; si jugó varias seguidas antes de la lectura, es el total de todas */
+ 
 const plB=(x,p)=>p?plT(plDe(PLS,x,p)):'';
 const esR=x=>['SOLORANKED','FLEXRANKED','RANKED'].includes(x.q)&&vale(x);
 function plN(l){const r=l.filter(esR);if(!r.length)return'';const p=hi.p,S={};let vis=new Set();if(p)r.forEach(x=>{const y=plDe(PLS,x,p);if(!y)return;const k=x.q+y.tx+y.lp+y.d;if(vis.has(k)&&y.n>1)return;vis.add(k);S[x.q]=(S[x.q]||0)+y.d});
  const t=Object.entries(S).map(([q,d])=>cola(q)+' <b class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':d<0?'−':'')+Math.abs(d)+' PL</b>').join(', '),falta=r.some(x=>p?!plDe(PLS,x,p):!x.nos.p.some(y=>y.p&&plDe(PLS,x,y.p)));
  return(t?'<p class="plt">En estas partidas: '+t+'.</p>':'')+(falta?'<p class="note">'+(plDesde?'Los PL de cada partida se cuentan desde el '+fdia.format(plDesde)+'. Riot no publica los de antes.':'Los PL de cada partida salen a partir de la próxima clasificatoria.')+'</p>':'')}
-/* quién del equipo está en partida: se pregunta al servidor al abrir el resumen y cada minuto y medio mientras se mira */
+ 
 let evT=0,evA=0;async function verEV(){clearTimeout(evT);if(!SERVIDOR||$('v-inicio').hidden)return;evT=setTimeout(verEV,9e4);if(document.hidden||Date.now()-evA<8e4)return;evA=Date.now();try{const r=await fetch(SERVIDOR+'/vivos',{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)return;const h=jugandoH((await r.json()).l.map(x=>({...x,n:P[x.p]||x.k.split('#')[0]})),(n,s)=>pic(ALL[NUM.indexOf(n)],s)),e=$('evv');e.firstElementChild.innerHTML=h;e.hidden=!h}catch{}}
 async function cargaSrv(){if(!SERVIDOR)return false;try{const r=await fetch(SERVIDOR+'/partidas?rev='+srvRev,{cache:'no-store',signal:AbortSignal.timeout(14000)});if(!r.ok)throw Error(r.status);const j=await r.json();srvMal=j.aviso||'';if(!j.igual){const pl0=JSON.stringify(PLS.slice(0,40));PLS=j.pl||[];if(JSON.stringify(PLS.slice(0,40))!==pl0&&!$('v-pf').hidden)setTimeout(pintaPerfil);plDesde=j.pld||0;NX=j.nx||[];CT=j.ct||CT;if(JSON.stringify(j.ma||{})!==JSON.stringify(MA)){MA=j.ma||{};MAP={};setTimeout(redo)}{const n=JSON.stringify(j.cam||{});if(n!==JSON.stringify(CAM)){CAM=JSON.parse(n);SC={};RC={};setTimeout(redo)}}ponPG(j.g);srvRev=j.rev}if(!srvMal)hiDe='riot';return true}catch(e){srvMal='servidor';console.warn('servidor del historial',e);return false}}
 async function cargaPG(){let mal;await cargaPub().catch(e=>{mal=e});const s=await cargaSrv();if(mal&&!s)throw mal}
-/* un enlace a una partida baja hasta su review, también si el historial carga después */
+ 
 let rvTap=false,rvVa=false;
 const irRev=()=>{if(!location.hash.startsWith('#review/'))return;rvVa=!hiCarga;baja('revd',)};
 const pintaPG=()=>{loadX();const[h,j]=location.hash.slice(1).split('/');if(h==='review')rid=revX(+j)?.id??(j?rid:XS[0]?.id??null);drawHi();drawCj();drawR();drawTd();drawMeta();drawResu();if(PX.length!==pxN){pxN=PX.length;drawP()}pintaPerfil()};let pxN=0;ponNotas(unaNota,x=>{const z=PX.find(z=>igualP(z.id,z.d,x)&&z.nos.oro+z.riv.oro===x.nos.oro+x.riv.oro);return z&&casa()&&esEquipo(z)?revL(z,'Review del equipo'):''});
 function verPG(){if(!hiViaje)hiViaje=cargaPub().catch(async e=>{if(!await cargaSrv())throw e}).then(()=>{hiCarga=true;pintaPG();if(rvVa)irRev();if(!$('v-inicio').hidden)drawHome();llegan(cargaSrv)},e=>{hiViaje=null;console.error(e);$('hiL').innerHTML='<p class="note">No se pudo cargar el historial. Revisen su internet y recarguen la página.</p>'});if(!listo())cargar().then(()=>{if(hiCarga)drawHi()},()=>{});return hiViaje}
 const hiB0=()=>PX.filter(x=>hi.p?x.quien.includes(hi.p)&&(!hi.q||x.q===hi.q):x.n>=3&&(hi.q==='RECLUTA'?x.q==='RECLUTA':x.q==='FLEXRANKED'||x.q==='RANKED')),hiY=x=>(hi.p?x.de(hi.p):x.nos).p.filter(y=>hi.p?y.p===hi.p:y.p);
-/* desde y hasta cuándo, en la hora de esta PC */
+ 
 const dia0=(t=Date.now(),n=0)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return+d},hiF=()=>hi.f==='x'?[hi.a?+new Date(hi.a+'T00:00'):0,hi.b?dia0(+new Date(hi.b+'T00:00'),1):Infinity]:hi.f?[dia0(Date.now(),1-hi.f),Infinity]:[0,Infinity];
 const hiX=()=>{const[a,b]=hiF();return hiB0().filter(x=>x.id>=a&&x.id<b&&(!hi.c||hiY(x).some(y=>y.c===hi.c))).slice(0,hi.f?200:hi.n)};
-/* los filtros: solo los campeones que ya se jugaron, con cuántas partidas lleva cada uno */
+ 
 function drawHf(){const n={};hiB0().forEach(x=>new Set(hiY(x).map(y=>y.c)).forEach(c=>n[c]=(n[c]||0)+1));if(hi.c&&!n[hi.c])hi.c='';const o=(v,t,s)=>'<option value="'+esc(v)+'"'+(v===s?' selected':'')+'>'+t+'</option>';
  $('hiB').innerHTML=o('','Todos los campeones',hi.c)+Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([c,k])=>o(c,esc(c)+' ('+k+')',hi.c)).join('');
  $('hiD').innerHTML=[['','Cualquier fecha'],['1','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['x','Elegir fechas']].map(([v,t])=>o(v,t,hi.f)).join('');$('hiE').hidden=hi.f!=='x';$('hiZ').hidden=!hi.c&&!hi.f}
-/* nombres, hechizos y runas de los diez, que manda el servidor aparte; las partidas viejas pueden no tenerlos */
+ 
 let NX=[];const SINX=['','',0,0,0,0,0,0];
 function nomDe(x,a,b){const e=NX.find(e=>Math.abs(e.at-x.id)<15*6e4&&Math.abs(e.d-x.d)<=5&&a.p.every(z=>e.x.some(y=>y[0]===z.c)));return[...a.p,...b.p].map(z=>{const f=e?.x.find(y=>y[0]===z.c&&y[1]===z.k+'/'+z.d+'/'+z.a);return f?f.slice(2):z.p?[P[z.p],...SINX.slice(1)]:SINX})}
 const itI=(l,z=30)=>'<span class="its">'+l.map(i=>listo()?im(dd('item',i+'.png'),z,listo().obj[i]?.[0]||''):'').join('')+'</span>',kdaT=y=>y.d?((y.k+y.a)/y.d).toFixed(1).replace('.',','):'Perfecto';
@@ -6505,9 +6510,9 @@ function filaHi(x){const p=hi.p,mio=p?x.de(p):x.nos,otro=mio===x.nos?x.riv:x.nos
 const cu=(n,a,b)=>n+' '+(n===1?a:b);
 function tablaHi(x,a,b,nom){const mx=Math.max(1,...[...a.p,...b.p].map(z=>z.dm)),t=(e,n,k)=>'<table class="gt5"><caption><b class="'+(e.w?'up':'dn')+'">'+n+': '+(e.w?'victoria':'derrota')+'</b> '+e.k+' bajas, '+mil(e.oro)+' de oro, '+cu(e.t,'torre','torres')+', '+cu(e.d,'dragón','dragones')+', '+cu(e.b,'barón','barones')+'</caption><thead><tr><th>Campeón</th><th>KDA</th><th>Daño</th><th>CS</th><th>Oro</th><th>Visión</th><th>Nota</th><th>Objetos</th></tr></thead><tbody>'+e.p.map((z,i)=>'<tr'+(z.p?' class="mio"':'')+'><td>'+pic(z.c,34)+'<span><b>'+(nom[k+i][1]?nomL('la1',nom[k+i]):P[z.p]||esc(z.c))+'</b><small>'+esc(z.c)+(z.r>=0?', '+R[z.r]:'')+'</small>'+plB(x,z.p)+'</span></td><td data-l="KDA">'+z.k+'/'+z.d+'/'+z.a+'</td><td data-l="Daño"><span>'+mil(z.dm)+'<i><i style="width:'+z.dm/mx*100+'%"></i></i></span></td><td data-l="CS">'+z.cs+'</td><td data-l="Oro">'+mil(z.g)+'</td><td data-l="Visión">'+z.wa+'</td><td data-l="Nota">'+(z.s?de(z.s):'Sin nota')+(z.pos===1?' MVP':'')+'</td><td data-l="Objetos">'+itI(z.it,26)+'</td></tr>').join('')+'</tbody></table>';
  return '<div class="gd">'+t(a,hi.p?'Su equipo':'Ustedes',0)+t(b,'Rival',5)+revL(x,'Ver review, jugador por jugador').replace('rvl','btn')+' '+(esEquipo(x)&&x.nos.p.every(z=>z.p)?'<button type="button" data-uc="'+x.id+'">Usar esta composición en Draft</button>':'')+'</div>'}
-/* con qué cuenta jugó, si la lectura trae los nombres */
+ 
 const cuentasDe=p=>CUENTAS.filter(c=>c[0]===p),cuentaEn=(x,p)=>{const m=x.de(p),o=m===x.nos?x.riv:x.nos,n=nomDe(x,m,o)[m.p.findIndex(y=>y.p===p)];return n?.[1]?n[0]:''};
-/* el último día que jugó (hasta las 6 de la mañana cuenta como la misma noche) y cuánto lleva cada cuenta */
+ 
 function porDia(v,gana){const d=x=>dia0(x.id-6*36e5),k=d(v[0]),h=v.filter(x=>d(x)===k),w=h.filter(gana).length,hoy=dia0(Date.now()-6*36e5),n=k===hoy?'Hoy':k===dia0(hoy,-1)?'Ayer':'El '+fdia.format(k);
  const f=l=>{const w=l.filter(gana).length;return'<b class="'+(w*2>=l.length?'up':'dn')+'">'+w+'-'+(l.length-w)+'</b>'};const l=['<span>'+n+' '+(hi.p?'ganó':'ganaron')+' <b class="'+(w*2>=h.length?'up':'dn')+'">'+w+' de '+h.length+'</b></span>'],cs=hi.p?cuentasDe(hi.p):[];
  if(cs.length>1){const g={};v.forEach(x=>(g[cuentaEn(x,hi.p)]??=[]).push(x));l.push('<span>Están contadas sus '+(cs.length===2?'dos':cs.length)+' cuentas: '+cs.map(c=>esc(c[1])+(g['']||!g[c[1]]?'':' '+f(g[c[1]]))).join(' y ')+'</span>')}
@@ -6525,7 +6530,7 @@ function drawHi(){
  $('hiN').innerHTML=ch(hi.p?'Con lo que mejor le va':'Con lo que mejor les va',bien)+ch(hi.p?'Con lo que más pierde':'Con lo que más pierden',mal);
  $('hiL').innerHTML=(l.length?plN(l):'')+l.map(filaHi).join('')||'<p class="note">'+(hi.f?'No hay partidas guardadas en esas fechas'+(hi.c?' con '+esc(hi.c):'')+'.':hi.p?P[hi.p]+' no tiene partidas así en su historial.':hi.c?'El equipo no tiene partidas con ese campeón.':hi.q==='RECLUTA'?'Todavía no hay partidas de reclutamiento con tres o más del equipo. Van apareciendo solas.':'Todavía no hay partidas del equipo.')+'</p>';
  if(l.length&&l.length<hi.n&&!hi.c&&!hi.f)$('hiL').insertAdjacentHTML('beforeend','<p class="note">'+(hi.p?'Son todas las que hay guardadas.':'Son todas las que tienen juntos en OP.GG. Las nuevas se van sumando.')+'</p>')}
-/* el historial sale solo de lo publicado: la tarea de GitHub lee las partidas y la página las trae, sin programas en la PC */
+ 
 let hiVa=false,hiDe='';
 async function traePG(){if(hiVa)return;hiVa=true;const b=$('hiGo'),antes=new Set(Object.keys(PG));b.disabled=true;b.textContent='Buscando…';$('hiM').textContent='Buscando partidas nuevas…';
  try{
@@ -6535,14 +6540,14 @@ async function traePG(){if(hiVa)return;hiVa=true;const b=$('hiGo'),antes=new Set
   else $('hiM').innerHTML='Todavía no hay partidas nuevas.'+(PX[0]?' La última es de '+hace(PX[0].id)+'.':'')+(srvMal==='clave'?' Riot no acepta la clave del servidor: hay que renovarla.':srvMal==='limite'?' Riot pidió esperar un poco; prueben en un par de minutos.':srvMal?' El servidor no respondió; prueben en un minuto.':SERVIDOR?' Las que terminen aparecen aquí solas en unos minutos.':hiDe==='riot'?' Las que terminen aparecen aquí solas con la próxima lectura.':' Si acaban de terminar una, toquen «Update» en <a href="'+OPGG[hi.p||'M'][0]+'" target="_blank" rel="noopener">OP.GG</a> y aparecerá aquí con la próxima lectura.');
  }catch(e){console.error(e);$('hiM').textContent='No se pudo cargar. Revisen su internet y prueben otra vez.'}
  b.disabled=false;b.textContent='Buscar partidas nuevas';hiVa=false}
-/* se busca solo: cada minuto con el historial a la vista, cada 5 en otra sección y al volver a la página */
+ 
 let hiUlt=Date.now();
 function buscaPG(){if(document.hidden||!hiCarga||hiVa||Date.now()-hiUlt<(SERVIDOR&&!($('v-review').hidden&&$('v-historial').hidden)?5e4:24e4))return;hiUlt=Date.now();llegan(++hiVez%5&&SERVIDOR?cargaSrv:cargaPG)}
 let hiVez=0;
 function llegan(f){const n=new Set(Object.keys(PG)),c=()=>PX.filter(x=>x.c).length+'/'+NX.length+'/'+PLS.length+'/'+(PLS[0]?.[0]||0)+'/'+!!plDesde,a=c();return f().then(()=>{const k=Object.keys(PG).filter(x=>!n.has(x)).length;if(!k&&c()===a)return;pintaPG();if(!$('v-inicio').hidden)drawHome();if(k)$('hiM').textContent=k===1?'Llegó 1 partida nueva.':'Llegaron '+k+' partidas nuevas.'},()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verEV()});setInterval(buscaPG,6e4);document.addEventListener('visibilitychange',buscaPG);window.addEventListener('hashchange',buscaPG);
 
-/* ---------- composiciones que ya ganaron y drafts posibles ---------- */
+ 
 let cjD=[];
 function drawCj(){
  const eq=PX.filter(x=>esEquipo(x)&&vale(x)&&x.nos.p.every(y=>y.p)&&new Set(x.nos.p.map(y=>y.p)).size===5),pl=x=>x.nos.p.map(y=>y.p).join(''),ch=x=>x.nos.p.map(y=>y.c),no=['','','','',''];
@@ -6561,25 +6566,25 @@ function drawCj(){
  $('cjN').textContent=nue.length?'Parten de una victoria y cambian uno o dos campeones por otros de sus listas que suben la nota. Todavía no los han jugado así.':'Por ahora ningún cambio mejora las composiciones con las que ya ganaron.';
  $('cjP').innerHTML=nue.map((z,i)=>'<article class="card"><div class="ct2"><h3>'+z.cam.map(b=>esc(b.k)+' por '+esc(b.a)).join(' y ')+'</h3>'+nota(z.j)+'</div>'+cinco(z)+'<p>Sale de la victoria del '+fdia.format(z.de.x.id)+', que tenía '+de(z.de.j.n)+'.</p><ul class="list">'+z.cam.map(b=>{const q=J[b.p+b.r+b.k],t=TI2(b.r,b.k);return '<li class="go">'+esc(b.k)+' para '+P[b.p]+': '+esc(recTxt(b.p,b.k))+(q?', '+q.join('-')+' con el equipo':'')+(t?', tier '+t.t:'')+'</li>'}).join('')+'</ul>'+pyc(z.j.good.slice(0,5),z.j.bad.slice(0,5),'Ningún contra en la selección.')+'<details class="dd"><summary>De dónde sale la nota</summary><div>'+sumaDraft(z.pl,z.ch,no,z.j)+'</div></details>'+'<div class="row">'+us(top.length+i)+'</div></article>').join('')}
 function usaComp(c){if(!c)return;s.pl=c.pl;s.pick=[...c.ch];s.out=s.out.filter(x=>!c.ch.includes(x));s.en=s.en.map(x=>c.ch.includes(x)?'':x);s.id='';s.ed='';s.txt=[c.n,'Sale de su historial de partidas.','','',''];act=0;mode='pick';location.hash='draft';fields();draw();say('Composición lista en Draft. Si les gusta, guárdenla.')}
-/* ---------- tier list dentro del draft ---------- */
+ 
 let TM=null;
 function TI2(r,c){if(!TM){TM=[{},{},{},{},{}];if(D.tier.actual)TM.forEach((m,i)=>TL(i).forEach(x=>m[x.c]={...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}))}return TM[r][c]}
 const gb=(r,c)=>{const x=TI2(r,c);return x&&PTS[x.t]>=.75?'<i class="gt t'+(x.t==='S+'?'SS':x.t)+'">'+x.t+'</i>':''};
 const myBans=()=>get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));
-/* a quién banear para este draft: quien le gana a nuestros campeones, lo más fuerte del parche y lo que más les cuesta */
+ 
 function recBans(pl,pick,en,k){const no=[...pick,...en,...s.out,...myBans().map(b=>b.c)],m={},add=(c,v,w)=>{if(!c||no.includes(c))return;const x=m[c]??={c,v:0,w:[]};x.v+=v;x.w.push(w)};
  pick.forEach((c,r)=>{const x=TI2(r,c);x?.g.forEach((e,i)=>{const y=TI2(r,e);if(y&&y.p>=1.5)add(e,1-.1*i+Math.max(0,PTS[y.t])*.6+Math.min(y.p,10)/20,'le gana a '+c)});Object.values(TM[r]).filter(y=>y.t==='S+'&&y.p>=2).forEach(y=>add(y.c,.5+(y.w-50)*.15+Math.min(y.b,40)/80,'S+ en '+low(r)));
   const p=pl[r];if(share(p,r)>=20)solo(p).v.filter(y=>y.n>=4&&fits(r,y.c)&&adj(y.w,y.l)<=.45).forEach(y=>add(y.c,.8,P[p]+' va '+y.w+'-'+y.l+' en su contra'))});
  [...pl].forEach((p,r)=>poolOf(p,r).forEach(c=>{if(m[c])m[c].v-=.5}));
  return Object.values(m).sort((a,b)=>b.v-a.v).slice(0,k).map(x=>{const t=x.w.join('; ');return{c:x.c,w:t[0].toUpperCase()+t.slice(1)+'.'}})}
-/* qué elegir contra el rival directo */
+ 
 function answers(p,r){const e=s.en[r],x=e&&TI2(r,e);if(!x)return'';const l=x.g.filter(c=>!s.out.includes(c)&&!s.en.includes(c));if(!l.length)return'';
  return '<div class="pool"><div><b>Contra '+esc(e)+'</b><br><span class="note">Los que más le ganan según OP.GG'+'.</span></div><div class="row">'+l.map((c,i)=>btn('id="an-'+r+'-'+i+'" data-r="'+r+'" data-c="'+esc(c)+'"',s.pick[r]===c,pic(c,40)+'<span>'+esc(c)+'<small>'+recTxt(p,c)+'</small></span>',poolOf(p,r).includes(c)?'':'sq')).join('')+'</div></div>'}
 const lineup=pl=>{const g=M.filter(m=>m.t.every((x,r)=>x.p===pl[r]));return g.length?'. Con estos roles van '+wl(g):''};
 
-/* ---------- qué elegir ahora: se recalcula con cada campeón rival, baneo o pick ---------- */
+ 
 const TG={FRONT,INIT,HOOK,DIVE,STILL,phys,mag};let ek='foe';
-/* quien va en esa línea cuando no es del equipo: el nombre que enseña LoL y sus campeones según OP.GG. fuera(): quien usa la app no es del equipo, así que no se le ofrecen sus jugadores */
+ 
 const ali=r=>enVivo&&!dem&&s.pl[r]===AJENO?aliQ.de(r):null,fuera=()=>!casa()||!yoVivo()&&(AV>1||hayYo()),esYo=r=>yoVivo()?s.pl[r]===yoVivo():r===lineaYo(),nomR=(r,sin='tu compañero')=>s.pl[r]!==AJENO?P[s.pl[r]]:ali(r)?.n||sin;
 const suC=(r,c)=>{const y=ali(r)?.ch?.find(y=>y.c===c);return y?[y.w,y.n-y.w]:null};
 function picksFor(p,r,otros){rec(p,'');const FA=p===AJENO?ali(r)?.ch:null;const no=c=>s.out.includes(c)||s.en.includes(c)||s.pick.some((x,i)=>x===c&&i!==r),lista=poolOf(p,r);
@@ -6589,19 +6594,19 @@ function picksFor(p,r,otros){rec(p,'');const FA=p===AJENO?ali(r)?.ch:null;const 
  const pf=perfil(s.en,TG),e=s.en[r],J=juntos(),busy=c=>s.out.includes(c)||s.en.includes(c)||s.pick.includes(c);
  return l.map(c=>{const x=split(p,c),t=TI2(r,c);return{...puntuar({c,r,ajeno:p===AJENO&&!FA,junta:!!FA,ma:ma[c],solo:FA?suC(r,c):x.s,flex:x.f,jun:enVivo&&esSolo(s.pl)&&[...s.pl].filter(q=>q!==AJENO).length<2?null:J.c[p+c],tier:t,pts:t?PTS[t.t]:0,rival:e,rivalTier:e&&TI2(r,e),duelo:e&&duel(p,r,e),cara:cara(c),juntos:Bs.map((B,i)=>{const d=B&&dato(nu(s.pick[i]),i,nu(c),r,B,null);return d&&{c:s.pick[i],...d}}).filter(Boolean),libres:e||!t?[]:t.g.filter(k=>!busy(k)&&(TI2(r,k)?.p||0)>=2),
   otros:s.pick.map((k,i)=>i===r?'':k),parejas:s.pick.filter((k,i)=>{if(!k||i===r)return false;const q=s.pl[i],[a,b]=IDS.indexOf(p)<IDS.indexOf(q)?[[p,c],[q,k]]:[[q,k],[p,c]],y=J.d[[...a,...b].join('|')];return y&&y[0]>=2&&y[0]>y[1]}),p:pf,T:TG,nombre:nomR(r),linea:low(r)}),t}}).sort((a,b)=>b.bruto-a.bruto)}
-/* counters de lo que eligió el rival, sin los que ya no se pueden elegir */
+ 
 const suyosR=(p,r)=>{if(p===AJENO)return(ali(r)?.ch||[]).filter(y=>y.n>=3&&usual(r,y.c)).map(y=>y.c);const ma=maDe(p);rec(p,'');return[...new Set([...poolOf(p,r),...Object.keys(RC[p]||{}).filter(c=>usual(r,c)&&rec(p,c)[0]+rec(p,c)[1]>=3),...Object.keys(ma).filter(c=>ma[c][1]>=1e5&&prime(r,c))])]};
 const contraDe=(e,r)=>{const o=enVivo?opciones({c:NUM[ALL.indexOf(e)],r,k:rgo,cola:'ranked',reg:'global',vs:0},redP):false;return contras({cu:o===null?null:o&&o.cu,g:(TI2(r,e)?.g||[]).map(c=>({c,...dueloB(c,r,e,null)})),nom:i=>ALL[NUM.indexOf(i)],libre:c=>!s.out.includes(c)&&!s.en.includes(c)&&!s.pick.some((k,i)=>k===c&&i!==r),suyos:suyosR(s.pl[r],r)})};
 const contraH=(l,e,r)=>'<div class="cts"><small>'+(l===null?'Buscando quién le gana…':l.length?'Le ganan':'Nadie libre le gana con claridad')+'</small>'+(l?.length?'<ul aria-label="Le ganan a '+esc(e)+' en '+low(r)+'">'+l.map(x=>'<li'+(x.mio?' class="mio"':'')+' title="'+esc(x.c)+(x.w?', gana '+Math.round(x.w)+'% contra '+esc(e):'')+'">'+pic(x.c,30)+'<span class="vh">'+esc(x.c)+(x.mio?', de los que ya juega quien va en esa línea':'')+'</span>'+(x.w?'<b>'+Math.round(x.w)+'%</b>':'')+'</li>').join('')+'</ul>':'')+'</div>';
-/* cuando llegan los números de un rival o de una pareja se repasa todo una sola vez */
+ 
 let redPT=0;const redP=()=>{clearTimeout(redPT);redPT=setTimeout(()=>{if(enVivo)quiet()},120)};
-/* qué cambió en las recomendaciones con los últimos campeones elegidos, y por qué. pkA = el tablero de antes, pkB = el de ahora, pkU = el último cambio que se explicó */
+ 
 let pkA=null,pkB=null,pkU=null;const nuevosR=(a,b)=>b.filter(c=>c&&!a.includes(c)),yy=l=>l.length>1?l.slice(0,-1).join(', ')+(/^h?i(?!e)/i.test(l.at(-1))?' e ':' y ')+l.at(-1):l[0]||'';
 function camPick(all,r){const id=s.lol+'/'+s.pl,k=s.en.join()+'/'+s.pick.join(),foto=()=>({id,k,en:[...s.en],us:[...s.pick]});if(!pkB||pkB.id!==id){pkA=pkU=null;pkB=foto()}else if(pkB.k!==k){pkA=pkB;pkB=foto()}pkB.all=all;pkB.t=all.map(l=>l[0]?.c||'');
  const nr=pkA?nuevosR(pkA.en,pkB.en):[],nu=pkA?nuevosR(pkA.us,pkB.us):[],n=[...nr,...nu];
  if(n.length){const c=[0,1,2,3,4].filter(i=>!s.pick[i]&&(s.pl[i]!==AJENO||esYo(i))&&pkA.t[i]&&pkB.t[i]&&pkA.t[i]!==pkB.t[i]).sort((a,b)=>(b===r)-(a===r)).slice(0,2);
   if(c.length)pkU={k,nr,nu,c:c.map(i=>{const de=c=>[pkA,pkB].map(p=>p.all[i].find(x=>x.c===c));return{i,va:pkB.t[i],iba:pkA.t[i],v:de(pkB.t[i]),b:de(pkA.t[i])}})}}
- // si después el consejo ya es otro, o ese rol ya eligió, esa explicación deja de valer
+ 
  if(pkU&&(pkU.c.some(q=>s.pick[q.i]||pkB.t[q.i]!==q.va)||[...pkU.nr,...pkU.nu].some(c=>!s.en.includes(c)&&!s.pick.includes(c))))pkU=null;
  if(pkU)return{h:camH(pkU)};return nr.length?{t:'Con '+yy(nr)+', los mejores picks siguen siendo los mismos.'}:null}
 function camH(u){const quien=c=>'<span class="cq">'+pic(c,26)+esc(c)+'</span>',q=u.c[0],otro=u.c[1],nota=l=>{const[a,b]=l.map(x=>x?.v);return b?a&&a!==b?a+' a '+b:''+b:''},
@@ -6609,11 +6614,11 @@ function camH(u){const quien=c=>'<span class="cq">'+pic(c,26)+esc(c)+'</span>',q
   cara=(c,l,t,w,cl)=>'<div class="'+cl+'">'+pic(c,46)+'<div><small>'+t+(nota(l)&&!(cl==='an'&&fue)?', nota '+nota(l):'')+'</small><b>'+esc(c)+'</b>'+w.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div></div>';
  const igual=l=>l[0]&&l[1]&&l[0].v===l[1].v;if(!sube.length)sube.push(igual(q.v)?'Su nota no cambió, y ahora es la más alta':'Ahora es la nota más alta');if(!baja.length)baja.push(igual(q.b)?'Su nota no cambió':'Quedó un poco por debajo');
  return'<p class="cam1">'+(u.nr.length?'El rival eligió '+yy(u.nr.map(quien)):'')+(u.nu.length?(u.nr.length?' y tu equipo ':'Tu equipo eligió ')+yy(u.nu.map(quien)):'')+'. Por eso cambió el consejo en '+low(q.i)+':</p><div class="cam2">'+cara(q.iba,q.b,'Antes',baja,'an')+cara(q.va,q.v,'Ahora',sube,'ah')+'</div>'+(otro?'<p class="note">También en '+low(otro.i)+': ahora '+esc(otro.va)+', antes '+esc(otro.iba)+'.</p>':'')}
-/* pedir cambio de turno: solo si tu rival no salió y a tu campeón todavía le pueden responder. El cambio lo hace cada quien en LoL */
+ 
 let trV={id:'',lado:0,no:false,mal:0};
 function drawTurno(all){const e=$('trn'),j=selY();let h='';if(j&&j.fase!=='final'&&!modoDe(j)&&j.nos?.length===5){if(trV.id!==j.id)trV={id:j.id,lado:0,no:false,mal:0};trV.lado=empieza(j.nos,j.riv||[],trV.lado);if(!cuadra(j.nos,j.turno||[]))trV.mal=1;
   const yo=lineaYo(),x=trV.no||trV.mal?null:cambioT({j,yo,lin:linea,en:s.en,lado:trV.lado}),c=x&&(miC()||all[yo]?.[0]?.c),t=c&&TI2(yo,c),pj=k=>TI2(yo,k)?.p||0,L=t?t.g.filter(k=>!s.out.includes(k)&&!s.en.includes(k)&&!s.pick.includes(k)&&pj(k)>=1).sort((a,b)=>pj(b)-pj(a)):[];
-  /* una respuesta muy jugada, o dos que se jueguen algo: con menos, no vale la pena molestar */
+   
   if(L.length>1||L.length&&pj(L[0])>=2){const q=s.pl[x.r],n=q!==AJENO&&P[q]||ali(x.r)?nomR(x.r)+', que va de '+low(x.r):'quien va de '+low(x.r);h='<div><b>Pide cambiar de turno con '+esc(n)+'</b><p>Eliges antes que tu rival, y a '+esc(c)+' todavía le pueden responder con '+yy(L.slice(0,2).map(esc))+'. Si cambian, ves '+(trV.lado?'':'al menos ')+x.n+' rivales más antes de elegir.'+(x.sale?' En '+low(x.r)+' ya salió el rival, así que ahí no pierden nada.':'')+'</p><small>Se pide en LoL, con el botón de cambio junto a su nombre, antes de que alguno fije campeón.</small></div><button type="button" id="trno">Ahora no</button>'}}
  if(e.dataset.k!==h){e.innerHTML=h;e.dataset.k=h}e.hidden=!h}
 function drawVivo(){
@@ -6634,19 +6639,19 @@ function drawVivo(){
  $('vfoes').innerHTML=R.map((n,i)=>{const c=s.en[i],u=c&&duel(s.pl[i],i,c);return '<div class="lin riv'+(vsel===i?' on':'')+(c?'':' va')+'">'+(c?'<img class="la" src="'+arte(c,'centered')+'" alt="" decoding="async" loading="lazy" onerror="this.remove()">':'')+'<button type="button" id="vf-'+i+'" data-vf="'+i+'" aria-pressed="'+(vsel===i)+'" aria-label="Rival en '+low(i)+': '+(esc(c)||'sin elegir')+'">'+LI[i]+'<span><b>'+(esc(c)||'Sin elegir')+'</b><small>'+(u?esc(P[s.pl[i]])+' le va '+u.w+'\u2011'+u.l:n)+'</small></span></button>'+(c?'<button type="button" class="sx" id="vx-'+i+'" data-fx="'+i+'" title="Quitar" aria-label="Quitar '+esc(c)+' del rival">×</button>'+contraH(CO[i],c,i):'')+'</div>'}).join('')+(CO.some(l=>l?.some(x=>x.mio))?'<p class="note">Con borde dorado, los que ya juega quien va en esa línea.</p>':'');$('foeclr2').disabled=!s.en.some(Boolean);
  const no=[...s.out,...s.en,...s.pick],bl=[...(solo1?[]:myBans().map(b=>({c:b.c,w:b.w}))),...recBans(s.pl,solo1?s.pick.map((c,i)=>c||mis.includes(i)&&top(i)?.c||''):s.pick,s.en,6)].filter((b,i,l)=>ALL.includes(b.c)&&!no.includes(b.c)&&l.findIndex(y=>y.c===b.c)===i).slice(0,6);$('vbanb').hidden=hay>1||!bl.length;$('vbans').innerHTML=bl.map((b,i)=>'<button type="button" id="vb-'+i+'" data-vb="'+esc(b.c)+'" title="'+esc(b.w)+'">'+pic(b.c,40)+esc(b.c)+'</button>').join('');
  drawRq();drawPlan();drawLol();drawAu();encT=all;drawEnc();drawVB();drawEa();drawPa()}
-/* el plan del equipo, cuando ya están los cinco: quién inicia, a quién cuidar y qué objetivo va primero */
+ 
 function planDe(pl,ch,en,yo=-1){const p=planear({ch,en,duelo:r=>dueloB(ch[r],r,en[r],null)});return p&&frases(p,ch,r=>pl[r]===AJENO?'':P[pl[r]],yo)}
 const planL=l=>'<ol class="tres pln">'+l.map((x,i)=>'<li class="'+['o','w','l'][i]+'">'+(x.o?'<i class="ob" style="--x:'+(x.o==='Larvas'?10:0)+'" aria-hidden="true"></i>':x.c?'<img src="'+arte(x.c,'tiles')+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')+'<div><b>'+esc(x.t)+'</b><p>'+esc(x.s)+'</p></div></li>').join('')+'</ol>';
-/* tu línea contra el rival directo, apenas estén los dos. De paso le deja al juego lo tuyo contra cada rival */
+ 
 function tuL(r){const c=s.pick[r],e=s.en[r];if(r<0||!c)return'';const p=yoVivo(),y=p&&s.pl[r]===p?solo(p):null,h=k=>y&&k?historial(y.g,y.v,k,r):null;if(enVivo&&y&&!dem&&s.en.some(Boolean)){const H={};for(const k of s.en){const x=h(k);if(x)H[k]=x}dejaLinea({c,h:H,at:Math.floor(Date.now()/6e5)*6e5})}
  if(!e)return'';const nu=k=>NUM[ALL.indexOf(k)],op=k=>opciones({c:nu(k),r,k:rgo,cola:'ranked',reg:'global',vs:0},redP),A=op(c),B=op(e),q=A?.cu.find(z=>z[0]===nu(e)),q2=q?.[1]>=60?{w:q[2]/q[1]*100,n:q[1]}:(z=>z?{w:100-z[2]/z[1]*100,n:z[1]}:null)(B?.cu.find(z=>z[0]===nu(c)))||dueloB(c,r,e,null),HB=listo();
  const l=tuLinea({yo:c,riv:e,r,q:q2,duY:A?.du,duR:B?.du,dos:r===3?s.en[4]:r===4?s.en[3]:'',his:h(e),nom:(k,t)=>(t==='P'?HB?.pas?.[k]?.[0]:HB?.hab[k]?.['QWER'.indexOf(t)]?.[0])||''});
  return l.length?'<div class="plh"><h3>'+(p?'Tu línea':'La línea')+': '+esc(c)+' contra '+esc(e)+'</h3></div><ol class="tres pln tul">'+l.map(x=>{const g=x.k==='cui'&&HB&&(x.h==='P'?HB.pas?.[x.c]?.[1]:HB.hab[x.c]?.['QWER'.indexOf(x.h)]?.[1]);return'<li class="'+({ini:'o',cui:'l',his:x.mal?'l':'w',min:'w'})[x.k]+'">'+(g?'<img src="'+dd(x.h==='P'?'passive':'spell',g)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'<img src="'+arte(x.c,'tiles')+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">')+'<div><b>'+esc(x.t)+'</b><p>'+esc(x.s)+'</p></div></li>'}).join('')+'</ol>':''}
-/* antes de jugar: lo que más se repite en tus partidas con ese campeón. Una sola línea, y solo si de verdad se repite */
+ 
 let diaP=null;function repH(r){const c=s.pick[r];if(r<0||!c||dem||!hayYo()||!esYo(r))return'';if(!diaP){diaP=miDiario();traeDiario().then(x=>{if(x){diaP=miDiario();if(enVivo)drawPlan()}}).catch(()=>{})}const z=repasoC(diaP,c,r),R5=s.en.filter(Boolean),q=R5.length>=3?avisaE(diaP,tipoRival(R5),c=>FRONT.includes(c),r):null,Q=q&&{T:['tanques','T'],A:['asesinos','A'],C:['control','C'],P:['alcance','P']}[q.k];
  return(z?'<div class="rpa">'+pic(c,46)+'<p><b>'+(z.camp?'Con '+esc(c):'En '+low(r))+' '+z.t+', en '+z.n+' de '+z.de+' partidas.</b> '+esc(z.s)+(g=>g?' <span>Tu meta: '+esc(metaTx(g)).toLowerCase().replace(/\bcs\b/g,'CS')+'.</span>':'')(miMeta())+'</p></div>':'')+(Q?'<div class="rpa"><i class="rpr" aria-hidden="true">'+R5.filter(x=>tipoRival([x,x,x]).includes(Q[1])).slice(0,3).map(x=>pic(x,30)).join('')+'</i><p><b>Contra equipos así ('+q.nom.toLowerCase()+') vas '+q.w+'-'+(q.n-q.w)+'.</b> '+esc(q.c)+'</p></div>':'')}
 let planV=null;function drawPlan(){const i=selY()?lineaYo():-1;planV=s.pick.includes('')?null:planDe(s.pl,s.pick,s.en,i>=0?i:s.pl.indexOf(yoVivo()));const rp=repH(i>=0?i:lineaYo()),tl=rp+tuL(i>=0?i:yoVivo()?s.pl.indexOf(yoVivo()):s.pick[act]&&s.en[act]?act:-1);$('plb').hidden=!planV&&!tl;$('plb').innerHTML=tl;if(planV)$('plb').innerHTML+='<div class="plh"><h3>El plan de esta partida</h3><button type="button" id="plcp">Copiar para el chat</button></div>'+planL(planV)}
-/* cómo encaja el elegido (o el que más conviene, si falta elegir) con cada compañero y contra cada rival */
+ 
 let encT=null;
 const redE=()=>{if(enVivo&&encT)drawEnc()};
 function drawEnc(){const r=act,p=s.pl[r],c=s.pick[r]||encT[r][0]?.c||'';$('encb').hidden=!c;if(!c)return;const nu=k=>NUM[ALL.indexOf(k)],nom=i=>ALL[NUM.indexOf(i)]||'',a={c,r,num:nu(c)},A=parejas(a.num,r,redE),J=juntos().d,libre=k=>!s.out.includes(k)&&!s.en.includes(k)&&!s.pick.includes(k)&&k!==c;
@@ -6658,7 +6663,7 @@ function drawEnc(){const r=act,p=s.pl[r],c=s.pick[r]||encT[r][0]?.c||'';$('encb'
   const x=contra(a,{c:k,r:i},i===r?dueloB(c,r,k,ops||null):null,i===r?duel(p,r,k):null,P[p],TG);val[1].push(x.v);return fila(k,i,x,x.sin?i===r&&ops===null?'Buscando cómo le va contra él…':'Sin ventaja clara para ninguno.':x.t.map(esc).join('. ')+'.',1)});
  const tot=(l,t)=>{if(!l.length)return'<b class="en">'+t+'</b>';const[n,cl]=NIVEL(l.reduce((x,y)=>x+y,0)/Math.sqrt(l.length));return'<b class="en '+cl+'">'+n+'</b><small>'+l.length+' de '+(t==='Sin rival'?5:4)+' ya se conocen</small>'};
  $('encb').innerHTML='<h3>Cómo encaja '+esc(c)+' de '+low(r)+'</h3><p class="note" style="margin:2px 0 0">'+(s.pick[r]?'Con cada compañero y contra cada rival. Toquen otro rol arriba para ver a los demás.':(p===AJENO&&esYo(r)?'Es el que más te conviene por ahora.':'Es el que más conviene a '+nomR(r)+' por ahora.')+' Al elegir otro, la tabla cambia.')+'</p><div class="enc"><section><header><h4>Con sus compañeros</h4>'+tot(val[0],'Sin compañeros')+'</header><ul>'+mios.join('')+'</ul></section><section><header><h4>Contra el rival</h4>'+tot(val[1],'Sin rival')+'</header><ul>'+suyos.join('')+'</ul></section></div><p class="note" style="margin:14px 0 0">Los porcentajes de parejas son de OP.GG en todos los rangos; los de su línea, en '+esc(RN[rgo])+'. Contra las otras líneas nadie publica números: ahí cuenta cómo se enfrentan sus habilidades.</p>'}
-/* cualquier campeón para la línea activa, aunque no esté en su lista */
+ 
 let paO=load('flex-todos',false),paF='all';
 const paL=()=>{const q=norm($('paq').value);return ALL.filter(c=>(paF==='all'||q||usual(act,c))&&(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q))).sort((a,b)=>q?norm(b).startsWith(q)-norm(a).startsWith(q)||a.localeCompare(b):a.localeCompare(b))},paX=c=>s.en.includes(c)?'Rival':s.out.includes(c)?'Fuera':'';
 function drawPa(){const r=act,p=s.pl[r];$('paT').textContent=paO?'Ocultar los demás campeones':'Elegir otro campeón para '+(p===AJENO&&esYo(r)?'ti':nomR(r))+' en '+low(r);$('paT').setAttribute('aria-expanded',paO);$('paB').hidden=!paO;if(!paO)return;
@@ -6674,105 +6679,105 @@ function addEa(c){if(eaOff(c))return;$('ea').value='';if(ek==='us'){place(act,c)
  if(ek==='out'){s.out.push(c);say(c+' baneado.'+t);return}
  if(vsel>=0){const v=s.en[vsel];s.en[vsel]=c;fija(c);say(c+' va de '+low(vsel)+' en el rival'+(v?', en lugar de '+v:'')+'.'+t);vsel=-1;return}
  const was=[...s.en];s.en=reparte(s.en,c);const r=s.en.indexOf(c),mv=was.map((k,i)=>k&&s.en[i]!==k?k+' pasa a '+low(s.en.indexOf(k)):'').filter(Boolean);if(o<0&&!s.pick[r]&&lineaYo()<0)act=r;say(c+' va de '+low(r)+' en el rival'+(mv.length?'; '+mv.join(', '):'')+'.'+t)}
-/* los que ustedes pusieron a mano en una línea (s.fijo) no se mueven */
+ 
 const fija=(...l)=>s.fijo=[...new Set([...(s.fijo||[]),...l.filter(Boolean)])];
 const reparte=(en,c)=>repartir(en,c,(k,r)=>roles()[k]?.sh[r]||0,s.fijo);
 
-/* ---------- builds ---------- */
-/* modo de Builds: '' es la Grieta (SoloQ o Flex); aram y caos no tienen líneas y usan la «línea» 5 */
+ 
+ 
 let bs={m:'',r:1,c:'',p:'',q:'',s:null,en:null,e:{},vb:{}},rgo=load('flex-rango',''),colB=load('flex-cola','ranked'),regB=load('flex-servidor','global'),orB=load('flex-orden','gana');
 if(rgo==='flex')colB='flex';if(!RN[rgo])rgo='emerald_plus';if(!REG[regB])regB='global';if(colB!=='flex')colB='ranked';
-/* las opciones se leen al momento según línea, rango, colB, servidor y rival; mientras llegan se deja a la vista lo anterior */
+ 
 const copiaDe=S=>copiaK(S,colB,rgo);
-// fuera de su línea habitual, la copia guardada es la de otra línea; lo leído al momento sí es de la línea pedida
+
 const algunaB=(r,c)=>setsOf(r,c)||setsOf(lanesB(c)[0],c);
-/* favoritas: una por campeón y línea, guardadas en este navegador (la app tiene las suyas) */
+ 
 let favs=load('flex-fav',{});const favK=(c,r)=>c+'/'+r;
 function pedB(t,c,r,rival,al,en){const v=rival?NUM[ALL.indexOf(rival)]:0,ar=r===5,p=ar?{c:NUM[ALL.indexOf(c)],r,k:'all',cola:'aram',reg:'global',vs:0}:{c:NUM[ALL.indexOf(c)],r,k:rgo,cola:colB,reg:regB,vs:v},id=clave(p),S=ar?[]:algunaB(r,c),x0=ar?{k:'aram',n:0,w:0,i4:[],i5:[],i6:[],mx:''}:copiaDe(S),O=listo().obj,cl=en?id+'|'+en.join():id,ant=en&&t.u===c+r&&t.f===rgo+colB+regB&&t.o?t:null;let o=opciones(p,al),esp=false,pf=en&&en.some(Boolean)?perfil(en,TG):null;
  if(t.id!==cl){t.id=cl;if(!ant)t.e={}}if(o===null){esp=true;o=t.u===c+r?t.o:null}else{if(o===false&&ar)return{mal:true};if(o===false)o=deCopia(S,x0);if(orB==='usada')o=usadas(o);else o={...o,ru:pulir(o.ru,listo().arb)};if(pf)o=adaptar(o,pf,{c,r,quieto:STILL.includes(c),blando:!FRONT.includes(c)},en,orB!=='usada');o=conFavorita(o,favs[favK(c,r)])}
  if(!o)return{esp};const poco=ar&&o.co.reduce((a,y)=>a+y[1],0)<600;let G=rutas(o.co,O,poco?'usada':orB);if(pf)G=adaptarRutas(G,(i,k)=>!!O[i]?.[2].includes(k),pf,orB!=='usada');G=rutaFavorita(G,favs[favK(c,r)],O);
- // OP.GG da runas y objetos por separado: a cada build le toca la página más jugada que va con ella
+ 
  const fa=favs[favK(c,r)],o0=o,idG=t.e.g??(ant&&'v'in t.e?ant.G?.[0]?.id:undefined);o=conRuna(o0,G.find(g=>g.id===idG)||G[0],G,fa);
- // lo que eligieron a mano sigue elegido aunque el orden cambie con otro rival
+ 
  if(!esp){if(ant&&t.v!==cl&&Object.keys(t.e).length)t.e=conserva(t.e,ant.or,ant.G,o,G);t.v=cl;t.o=o0;t.or=o;t.G=G;t.u=c+r;t.f=rgo+colB+regB}
  const x=juego(o,t.e,x0,G);if(x.co)x.af=afin(x.co[0],listo().obj);return{esp,o,o0,fa,pf,G,x,e:t.e,x0,poco,otro:S.find(y=>y!==x0&&y.k!=='flex')}}
-/* de los rivales, el que va a la misma línea */
+ 
 const rivL=(r,l)=>l.map(c=>({c,n:roles()[c]?.sh[r]||0})).filter(x=>x.n>.1).sort((a,b)=>b.n-a.n)[0]?.c||'';
 const dd=(t,f)=>'https://ddragon.leagueoflegends.com/cdn/'+(t==='img'?'img/':listo().v+'/img/'+t+'/')+f;
 const im=(u,s,n)=>'<img class="bi" src="'+esc(u)+'" width="'+s+'" height="'+s+'" alt="" loading="lazy" title="'+esc(n)+'">';
 const obj=(i,s=44)=>{const o=listo().obj[i];return o?im(dd('item',i+'.png'),s,o[0]):''},onom=i=>esc(listo().obj[i]?.[0]||'Objeto '+i),oro=i=>listo().obj[i]?.[1]||0;
 const SH={5001:'Vida según nivel',5005:'Velocidad de ataque',5007:'Aceleración de habilidades',5008:'Fuerza adaptable',5010:'Velocidad de movimiento',5011:'Vida',5013:'Tenacidad'};
 const setsOf=(r,c)=>listo()?.b[r]?.[c]||null,lanesB=c=>[0,1,2,3,4].filter(r=>setsOf(r,c));
-/* el rival: el que escriban aquí o, si no tocaron nada, el de «Draft en vivo» */
+ 
 const enB=()=>bs.m?[]:bs.en||(enVivo?s:sV).en.filter(Boolean),rivB=()=>bs.m?P0:bs.en?{...perfil(bs.en,TG),sop:''}:perfil((enVivo?s:sV).en,TG);
 const urlB=()=>'#builds/'+(bs.m||LK[bs.r])+(bs.c?'/'+norm(bs.c):'');
 function goB(h){const r=LK.indexOf(h[1]);if(h[2])bs.ver=1;if(h[1]==='aram'||h[1]==='caos')bs.m=h[1];else if(r>=0){bs.m='';bs.r=r}const c=ALL.find(x=>norm(x)===h[2]);if(c){if(c!==bs.c)bs.s=null;bs.c=c}else if(h.length>1&&!h[2])bs.c='';drawB();if(!listo())cargar().then(drawB,()=>{$('blist').ya='',$('blist').innerHTML='<p class="lead">No se pudieron cargar las builds. Revisen su internet y recarguen la página.</p>'})}
 const listaB=()=>{const r=bs.r,q=norm(bs.q),t=Object.fromEntries((vistaT(r)||TL(r)).map(x=>[x.c,x])),l=Object.keys(listo().b[r]).filter(c=>(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q))&&(!bs.p||poolOf(bs.p,r).includes(c)||(rec(bs.p,c)||[0,0]).reduce((a,b)=>a+b)>=3));return l.map(c=>({c,t:t[c]})).sort((a,b)=>(PTS[b.t?.t]??-2)-(PTS[a.t?.t]??-2)||(b.t?.w||0)-(a.t?.w||0))};
-/* íconos propios: las líneas del mapa y un cristal por rango */
+ 
 
 const rgi=k=>'<span class="rgp">'+emblema(k,30)+(/_plus/.test(k)?'<sup>+</sup>':'')+'</span>';
-/* runas: los dos árboles con lo elegido unido por una línea, como una constelación */
+ 
 const FRAG=[[5008,5005,5007],[5008,5010,5001],[5011,5013,5001]],SI={5001:'HealthScaling',5005:'AttackSpeed',5007:'CDRScaling',5008:'AdaptiveForce',5010:'MovementSpeed',5011:'HealthPlus',5013:'Tenacity'};
 function runasL(x,O){const B=listo(),[a,A,b,C,m]=x.ru,ru=(i,k)=>{const o=B.run[i],q=O&&k?piezaRuna(O.ru,x.ru,B.arb,k-1,i):null;return o?'<li>'+im(dd('img',o[1]),32,o[0])+'<span><b>'+esc(o[0])+'</b>'+(o[2]?'<small>'+esc(o[2])+'</small>':'')+(q&&q.n>=150?'<small class="rpz">Gana el '+de(q.w/q.n*100)+'% en '+mil(q.n)+' partidas'+(q.o?'. '+esc(B.run[q.o.i]?.[0]||'')+' gana '+de(q.o.g)+' puntos más':'')+'.</small>':'')+'</span></li>':''};
  return '<div class="rn"><div><h5>'+esc(B.run[a]?.[0])+'</h5><ul>'+A.map((i,k)=>ru(i,k?1:0)).join('')+'</ul></div><div><h5>'+esc(B.run[b]?.[0])+'</h5><ul>'+C.map(i=>ru(i,2)).join('')+'</ul><h5>Fragmentos</h5><p>'+m.map(i=>SH[i]||'Fragmento '+i).join(', ')+'</p></div></div>'}
 function arbolB(x){const B=listo(),[a,A,b,C,m]=x.ru;if(!B.arb?.[a]||!B.arb[b])return'';
  const ri=(i,s)=>B.run[i]?im(dd('img',B.run[i][1]),s,B.run[i][0]):'',fi=(i,s)=>im(dd('img','perk-images/StatMods/StatMods'+SI[i]+'Icon.png'),s,SH[i]);
- // alto de cada fila en px; la línea se calcula con el centro de cada runa elegida
+ 
  const cons=(filas,h,ic,on)=>{let y=0;const pt=[],f=filas.map((l,n)=>{const alto=h(n),k=l.findIndex((i)=>on(i,n));if(k>=0)pt.push([(k+.5)/l.length*100,y+alto/2]);y+=alto;return '<div class="cf" style="height:'+alto+'px">'+l.map((i,q)=>'<span class="'+(q===k?'on':'')+(n===0&&h(0)>60?' cl':'')+'">'+ic(i,n)+'</span>').join('')+'</div>'}).join('');
   return '<div class="cs"><svg aria-hidden="true" width="100%" height="'+y+'">'+pt.slice(1).map((p,n)=>'<line x1="'+pt[n][0]+'%" y1="'+pt[n][1]+'" x2="'+p[0]+'%" y2="'+p[1]+'"/>').join('')+'</svg>'+f+'</div>'};
  const cab=i=>'<div class="ch">'+im(dd('img',B.run[i][1]),26,B.run[i][0])+'<b>'+esc(B.run[i][0])+'</b></div>';
  return '<div class="cst" aria-hidden="true"><div>'+cab(a)+cons(B.arb[a],n=>n?52:78,(i,n)=>ri(i,n?34:46),i=>A.includes(i))+'</div><div>'+cab(b)+cons(B.arb[b].slice(1),()=>52,i=>ri(i,34),i=>C.includes(i))+'<div class="cfr">'+cons(FRAG,()=>34,i=>fi(i,20),(i,n)=>m[n]===i)+'</div></div></div>'}
-/* situaciones: la misma build con lo que cambia según a quién enfrenten */
+ 
 const P0={n:0,frente:[],inicio:[],gancho:[],salto:[],quieto:[],cura:[],fis:[],mag:[],sop:'',casiFis:false,casiMag:false,sinFrente:false},SITS=[['fis','Si pegan físico',{casiFis:true}],['mag','Si pegan mágico',{casiMag:true}],['tan','Contra tanques',{frente:['§','§']}],['cur','Si se curan mucho',{cura:['§','§']}]];
 const TX={tan:'los tanques',cur:'los que se curan'};
 function modosB(x,o){const base=armar(x,o,P0),pf=rivB(),B0=[...base.ruta,base.botas],dif=z=>[...z.pronto.filter(q=>q[1]).map(q=>q[0]),...(z.bota?[z.bota[0]]:[]),...z.ruta.filter(i=>!B0.includes(i))];
  const l=[{k:'',n:'Normal',z:base,d:[]}];if(pf.n){const z=armar(x,o,pf);l.push({k:'riv',n:'Contra su rival',z,d:dif(z)})}
  for(const[k,n,q]of SITS){const z=armar(x,o,{...P0,...q}),f=t=>t.replaceAll('§ y §',TX[k]||'');z.por=Object.fromEntries(Object.entries(z.por).map(([i,t])=>[i,f(t)]));z.pronto=z.pronto.map(([i,t])=>[i,f(t)]);const d=dif(z);if(d.length)l.push({k,n,z,d})}
  return l}
-/* cuánto gana contra un campeón, buscando en todos los rangos leídos de los dos lados */
+ 
 function dueloB(c,r,v,o){const y=o?.cu.find(q=>q[0]===NUM[ALL.indexOf(v)]);if(y?.[1]>=30)return{w:Math.round(y[2]/y[1]*100),n:y[1]};let m=null;const ve=(S,q,al)=>{for(const y of S||[])for(const[k,w,n]of[...(y.si||[]),...(y.no||[])])if(k===q&&(!m||n>m.n))m={w:al?100-w:w,n,k:y.k}};ve(setsOf(r,c),v);ve(setsOf(r,v),c,1);return m}
-/* la compra completa, en orden; las botas van después del primer objeto */
+ 
 const MODB=[['ranked','SoloQ'],['flex','Flex'],['aram','ARAM'],['caos','ARAM: Caos']];
-/* la lista de campeones: foto, tier y nombre */
-/* al dar Enter gana el nombre que empieza así: «lee» es Lee Sin, no Nidalee */
+ 
+ 
 const primB=l=>{const q=norm(bs.q);return(l.find(x=>norm(x.c).startsWith(q)||(ALIAS[x.c]||'').startsWith(q))||l[0])?.c};
-/* cuántos puestos subió o bajó desde el parche anterior, según OP.GG */
+ 
 const fle=(d,min=1)=>Math.abs(d||0)>=min?'<em class="fle '+(d>0?'up':'dn')+'" title="'+(d>0?'Sube ':'Baja ')+cu(Math.abs(d),'puesto','puestos')+' este parche"><span aria-hidden="true">'+(d>0?'▲':'▼')+'</span><span class="vh">'+(d>0?'sube ':'baja ')+'</span>'+Math.abs(d)+'</em>':'';
 const fichasB=l=>l.map(({c,t,d})=>'<button type="button" id="bc-'+ALL.indexOf(c)+'" data-bc="'+esc(c)+'" aria-pressed="'+(c===bs.c)+'">'+pic(c,58)+(t?'<i class="gt t'+(t==='S+'?'SS':t)+'">'+t+'</i>':'')+fle(d,5)+'<span>'+esc(c)+'</span></button>').join('');
-/* en ARAM y Caos, del mejor al peor puesto */
+ 
 const listaM=M=>{const q=norm(bs.q);return ALL.map((c,i)=>({c,x:M.ch[NUM[i]]})).filter(({c,x})=>x&&(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q))).sort((a,b)=>a.x.n-b.x.n).map(({c,x})=>({c,t:x.t,d:x.d,x}))};
 const cabB=(c,H,t,sub,ab)=>'<header class="zh"'+(H?' style="--sp:url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/'+esc(H[2])+'_0.jpg)"':'')+'><span class="zp">'+pic(c,130)+(t?tb(t):'')+'</span><div><h2>'+esc(c)+'</h2><p>'+sub+'</p><div class="zk">'+[...'PQWER'].map(k=>ab(k,38)).join('')+'</div></div></header>';
 const D3=(n,v,cl='')=>'<div><small>'+n+'</small><b class="'+cl+'">'+v+'</b></div>';
 const ordenB=(x,hi,ab)=>'<ol class="zm">'+[...x.mx].map((k,i)=>'<li>'+ab(k,44)+'<span><b>'+esc(hi(k)?.[0]||k)+'</b><small>'+(i?i===x.mx.length-1?'Al final':'Después':'Subir primero')+'</small></span></li>').join('')+'</ol><ol class="zn" aria-label="Qué subir en cada nivel">'+niveles(x).map((k,i)=>'<li><small>'+(i+1)+'</small><b class="k'+k+'">'+k+'</b></li>').join('')+'</ol>';
 const pzB=(cls,ic,n,sub,ex='')=>'<li class="'+cls+'"><div class="ic">'+ic+'</div><div class="tx"><b>'+n+'</b><small>'+sub+'</small>'+ex+'</div></li>';
 const tamI=l=>l.length>3?22:l.length>2?28:34;
-/* porcentaje con sus partidas */
+ 
 const ganB=y=>y&&y[1]?'<span class="wr"><b>'+(y[1]<20?'Pocas partidas':'Gana el '+de(y[2]/y[1]*100)+'%')+'</b> <small>'+mil(y[1])+' partidas</small></span>':'';
-/* los íconos de las habilidades de un campeón */
+ 
 const habB=c=>{const B=listo(),hb=B.hab[c]||[],H=B.pas?.[c],hi=k=>hb['QWER'.indexOf(k)];return{H,hi,ab:(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''}}};
 const menuB=(id,cab,cont)=>'<details class="mn" id="'+id+'"><summary id="'+id+'s">'+cab+'</summary><div role="group">'+cont+'</div></details>';
 const rangoB=n=>menuB(n===1?'brk':'vrk',rgi(rgo)+RN[rgo],RANGOS.map(([t,l])=>'<div><small>'+t+'</small>'+Object.keys(l).map(k=>'<button type="button" id="bk-'+(n===1?'':'v')+k+'" data-bk="'+k+'" data-n="'+n+'" aria-pressed="'+(k===rgo)+'">'+rgi(k)+l[k]+'</button>').join('')+'</div>').join(''));
-/* la columna de builds para elegir */
+ 
 const ladoB=(n,q,z,p)=>'<div class="zq"><h3>Builds</h3><div class="seg st" role="group" aria-label="Ordenar">'+[['gana','Más ganan'],['usada','Más usadas']].map(([k,t])=>'<button type="button" id="bw-'+(n===1?'':'v')+k+'" data-bw="'+k+'" data-n="'+n+'" aria-pressed="'+(k===orB)+'">'+t+'</button>').join('')+'</div></div>'+grupB(q,z,p,n,n===1?8:4)+optBt(n);
-/* tier, victorias, puesto y uso, y cómo le va a cada quien con ese campeón */
+ 
 function tiraB(c,r,o,x,A,ma){const L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),pu=L.findIndex(k=>k.c===c)+1,vc=(o.w||x.w).toFixed(1),eq=IDS.map(p=>({p,x:rec(p,c)})).filter(o=>o.x&&o.x[0]+o.x[1]).sort((u,v)=>v.x[0]+v.x[1]-u.x[0]-u.x[1]);
  return'<div class="zs">'+(A||t?D3('Tier',A?ma.t:t.t,'go'):'')+D3('Victorias',de(+vc)+'%',vc>=51?'up':vc<49?'dn':'')+(t?D3('Puesto en '+low(r),pu+' de '+L.length):o.puesto?D3(A?'Puesto en ARAM':'Puesto en '+low(r),o.puesto+(o.tam?' de '+o.tam:'')):'')+(o.uso?D3('Uso',de(o.uso)+'%')+(A?'':D3('Baneo',de(o.ban)+'%')):t?D3('Uso',de(t.p)+'%')+D3('Baneo',de(t.b)+'%'):'')+D3('Partidas',mil(o.n||x.n))+'</div>'
  +(A||fuera()?'':'<div class="ze"><b>Ustedes con '+esc(c)+'</b>'+(eq.map(o=>'<span>'+P[o.p]+' <b class="'+(o.x[0]>o.x[1]?'up':o.x[0]<o.x[1]?'dn':'')+'">'+recTxt(o.p,c)+'</b></span>').join('')||'<span>Nadie del equipo lo ha jugado esta temporada.</span>')+'</div>');}
-/* lo que se ve igual en Builds (n: 1) y en «Draft en vivo» (n: 2): botones para LoL, runas, hechizos, habilidades y compra */
-/* opcionales: dos o tres objetos por si algo del rival se complica, y en lugar de cuál entran */
+ 
+ 
 const opcB=(o,x,z,p,n=3)=>deBuild(listo().obj,o,x,z,p,n);
-/* la última mejora del objeto de soporte: de las cinco, las dos que más le convienen a ese campeón con estos rivales */
+ 
 const sopB=(c,o,riv,nos=[])=>{const p=l=>l.filter(Boolean).map(k=>({c:k}));return mejorasS({la:o.lo||o.la,c,riv:p(riv),nos:p(nos),T:TG}).filter(q=>listo().obj[q.i])};
 const sopV=l=>l.length?'<section class="zop"><div class="zq"><h3>Mejora del objeto de soporte</h3><span class="wr"><small>Sale gratis en la tienda cuando llega a Recompensa Mundial.</small></span></div><div class="so">'+l.map((q,i)=>'<div><h4>'+(i?CUANDOS[q.i]:l[1]?.pc>q.pc?'La más usada':'La que más conviene')+'</h4><ul><li>'+obj(q.i,44)+'<span><b>'+onom(q.i)+'</b><small>'+esc(q.por[0].toUpperCase()+q.por.slice(1))+'</small>'+(q.pc?'<small>Gana el '+q.pc+'%, '+mil(q.n)+' partidas</small>':'')+'</span></li></ul></div>').join('')+'</div></section>':'';
 const opcV=l=>l.length?'<section class="zop"><div class="zq"><h3>Opcionales para la partida</h3><span class="wr"><small>Cambia uno solo si hace falta.</small></span></div><div class="so">'+l.map(q=>'<div><h4>'+esc(q.t)+'</h4><ul><li>'+obj(q.i,44)+'<span><b>'+onom(q.i)+'</b>'+(q.por?'<small>En lugar de '+onom(q.por)+'</small>':'')+'<small>Gana el '+de(q.w/q.n*100,0)+'%, '+mil(q.n)+' partidas</small></span></li></ul>'+(optT&&q.mas.length?'<p class="opm"><small>También:</small> '+q.mas.map(i=>obj(i,28)).join('')+'</p>':'')+'</div>').join('')+'</div></section>':'';
-/* la runa menor que se cambió por otra de su misma fila, y cuánto más gana */
+ 
 const pulB=(p,v)=>(p?.pul||[]).filter(([a,b])=>[...v[1],...v[3]].includes(b)).map(([a,b,g])=>'<p class="why">'+esc(listo().run[b]?.[0])+' en lugar de '+esc(listo().run[a]?.[0])+': gana '+de(g)+' puntos más en la misma página.</p>').join('');
-/* qué tan firme es lo elegido: segura, pareja, otra gana más o pocas partidas */
+ 
 const feB=(e,l)=>{const q=fe(e,l);return q?'<em class="fe '+q[0]+'" title="'+esc(q[2])+'">'+q[1]+'</em>':''},feL=(l,s)=>{const m=l.map(y=>[y.n,y.w]);return feB(m[l.indexOf(s)],m)};
 function cuerpoB(n,r,{o,e,x,G=[]},z,pf=P0){const B=listo(),{hi,ab}=habB(n===1?bs.c:vbN);
  let h=lolB(n,0,x.sp?.[0])+'<div class="z2"><section><div class="zq"><h3>Runas</h3>'+(x.ru?'<span class="wf">'+feL(o.ru,o.ru[e.ru||0])+ganB([0,x.ru[5],x.ru[6]])+'</span>':'')+'</div>'+runB(o,e,n)+(optT||e.rv?varB(o,e,n):'')+(x.ru?arbolB(x)+pulB(o.ru[e.ru||0],x.ru)+'<details class="dd" id="dr'+n+'"'+(B.arb?'':' open')+'><summary>Qué hace cada runa y cuánto gana</summary><div>'+runasL(x,o)+'</div></details>':'<p class="note">Sin partidas suficientes.</p>')+'</section>'
  +'<section><h3>Hechizos</h3>'+hecB(o,e,x,n)+'<div class="zq zo"><h3>Habilidades</h3>'+ganB(x.sk)+'</div>'+(o.sk.length>1&&(optT||e.sk)?'<div class="oc hb" role="group" aria-label="Orden de habilidades">'+o.sk.slice(0,3).map((y,i)=>[y,i]).filter(([y,i])=>!i||y.n>=15).map(([y,i])=>opB(n,'sk',i,(e.sk||0)===i,'<b>'+[...y.mx].join(' › ')+'</b>',y.n,y.w,y.mx.split('').join(', '))).join('')+'</div>':'')+ordenB(x,hi,ab)+'</section></div>';
- /* la ruta de compra, con el oro que van sumando */
+  
  let g=0;const fin=finB(z),op=[x.i4,x.i5,x.i6],pz=pzB,pq=q=>q?'<p class="why">'+esc(q)+'.</p>':'';let nu=0;
  const st0=x.st&&inicioS(x.st[0],r),pasos=[x.st?pz('ini',st0.map(i=>obj(i,tamI(st0))).join(''),'Al empezar',[...new Set(st0)].map(onom).join(' y ')):'',...z.pronto.map(([i,q])=>pz(q?'rtv':'',obj(i,52),onom(i),'Temprano, '+mil(oro(i))+' de oro',pq(q))),...fin.map(i=>{const bo=i===z.botas||i===z.bota?.[0];g+=oro(i);if(!bo)nu++;const q=bo?z.bota?.[1]:z.por[i],al=optT&&!bo&&nu>3?(z.otras[nu-4]||[]).filter(k=>!fin.includes(k)).slice(0,2):[],pr=k=>{const y=op[nu-4]?.find(y=>y?.[0][0]===k);return y&&y[1]>=20?' '+de(y[2]/y[1]*100,0)+'%':''};
   return pz(q?'rtv':'',obj(i,52),onom(i),mil(oro(i))+' de oro','<i class="gs">'+mil(g)+'</i>'+pq(q)+(al.length?'<div class="ob"><small>O bien</small>'+al.map(k=>'<span title="'+onom(k)+'">'+obj(k,28)+'<small>'+(pr(k)||onom(k))+'</small></span>').join('')+'</div>':''))})];
@@ -6782,7 +6787,7 @@ function cuerpoB(n,r,{o,e,x,G=[]},z,pf=P0){const B=listo(),{hi,ab}=habB(n===1?bs
  +fila('Botas',o.bo.map((y,i)=>[y,i]).filter(([y])=>B.obj[y[0][0]]&&y[1]>=mx(o.bo)*.02).slice(0,5).map(([y,i])=>opB(n,'bo',i,(e.bo||0)===i,ics(y[0]),y[1],y[2],B.obj[y[0][0]][0])))
  +(x.g?fila('Tercer objeto',x.g.v.map((y,i)=>[y,i]).filter(([y],i)=>y.fin.length&&(!i||y.n>=5)).slice(0,6).map(([y,i])=>opB(n,'v',i,(e.v||0)===i,ics(y.fin),y.n,y.w,y.fin.map(k=>B.obj[k]?.[0]).join(', ')))):'')
  +(!optT?'':'<p class="note">El número dorado es el oro que llevan gastado en objetos terminados. Quien completa tres objetos suele ir ganando: comparen una build con otra, no con el porcentaje del campeón.'+(r!==3&&fin.length>6?' El séptimo objeto entra al final, en lugar de las botas.':'')+'</p>')+'</section>';const oc=opcB(o,x,z,pf,optT?6:3);h+=(r===4?sopV(n===1?sopB(bs.c,o,enB()):sopB(vbN,o,s.en,s.pick)):'')+opcV(oc)+(optT?sitB(o,[...fin,...oc.map(q=>q.i)]):'');return h}
-/* a quién le gana y quién le cuesta; en Builds se tocan para agregarlos como rival */
+ 
 function contraB(c,r,o,n){const S=setsOf(r,c)||[];
  const cuT=o.cu.reduce((a,y)=>a+y[1],0),cuL=o.cu.filter(y=>y[1]>=Math.max(30,cuT*.006)).map(y=>[ALL[NUM.indexOf(y[0])],y[2]/y[1]*100,y[1]]).filter(y=>y[0]).sort((a,b)=>a[1]-b[1]),cp=S.find(y=>y.si?.length||y.no?.length),no=cuL.length>5?cuL.slice(0,6):cp?.no||[],si=cuL.length>5?cuL.slice(-6).reverse():cp?.si||[];
  const riv=l=>'<ul>'+l.map(([k,w,j])=>'<li>'+(n===1?'<button type="button" data-bv="'+esc(k)+'" aria-label="'+esc(k)+', '+Math.round(w)+'%. Agregar como rival">':'<div class="bq">')+pic(k,48)+'<b>'+esc(k)+'</b><b class="'+(w>=50?'up':'dn')+'">'+Math.round(w)+'%</b><small>'+mil(j)+' partidas</small>'+(n===1?'</button>':'</div>')+'</li>').join('')+'</ul>';
@@ -6796,14 +6801,14 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
   for(const i in Mo.obj)B.obj[i]??=Mo.obj[i];l=listaM(Mo);if(!Mo.ch[NUM[ALL.indexOf(bs.c)]])bs.c=(l[0]||listaM({ch:Mo.ch})[0]).c}
  else{l=listaB().map(({c,t})=>({c,d:t?.d,t:t&&PTS[t.t]>=.75?t.t:''}));if(!setsOf(bs.r,bs.c)){const o=bs.c&&lanesB(bs.c);if(o?.length){bs.r=o[0];return drawB()}bs.c=l[0]?.c||Object.keys(B.b[bs.r])[0]}}
  {const h=fichasB(l)||'<p class="note">'+(bs.p&&!bs.m?P[bs.p]+' no tiene campeones con ese nombre en '+low(bs.r)+'.':'Ningún campeón coincide'+(bs.m?'':' en '+low(bs.r))+'.')+'</p>',e=$('blist');if(e.ya!==h){e.innerHTML=h;e.ya=h}}$('bnota').hidden=bs.m==='caos';
- /* al llegar por un enlace, la lista se mueve hasta ese campeón */
+  
  if(bs.ver){bs.ver=0;const L=$('blist'),q=L.querySelector('[aria-pressed=true]');if(q)L.scrollTop=q.offsetTop-L.clientHeight/2+q.offsetHeight/2}
  if(bs.m==='caos')return drawC(Mo);
  $('bmeta').textContent='Runas, hechizos y objetos: OP.GG, leídos al momento'+(B.p?', parche '+B.p:'')+'. Tier: '+(A?'OP.GG':vistaV()?.de==='ugg'?'U.GG':'cálculo nuestro, a la manera de U.GG')+'.';
  const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),pq=pedB(bs,c,r,vs,redB),{esp,o,x,e,otro,mal,poco}=pq,L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),{H,ab}=habB(c),lan=A?[]:lanesB(c);
- /* cabecera */
+  
  let h=cabB(c,H,A?ma.t:t?.t,A?'Builds de ARAM, todos los rangos'+(B.p?'. Parche '+esc(B.p):''):'Builds de '+low(r)+' en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(vs?', contra '+esc(vs):'')+(B.p?'. Parche '+esc(B.p):'')+(t?.d?'. <b class="'+(t.d>0?'up':'dn')+'">'+(t.d>0?'Subió ':'Bajó ')+cu(Math.abs(t.d),'puesto','puestos')+'</b> este parche':''),ab);
- /* filtros */
+  
  if(!A)h+='<div class="zf">'+(lan.length>1?'<div class="seg" role="group" aria-label="Línea de '+esc(c)+'">'+lan.map(k=>'<button type="button" id="bo-'+k+'" data-bl="'+k+'" data-kc="1" aria-pressed="'+(k===r)+'" aria-label="'+R[k]+'" title="'+R[k]+'">'+LI[k]+'</button>').join('')+'</div>':'')
  +rangoB(1)
  +(!optT&&regB==='global'?'':menuB('brg',REG[regB],Object.entries(REG).map(([k,n])=>'<button type="button" id="bg-'+k+'" data-bg="'+k+'" aria-pressed="'+(k===regB)+'">'+n+'</button>').join('')))
@@ -6812,17 +6817,17 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  const M=modosB(x,otro),md=M.find(m=>(m.k||'0')===bs.s)||(en.length&&M.find(m=>m.k==='riv'))||M[0],z=md.z;
  h+='<div class="'+(esp?'esp':'')+'" aria-busy="'+esp+'">'+tiraB(c,r,o,x,A,ma);
  const av=avisoB(o)||(poco?'OP.GG tiene pocas partidas de ARAM con tres objetos completos: las builds van por uso. Las runas y las botas sí tienen muchas más partidas.':'');if(av)h+='<p class="za">'+av+'</p>';
- /* a la izquierda, las builds y los ajustes; a la derecha, lo elegido */
+  
  h+='<div class="zg"><aside>'+ladoB(1,pq,z,md.k==='riv'?rivB():P0)
  +(M.length>1&&(optT||en.length||md!==M[0])?'<h3 class="zj">Ajustar a la partida</h3><div class="aj">'+M.map(m=>'<button type="button" id="bs-'+(m.k||'0')+'" data-bs="'+(m.k||'0')+'" aria-pressed="'+(m===md)+'">'+m.n+'<span>'+m.d.slice(0,3).map(i=>obj(i,24)).join('')+'</span></button>').join('')+'</div>':'')+'</aside><div class="zb">';
  const mot=[...z.pronto.filter(y=>y[1]),...Object.entries(z.por).map(([i,q])=>[+i,q]),...(z.bota?[z.bota]:[])],du=en.map(k=>[k,dueloB(c,r,k,o)]);
  if(en.length)h+='<section class="zr"><h3>Contra '+en.map(esc).join(', ').replace(/, ([^,]*)$/,' y $1')+'</h3>'+(du.some(q=>q[1])?'<p>'+du.filter(q=>q[1]).map(([k,m])=>esc(c)+' le gana a '+esc(k)+' el <b class="'+(m.w>=51?'up':m.w<49?'dn':'')+'">'+m.w+'%</b> de las veces ('+mil(m.n)+' partidas)').join('. ')+'.</p>':'')+(md.k==='riv'?(mot.length?'':'<p>Aquí sirve la compra normal.</p>'):M.some(m=>m.k==='riv')?'<p>Toca «Contra su rival» para ver qué objetos cambian.</p>':'')+'</section>';
  favQ[1]={c,r,x};h+=cuerpoB(1,r,pq,z,rivB())+'</div></div>'+contraB(c,r,o,1)+'</div>';
  lolQ[1]=esp?null:()=>paraLol(c,r,x,M,md,otro,o,rivB(),bs.m?[]:enB());$('bdet').innerHTML=h;puV(1)}
-/* lo que va a LoL en Caos; e: lo elegido a mano */
+ 
 function caosLol(c,x,e={}){const O=listo().obj,ok=l=>l.filter(q=>(Array.isArray(q)?q:[q]).every(i=>O[i])),co=ok(x.co),st=ok(x.st),bo=ok(x.bo),nuc=co[Math.min(e.co||0,co.length-1)]||[],ini=st[e.st||0]||st[0]||[],bota=bo[e.bo||0]||bo[0],ruta=[...nuc];if(bota&&!nuc.some(i=>O[i][2].includes('b')))ruta.splice(1,0,bota);
  return{mia:{c,r:5,caos:1,en:[],x:{st:[ini],sp:x.sp[0]?[x.sp[e.sp||0]||x.sp[0]]:null},z:{ruta:ruta.filter(i=>!O[i][2].includes('b')),botas:ruta.find(i=>O[i][2].includes('b'))||0,pronto:[],por:{},otras:[]},obj:Object.fromEntries([...ini,...ruta].map(i=>[i,O[i]]))},linea:5,campeon:NUM[ALL.indexOf(c)],nombre:c+' Caos',runas:null,hechizos:x.sp[e.sp||0]||x.sp[0]||null,bloques:[['Para empezar',ini],['Build completa, en orden',ruta],['Otros objetos',[...new Set([...co.flat(),...bo])].filter(i=>!ruta.includes(i)).slice(0,10)]].filter(b=>b[1].length).map(([t,i])=>({t,i}))}}
-/* ARAM: Caos: aumentos, hechizos, habilidades y objetos. OP.GG no publica porcentajes de este modo, solo el orden */
+ 
 function drawC(M){const B=listo(),c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]||[],H=B.pas?.[c],hi=k=>hb['QWER'.indexOf(k)],ab=(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''},id='caos/'+c;
  if(bs.id!==id){bs.id=id;bs.e={};bs.o=null;bs.u=''}const e=bs.e,O=B.obj,ok=l=>l.filter(q=>(Array.isArray(q)?q:[q]).every(i=>O[i])),co=ok(x.co),st=ok(x.st),bo=ok(x.bo),k=Math.min(e.co||0,co.length-1),nuc=co[k]||[],sp=x.sp[e.sp||0]||x.sp[0],ini=st[e.st||0]||st[0]||[],bota=bo[e.bo||0]||bo[0];
  const op=(q,i,ic,nom,cl='')=>'<button type="button" class="'+cl+'" id="oe-1'+q+i+'" data-oe="'+q+':'+i+'" data-n="1" aria-pressed="'+(i===(e[q]||0))+'" title="'+esc(nom)+'">'+ic+'</button>',vis=new Set(),noms=co.map(l=>{const s=estilo(l,O),n=vis.has(s)?s+' con '+(O[l.find(i=>!vis.has(i))]||O[l[2]]||O[l[0]])[0]:s;vis.add(s);l.forEach(i=>vis.add(i));return n});
@@ -6834,86 +6839,86 @@ function drawC(M){const B=listo(),c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]
  h+='<section class="zc"><div class="zq"><h3>La compra, en orden</h3></div><ol class="rt">'+(ini.length?pzB('ini',ini.map(i=>obj(i,tamI(ini))).join(''),'Al empezar',[...new Set(ini)].map(onom).join(' y ')):'')+ruta.map(i=>{g+=oro(i);return pzB('',obj(i,52),onom(i),mil(oro(i))+' de oro','<i class="gs">'+mil(g)+'</i>')}).join('')+'</ol>'+fila('st','Al empezar',st)+fila('bo','Botas',bo)+'</section></div></div>';
  $('bmeta').textContent='Aumentos, hechizos y objetos de ARAM: Caos: OP.GG, leídos el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(M.at)+'. OP.GG no publica porcentajes de victorias de este modo. Fotos: OP.GG y Data Dragon de Riot Games.';
  lolQ[1]=()=>caosLol(c,x,e);$('bdet').innerHTML=h;puV(1)}
-/* al llegar los datos se vuelve a dibujar sin perder lo que estaban tocando o escribiendo */
+ 
 function redB(){if($('v-builds').hidden&&!(enVivo&&vm))return;const a=document.activeElement,i=$('bdet').contains(a)?a.id:'',v=a?.value,ab=document.querySelector(':is(#bdet,#vbox) details.mn[open]')?.id;drawB();if(ab&&$(ab))$(ab).open=true;const q=i&&$(i);if(q){if(i==='bvq')q.value=v;q.focus({preventScroll:true})}}
-/* si con esos filtros hay pocas partidas, qué parte viene de un grupo más grande */
+ 
 const PAR={ru:'las runas',sp:'los hechizos',co:'los objetos',bo:'las botas',sk:'las habilidades'};
 function avisoB(o){if(o.copia)return'OP.GG no respondió, así que esto es de la copia guardada el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(listo().at)+'. Recarguen en un rato para ver todas las opciones.';
  const cz=o.cruce?'Este cruce tiene '+mil(o.cruce.ru)+' partidas con runas y '+mil(o.cruce.co)+' con tres objetos: se suman a las generales del campeón, y pesan más mientras más haya. ':'';const m={};for(const k in PAR)if(o.de[k])(m[o.de[k]]??=[]).push(PAR[k]);const l=Object.entries(m);return cz+(l.length?'Con estos filtros hay pocas partidas para '+l.map(([t,q])=>q.join(', ').replace(/, ([^,]*)$/,' y $1')+' (se usan partidas de '+t.toLowerCase().replace('soloq','SoloQ')+')').join(' y para ')+'.':'')}
-/* una opción para tocar: lo que es, cuánto gana y en cuántas partidas */
+ 
 const opB=(n,k,v,on,ic,ju,ga,nom)=>'<button type="button" id="oe-'+n+k+v+'" data-oe="'+k+':'+v+'" data-n="'+n+'" aria-pressed="'+on+'" title="'+esc(nom)+'" aria-label="'+esc(nom)+(ju<20?', pocas partidas':', gana el '+de(ga/ju*100,0)+'%')+', '+mil(ju)+' partidas"><span class="oi">'+ic+'</span><b class="'+(ju<20?'':ga/ju>=.51?'up':ga/ju<.49?'dn':'')+'">'+(ju?de(ga/ju*100,0)+'%':'')+'</b><small>'+(ju?mil(ju):'La suya')+'</small></button>';
-/* por defecto, dos opciones por bloque (más la elegida, si es otra); «Ver todas las opciones» muestra el resto */
+ 
 let optT=load('flex-opciones',false);
 const corta=(l,on,n=2)=>optT?l:l.filter((y,i)=>i<n||on(y)),optBt=n=>'<button type="button" class="opt" id="opt-'+n+'" data-opt="'+n+'" aria-expanded="'+optT+'">'+(optT?'Ver menos opciones':'Ver todas las opciones')+'</button>';
 const nomG=g=>g.est+(g.con.length?' con '+g.con.map(i=>listo().obj[i][0]).join(' y '):'');
-/* cada build con lo que lleva, igual que se pondría en LoL: runas, hechizos y los seis objetos. z es la compra de la elegida; p, el rival con el que se arman las demás */
+ 
 function llevaB({o0,G,x,e,x0,otro,fa},g,z,p){let y=x;if(g!==x.g){y=juego(conRuna(o0,g,G,fa),{...e,g:g.id,v:0,ru:undefined,rv:undefined},x0,G);if(y.co)y.af=afin(y.co[0],listo().obj);z=armar(y,otro,p)}
  const R=y.ru,ps=(l,s)=>l.map(i=>perk(i,s)).join('');return'<span class="gr">'+(R?'<span class="gk">'+perk(R[1][0],34)+ps(R[1].slice(1),20)+'</span><span class="gk">'+perk(R[2],16)+ps(R[3],20)+'</span>':'')+'<span class="gh">'+(y.sp?.[0]||[]).map(i=>hz1(i,24)).join('')+'</span></span><span class="go6">'+finB(z).slice(0,6).map(i=>obj(i,32)).join('')+'</span>'}
 const grupB=(q,z,p,n,tope=8)=>{const{G,x}=q;return G.length?'<div class="gb bx" role="group" aria-label="Builds">'+corta(G.slice(0,tope),g=>g===x.g).map(g=>'<button type="button" id="oe-'+n+'g'+g.id+'" data-oe="g:'+g.id+'" data-n="'+n+'" aria-pressed="'+(g===x.g)+'"><b>'+esc(nomG(g))+'</b><small>'+(g.fav?'<em>Favorita</em>'+(g.n?', ':''):'')+(g.n?mil(g.n)+' partidas':'')+'</small>'+llevaB(q,g,z,p)+'<i class="'+(g.w/g.n>=.51?'up':g.w/g.n<.49?'dn':'')+'">'+(g.n>=20?de(g.w/g.n*100,0)+'%':'')+'</i></button>').join('')+'</div><p class="note gn">El porcentaje es de los objetos; las runas van aparte. Van en orden por lo que ganan como mínimo según sus partidas; si dos empatan, primero la más usada.</p>':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>'};
 const perk=(i,s)=>{const o=listo().run[i];return o?im(dd('img',o[1]),s,o[0]):''},shard=(i,s)=>im(dd('img','perk-images/StatMods/StatMods'+SI[i]+'Icon.png'),s,SH[i]||'');
-/* las páginas de runas: la runa clave con su segundo árbol */
+ 
 const runB=(o,e,n)=>o.ru.length>1?'<div class="oc ru" role="group" aria-label="Páginas de runas">'+corta(o.ru.map((y,i)=>[y,i]),q=>q[1]===(e.ru||0)).map(([y,i])=>opB(n,'ru',i,(e.ru||0)===i,perk(y.v[0][1][0],38)+perk(y.b,20),y.n,y.w,(listo().run[y.v[0][1][0]]?.[0]||'')+' con '+(listo().run[y.b]?.[0]||''))).join('')+'</div>':'';
-/* la misma página con los cambios que más se usan */
+ 
 function varB(o,e,n){const p=o.ru[e.ru||0],a=p?.v[0],on=e.rv??p?.m??0;if(!a||p.v.length<2)return'';const l=p.v.map((y,i)=>{const ds=[...y[1],...y[3]].filter(k=>![...a[1],...a[3]].includes(k)),fr=y[4].filter((k,q)=>k!==a[4][q]);return i&&(y[5]>=20||on===i)&&(ds.length||fr.length)?opB(n,'rv',i,on===i,ds.map(k=>perk(k,26)).join('')+(ds.length?'':fr.map(k=>shard(k,20)).join('')),y[5],y[6],'Cambia a '+[...ds.map(k=>listo().run[k]?.[0]),...(ds.length?[]:fr.map(k=>SH[k]))].join(' y ')):''}).filter(Boolean);
  return l.length?'<div class="fi"><h4>Con un cambio</h4><div class="oc" role="group" aria-label="Cambios en las runas">'+opB(n,'rv',0,!on,'La más usada',a[5],a[6],'La más usada')+l.join('')+'</div></div>':''}
 const hz1=(i,s)=>{const h=listo().hz[i];return h?im(dd('spell',h[1]),s,h[0]):''},hzn=i=>listo().hz[i]?.[0]||'';
-/* hechizos: las parejas que más ganan, y elegir otros dos a mano */
+ 
 const parH=l=>{const[a,b]=[...l].sort((a,b)=>(b===4)-(a===4)).map(hzn);return a+(/^i/i.test(b||'')?' e ':' y ')+b};
 const HZ=[4,14,12,6,21,3,7,1,11];
 function hecB(o,e,x,n){const mio=e.hz,l=corta(o.sp.map((y,i)=>[y,i]).filter(([y,i])=>!i||y[1]>=5),q=>!mio&&q[1]===(e.sp||0)),ya=mio||x.sp?.[0]||[];
  return'<div class="oc hz" role="group" aria-label="Parejas de hechizos">'+l.map(([y,i])=>opB(n,'sp',i,!mio&&(e.sp||0)===i,y[0].map(k=>hz1(k,36)).join('')+'<em>'+esc(parH(y[0]))+'</em>',y[1],y[2],parH(y[0]))).join('')+'</div>'+(!optT&&!mio?'':'<details class="dd hx" id="hx'+n+'"'+(mio?' open':'')+'><summary>Elegir otros dos</summary><div><div class="hs" role="group" aria-label="Todos los hechizos">'+HZ.map(k=>'<button type="button" id="oe-'+n+'hz'+k+'" data-oe="hz:'+k+'" data-n="'+n+'" aria-pressed="'+ya.includes(k)+'" aria-label="'+esc(hzn(k))+'" title="'+esc(hzn(k))+'">'+hz1(k,34)+'</button>').join('')+'</div>'+(mio?.length===1?'<p class="note">Falta uno: toquen otro hechizo.</p>':'')+'</div></details>')}
-/* objetos para casos concretos, de los que más ganan con este campeón */
+ 
 function sitB(o,fin){const B=listo(),T=(i,t)=>B.obj[i][2].includes(t),ok=o.la.filter(y=>B.obj[y[0]]&&oro(y[0])>=2000&&!T(y[0],'b')&&y[1]>=20&&!fin.includes(y[0])),vis=new Set(),g=(n,f)=>{const l=ok.filter(y=>!vis.has(y[0])&&f(y[0])).slice(0,3);l.forEach(y=>vis.add(y[0]));return l.length?'<div><h4>'+n+'</h4><ul>'+l.map(y=>'<li>'+obj(y[0],36)+'<span><b>'+onom(y[0])+'</b><small>Gana el '+de(y[2]/y[1]*100,0)+'%, '+mil(y[1])+' partidas</small></span></li>').join('')+'</ul></div>':''};
  const h=g('Si se curan mucho',i=>T(i,'g'))+g('Contra tanques',i=>T(i,'p'))+g('Si pegan físico',i=>T(i,'a'))+g('Si pegan mágico',i=>T(i,'m'))+g('Para pegar más',i=>/[fhcl]/.test(B.obj[i][2]));return h?'<section><h3>Otros objetos, según la partida</h3><div class="so">'+h+'</div></section>':''}
-/* lo que tocan en una opción; n: 1 en Builds, 2 en «Draft en vivo» */
+ 
 function eligeB(v,n){const t=n===2?bs.vb:bs,e=t.e,i=v.indexOf(':'),k=v.slice(0,i),w=v.slice(i+1);
  if(k==='hz'){const a=[...(e.hz||t.o?.sp[e.sp||0]?.[0]||[])],q=+w;if(a.includes(q)){if(a.length>1)a.splice(a.indexOf(q),1)}else if(a.length<2)a.push(q);else a[a[1]===4?0:1]=q;e.hz=a}
  else{if(k==='g'){e.g=w;e.v=0;delete e.ru;delete e.rv;if(n===1)bs.s='0'}else e[k]=+w;if(k==='ru')delete e.rv;if(k==='sp')delete e.hz}}
-/* la build del rol activo, dentro de «Draft en vivo» */
-/* build del elegido en la línea activa; si está vacía, la del último elegido (o la de quien usa el cliente) */
+ 
+ 
 let vbr=-1,vbF=null,vbC='',vbN='';
-/* qué cambió en la build con el último campeón rival */
+ 
 function camB(c,r,x,z){const B=listo(),k=[c,r,rgo,colB,s.lol].join(),en=s.en.join(),f={k,en,l:[...s.en],a:x.ru?.[0],b:x.ru?.[2],R:x.ru?[...x.ru[1],...x.ru[3],...(x.ru[4][2]===5013?[5013]:[])]:[],h:x.sp?.[0]||[],bo:z.bota?.[0]||z.botas,it:z.ruta},v=vbF;vbF=f;if(!v||v.k!==k)return vbC='';if(v.en===en)return vbC;
  const n=nuevosR(v.l,f.l);if(!n.length)return vbC='';const rn=i=>esc(B.run[i]?.[0]||SH[i]||''),por=(a,b,g)=>{const q=b.filter(i=>!a.includes(i)),w=a.filter(i=>!b.includes(i));return q.length?yy(q.map(g))+(w.length?' por '+yy(w.map(g)):''):''},l=[];
  if(v.R[0]!==f.R[0]||v.a!==f.a||v.b!==f.b)l.push('runas: '+rn(f.R[0])+' con '+rn(f.b));else l.push(por(v.R,f.R,rn));l.push(por(v.h,f.h,i=>esc(hzn(i))),v.bo&&f.bo&&v.bo!==f.bo?por([v.bo],[f.bo],onom):'',por(v.it,f.it,onom));
  const q=l.filter(Boolean);return vbC='<b>Con '+esc(yy(n))+'</b> '+(q.length?'cambió: '+q.join('; '):'la build sigue igual')+'.'+(q.length&&n.includes(s.en[r])?' Cuentan las partidas de '+esc(c)+' contra '+esc(s.en[r])+'.':'')}
-/* al volver a dibujar se quedan abiertos los menús y detalles que ya lo estaban */
+ 
 const redV=()=>{if(!enVivo)return;const i=$('vbox').contains(document.activeElement)?document.activeElement.id:'';drawVB();if(i)$(i)?.focus({preventScroll:true})};
 function drawVB(){const ab=[...$('vbox').querySelectorAll('details[open][id]')].map(d=>d.id);pintaVB();for(const i of ab)if($(i))$(i).open=true}
 function pintaVB(){const B=listo(),yoL=lineaYo(),mio=yoL>=0?s.pick[yoL]||miC():'',r=s.pick[act]?act:yoL>=0&&(selY()||!s.pick[vbr])?yoL:s.pick[vbr]?vbr:s.pick.findIndex((c,i)=>c&&(!esSolo(s.pl)||s.pl[i]!==AJENO)),c=s.pick[r]||(r===yoL?mio:''),S=c&&B&&algunaB(r,c);$('vbox').hidden=!S;if(!S)return;vbN=c;
  const riv=s.en[r]||'',pq=pedB(bs.vb,c,r,riv,redV,s.en),{esp,o,x,e,otro}=pq,en=s.en.filter(Boolean),{H,ab}=habB(c),t=(vistaT(r)||TL(r)).find(k=>k.c===c),
   cab=cabB(c,H,t?.t,'Build de '+low(r)+' para <b>'+(esYo(r)?'ti':esc(nomR(r)))+'</b> en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(B.p?'. Parche '+esc(B.p):''),ab)+'<div class="zf">'+rangoB(2)+'<div class="seg st" role="group" aria-label="Cola">'+[['ranked','SoloQ'],['flex','Flex']].map(([k,n])=>'<button type="button" id="vco-'+k+'" data-vco="'+k+'" aria-pressed="'+(k===colB)+'">'+n+'</button>').join('')+'</div><a class="btn" href="#builds/'+LK[r]+'/'+norm(c)+'">Abrir en Builds</a></div>'+(mio&&r!==yoL?'<p class="vaj" role="status"><span>Esta build es de '+esc(c)+' de '+low(r)+', no la tuya.</span><button type="button" class="main" id="vmi" data-slot="'+yoL+'">Ver la mía: '+esc(mio)+' de '+low(yoL)+'</button></p>':'');
  if(!o){$('vbox').innerHTML=cab+'<p role="status">Buscando las mejores opciones…</p>';lolQ[2]=null;return}
- /* lo que cambia por el rival y no sale ya en la compra: runas, hechizos, inicio y botas */
+  
  const z=armar(x,otro,perfil(s.en,TG)),m=[...(x.ru?.[7]||[]).map(([i,t])=>[esc(B.run[i]?.[0]||SH[i]||''),t]),...(x.sp?.[3]?[[esc(hzn(x.sp[3][0])),x.sp[3][1]]]:[]),...(x.st?.[3]?[[onom(x.st[3][0]),x.st[3][1]]]:[]),...(x.bo?.[3]?[[onom(x.bo[3][0]),x.bo[3][1]]]:[])],cam=esp?vbC:camB(c,r,x,z),du=riv&&dueloB(c,r,riv,o),av=avisoB(o);
  favQ[2]={c,r,x};
  $('vbox').innerHTML=cab+'<div class="'+(esp?'esp':'')+'" aria-busy="'+esp+'">'+tiraB(c,r,o,x)+(av?'<p class="za">'+av+'</p>':'')+'<div class="zg"><aside>'+ladoB(2,pq,z,perfil(s.en,TG))+'</aside><div class="zb">'
   +(en.length?'<section class="zr"><h3>Contra '+yy(en.map(esc))+'</h3>'+(cam?'<p class="vcam" role="status">'+cam+'</p>':'')+(du?'<p>'+esc(c)+' le gana a '+esc(riv)+' el <b class="'+(du.w>=51?'up':du.w<49?'dn':'')+'">'+du.w+'%</b> de las veces ('+mil(du.n)+' partidas).</p>':'')+(m.length?'<ul class="list">'+Object.entries(m.reduce((a,[i,t])=>((a[t]??=[]).push(i),a),{})).map(([t,l])=>'<li class="go"><b>'+yy(l)+':</b> '+esc(t[0].toLowerCase()+t.slice(1))+'.</li>').join('')+'</ul>':'')+'<p class="note">La build ya está ajustada a '+(en.length>1?'los '+en.length+' rivales que se ven':'el rival que se ve')+'.</p></section>':'')
   +cuerpoB(2,r,pq,z,perfil(s.en,TG))+'</div></div>'+contraB(c,r,o,2)+(s.pick.filter(Boolean).length>1?'<p class="note">Toquen otra línea, arriba, para ver la build de su campeón.</p>':'')+'</div>';
  lolQ[2]=esp?null:()=>paraLol(c,r,x,[{k:'',z,d:[]}],{k:'',z},otro,o,perfil(s.en,TG),s.en);puV(2)}
-/* poner la build en el cliente de LoL (solo desde la app de PC) */
+ 
 let lolQ={},favQ={},lolOc=false;
-/* debajo de los botones: cuál es la que ya está en LoL, si es de este campeón. Es la misma que sale dentro de la partida */
+ 
 function puV(n){const e=$('lpu'+n);if(!e||!PC)return;const m=lolQ[n]?.()?.mia,p=m&&puestaP(m);if(!p||p.r!==m.r){e.innerHTML='';return}const a=finB(p.z),ig=a.join()===finB(m.z).join();e.innerHTML='<p>'+(ig?'<b>Esta es la que está en tu LoL.</b> En la partida sale igual.':'<b>En tu LoL está esta otra:</b>')+'</p>'+(ig?'':'<span class="go6">'+a.map(i=>obj(i,32)).join('')+'</span><p>En la partida sale esa. Para cambiarla, toca «Poner en LoL».</p>')}
-/* el botón de favorita dice lo que va a pasar según lo que esté elegido */
+ 
 const favB=n=>{const q=favQ[n],f=q&&favs[favK(q.c,q.r)],ya=f&&esFavorita(q.x,f);return q?'<button type="button" id="fv-'+n+'" data-fv="'+n+'" aria-pressed="'+!!ya+'">'+(ya?'Es su favorita: quitar':f?'Cambiar favorita por esta':'Guardar como favorita')+'</button>':''};
 function favTap(n){const q=favQ[n];if(!q)return;const k=favK(q.c,q.r),f=favs[k];if(f&&esFavorita(q.x,f))delete favs[k];else favs[k]=paraGuardar(q.x);keep('flex-fav',favs);for(const t of[bs,bs.vb,au.b])if(t.u===q.c+q.r){t.id='';t.e={}}
  if(n===2)drawVB();else drawB();const m=$('lolm'+n);if(m)m.innerHTML='<p>'+(favs[k]?'Guardada. La próxima vez, '+esc(q.c)+(q.r===5?' en ARAM':' de '+low(q.r))+' sale primero así'+(AV>1&&q.r!==5?', y el automático usa esta.':'.'):'Ya no es su favorita: primero sale lo que más gana.')+'</p>';$('fv-'+n)?.focus({preventScroll:true})}
-/* en qué tecla va cada hechizo: Destello y Castigo valen para todos los campeones; las demás parejas se recuerdan una por una. HK={4:'d',11:'f',p:{'6,14':14}} */
+ 
 let HK=load('flex-teclas',{});const HN={4:'Destello',11:'Castigo'},parK=l=>[...l].sort((a,b)=>a-b).join(),eje=l=>l.includes(4)?4:l.includes(11)?11:l[0];
 const ordenH=l=>{if(l?.length!==2)return null;const i=[4,11].find(i=>l.includes(i)&&HK[i]),d=i?(HK[i]==='d'?i:l.find(k=>k!==i)):l.includes(4)?0:HK.p?.[parK(l)];return d?[d,l.find(k=>k!==d)]:null};
 const conTecla=d=>{const h=ordenH(d.hechizos);return h?{...d,hechizos:h,fijo:true}:d};
 function ponHK(i,v,l){i=+i;if(HN[i]){if(v)HK[i]=v;else delete HK[i];const o=i===4?11:4;if(v&&HK[o]===v)HK[o]=v==='d'?'f':'d'}else if(l)(HK.p??={})[parK(l)]=v==='d'?i:l.find(k=>k!==i);keep('flex-teclas',HK)}
 const teclaB=(n,l)=>{if(!PC||l?.length!==2)return'';const i=eje(l),h=ordenH(l),v=h?(h[0]===i?'d':'f'):'';return'<div class="hkt"><span>'+esc(hzn(i))+' en</span><div class="seg" role="group" aria-label="Tecla de '+esc(hzn(i))+'">'+['d','f'].map(k=>btn('id="hk-'+n+k+'" data-hk="'+i+'" data-v="'+k+'" data-n="'+n+'" data-l="'+l.join()+'"',v===k,k.toUpperCase())).join('')+'</div>'+(h?'<span class="hkh">'+h.map((k,j)=>'<kbd>'+'DF'[j]+'</kbd>'+hz1(k,28)).join('')+'</span>':'<small>Sin elegir: se queda donde lo tengas en LoL.</small>')+'</div>'};
 const lolB=(n,sin,par)=>'<div class="lb">'+teclaB(n,par)+'<div class="row"><button type="button" class="main" id="lb-t'+n+'" data-ln="'+n+'" data-lol="todo">Poner en LoL</button>'+[['runas','Solo runas'],['hechizos','Solo hechizos'],['objetos','Solo objetos']].slice(sin?1:0).map(([k,t])=>'<button type="button" id="lb-'+k+n+'" data-ln="'+n+'" data-lol="'+k+'">'+t+'</button>').join('')+(sin?'':favB(n))+'</div><div class="lpu" id="lpu'+n+'"></div><div class="lm" id="lolm'+n+'" role="status"></div></div>';
-/* lo que va al cliente. En la tienda de la partida sale por filas: para empezar, la build en orden, alternativas, según el rival, y pociones y visión */
+ 
 function paraLol(c,r,x,M,md,otro,o,pf,en=[]){const O=listo().obj,fin=finB(md.z),u=l=>[...new Set(l)].filter(i=>i&&!fin.includes(i)),tg=t=>fin.filter(i=>O[i]?.[2].includes(t)).length;
  const mas=[...(x.i4||[]),...(x.i5||[]),...(x.i6||[]),...(x.ult||[])].filter(y=>y?.[1]>=20&&(O[y[0][0]]?.[1]||0)>=1500&&!O[y[0][0]][2].includes('b')).sort((a,b)=>b[1]-a[1]).map(y=>y[0][0]),alt=u([...(x.bo||[]).slice(1,3).filter(y=>y[1]>=20).map(y=>y[0][0]),...md.z.otras.flat(),...mas]).slice(0,8);
  const cons=[2003,2031,2055,3340,r===1||r===4?3364:3363,tg('h')>=2?2139:tg('f')>=2?2140:2138],ops=opcB(o,x,md.z,pf),sit=ops.map(q=>[q.t,[q.i,...q.mas]]),ini=[...(x.st?.[0]||[])];if(r===4&&!ini.some(i=>(O[i]?.[1]||0)>=300||i===3865))ini.unshift(3865);
- /* lo mismo, para que dentro de la partida salga esta build y no otra */
+  
  const mia={c,r,k:r===5?'all':rgo,n:o.n,copia:!!o.copia,en:en.filter(Boolean),x:{st:x.st?[x.st[0]]:null,sp:x.sp?[x.sp[0]]:null,ru:x.ru?.slice(0,5)||null,mx:x.mx,sk:x.sk,bo:x.bo?[x.bo[0]]:null,co:x.co?[x.co[0]]:null,i4:x.i4,i5:x.i5,i6:x.i6,ult:x.ult,v:x.v?{n:x.v.n,w:x.v.w}:null},z:md.z,opc:ops,o:{la:o.la.slice(0,30),lo:o.lo?.slice(0,30),bo:o.bo.slice(0,8)}};
  return{mia,linea:r,campeon:NUM[ALL.indexOf(c)],nombre:c+' '+(r===5?'ARAM':r===3?'ADC':R[r]),runas:x.ru?{a:x.ru[0],b:x.ru[2],p:[...x.ru[1],...x.ru[3],...x.ru[4]]}:null,hechizos:x.sp?.[0]||null,bloques:[['Para empezar',ini],['Primeras compras',md.z.pronto.map(q=>q[0])],['Build completa, en orden',fin],['Objetos alternativos',alt],['Mejora de soporte',r===4?sopB(c,o,en).map(q=>q.i):[]],...sit,['Pociones y visión',cons]].filter(b=>b[1].length).map(([t,i])=>({t,i}))}}
-/* antes de escribir en LoL: durante la selección, si la build es de otro campeón o de otra línea, se avisa y se pide confirmar */
+ 
 function ajena(d){const j=ultJ?.estado==='seleccion'?ultJ:null;if(!j)return'';const m=j.mio?.c>0?j.mio.c:0,c=m?ALL[NUM.indexOf(m)]||'':'',r=linea(j.yo),L=r>=0&&d.linea<5&&d.linea!==r&&(!c||!!setsOf(r,c));if(!(m&&d.campeon!==m)&&!L)return'';
  return'<p><b>No se puso nada: esta build es de '+esc(ALL[NUM.indexOf(d.campeon)])+(d.linea<5?' de '+low(d.linea):'')+'.</b> '+(c?'Tú vas con '+esc(c)+(r>=0?' de '+low(r):'')+'.':'A ti te toca '+low(r)+'.')+'</p>'}
 function verMia(n){const c=miC(),r=lineaYo();if(n===2){if(r>=0)act=r;draw()}else if(c){Object.assign(bs,{m:'',c,s:null,q:'',p:''});if(r>=0)bs.r=r;drawB();if(!enVivo)history.replaceState(null,'',urlB())}$('lb-t'+n)?.focus()}
@@ -6928,7 +6933,7 @@ async function ponerLol(n,que,pag,igual){const m=()=>$('lolm'+n),pon=t=>{if(m())
  if(['runas','hechizos'].some(k=>j[k]==='ok')&&ultJ)au.mano=ultJ.id+'/'+d.campeon;if(j.objetos==='ok'&&ultJ)au.manoO=ultJ.id+'/'+d.campeon;
  const T={runas:{ok:'Runas puestas: página «'+esc(j.pagina||'')+'».',error:'LoL no aceptó las runas. Vuelvan a intentarlo.'},hechizos:{ok:d.fijo?'Hechizos puestos: '+d.hechizos.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+'.':'Hechizos puestos.',fuera:'Los hechizos solo se pueden poner durante la selección de campeones.',error:'LoL no aceptó los hechizos.'},objetos:{ok:'Objetos guardados. Dentro de la partida están en la tienda, en «Conjuntos de objetos»'+(d.nombre?', con el nombre «'+(AV<5.3?'Flex: ':'Quinteto ')+esc(d.nombre)+'»':'')+'.',lleno:'Tu LoL ya no tiene espacio para otra lista de objetos'+(j.listas?': tienes '+(+j.listas||0):'')+'. '+(AV>=4.9?'Aquí las puedes borrar todas.':'Borra las que no uses en LoL, en Colección, Objetos, y toca otra vez.'),error:'LoL no aceptó los objetos. Vuelvan a intentarlo.'}};
  pon('<ul>'+q.filter(k=>j[k]).map(k=>'<li class="'+(j[k]==='ok'?'si':'no')+'">'+(k==='runas'&&j[k]==='lleno'?'No queda espacio para otra página de runas. <button type="button" data-ln="'+n+'" data-lol="runas" data-pag="'+(+j.cual?.id||0)+'">Reemplazar «'+esc(j.cual?.n||'')+'»</button>':T[k][j[k]]||T[k].error)+'</li>').join('')+'</ul>'+(AV>=4.9&&(j.objetos==='lleno'||j.objetos==='ok'&&j.listas>20)?'<div class="lsb" id="ls'+n+'"></div>':''));if($('ls'+n))lsV(n,'ver')}
-/* las listas de objetos que LoL tiene guardadas: contarlas, borrarlas todas (con copia en la PC) o devolverlas. Nunca sin que la persona lo confirme */
+ 
 const LS={r:null,paso:'',msg:'',oc:false};
 function lsH(n){if(AV<4.9)return n==='A'?'<p class="note">Para borrar las listas viejas hace falta la versión 4.9 de la app.</p>':'';const r=LS.r,b=(q,t,c='')=>'<button type="button" class="'+c+'" data-ls="'+q+'" data-lsn="'+n+'"'+(LS.oc?' disabled':'')+'>'+t+'</button>',ls=k=>k===1?'1 lista de objetos':mil(k)+' listas de objetos';let h='';
  if(LS.oc)h='<p>Un momento…</p>';else if(LS.paso==='seguro'&&r)h='<p><b>¿Borrar '+(r.n===1?'la única lista':'las '+mil(r.n)+' listas')+' de objetos de tu LoL?</b> También se van las que hiciste tú. Antes se guarda una copia en esta PC, por si las quieres de vuelta.</p><div class="row">'+b('borrar',r.n===1?'Sí, borrarla':'Sí, borrar las '+mil(r.n),'main')+b('no','No borrar')+'</div>';
@@ -6944,16 +6949,16 @@ async function lsV(n,q){if(LS.oc||AV<4.9)return;if(q==='seguro'||q==='no'){LS.pa
  else{LS.msg={cambio:'Cambió la cantidad de listas en LoL, así que no se borró nada. Revisa el número y toca otra vez.','sin-copia':q==='borrar'?'No se pudo guardar la copia, así que no se borró nada.':'No hay una copia guardada en esta PC.','sin-cliente':'Abre LoL y vuelve a tocar el botón.'}[r?.estado]||'LoL no lo aceptó. Prueba otra vez.';if(r?.n>=0)LS.r={...r,estado:'ok'};else{let v=null;try{v=await listas('ver')}catch{}if(v)LS.r=v}}
  lsD();if(q!=='ver')$('ls'+n)?.querySelector('button')?.focus({preventScroll:true})}
 
-/* ---------- conexión con el cliente de LoL ---------- */
-/* dentro de la app de PC (?app=1) la conexión arranca sola y sigue aunque estén en otra sección */
+ 
+ 
 const APP=PC||new URLSearchParams(location.search).has('app');if(PC){document.documentElement.classList.add('pc');$('pkb').before($('vbox'))}
 let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,turno=[],turnoK='';
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abre el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abre el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
-/* última versión de la app para Windows; con APPZ se ofrece la descarga y sin él se pide a mano */
+ 
 const APPU = 6.1,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
-/* desde la 4.3 la app se pone al día con un toque: descarga, instala, se cierra y se abre sola en la misma pantalla. En partida o en selección espera a que termine. Quien no toca nada la recibe al abrirla otra vez */
+ 
 let appN='',acV=false,acT=0;const apnT=(t,b,si)=>{$('apn').hidden=false;$('apn').firstElementChild.innerHTML=t;$('apnr').hidden=!b;$('apnr').textContent=b||'';$('apnr').disabled=!si};
 const hayApp=v=>{if(!v||v===appN||!(+v>AV))return;appN=v;if(!acV){apnT('<b>Quinteto '+esc(v)+' ya está disponible.</b> Se instala y la app se abre otra vez sola, en la misma pantalla.','Actualizar',1);$('apnx').textContent='Después'}if(ajA)drawAj()};
 async function reApp(){if(acV)return;acV=true;$('apnx').hidden=true;const sigue=m=>{apnT(m,'En espera',0);$('apnx').hidden=false;$('apnx').textContent='Cancelar';clearTimeout(acT);acT=setTimeout(()=>{acV=false;reApp()},2e4)},falla=m=>{acV=false;$('apnx').hidden=false;$('apnx').textContent='Después';apnT(m,'Probar otra vez',1)};
@@ -6963,27 +6968,27 @@ async function reApp(){if(acV)return;acV=true;$('apnx').hidden=true;const sigue=
   apnT('<b>Actualizando.</b> La app se cierra y se abre sola en unos segundos.','Reiniciando…',0);keep('quinteto-act',{v:r.nueva,h:location.hash,t:Date.now()});await new Promise(f=>setTimeout(f,900));const x=await reinicia();
   if(x?.estado==='jugando')return sigue('<b>La actualización ya está lista.</b> La app se reinicia sola cuando termine la partida.');if(x?.estado!=='ok')throw 0;setTimeout(()=>falla('<b>La app no se cerró sola.</b> Ciérrala y ábrela otra vez para terminar.'),2e4)}
  catch{falla('<b>No se pudo reiniciar.</b> Cierra la app y ábrela otra vez para terminar.')}}
-/* al volver: dice que ya quedó y regresa a donde estaba */
+ 
 if(PC){const a=load('quinteto-act',null);if(a){keep('quinteto-act',null);if(Date.now()-a.t<3e5&&AV>=+a.v){if(/^#[^<>"]+$/.test(a.h||'')&&/^#?(vivo)?$/.test(location.hash))history.replaceState(null,'',a.h);setTimeout(()=>{const e=$('dice');e.textContent='Listo: ya tienes Quinteto '+a.v+'.';e.hidden=false;setTimeout(()=>e.hidden=true,7e3)},1200)}}}
-/* la app busca cada diez minutos; la página también mira, por si la app no pudo */
+ 
 if(PC&&AV>=4.3){const m=async()=>{if(document.hidden||appN)return;try{hayApp((await(await fetch('app/entrega/version.json',{cache:'no-store',signal:AbortSignal.timeout(9000)})).json()).v)}catch{}};setTimeout(m,8e3);setInterval(m,6e5)}
 async function buApp(b){b.disabled=true;b.textContent='Buscando…';let r=null;try{r=await actualiza()}catch{}if(r?.nueva)hayApp(r.nueva);const t={'al-dia':'Ya tienes la última versión.',lista:'Quinteto '+esc(appN)+' ya está disponible. Toca «Actualizar» arriba.',espera:'No se busca durante una selección o una partida.'}[r?.estado]||'No se pudo buscar. Revisa tu internet y prueba otra vez.';b.disabled=false;b.textContent='Buscar versión nueva';$('ajv').textContent=t}
 let lolVe='',ultJ=null,otraV=false;
-/* los compañeros que LoL enseña en la selección (app 5.6). Solo en memoria */
+ 
 const aliQ=aliados({jugador,partes:()=>AV>=5.6,cambio:()=>{if(enVivo&&!vm)redP()}});
-/* los rivales que LoL enseña en la selección (app 5.5). Solo en memoria */
+ 
 const rivQ=rivales({jugador,cambio:()=>{if(enVivo&&!vm)drawRq()}});
 function drawRq(){const h=dem?'':rivQ.html(ultJ?.cola);$('rvq').hidden=!h;if($('rvq').innerHTML!==h)$('rvq').innerHTML=h}
-/* ---------- app de PC: automático, aviso y resumen (piden la versión 2 de la app) ---------- */
+ 
 const AUT={on:false,obj:false,frente:true,fin:true,par:true,cola:true,pag:0,...load('flex-auto',{})},autG=()=>keep('flex-auto',AUT);
 let au={k:'',cla:'',f:'',msg:'',b:{e:{}},oc:false,mano:'',veces:0,mal:0,pag:null},yoP='',cuN='';
 function drawAu(){const v=PC;$('autb').hidden=!v;if(!v)return;const viejo=AV<2;for(const[i,k]of[['auS','on'],['auF','frente'],['auR','fin']]){$(i).checked=!viejo&&AUT[k];$(i).disabled=viejo}
  $('auM').innerHTML=viejo?'<p>Esto pide la versión nueva de la app. '+APPT+'</p>':(au.msg?'<p>'+au.msg+'</p>':AUT.on?'<p>Encendido. Al fijar campeón pone su favorita o, si no hay, la que más gana en '+esc(RN[rgo])+'.</p>':AUT.obj?'<p>Al fijar campeón se crea sola su lista de objetos. Las runas y los hechizos se ponen cuando toquen «Poner en LoL».</p>':'<p>Apagado: la build se pone solo cuando toquen «Poner en LoL».</p>')+(AUT.on&&au.pag?'<div class="row">'+au.pag.map((q,i)=>'<button type="button" id="ap-'+i+'" data-apag="'+(+q.id||0)+'" data-n="'+esc(q.n)+'">Usar «'+esc(q.n)+'»</button>').join('')+'</div>':'')}
-/* sin espacio para otra página de runas, la persona dice cuál se puede reemplazar */
+ 
 async function pidePag(){au.pag=null;let j=null;try{j=await paginas()}catch{}if(AUT.on&&j?.estado==='ok'&&!j.mia&&!j.libre&&!j.pag.some(q=>q.id===AUT.pag)){au.pag=j.pag;au.msg='No queda espacio para otra página de runas. ¿Cuál puede reemplazar el automático? Será siempre la misma; las demás no se tocan.'}drawAu()}
 async function autCam(id,v){const k={auS:'on',auL:'obj',auF:'frente',auR:'fin'}[id];AUT[k]=v;autG();if(k==='frente')ajustes({frente:v}).catch(()=>{});if(k==='on'){au.msg='';au.pag=null;au.cla='';drawAu();if(v){await pidePag();autoPasa()}}else if(k==='obj'&&!AUT.on){Object.assign(au,{msg:'',cla:'',k:''});drawAu();if(v)autoPasa()}else drawAu()}
-/* mientras lo tienen marcado ya se va pidiendo su build: en una personalizada solo hay unos segundos después de fijarlo */
-/* al fijar campeón: su favorita o la que más gana en su rango y contra su rival. Se repasa si aparece el rival directo y al final de la selección */
+ 
+ 
 let adK='';function adelanta(j){const c=j.mio?.c>0?ALL[NUM.indexOf(j.mio.c)]:'';if(!c||adK===c)return;if(!listo()){cargar().catch(()=>{});return}const r=lineaB(j,c);if(r<0||!algunaB(r,c))return;adK=c;pedB({e:{}},c,r,'',()=>{})}
 function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=='seleccion'||!datosYa())return;const di=t=>{if(au.msg!==t){au.msg=t;drawAu()}},m=j.mio;
  const am=modoDe(j);if(!am&&j.mapa&&j.mapa!==11){di('En este modo el automático no pone nada.');return}
@@ -6992,7 +6997,7 @@ function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=
  const r=am?5:lineaB(j,c);if(!am&&(r<0||!algunaB(r,c))){di('Todavía no hay builds de '+esc(c)+'.');return}
  const k=j.id+'/'+c+'/'+r;if(au.k!==k)Object.assign(au,{k,cla:'',f:'',txt:'',veces:0,ru:false,mal:0});
  if(au.mano===j.id+'/'+m.c){di('Ya pusieron a mano la build de '+esc(c)+': el automático no la cambia.');return}
- // si solo pusieron los objetos a mano, esos se quedan; runas y hechizos siguen en automático
+ 
  const suO=au.manoO===j.id+'/'+m.c;if(suO&&!AUT.on){di('Ya pusieron a mano los objetos de '+esc(c)+': el automático no los cambia.');return}
 
  if(am==='caos'){const M=modo('caos',autoPasa),x=M&&M.ch[NUM[ALL.indexOf(c)]];if(M===false){di('No se pudieron leer las builds de ARAM: Caos.');return}if(!x){di('Buscando la mejor build de '+esc(c)+'…');return}for(const i in M.obj)listo().obj[i]??=M.obj[i];if(au.f===k||au.mal>2)return;const{mia,...d}=caosLol(c,x);manda({...conTecla(d),runas:null,hechizos:AUT.on?d.hechizos:null},k,()=>'<b>'+esc(c)+':</b> objetos de ARAM: Caos puestos en LoL.',mia);return}
@@ -7006,46 +7011,46 @@ function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=
   if(x.runas==='lleno'){au.cla=cla;au.f=f;pidePag();return}
   if(Object.values(x).includes('error')&&au.mal++<2){setTimeout(autoPasa,1500);return}
   au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+(am?' en ARAM':' de '+low(r))+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'su favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'»'+(am?'':', en '+esc(RN[rgo]))+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'')+(x.objetos==='lleno'?' LoL ya no tiene espacio para la lista de objetos: bórrenlas en «Ajustes de la app».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
-/* ---------- el control desde el celular (js/control.js): lo que Quinteto agrega a lo que se ve en LoL ---------- */
+ 
 let celB={e:{}},celP={k:'',e:{}};const celK=c=>(ultJ?.id||'')+'/'+c;
 function anotaC(mia,l){anotaP(mia,l);if(!mia?.c)return;const k=celK(mia.c);if(celP.k!==k)celP={k,e:{}};for(const x of l)celP.e[x]='ok';MANDO.repasa()}
-/* la misma build que pondría «Poner en LoL»: su favorita o la que más gana, ajustada a los rivales que ya se ven. null mientras se busca */
+ 
 function celBuild(j,c){const am=modoDe(j);if(!c||!am&&j.mapa&&j.mapa!==11)return null;if(!listo()){cargar().then(MANDO.repasa,()=>{});return null}const r=am?5:lineaB(j,c);if(!am&&(r<0||!algunaB(r,c)))return null;
  if(am==='caos'){const M=modo('caos',MANDO.repasa),x=M&&M.ch[NUM[ALL.indexOf(c)]];if(!x)return null;for(const i in M.obj)listo().obj[i]??=M.obj[i];const{mia,...d}=caosLol(c,x);return{d:{...conTecla(d),runas:null},mia}}
  const en=am?[]:enVivo?s.en:(j.riv||[]).map(x=>ALL[NUM.indexOf(x.c)]).filter(Boolean),vs=am?'':enVivo?s.en[r]||'':rivL(r,en),e5=am?['','','','','']:enVivo?s.en:en.reduce((a,x)=>reparte(a,x),['','','','','']),q=pedB(celB,c,r,vs,MANDO.repasa,am?undefined:e5);if(q.mal||q.esp||!q.o)return null;
  const pf=perfil(e5,TG),z=armar(q.x,q.otro,pf),{linea:_l,mia,...d}=paraLol(c,r,q.x,[{k:'',z,d:[]}],{k:'',z},q.otro,q.o,pf,e5);return{d:conTecla(d),mia}}
-/* los que recomienda el Draft para su línea y, para banear, los más fuertes de esa línea ahora */
+ 
 function celSug(j){const r=linea(j.yo);if(r<0||!leido)return null;let l=[];try{l=picksFor(enVivo&&s.pl[r]||AJENO,r).slice(0,8).map(x=>[NUM[ALL.indexOf(x.c)],x.t?.t||''])}catch{}const no=new Set([...s.out,...s.pick]);
  return{sug:l,ban:ALL.map(c=>[c,TI2(r,c)]).filter(([c,t])=>t&&!no.has(c)).sort((a,b)=>PTS[b[1].t]-PTS[a[1].t]||b[1].w-a[1].w).slice(0,8).map(([c,t])=>[NUM[ALL.indexOf(c)],t.t]),lin:r===3?'ADC':low(r)}}
-/* mientras espera partida, el celular enseña sus campeones más jugados y lo mismo que «Antes de jugar» */
+ 
 let celM=null,celT=0;const celMio=()=>{if(celM&&Date.now()-celT<6e4)return celM;celT=Date.now();const n={};if(hayYo())for(const x of miDiario().slice(0,40))n[x.c]=(n[x.c]||0)+1;const a=hayYo()&&!sinLineas(load('flex-cola',null))?antesQ():null;return celM={c:Object.keys(n).filter(c=>ALL.includes(c)).sort((a,b)=>n[b]-n[a]).slice(0,4),p:a?.para?null:a?.paso?[a.paso.t,a.paso.h]:a?.meta?[a.meta,'']:null}};
 MANDO.H.extra=E=>{if(!E.sel)return{mi:celMio()};const j=ultJ?.estado==='seleccion'?ultJ:null;if(!E.sel||!j)return null;const c=ALL[NUM.indexOf(E.sel.c)]||'',x=E.sel.fijo||E.sel.aram?{}:celSug(j)||{},b=c&&celBuild(j,c),L=listo();if(!L)return x;x.v=L.v;x.dk=L.pas?.[c]?.[2]||'';
  if(b){x.b={ru:b.d.runas?b.d.runas.p.map(i=>L.run[i]?.[1]||L.arb?.[i]?.[1]).filter(Boolean):[],hz:(b.d.hechizos||[]).map(i=>L.hz[i]?.[1]).filter(Boolean),it:finB(b.mia.z).slice(0,7)};x.pu=celP.k===celK(c)?celP.e:{}}return x};
 MANDO.H.draft=()=>{if(!enVivo)location.hash='#vivo'};
 MANDO.H.pon=async que=>{const j=ultJ?.estado==='seleccion'?ultJ:null,c=j&&miC(),b=c&&celBuild(j,c);if(!b)return null;const q=que==='todo'?['runas','hechizos','objetos']:[que],d=b.d,x=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:AUT.pag||0});
  anotaC(b.mia,q.filter(k=>x?.[k]==='ok'));if(x?.runas==='lleno')celP.e.runas='lleno';if(x?.runas==='ok'||x?.hechizos==='ok')au.mano=j.id+'/'+d.campeon;if(x?.objetos==='ok')au.manoO=j.id+'/'+d.campeon;puV(1);puV(2);return x};
-/* arriba, junto al estado de LoL: cuántos celulares lo están usando */
+ 
 MANDO.H.cambio=()=>{const e=$('celc');if(!e)return;const n=MANDO.conectados();e.hidden=!MANDO.puesto();e.className=n?'si':'';e.title=n?'Celular conectado':'LoL desde tu celular';e.setAttribute('aria-label',e.title)};
-/* en Caos no hay runas publicadas: van los objetos y, con todo encendido, los hechizos */
+ 
 function manda(d,f,txt,mia){au.oc=true;poner({...d,auto:au.veces?2:1,autoR:1}).catch(()=>null).then(x=>{au.oc=false;if(!x||x.estado!=='ok'){au.mal++;au.msg='LoL no respondió. Se vuelve a intentar.';drawAu();setTimeout(autoPasa,3000);return}anotaP(mia,['objetos'].filter(y=>x[y]==='ok'));puV(1);au.veces++;au.f=f;au.msg=x.objetos==='lleno'?'LoL ya no tiene espacio para la lista de objetos: bórralas en «Ajustes de la app».':txt();drawAu()})}
-/* al entrar en cola: la meta y lo que más se repite. Una vez por búsqueda; se quita sola al empezar la selección */
+ 
 let enC=false,anC=false,anT=0;
 function drawAn(){const x=enC&&!anC?antesQ():null,e=$('antq');if(!x){e.hidden=true;return}const z=x.z;
  if(x.para){const m=x.meta?'<b>Si juegas otra, tu meta:</b> '+esc(x.meta[0].toLowerCase()+x.meta.slice(1))+'.':z?'<b>Si juegas otra:</b> '+esc(z.s):'';$('antt').innerHTML='<small>Antes de jugar</small><h2>'+esc(x.para.t)+'</h2><p>'+esc(x.para.c)+'</p>'+(m?'<p class="an2">'+m+'</p>':'');e.hidden=false;return}
- // la meta y, debajo, hasta dos recordatorios: lo de los últimos 7 días, lo que la persona anotó y lo que más se repite en su línea
+ 
  const en=x.r===3?'ADC':x.r>=0?low(x.r):'',Z=z&&!(x.s&&['obj','sola'].includes(z.k))?['En '+en+' '+esc(z.t)+', en '+z.n+' de '+z.de+' partidas.',esc(z.s)]:null,l=[x.s?['En los últimos 7 días, '+x.s.v+' de tus '+x.s.n+' muertes fueron '+esc(vozM(x.s.t,true))+'.',esc(x.s.c)]:null,x.nt?['Anotaste '+x.nt.n+' veces: '+esc(x.nt.t)+'.','']:null,Z].filter(Boolean).slice(0,x.paso?1:2);
  $('antt').innerHTML='<small>Antes de jugar</small>'+(x.paso?'<h2>Paso '+x.paso.n+': '+esc(x.paso.t[0].toLowerCase()+x.paso.t.slice(1))+'</h2><p><b>'+esc(x.paso.h)+'</b></p><p>'+(x.n?'Lo cumpliste en '+x.ok+' de '+cu(x.n,'partida','partidas')+'. ':'')+'Pasas al siguiente con 7 de 10.</p>':x.meta?'<h2>'+esc(x.meta)+'</h2>'+(x.n>2?'<p>Tu meta. En las últimas '+x.n+' la cumpliste <b>'+(x.ok===1?'una vez':x.ok?x.ok+' veces':'cero veces')+'</b>.</p>':'<p>Tu meta de la semana.</p>'):'')+l.map(([t,c],i)=>!x.meta&&!i?'<h2>'+t+'</h2>'+(c?'<p>'+c+'</p>':''):'<p class="an2"><b>'+t+'</b>'+(c?' '+c:'')+'</p>').join('');e.hidden=false}
 function colaVe(j){if(AV<2||!j)return;if(j.estado==='seleccion'){const u=load('flex-cola',null);if(j.mapa&&(u?.m!==j.mapa||Date.now()-u.at>6e5))keep('flex-cola',{at:Date.now(),m:j.mapa})}
  const q=j.estado==='cliente'&&['Matchmaking','ReadyCheck'].includes(j.flujo||'');if(!q){if(enC){enC=anC=false;drawAn()}return}if(enC)return;enC=true;anC=!AUT.cola||!hayYo()||!!dem||load('flex-anq','')===hoyD()||sinLineas(load('flex-cola',null))||Date.now()-anT<9e5;if(anC)return;drawAn();buscaD(0)}
-/* la última partida tarda en llegar de Riot: se vuelve a pedir mientras siga en cola */
+ 
 function buscaD(n){traeDiario().catch(()=>{}).then(x=>{if(!enC||anC)return;if(x)drawAn();if(n<4&&faltaU())setTimeout(()=>{if(enC&&!anC)buscaD(n+1)},35e3)})}
-/* fin de partida: se busca en Riot hasta que aparezca y se abre su resumen */
+ 
 let jg=load('flex-jugando',null),fin=null,finT=0,resu=0;
 const JUGA=['GameStart','InProgress','Reconnect'],finM=(t,b='')=>{$('finb').hidden=!t;$('fint').textContent=t;$('finv').hidden=!b;$('finv').textContent=b||''};
 function finVe(j){if(AV<2||!j)return;const f=j.flujo||'';if(JUGA.includes(f)){if(!jg||Date.now()-jg.at>3*36e5){jg={at:Date.now()};keep('flex-jugando',jg);clearTimeout(finT);fin=null;finM('')}return}
- if(!jg||j.estado==='sin-cliente'||j.estado==='cliente'&&!f||!['cliente','seleccion'].includes(j.estado))return;/* si jugó con otra de sus cuentas, primero se cambia: el review se busca en la que jugó */if(j.estado==='cliente'&&cuOk&&sigueLol(cuN))return;const at=jg.at;jg=null;keep('flex-jugando',null);if(Date.now()-at>=9e4)trasPartida(at);
+ if(!jg||j.estado==='sin-cliente'||j.estado==='cliente'&&!f||!['cliente','seleccion'].includes(j.estado))return; if(j.estado==='cliente'&&cuOk&&sigueLol(cuN))return;const at=jg.at;jg=null;keep('flex-jugando',null);if(Date.now()-at>=9e4)trasPartida(at);
  if(!AUT.fin||Date.now()-at<9e4||Date.now()-at>3*36e5)return;fin={at,t0:Date.now(),id:0};finM('Terminó la partida. Preparando el resumen…');buscaFin()}
-/* a quien no es del equipo se le abre su propio review, cuando Riot entrega la partida */
+ 
 async function finMio(F){if(!hayYo()){finM('');fin=null;return}try{const u=await ultimaMia();if(fin!==F)return;if(u>F.at-6e5){F.id=u;F.mio=1;parpadea().catch(()=>{});if(ultJ?.estado==='seleccion')finM('Tu review está listo.','Ver review');else verFin();return}}catch{}
  if(fin!==F)return;if(Date.now()-F.t0>12*6e4){finM('Riot todavía no publica esa partida. Va a aparecer sola en tu perfil.');fin=null;return}finT=setTimeout(buscaFin,45e3)}
 async function buscaFin(){clearTimeout(finT);const F=fin;if(!F||F.id)return;if(!casa())return finMio(F);if(!yoP)await quienSoy();await verPG()?.catch?.(()=>{});await llegan(cargaSrv).catch(()=>{});if(fin!==F)return;
@@ -7053,53 +7058,53 @@ async function buscaFin(){clearTimeout(finT);const F=fin;if(!F||F.id)return;if(!
  if(Date.now()-F.t0>12*6e4){finM('Riot todavía no publica esa partida. Va a aparecer sola en Review.');fin=null;return}finT=setTimeout(buscaFin,2e4)}
 function verFin(){if(!fin?.id)return;if(fin.mio||fin.ir){const u=fin.ir||'yo/review/'+fin.id;finM('');fin=null;location.hash=u;return}resu=fin.id;const eq=XS.some(x=>x.id===resu);finM('');fin=null;if(!eq&&yoP){hi.p=yoP;hi.q='';hi.ab=0}rvTap=true;location.hash='review'+(eq?'/'+resu:'');drawHi();drawResu();setTimeout(()=>baja('resb',),60)}
 let cuOk=false,cuT=0;
-/* la cuenta de LoL se mira al abrirlo y después cada minuto, por si entran con otra */
+ 
 function sigueC(j){if(AV<2)return;if(j.estado==='sin-cliente'){cuOk=false;cuT=0;return}if(j.estado!=='cliente'||JUGA.includes(j.flujo||''))return;if(Date.now()-cuT>(cuOk?6e4:4e3)){cuT=Date.now();quienSoy()}else if(cuOk&&!jg&&!fin&&!dem&&!$('login').open&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))sigueLol(cuN)}
 async function quienSoy(){try{const j=await quien();const era=cuN+yoP;cuOk=j.estado==='ok'&&!!j.cuenta;if(j.estado==='ok')cuN=j.cuenta||'',yoP=CUENTAS.find(([,n,t])=>norm(n+t)===norm(j.cuenta||''))?.[0]||'';if(yoP&&!yo&&!load('flex-soy',''))ponYo(yoP);if(era!==cuN+yoP){if(location.hash==='#yo')pintaPerfil();if(!hayYo()&&location.hash==='#equipos')route();if(enVivo&&!vm)quiet()}}catch{}}
-/* la meta de quien usa esta PC, con todas sus cuentas. La lee la ventana del juego. Si no hay nada nuevo que leer, sirve la que ya estaba guardada */
+ 
 const idsDe=p=>CUENTAS.filter(c=>c[0]===p).map(c=>c[1]+'#'+c[2]),filasDe=p=>filas(misP(PX,-1,p),null);
 function metaMia(p){if(!p)return null;if(!hiCarga)return guardaM(null,idsDe(p));const q=metaDe(p),g=eligeM(filasDe(p),q?.fija?q.m:null);return guardaM(g&&{...g,por:'equipo'},idsDe(p))}
-/* después de dos derrotas seguidas: solo si sus propias partidas lo muestran */
+ 
 const RANK=['SOLORANKED','FLEXRANKED','RANKED'];function descH(p){const l=misP(PX,-1,p).filter(o=>RANK.includes(o.x.q)).map(o=>({at:o.x.id,d:o.x.d,w:o.w})),q=descanso(racha(l),Date.now());return q?'<p class="mrm '+(q.para?'no':'')+'"><b>'+q.t+'</b><span>'+q.c+'</span></p>':''}
-/* lo de uno al terminar: la meta, lo mejor, lo que más costó y un solo paso para la próxima */
+ 
 function miResu(x,p,R0,X){const i=R0?R0.jug.findIndex(y=>y.p===p):-1,y=R0?.jug[i],q=x.de(p)?.p.find(z=>z.p===p);if(!y||!q)return'';const o=filas(misP([x],-1,p),null)[0],g=metaMia(p);if(o&&X?.A?.[i])o.t14=X.A[i].t14;const z=g&&o?revisa(g,o):null,t=tres(y,x.de(p).w,g,z);
  return'<article class="mre"><header>'+pic(y.c,68)+'<div><h3>'+esc(y.c)+', '+y.k+'/'+y.d+'/'+y.a+'</h3><p>'+P[p]+plB(x,p)+'</p></div>'+(y.s?'<b class="cn">'+de(y.s)+'<small> de 10</small></b>':'')+'</header>'
  +(g?'<p class="mrm '+(z?z.si?'si':'no':'')+'"><b>'+(z?z.si?'Meta cumplida':'Esta vez no salió la meta':'Tu meta')+'</b><span>'+esc(metaTx(g))+(z?'. Hiciste: '+esc(z.t):'. Se revisa minuto a minuto en tu perfil')+'.</span></p>':'')
  +descH(p)
  +'<div><section class="b"><h4>Lo que hiciste bien</h4><p>'+esc(t.bien)+'</p></section><section class="m"><h4>'+t.malT+'</h4><p>'+esc(t.mal)+'</p></section>'+(t.paso?'<section class="p"><h4>La próxima partida</h4><p><b>'+esc(t.paso[0])+'.</b> '+esc(t.paso[1])+'</p></section>':'')+'</div>'+(hayYo()&&y.d+y.k+y.a?'<button type="button" id="mrV" data-mrt="'+x.id+'">Ver '+[y.k+y.a?'mi mejor momento':'',y.d?y.d>1?'mis muertes':'mi muerte':''].filter(Boolean).join(' y ')+'</button>':'')+'</article>'}
-/* el resumen: cada quien con su nota, un pro, un contra y lo que tiene que corregir */
+ 
 function drawResu(){const x=resu&&PX.find(x=>x.id===resu);$('resb').hidden=!x;if(!x)return;const eq=x.nos.p.every((y,i)=>y.r===i)&&x.riv.p.every((y,i)=>y.r===i)&&vale(x);let X=null,R0=null;if(eq)try{X=XS.find(z=>z.id===x.id)||leer(x.id,aDetalle(x));R0=revisar(X,P)}catch(e){console.error('resumen',e)}
  const w=x.nos.w,mio=vale(x)?miResu(x,yoVivo(),R0,X):'',mios=(R0?R0.jug.filter(y=>y.nm):x.nos.p.filter(y=>y.p)).filter(y=>!mio||y.p!==yoVivo()),li=(t,cl)=>t?'<li class="'+cl+'">'+esc(t)+'</li>':'';
  $('resu').innerHTML='<div class="head"><div><p class="eye">Recién terminada, '+cola(x.q)+', '+dur(x.d)+' min</p><h2>'+(vale(x)?w?'Victoria':'Derrota':'Remake')+(R0&&!/^(Victoria|Derrota)$/.test(R0.titulo)?': '+esc(R0.titulo[0].toLowerCase()+R0.titulo.slice(1)):'')+'</h2>'+(R0&&X.c.length?'<p class="lead">'+esc(R0.hist)+'</p>':'')+'</div><button type="button" id="resx">Cerrar resumen</button></div>'+mio+(mio&&mios.length?'<details class="dd"><summary>Cómo le fue '+(mios.length>1?'a los demás':'a '+P[mios[0].p])+'</summary>':'')+(mios.length?'<div class="pj">':'')
  +mios.map(y=>{const m=metaDe(y.p),q=x.de(y.p)?.p.find(z=>z.p===y.p),si=m&&q&&vale(x)&&q.r>=0?cumple(m.m,q):null;return'<div class="card"><div class="ct2"><div class="th">'+pic(y.c,52)+'<div><h4>'+P[y.p]+'</h4><small>'+esc(y.c)+', '+y.k+'/'+y.d+'/'+y.a+'</small>'+plB(x,y.p)+'</div></div>'+(y.s?'<b class="cn">'+de(y.s)+'<small> de 10</small></b>':'')+'</div>'+(R0?'<ul class="list">'+li(y.pro[0],'')+li(y.con[0],'bad')+'</ul>':'')+(si===null?'':'<p class="mt1 '+(si?'si':'')+'"><b>'+(si?'Meta cumplida':'Meta sin cumplir')+':</b> '+TIPOS[m.m[0]].t(m.m[1])+'.</p>')+(R0?'<p class="do"><b>Una cosa para la próxima</b>'+(q=>esc(q.t)+'. '+esc(vecesT(q)||q.c))(cosaDe(X,y))+'</p>':'')+'</div>'}).join('')+(mios.length?'</div>':'')+(mio&&mios.length?'</details>':'')
  +(R0?'':'<p class="note">'+(vale(x)?'En esta cola no se calculan pros y contras.':'Terminó antes de tiempo, así que no lleva nota.')+'</p>')+(XS.some(z=>z.id===x.id)?'<a class="btn" style="margin-top:18px" href="#review/'+x.id+'">Ver el review completo</a>':'')}
-/* lo que la app avisa al arrancar y cada vez que algo cambia en el cliente */
-/* con la partida empezada se abre «En partida»; al terminar vuelve a donde estaba y sigue el resumen */
+ 
+ 
 let parDe='';conPartida({jugador,av:AV,entra:()=>{$('navp').hidden=false;if(AUT.par&&!$('login').open){parDe=location.hash||'#inicio';location.hash='#partida'}},sale:()=>{$('navp').hidden=location.hash!=='#partida';if(location.hash==='#partida'&&parDe){location.hash=/^#vivo/.test(parDe)?'#inicio':parDe}parDe=''}});
 if(AV>=6)setTimeout(MANDO.arranca,1500);if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='celular'?MANDO.llega(d):ev==='nueva'?hayApp(d):lolGo());ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(async()=>{await quienSoy();if(AUT.on)pidePag()},2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
 
 function verLol(e){if(!PC||e===lolVe)return;lolVe=e;if(['cliente','seleccion'].includes(e)&&LS.r?.estado!=='ok'&&$('lsA'))lsV('A','ver');const k=$('lolc');k.hidden=false;k.className=['cliente','seleccion'].includes(e)?'si':'';k.firstChild.textContent=e==='seleccion'?'En selección':e==='cliente'?'LoL conectado':e==='error'?'LoL sin leer':'LoL cerrado';if($('ajd').open||$('ajc')?.contains(ajw))drawAj()}
-/* ajustes de la app de Windows: lo que depende de la ventana lo guarda la propia app (versión 3) */
+ 
 let ajA=null;const AJO=[['on','Automático','Pone runas, hechizos y objetos al fijar campeón'],['obj','Crear solas las listas de objetos','Al fijar campeón guarda la de esa partida, con sus opcionales. No toca runas ni hechizos'],['frente','Venir al frente','Cuando empieza la selección de campeones'],['sobre','Ventanas dentro del juego','Todo lo que Quinteto muestra encima de la partida'],['par','Abrir «En partida» sola','Al empezar la partida, para tenerla en otro monitor'],['cola','Recordatorio al buscar partida','Tu meta y lo que más se te repite, mientras esperas en cola'],['fin','Resumen al terminar','Notas, pros y contras de cada partida'],['conLol','Abrir sola con LoL','Espera junto al reloj desde que inicia Windows y aparece cuando abren LoL'],['encima','Quedar encima','La ventana no se tapa con otras']];
-/* qué se ve dentro del juego: se guarda en esta PC y la ventana del juego lo lee al momento */
+ 
 let sbM='';const sbL=()=>leeS(sbM),oye=async k=>{k=k==='n'?sonN(sbL()):sonA(sbL(),k);oye.a?.pause();const n=oye.n=(oye.n||0)+1,w=await sonido(k,sbL().vol);if(n!==oye.n)return;oye.a=new Audio('data:audio/wav;base64,'+w);oye.a.play().catch(()=>{})};let sbA=false,teE='';
-/* el tema de Quinteto y el estilo del juego se eligen por separado */
+ 
 const FONDOS={C:'#0b0a26',A:'#031011',B:'#0c0e12',R:'#0b0d22'},ponTema=()=>{const e=enPagina(sbL()),h=document.documentElement;if((h.dataset.tema||'')===e&&ponTema.ya)return;ponTema.ya=1;if(e)h.dataset.tema=e;else delete h.dataset.tema;$('mtc').content=FONDOS[e]||'#060a1b'};ponTema();addEventListener('storage',e=>{if(/^flex-sobre/.test(e.key))ponTema()});
 const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><div class="ests n'+l.length+'" role="group" aria-labelledby="et-'+k+'">'+l.map(([v,n,d])=>'<button type="button" id="es-'+k+(v||0)+'" data-est="'+k+'" data-v="'+v+'" aria-pressed="'+(e===v)+'"><img src="img/sobre/'+(k==='pag'?'pagina-':'estilo-')+(v||0)+'.webp" alt="" loading="lazy"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>';
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
-/* el estilo que se toca se ve y se oye al momento, sin entrar a una partida. El dibujo se trae hasta que hace falta */
+ 
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228c').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228d').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
-/* las teclas se pueden cambiar desde la versión 4.2; antes son fijas */
+ 
 const no5=k=>AV<desde(k);
 const sbT=(q,k)=>'<button type="button" class="tcl'+(teE===k?' on':'')+'" id="sb-tec'+k+'" data-tec="'+k+'"'+(AV<(k==='m'?5:4.2)?' disabled':'')+' aria-label="Cambiar la tecla: Alt + '+teclas(q)[k]+'">'+(teE===k?'Alt + …':'Alt + '+teclas(q)[k])+'</button>';
-/* al pasar por una tarjeta (o tocar su imagen) esa pieza se resalta en la pantalla */
+ 
 let sbVe='';const sbMira=k=>{if(k===sbVe||!$('sbP'))return;sbVe=k;const q=sbL(),ap=!ajA?.sobre;$('sbP').classList.toggle('ve',!!k);$('sbP').querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('aqui',e.dataset.p===k));$('sbT').textContent=pieP(q,ap,k)};
 for(const ev of['pointerover','focusin'])document.addEventListener(ev,e=>{const z=e.target.closest?.('#ajw');if(z)sbMira(e.target.closest('[data-pz]')?.dataset.pz||'')});
-/* los tres modos: cada tarjeta es la pantalla de verdad, con lo que ese modo deja encendido */
+ 
 const cuaH=(q,ap)=>{const v=cuanto(q),c=m=>cambia({...JSON.parse(JSON.stringify(q)),cs:undefined,pos:{}},'cuanto',m);return'<section class="cua3"><h3 id="cuT">'+(q.modo?'Cuánto quieres ver en ARAM: Caos':'Cuánto quieres ver en la Grieta')+'</h3><p class="note">Elige uno y listo. Si después cambias una pieza abajo, queda «A tu manera».</p><div class="ests n3" role="group" aria-labelledby="cuT">'+cuantoM(q.modo).map(([m,n,x])=>'<button type="button" id="sb-cuanto-'+m+'" data-sbs="cuanto" data-v="'+m+'" aria-pressed="'+(!ap&&v===m)+'"'+(ap?' disabled':'')+'>'+mini(c(m))+'<b>'+n+'</b><small>'+x+'</small></button>').join('')+'</div>'+(q.mio&&v?'<div class="row"><button type="button" id="sb-cuanto-" data-sbs="cuanto" data-v=""'+(ap?' disabled':'')+'>Volver a como lo tenías a tu manera</button></div>':'')+'</section>'};
 const sbH=no=>{const q=sbL(),on=sobM(q.modo).filter(([k])=>estado(q,k)&&!no5(k)).length,ap=no||!ajA?.sobre;return'<div class="sw"><span><b>Overlay de cada mapa</b><small>'+(q.modo?'Estás viendo el de ARAM: Caos. En ARAM normal sale el mismo, sin los aumentos':'Estás viendo el de la Grieta. Cada uno guarda lo suyo y se cambian solos al entrar a la partida')+'</small></span><div class="seg" role="group" aria-label="Overlay de cada mapa">'+MODOS.map(([m,n])=>btn('id="sb-modo-'+m+'" data-sbmo="'+m+'"',sbM===m,n)).join('')+'</div></div>'+cuaH(q,ap)+'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+sobM(q.modo).filter(([k])=>!no5(k)).length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e&&!no5(k)?' checked':'')+(ap||no5(k)?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap||no5(k)?' disabled':''),e===v,t)).join('')+'</div>'})
  +(AV<5?'<p class="note">Los avisos, el cierre de partida, el sonido y el modo mínimo piden la versión 5.0 de la app.</p>':AV<5.1?'<p class="note">Los puntos de visión piden la versión 5.1 de la app. Se instala sola al reiniciarla.</p>':AV<6?'<p class="note">La letra de cada aumento en ARAM: Caos llega con la versión 6.0 de la app. Se instala con el botón «Actualizar».</p>':'')+(q.modo?'':sbS('Repetir el aviso de centinelas','Mientras sigas sin visión puesta','cada',CADAS,q.cada,ap||AV<5))+sbS('Sonidos','Uno distinto para cada aviso y cada objetivo','son',[['','No'],['s','Sí']],q.son??'s',ap||AV<5)+((q.son??'s')?sbS('Volumen de los sonidos','','vol',VOLS,q.vol,ap||AV<5)+sbS('Al subir de nivel',estJ(q)==='R'?'En Arcade, los avisos también suenan a máquina de 8 bits. «El de siempre» los deja como en los demás estilos':'Cada estilo tiene el suyo, y uno más grande para la R','nson',NSON,q.nson||'',ap||AV<5)+'<div class="snd">'+SONIDOS.map(([k,n])=>'<div><button type="button" data-oye="'+k+'" aria-label="Escuchar: '+n+'"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></button><label><span>'+n+'</span><input type="checkbox" role="switch" id="sb-mudo'+k+'" data-sb="mudo'+k+'"'+(suenaS(q,k)?' checked':'')+(ap||AV<5?' disabled':'')+'></label></div>').join('')+'</div>':'')+sbS('Animaciones','Cortas, al abrir y al avisar','anim',[['x','No'],['','Sí']],q.anim||'',ap)+sbS('Abrir al empezar','La ventana que sale sola al entrar a la partida','abre',ABRE,q.abre||'',ap)+(AV>=TRANS?sbS('Fondo','Más bajo, se ve el juego por detrás. Las letras y los íconos no cambian','claro',CLAROS.map(v=>[v,v+'%']),q.claro,ap):sbS('Opacidad','Más baja, se ve el juego por detrás. Desde la versión 5.2 de la app solo se aclara el fondo','claro',CLAROS.filter(v=>v>=40).map(v=>[v,v+'%']),q.claro,ap))+sbS('Tamaño','Cada panel también se estira desde su esquina','z',TAMS,q.z,ap)+(q.modo?'':sbS('Texto del minimapa','','letra',LETRAS,q.letra,ap)
@@ -7111,7 +7116,7 @@ function drawAj(){if(!ajw.isConnected)ajCasa();const e=lolVe||'busca',bien=['cli
  $('ajo').innerHTML='<section class="lss"><h3>Listas de objetos de LoL</h3><div class="lsb" id="lsA">'+lsH('A')+'</div></section>'+estH()+AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='on'?hkH():'')}).join('')
   +'<div class="sw"><span><b>Tamaño del texto</b><small>También con Ctrl y las teclas + o −</small></span><div class="seg" role="group" aria-label="Tamaño del texto">'+[90,100,110,125].map(z=>btn('id="az-'+z+'" data-az="'+z+'"'+(ajA?'':' disabled'),ajA?.zoom===z,z+'%')).join('')+'</div></div>';
  if(AV<4.3)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.'+(AV>=4.4?' Busca novedades sola cada diez minutos.':'');if(AV>=4.3){$('ajb').hidden=false;if(ajA?.nueva)hayApp(ajA.nueva)}}
-/* los ajustes viven en su ventana y, en Cuenta, dentro de la página: es la misma pieza que cambia de lugar */
+ 
 const ajw=$('ajw'),ajCasa=()=>{if(!$('ajd').contains(ajw))$('ajx').before(ajw)};
 PF.ajustes=()=>{ajCasa();const c=$('ajc');if(!c)return;if(PC){c.innerHTML='<h2 class="h0">Ajustes de la app</h2>';c.append(ajw);c.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:20px"><button type="button" data-nov>Novedades</button><button type="button" data-tour>Ver el tutorial</button></div>');drawAj();leeAj();return}
  c.innerHTML=estH()+'<h2 class="h0">Ajustes de la app de Windows</h2><p class="note">Se cambian aquí mismo cuando abres Quinteto desde la app: '+AJO.map(a=>a[1][0].toLowerCase()+a[1].slice(1)).join(', ')+', en qué tecla van Destello y Castigo, qué se ve dentro del juego y tamaño del texto.</p><p class="note"><a href="#partida">Ver cómo se ve una partida en vivo</a></p><div class="row" style="margin-top:16px"><button type="button" class="main" data-baja>Descargar la app</button><button type="button" data-nov>Novedades</button><button type="button" data-tour>Ver el tutorial</button></div>'};
@@ -7120,34 +7125,34 @@ async function abreAj(){ajCasa();$('ajm').textContent='';drawAj();$('ajd').showM
 async function camAj(d,id){try{const r=await ajustes(d);if(r?.estado==='ok')ajA=r;else throw 0;$('ajm').textContent='Guardado.'}catch{$('ajm').textContent='No se pudo guardar. Prueba otra vez.'}drawAj();$(id)?.focus({preventScroll:true})}
 function drawLol(){const[t,n]=LT[lolOn?lolSt||'busca':'']||LT.error;$('lol').hidden=PC;$('lolt').textContent=t;$('loln').textContent=n;$('lolb').title=n;$('lol').textContent=lolOn?'Desconectar':'Conectar con LoL';$('lolb').className=(lolOn&&['cliente','seleccion'].includes(lolSt)?'si':lolOn&&lolSt==='no'?'no':'')}
 function lolSwitch(){lolOn=!lolOn;keep('flex-lol',lolOn);lolSt='';turno=[];turnoK='';if(lolOn){lolYa=false;lolGo()}else clearTimeout(lolT);draw();$('lol').focus({preventScroll:true})}
-/* al fijar campeón, «Builds» queda en el mío y en mi línea; una vez por selección, para poder mirar otros después */
-/* la línea de la build: la que da LoL; sin ella, donde quedó en la pantalla al final de la selección, y si no, donde más se juega ese campeón */
+ 
+ 
 const lineaB=(j,c)=>{const r=linea(j.mio?.r||j.yo),i=enVivo&&j.fase==='final'?s.pick.indexOf(c):-1,h=roles()[c]?.sh||[];return r>=0?r:i>=0?i:h.length?h.indexOf(Math.max(...h)):lanesB(c)[0]??-1};
 let mbK='';function miaB(j){if(j.estado!=='seleccion'||!j.mio?.listo||j.banca||j.mapa&&j.mapa!==11||!listo())return;const c=ALL[NUM.indexOf(j.mio.c)],r=c?lineaB(j,c):-1,k=[j.id,c,r].join();if(!c||r<0||k===mbK)return;mbK=k;Object.assign(bs,{m:'',c,r,s:null,q:'',p:''});if(!$('v-builds').hidden){drawB();history.replaceState(null,'',urlB())}}
-/* pregunta una vez por segundo mientras «Draft en vivo» está abierto; la primera espera más, por si el navegador pide permiso */
+ 
 async function lolGo(){clearTimeout(lolT);if(!lolOn||!(enVivo||APP))return;if(lolRun){otraV=true;return}lolRun=true;otraV=false;let j=null,cAl=false;try{j=completa(await pedir(lolYa?4000:90000));lolYa=true}catch{}lolRun=false;if(!lolOn)return;if(j){ultJ=j;finVe(j);sigueC(j);colaVe(j);MANDO.sinCel(j);miaB(j);cAl=aliQ.lee(j,linea,letraDe);if(rivQ.lee(j,n=>n>0?ALL[NUM.indexOf(n)]||'':'')&&enVivo&&!vm)drawRq()}verLol(j?j.estado:'no');if(enVivo){const st=j?(LT[j.estado]?j.estado:'error'):'no',cam=st!==lolSt;lolSt=st;if(cAl&&!vm)redP();if(st==='seleccion'){if(dem)finDemo();lolIn(j)}else if(!dem){if(turno.length||cam){turno=[];turnoK='';quiet()}}}
  else if(j){const e=j.estado,ya=lolSt==='seleccion';if(e!=='seleccion')lolSt=e;else if(!ya){lolSt=e;location.hash='#vivo'}}
  MANDO.repasa();autoPasa();if(au.msg&&j?.estado!=='seleccion'&&au.k&&!au.oc){au.k=au.msg='';drawAu()}
  clearTimeout(lolT);lolT=setTimeout(lolGo,otraV?50:j&&enVivo?1000:3000)}
-/* sin los datos de líneas no se sabe dónde va cada uno: si la selección ya empezó al abrir, se espera a que carguen */
+ 
 const datosYa=()=>leido||performance.now()>1e4;
-/* quién juega de este lado: el equipo completo o la persona con otra gente. Con la app 4.5 lo dice el grupo con el que buscaron partida; a mano manda lo que se toque hasta la próxima selección */
+ 
 const letraDe=n=>CUENTAS.find(([,a,t])=>norm(a+t)===norm(n||''))?.[0]||'',yoVivo=()=>{const p=yoP||yo;return casa()&&IDS.includes(p)?p:''},selY=()=>dem?dem.j:ultJ?.estado==='seleccion'?ultJ:null,miC=()=>{const c=selY()?.mio?.c;return c>0?ALL[NUM.indexOf(c)]||'':''},
- /* mi línea: la que da LoL; si no la da, donde quedó mi campeón; y sin selección, donde está mi nombre */
+  
  lineaYo=()=>{const j=selY(),r=j?linea(j.yo):-1,k=r<0&&j?.mio?.listo?s.pick.indexOf(miC()||'?'):-1,i=yoVivo()?s.pl.indexOf(yoVivo()):aliQ.yo();return r>=0?r:k>=0?k:i};let miK='';
 let plE=load('flex-ple','');const plEq=()=>okPl(plE)?plE:okPl(sA.pl)?sA.pl:comps()[0]?.pl||alinea({pl:'WTKIR'}).pl;
 const delGrupo=j=>deGrupo(j?.grupo,{letra:n=>{const p=letraDe(n);return IDS.includes(p)?p:''},linea,yo:yoVivo(),yoR:linea(j?.yo),main:p=>MAIN[p],base:okPl(s.pl)?s.pl:plEq(),cola:j?.cola});
 function ponModo(m,mano){if(!esSolo(s.pl))keep('flex-ple',plE=s.pl);const g=ultJ?.estado==='seleccion'&&!dem?delGrupo(ultJ):null;s.pl=m==='eq'?g?.eq?g.pl:plEq():g&&!g.eq?g.pl:deUno(yoVivo(),lineaYo(),p=>MAIN[p]);if(mano)s.mano=1;const i=lineaYo();if(i>=0)act=i}
 function miraGrupo(j){const k=JSON.stringify([j.cola,j.grupo,yoVivo()]);if(!(j.grupo||j.cola===420)||s.gk===k)return false;s.gk=k;if(s.mano)return false;const g=delGrupo(j);if(!g)return false;if(!esSolo(s.pl))keep('flex-ple',plE=s.pl);const cam=g.pl!==s.pl;s.pl=g.pl;s.con=g.eq?'eq':g.con.join('');if(g.eq)keep('flex-ple',plE=g.pl);return cam||s.con!==undefined}
-/* ---------- el mismo Draft para ARAM y ARAM: Caos: sin líneas ni rival a la vista. Cuenta lo que hay a mano: tu campeón, las cartas y la banca ---------- */
+ 
 let vm=load('flex-vm',''),vmK='',vmN='';if(!['aram','caos'].includes(vm))vm='';let ar={yo:'',eq:[],mano:load('flex-mano',[]),sel:'',id:'',k:''};
 if(!Array.isArray(ar.mano)||!ar.mano.every(x=>Array.isArray(x)&&ALL.includes(x[0])))ar.mano=[];
 const arN=n=>n>0?ALL[NUM.indexOf(n)]||'':'',arViva=()=>!!(ar.id&&ultJ?.estado==='seleccion'&&ultJ.id===ar.id);
 function ponVm(m){if(m===vm)return;vm=m;keep('flex-vm',vm);ar.sel=''}
-/* cada selección nueva pone sola la pantalla que toca; lo que se cambie a mano dura hasta la siguiente */
+ 
 function miraVm(j){if(vmK===j.id)return false;vmK=j.id;const m=modoDe(j),cam=m!==vm;ponVm(m);if(cam)$('v-vivo').scrollIntoView?.({block:'start'});return cam}
 function arIn(j){const l=deLol(j,arN),k=JSON.stringify(l);vmN=colaDe(j);if(ar.id===j.id&&ar.k===k)return;const nuevo=ar.id!==j.id,otro=ar.yo!==l.yo;ar={...ar,...l,id:j.id,k};if(nuevo||otro)ar.sel='';if(nuevo)say('Empezó una selección nueva.');turno=[];quiet()}
-/* el detalle de Builds se presta a esta pantalla mientras está abierta: es la misma build, sin otra copia */
+ 
 const arMano=l=>{ar.mano=l;ar.id='';ar.yo='';ar.eq=[];ar.sel='';keep('flex-mano',l)};
 function addAr(){const q=norm($('arq').value);if(!q)return;const c=ALL.find(c=>norm(c)===q)||ALL.find(c=>norm(c).startsWith(q)||(ALIAS[c]||'').startsWith(q));if(!c||ar.mano.some(x=>x[0]===c)){$('arn').textContent=c?c+' ya está en la lista.':'Ningún campeón coincide.';return}arMano([...(ar.id?[]:ar.mano),[c,'']].slice(-10));$('arq').value='';draw();$('arq').focus({preventScroll:true})}
 function vistaM(){const v=$('v-vivo');v.classList.toggle('esar',!!vm);$('arv').hidden=!vm;document.querySelectorAll('[data-vm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vm===vm));if(!vm)devuelve()}
@@ -7167,15 +7172,15 @@ function drawModo(){$('moeq').hidden=fuera()||selY()?.cola===420&&!dem;const so=
  const q=!dem&&ultJ?.estado==='seleccion'&&colaDe(ultJ);$('mon').textContent=(q?q+'. ':'')+(s.mano?'Elegido a mano para esta selección.':s.con===undefined?so?'Las sugerencias salen de tus campeones.':'Las sugerencias son para los cinco del equipo.':s.con==='eq'?'Detectado solo: están los cinco del equipo.':fuera()?selY()?'Detectado solo.':'Las sugerencias salen de tus campeones.':n.length?'Detectado solo: vas con '+yy(n.map(p=>P[p]))+'.':'Detectado solo: no está el equipo.')}
 function lolIn(j,ej){if(!ej&&!datosYa())return;let nueva=false;if(!ej){if(miraVm(j))nueva=true;if(modoDe(j)){arIn(j);return}}if(s.lol!==j.id){s={...vacio(s.pl),lol:j.id};act=Math.max(0,linea(j.yo));miK='';vsel=-1;nueva=true;say(ej?'Ejemplo: empieza la selección.':'Empezó una selección nueva.')}
  if(ej)dem.j=j;if(!ej&&miraGrupo(j))nueva=true;
- /* mi nombre va en la línea que me dio LoL; una vez por selección, por si después lo mueven a mano */
+  
  {const r=linea(j.yo),q=yoVivo(),k=j.id+r;if(!ej&&r>=0&&q&&s.miL!==k){s.miL=k;const l=[...s.pl],i=l.indexOf(q);if(i!==r){if(i>=0)l[i]=l[r];l[r]=q;s.pl=l.join('');nueva=true}}}
  const l=aplicar(s,j,n=>{const i=n>0?NUM.indexOf(n):-1;return i<0?'':ALL[i]},reparte),k=j.fase+(j.turno||[]).join()+'|'+(j.nos||[]).map(x=>x.r).join(),cam=k!==turnoK;
  if(cam){turnoK=k;turno=(j.turno||[]).map(linea).filter(r=>r>=0)}
- /* la pantalla se queda en mi línea. Si miro la de otra persona, vuelve cuando me toca, cuando cambia mi campeón y al final. Solo sin saber cuál es la mía sigue los turnos */
+  
  {const yo=lineaYo();if(yo>=0){vbr=yo;const q=[j.id,yo,j.mio?.c||0,turno.includes(yo),j.fase==='final'].join();if(q!==miK){miK=q;act=yo;nueva=true}}else if(cam&&!esSolo(s.pl)&&turno[0]>=0)act=turno[0]}
  if(l.length)say(l.slice(-3).map(([t,c,r])=>t==='ban'?c+' baneado':t==='riv'?'El rival eligió '+c:c+' es nuestro '+low(r)).join('. ')+'.');
  if(nueva||cam||l.length||$('lolt').textContent!==LT.seleccion[0])quiet()}
-/* una selección de mentira, paso a paso, para conocer la pantalla sin jugar. Pasa por el mismo camino que la de verdad y no toca LoL */
+ 
 let dem=null;
 function finDemo(t=''){if(!dem)return;clearTimeout(dem.t);const b=dem.s;dem=null;turno=[];turnoK='';if(enVivo){s=b;vsel=-1;act=Math.max(0,lineaYo()<0?s.pick.indexOf(''):lineaYo());draw();say(t)}else sV=b;keep('flex-v',b);demB()}
 const demB=()=>{$('demo').textContent=dem?'Terminar el ejemplo':'Ver un ejemplo';$('demo').setAttribute('aria-pressed',!!dem)};
@@ -7189,8 +7194,8 @@ function demo(){const pos=['top','jungle','middle','bottom','utility'],n=c=>NUM[
  say('Esto es un ejemplo: no toca su LoL.');paso()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lolGo()});if(APP)setTimeout(lolGo,1500);
 
-/* ---------- metas de cada jugador ---------- */
-/* la que fijó el equipo o, si no hay, una sugerida con sus partidas de antes de esta semana. Se guarda con las listas: pools/meta-<jugador> */
+ 
+ 
 function metaDe(p){const g=get('pools','meta-'+p)?.c,m=Array.isArray(g)&&g.length===2?[g[0],+g[1]]:null;if(valida(m))return{m,fija:true};const x=sugerida(suyas(PX,p));return x&&{m:x,fija:false}}
 const semT=(q,i)=>i?'Semana del '+fdia.format(q.ini):'Esta semana';
 let mtE=null;
@@ -7201,15 +7206,15 @@ function metaCard(p){if(!hiCarga)return'<h3>Meta de la semana</h3><p class="note
  +'<details class="dd" id="mtd"'+(mtE?.p===p?' open':'')+'><summary>Cambiar la meta</summary><div class="row mtf"><label>Qué mejorar<select id="mtk">'+Object.entries(TIPOS).map(([i,t])=>'<option value="'+i+'"'+(i===e.k?' selected':'')+'>'+t.n+'</option>').join('')+'</select></label><label>Cuánto<select id="mtv">'+E.op.map(o=>'<option value="'+o+'"'+(o===e.v?' selected':'')+'>'+E.t(o)+'</option>').join('')+'</select></label><button type="button" class="main" id="mts" data-mt="ok">Guardar meta</button>'+(q.fija?'<button type="button" id="mtq" data-mt="no">Volver a la sugerida</button>':'')+'</div></details><p class="note" id="mtm" role="status"></p>'}
 function drawMeta(){const e=$('metc');if(!e)return;const i=e.contains(document.activeElement)?document.activeElement.id:'',ab=$('mtd')?.open,t=$('mtm')?.textContent;e.innerHTML=metaCard(who);if(ab&&$('mtd'))$('mtd').open=true;if(t&&$('mtm'))$('mtm').textContent=t;if(i)$(i)?.focus({preventScroll:true})}
 async function ponMeta(a){const p=who,v=a==='ok'?[$('mtk').value,+$('mtv').value]:null;if(v&&!valida(v))return;await put('pools','meta-'+p,{c:v||[]});mtE=null;drawMeta();drawHome();const m=$('mtm');if(m)m.textContent=(v?'Meta guardada. ':'Vuelve la meta sugerida. ')+(base?.jugador?'La ven todos.':'Quedó solo en este navegador.')}
-/* una línea para la tarjeta de Inicio */
+ 
 const metaL=p=>{const q=hiCarga&&metaDe(p);if(!q)return'';const a=semanas(suyas(PX,p),q.m)[0];return'<div><span>Meta: '+TIPOS[q.m[0]].n.toLowerCase()+'</span><span>'+(a.n?a.ok+' de '+a.n:'Sin partidas esta semana')+'</span></div>'};
 
-/* ---------- inicio: antes de jugar ---------- */
-/* quién descansa: lo que eligieron hoy a mano o, si nadie tocó nada, a quien le toca */
+ 
+ 
 const hoyD=()=>new Date().toDateString();let hoy=(h=>h&&h.d===hoyD()?h.p:null)(load('flex-hoy',null)),hoySug=null;
 function leToca(all){const g=PX.filter(x=>vale(x)&&x.n>=3&&(x.q==='FLEXRANKED'||x.q==='RANKED')).slice(0,10),n=p=>g.filter(x=>x.quien.includes(p)).length;
  const l=IDS.filter(p=>all.some(o=>restos(o.c.pl).includes(p))).map(p=>({p,n:n(p),d:Math.max(...all.filter(o=>restos(o.c.pl).includes(p)).map(o=>o.n))})).sort((a,b)=>b.n-a.n||b.d-a.d);return l[0]?{...l[0],de:g.length}:null}
-/* las tres cosas de hoy, en la cabecera: quiénes juegan, qué practicar y a quién banear */
+ 
 function drawDia(x,bn,rb,t){const e=$('hh');if(!e)return;const fila=(k,h,p,a)=>'<li><small>'+k+'</small><div><b>'+h+'</b>'+(p?'<p>'+p+'</p>':'')+(a||'')+'</div></li>',caras=x?'<span class="hhc">'+x.c.ch.map((c,r)=>'<span>'+pic(c,40)+'<small>'+P[x.c.pl[r]]+'</small></span>').join('')+'</span>':'';
  const sue=t&&t.soltadas.length>=3&&t.soltadas.length/t.lo>=.3,pr=sue?['Cerrar las partidas ganadas','Soltaron '+t.soltadas.length+' de '+t.lo+' derrotas con 3.000 de oro a favor. Vayan juntos a torres y Barón.']:M.length&&peor?[FIX[peor]||'Elegir una composición completa','Es lo que más separa sus derrotas de sus victorias.']:null;
  const bl=[...bn.map(b=>({c:b.c,w:b.w})),...rb].filter((b,i,a)=>a.findIndex(y=>y.c===b.c)===i).slice(0,3);
@@ -7227,7 +7232,7 @@ function drawHoy(){
  +'<div class="card"><h3>2. Estos baneos</h3><p class="note" style="margin:2px 0 0">Los que guardó el equipo.</p><div class="mini5">'+(bn.map(b=>'<span>'+pic(b.c,44)+'<small>'+esc(b.c)+'</small></span>').join('')||'<small>Ninguno guardado.</small>')+'</div>'+(rb.length?'<p class="note" style="margin:18px 0 0">Y para este draft, piensen también en:</p><ul class="bl">'+rb.map(b=>'<li>'+pic(b.c,36)+'<span><b>'+esc(b.c)+'</b><small>'+esc(b.w)+'</small></span></li>').join('')+'</ul>':'')+'</div>'
  +'<div class="card"><h3>3. Una meta cada uno</h3><ul class="gl">'+[...x.c.pl].map((p,r)=>'<li><a href="#jugadores/'+p+'"><b>'+P[p]+'</b></a><span>'+goal(J.find(j=>j.p===p),r)+'</span></li>').join('')+(t&&t.soltadas.length>=3?'<li class="all"><b>Todos</b><span>Con 3.000 de oro a favor: torres y Barón juntos, nadie solo. Así soltaron '+t.soltadas.length+' partidas.</span></li>':'')+'</ul></div>'}
 
-/* ---------- cada jugador en equipo, y récords ---------- */
+ 
 function teamPanel(p){
  const g=XS.map(x=>({x,y:x.A.find(y=>y.p===p)})).filter(o=>o.y);if(g.length<3)return'';
  const k=g.length>=8?5:0,m=(a,f)=>a.reduce((n,o)=>n+f(o),0)/Math.max(1,a.length),a=g.slice(0,k),b=g.slice(k),sup=m(g,o=>o.y.r===4?1:0)>.5,mx=Math.max(1000,...g.map(o=>Math.abs(o.y.dg)));
@@ -7246,31 +7251,31 @@ function shareT(x,K){const r=revisar(x,K?K.P:P),li=(t,l)=>l.length?'\n\n'+t+'\n'
  return(x.w?'VICTORIA':'DERROTA')+' ('+Math.round(x.mn)+' min): '+r.titulo+'\n'+(K&&!x.c.length?'':r.hist)+(r.clave?'\nMinutos '+r.clave.i+' a '+r.clave.j+': '+r.clave.t:'')+li('Lo que se hizo mal',r.mal)+li('Lo que estuvo bien',r.bien)+'\n\nPara la próxima\n'+r.jug.filter(y=>y.nm).map(y=>{const q=cosaDe(x,y,K);return'- '+y.nm+': '+q.t+(q.n>1?' ('+q.n+' de sus últimas '+q.de+')':'')}).join('\n')+(K?'':'\n\n'+location.origin+location.pathname+'#review/'+x.id)}
 const redo=()=>{RVS={};SC={};RC={};JU=null;TM=null;RL=null;loadX();quiet();drawHome();drawP();drawTd();drawRec();drawT();drawR()};
 
-/* ---------- eventos ---------- */
+ 
 const find=t=>ALL.find(c=>c.toLowerCase()===t.trim().toLowerCase());
 const slug=()=>'c'+Date.now().toString(36);
-/* pestañas de las secciones largas: cada parte lleva data-p con la letra de su pestaña */
+ 
 const PEST={inicio:['Plan de hoy','Jugadores','Drafts','Más'],draft:['Draft','Guardadas','Baneos','Parejas y nota'],review:['Qué pasó','Jugador por jugador','Draft'],partidas:['Qué se repite','Cada jugador','Composiciones','Partidas','Práctica y récords'],jugadores:['Resumen','Campeones','En equipo','Evolución y rivales']};
 function ponPest(m,k){const e=$('v-'+m);e.dataset.t=k;const b=e.querySelector('.pest');if(b)b.innerHTML=PEST[m].map((n,i)=>{const l='abcde'[i];return btn('data-pm="'+m+'" data-pt="'+l+'"',l===k,n)}).join('')}
 for(const m in PEST)ponPest(m,m==='inicio'?'':'a');
 function baja(id,o){const e=$(id),p=e.closest('[data-p]'),m=e.closest('main');if(p&&(!m.dataset.t||!p.dataset.p.includes(m.dataset.t)))ponPest(m.id.slice(2),p.dataset.p[0]);e.scrollIntoView(o)}
 const V=['inicio','draft','vivo','builds','tier','historial','review','jugadores','partidas','partida','pf'],DEPF=['portada','yo','buscar','perfil','equipos','equipo','unirse','beta','cuenta','llave'];
-/* siete apartados: Perfil, Draft (el mismo para todas las colas), Equipos (el centro de equipos), Buscar, Builds, Tier list y Cuenta. Lo del equipo tiene su propio menú (#sub) */
+ 
 const MENU=v=>v==='pf'?{portada:-1,yo:0,beta:0,perfil:3,buscar:3,cuenta:6}[location.hash.slice(1).split('/')[0]]??2:{vivo:1,builds:4,tier:5,partida:7}[v]??2;
 PF.app=true;PF.pl=()=>PLS;PF.traePl=()=>verPG();PF.bus=()=>abreBus();PF.entra=j=>{const p=CUENTAS.find(c=>norm(c[1]+c[2])===norm(j.n+j.t))?.[0];if(p&&j.reg==='la1'&&!yo)ponYo(p)};PF.mio=()=>{const c=CUENTAS.find(c=>c[0]===yo);return c?c[1]+'#'+c[2]:''};PF.lol=()=>cuN;PF.traeLol=async()=>{if(AV<2)return'';if(!cuN)await quienSoy();return cuN};PF.grupo=()=>!casa()?'':'<a class="card eqg" href="#jugadores">'+marca(5)+'<b>Quinteto</b><small>'+IDS.length+' jugadores, con todo su historial</small></a>';
 const SHARE='#draft/';
 function openShared(){const a=location.hash.split('/');if(a[0]!=='#draft'||a.length<4)return;cambiar(false);const by=t=>{const q=t.split('-').map(x=>ALL.find(c=>norm(c)===x)||'');return q.length===5?q:null},pk=by(a[2]),en=by(a[3]);
  if(pk&&en&&okPl(a[1])){const vis=new Set(),uno=c=>c&&!vis.has(c)?(vis.add(c),c):'';s={pl:a[1],pick:pk.map(uno),out:[],en:en.map(uno),id:'',txt:['Draft compartido','Abierto desde un enlace. Si les gusta, guárdenlo.','','','']};mode='pick';act=0;fields();draw()}history.replaceState(null,'','#draft')}
-/* lo del equipo Flex LAN lo ven solo sus seis: por su cuenta de Quinteto, por el código del equipo, o por la cuenta de LoL abierta en esta PC. null: todavía no se sabe */
+ 
 const DELEQ=['inicio','draft','historial','review','jugadores','partidas'];
 let quT=0;function quienEs(){if(base?.jugador)return true;if(hayYo())return cuentaCasa();return IDS.includes(yoP||yo)||(AV<2||quT?false:null)}
 function casa(){return !!quienEs()}
-const conBase0=()=>{try{conBase()}catch{}}; // antes de que la página termine de armarse todavía no existe
+const conBase0=()=>{try{conBase()}catch{}}; 
 function route(){conBase0();openShared();{const h0=location.hash.slice(1).split('/')[0],eq=DELEQ.includes(h0)||h0&&!DEPF.includes(h0)&&!V.includes(h0);if(quienEs()===null){(hayYo()?sabeCasa():quienSoy().finally(()=>{quT=1})).then(route);if(eq)return}else if(eq&&!casa()){history.replaceState(null,'','#equipos')}}
- usoP();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio';/* las recomendaciones usan la maestría y los campeones que lee el servidor */if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);alDia();delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);{const q={conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')};/* quien instala la app por primera vez empieza en Normal; a quien ya la usaba no se le cambia nada */if(AV>=4&&!q.conocida&&['quinteto-tour','flex-sobre'].every(k=>{try{return localStorage.getItem(k)===null}catch{return false}}))guardaS(cambia(sbL(),'cuanto','n'));sigueRuta(q);avisaNov(q)}if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==2||!casa();$('team').classList.toggle('no',m!==2||!casa());$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+ usoP();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio'; if(['draft','vivo','jugadores'].includes(v))verPG();if(!h&&(hayYo()||!yo)){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');V.forEach(x=>$('v-'+x).hidden=x!==v);alDia();delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);{const q={conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')}; if(AV>=4&&!q.conocida&&['quinteto-tour','flex-sobre'].every(k=>{try{return localStorage.getItem(k)===null}catch{return false}}))guardaS(cambia(sbL(),'cuanto','n'));sigueRuta(q);avisaNov(q)}if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='pf'?h:v;$('sub').hidden=m!==2||!casa();$('team').classList.toggle('no',m!==2||!casa());$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
- /* por dónde pasó el toque: sirve aunque ese botón ya se haya vuelto a pintar */const b=e.target.closest('button'),ca=e.composedPath().map(n=>n.id);if(!b||b.disabled||ca.some(i=>i==='v-pf'||i==='elige'||i==='v-partida')&&!ca.includes('ajw'))return;const d=b.dataset,id=b.id;
+  const b=e.target.closest('button'),ca=e.composedPath().map(n=>n.id);if(!b||b.disabled||ca.some(i=>i==='v-pf'||i==='elige'||i==='v-partida')&&!ca.includes('ajw'))return;const d=b.dataset,id=b.id;
  if(d.f){filt=d.f;drawM();return}
  if(d.h){hoy=d.h;hoyE=true;keep('flex-hoy',{p:hoy,d:hoyD()});drawHoy();$('hy-'+hoy).focus({preventScroll:true});return}
  if(d.pt){ponPest(d.pm,d.pm==='inicio'&&$('v-inicio').dataset.t===d.pt?'':d.pt);$('v-'+d.pm).querySelector('.pest [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});return}
@@ -7401,7 +7406,7 @@ document.addEventListener('click',async e=>{
  else if(id==='undo'&&lastDel){const{id:i,...x}=lastDel;await put('comps',i,x);useComp(lastDel);lastDel=null;drawHome();$('hmsg').textContent='';b.hidden=$('undo2').hidden=true}
  else return;
  draw();if(id)$(id)?.focus({preventScroll:true})});
-/* cambiar una tecla: se aprieta Alt con la letra nueva (o la letra sola); Esc lo deja como estaba */
+ 
 $('ajo').addEventListener('keydown',e=>{if(!teE||['Tab','Alt','Shift','Control'].includes(e.key))return;e.preventDefault();e.stopPropagation();const k=teE,fin=x=>{teE='';drawAj();$('ajm').textContent=x;$('sb-tec'+k)?.focus({preventScroll:true})};if(e.key==='Escape')return fin('Se queda como estaba.');const l=e.code[3];if(!VALE.test(e.code)){$('ajm').textContent='Esa ya la usa LoL con Alt. Prueba con otra letra.';return}if(Object.entries(teclas(sbL())).some(([q,y])=>q!==k&&y===l)){$('ajm').textContent='Alt + '+l+' ya se usa en Quinteto.';return}guardaS(cambia(sbL(),'tec'+k,l));fin('Ahora es Alt + '+l+'.')});
 $('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD'&&sbA!==e.target.open){sbA=e.target.open;if(sbA){traeSon();e.target.scrollIntoView({block:'start'})}}},true);
 $('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'||k==='cola'){AUT[k]=v;autG();if(k==='cola'){anC=!v;drawAn()}$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',obj:'auL',frente:'auF',fin:'auR'}[k],v)}});
@@ -7417,7 +7422,7 @@ $('bq').addEventListener('input',e=>{bs.q=e.target.value;if(listo())drawB()});
 for(const i of['cmA','cmB'])$(i).addEventListener('change',e=>{if(i==='cmA'){cA=e.target.value;if(cA===cB)cB=''}else{if(e.target.value===cA)cA=cB;cB=e.target.value}drawCmp();$(i).focus({preventScroll:true})});
 $('bp').addEventListener('change',e=>{bs.p=e.target.value==='*'?'':e.target.value;drawB()});
 $('bq').addEventListener('keydown',e=>{if(e.key!=='Enter'||!listo())return;e.preventDefault();if(bs.m){const M=modo(bs.m,redB),c=M&&bs.q&&primB(listaM(M));if(c){e.target.value=bs.q='';bs.c=c;bs.s=null;drawB();history.replaceState(null,'',urlB());baja('bdet',)}return}const q=norm(bs.q),c=q&&(primB(listaB())||ALL.find(x=>norm(x).startsWith(q)&&lanesB(x).length));if(c){e.target.value=bs.q='';if(!setsOf(bs.r,c))bs.r=lanesB(c)[0];bs.c=c;bs.s=null;drawB();history.replaceState(null,'','#builds/'+LK[bs.r]+'/'+norm(c));baja('bdet',)}});
-/* rival en Builds: se elige de la lista o se escribe y Enter */
+ 
 const addRiv=c=>{const l=enB();if(l.length<5&&!l.includes(c))bs.en=[...l,c];bs.s='riv'},quienB=(t,ex)=>{const q=norm(t);return q&&(ALL.find(x=>norm(x)===q)||!ex&&ALL.find(x=>norm(x).startsWith(q)||(ALIAS[x]||'').startsWith(q)))};
 const rivIn=(e,ex)=>{const c=quienB(e.target.value,ex);if(!c)return;addRiv(c);drawB();($('bvq')||$('qr-0')).focus({preventScroll:true})};
 $('bdet').addEventListener('input',e=>{if(e.target.id==='auq'){auQ=e.target.value;const M=modo('caos',redT);if(M)$('auL').innerHTML=auRows(M,auDe(M,M.ch[NUM[ALL.indexOf(bs.c)]]),'b',auQ);return}if(e.target.id==='bvq'&&(!e.inputType||e.inputType==='insertReplacementText'))rivIn(e,true)});
@@ -7431,18 +7436,18 @@ $('lform').addEventListener('submit',async e=>{e.preventDefault();const j=$('l-j
 $('banf').addEventListener('submit',async e=>{e.preventDefault();const c=find($('b-c').value)||ALL.find(x=>norm(x)===norm($('b-c').value));if(!c){$('bmsg').textContent='Elige un campeón de la lista.';$('b-c').focus();return}$('bmsg').textContent='';const l=get('config','bans')?.l||BANS0.map(([c,w])=>({c,w}));await put('config','bans',{l:[...l.filter(x=>x.c!==c),{c,w:$('b-w').value.trim()}]});$('b-c').value=$('b-w').value='';draw();$('bmsg').textContent=c+' está en los baneos. '+$('msg').textContent});
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='edn')$('f-n').value=e.target.value;if(i==='f-n')$('edn').value=e.target.value;if(i==='edn'||/^f-/.test(i)){s.txt=['n','w',0,1,2].map(k=>$('f-'+k).value);keep('flex-s',s);drawEd()}});
 
-/* ---------- versión nueva ---------- */
-/* el navegador puede guardar la página unos minutos: se compara con la publicada y se actualiza sola, salvo que estén usándola. En el draft en vivo, en partida o escribiendo solo avisa */
+ 
+ 
 const VER=new URL(import.meta.url).searchParams.get('v')||'';let verT=0,toco=false,uso=0;for(const t of['pointerdown','keydown'])addEventListener(t,()=>toco=true,{once:true,capture:true});for(const t of['pointerdown','pointermove','keydown','wheel'])addEventListener(t,()=>uso=Date.now(),{passive:true,capture:true});
 const NACE=Date.now(),quieta=()=>!toco||(document.hidden||Date.now()-uso>18e4)&&!/^#(vivo|partida)/.test(location.hash)&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-async function nueva(){if(!VER||Date.now()-verT<1e5)return;verT=Date.now();try{const t=await(await fetch(location.pathname+location.search,{cache:'reload',signal:AbortSignal.timeout(9000)})).text(),v=t.match(/app\.js\?v=(\w+)/)?.[1];/* abierta muchas horas: se vuelve a cargar cuando nadie la usa, para traer el tier list y las builds del día */if(v===VER&&Date.now()-NACE>216e5&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!enJuego()&&!$('login').open){location.reload();return}if(!v||v===VER)return;
+async function nueva(){if(!VER||Date.now()-verT<1e5)return;verT=Date.now();try{const t=await(await fetch(location.pathname+location.search,{cache:'reload',signal:AbortSignal.timeout(9000)})).text(),v=t.match(/app\.js\?v=(\w+)/)?.[1]; if(v===VER&&Date.now()-NACE>216e5&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!enJuego()&&!$('login').open){location.reload();return}if(!v||v===VER)return;
  let ya='';try{ya=sessionStorage['flex-ver']}catch{}if(ya!==v&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!$('login').open){try{sessionStorage['flex-ver']=v}catch{return}location.reload();return}$('nueva').hidden=false}catch{}}
-/* arriba, junto al nombre: el parche en el que está LoL, según Riot, y la versión de la app (la instalada o, en el navegador, la última) */
+ 
 let parR='';const verA=n=>n.toFixed(1),drawVer=()=>{const p=parR||D?.tier?.actual?.p||'',a=PC&&AV?AV:APPU,t=(p?'Parche '+p+', app ':'App ')+verA(a);$('vers').textContent=t;const l=document.querySelector('#bar .logo');l.title=(p?'LoL está en el parche '+p+'. ':'')+(PC&&AV?'Tienes la app '+verA(AV)+(AV<APPU?'; la última es la '+verA(APPU):''):'La última app para Windows es la '+verA(APPU))+'.'};
 async function leeParche(){if(document.hidden)return;try{const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json',{cache:'no-cache',signal:AbortSignal.timeout(8e3)})).json())[0].match(/^(\d+)\.(\d+)\./);if(v)parR=(+v[1]<20?+v[1]+10:v[1])+'.'+v[2].padStart(2,'0')}catch{}drawVer()}
 drawVer();setTimeout(leeParche,800);setInterval(leeParche,18e5);
 setInterval(nueva,PC?12e4:6e5);document.addEventListener('visibilitychange',nueva);setTimeout(nueva,1500);
-/* ---------- quién soy, buscador, ayudas y celular ---------- */
+ 
 let yo=load('flex-yo','');if(!IDS.includes(yo))yo='';let mas=load('flex-mas',false);
 function mioTodo(){who=hi.p=yo;hi.q='';hi.ab=0;const i=s.pl.indexOf(yo);if(i>=0)act=i}
 function ponYo(p){yo=IDS.includes(p)?p:'';keep('flex-yo',yo);keep('flex-soy',p==='-'?'no':'');if(yo)mioTodo();else hi.p='';drawP();drawHi();draw();drawYo()}
@@ -7462,10 +7467,10 @@ const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es 
  lp:['PL','Los puntos de liga. Se ganan al ganar clasificatorias y se pierden al perder. Con 100 se sube de división.'],
  puntos:['Puntos de cada opción','Van de 1 a 99. Juntan el récord de quien lo juega, el parche, los compañeros y el rival. Es una guía para comparar opciones, no la probabilidad de ganar.'],
  draft:['Nota del draft','Va de 0 a 10. Junta qué tan bien juega cada quien su campeón, si la composición encaja, el parche y el rival. Un draft alto ayuda, pero no asegura la partida.']};
-/* buscador general */
+ 
 const SEC=[['Draft','#vivo','draft en vivo elegir pick seleccion soloq flex reclutamiento personalizada aram caos'],['Armar y guardar un draft','#draft','composicion baneos'],['Builds','#builds','runas objetos hechizos'],['Tier list','#tier','mejores campeones parche'],['Historial de partidas','#historial','pl lp partidas'],['Buscar jugador','#buscar','perfil region cuenta profesional'],['Mi perfil','#yo','rango pl campeones'],['Cambiar de cuenta','#cuenta','otra cuenta smurf varias cuentas dispositivo agregar'],['Mi review','#yo/review','notas que salio mal partida revisar'],['Mi informe','#yo/informe','errores que se repite mejorar marcas records'],['Equipos','#equipos','crear equipo invitacion'],['Tu cuenta','#cuenta','salir borrar acceso'],['Review del equipo','#review','notas que salio mal'],['El equipo','#partidas','errores informe practica records'],['Inicio','#inicio','plan hoy app celular']];
 let buT=0,buN=0,buL=[];
-/* los jugadores de fuera del equipo: primero lo que ya está aquí y enseguida lo que conoce el servidor */
+ 
 function traeBus(){clearTimeout(buT);const t=$('busq').value,mi=++buN;buL=conoce.ya(t);drawBus();if(norm(t).length<2)return;buT=setTimeout(async()=>{try{const l=await conoce.pide(t);if(mi===buN&&$('busd').open){buL=l;const i=[...$('busr').querySelectorAll('a')].indexOf(document.activeElement);drawBus();if(i>=0)$('busr').querySelectorAll('a')[i]?.focus()}}catch{}},180)}
 function drawBus(){const q=norm($('busq').value),fila=(h,i,t,x)=>'<a href="'+h+'">'+i+'<span><b>'+esc(t)+'</b><small>'+x+'</small></span></a>',tit=(t,l)=>l.length?'<h4>'+t+'</h4>'+l.join(''):'';
  const [rn,rt]=$('busq').value.split('#').map(x=>x.trim()),rid=rn&&rt?[fila('#buscar/'+encodeURIComponent(rn+'#'+rt),'',rn+'#'+rt,'Buscar su perfil en todas las regiones')]:$('busq').value.trim().length>2?[fila('#buscar/'+encodeURIComponent($('busq').value.trim()),'','Buscar «'+$('busq').value.trim()+'» como jugador','Cualquier región')]:[];
@@ -7480,7 +7485,7 @@ for(const i of['busd','qed','ajd'])$(i).addEventListener('click',e=>{if(e.target
 document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return;e.preventDefault();abreBus()});
 const drawCel=()=>{document.documentElement.classList.toggle('puesta',puesta());pinta($('celI'))};
 if(CEL)document.documentElement.classList.add('cel');prepara(drawCel);drawCel();drawMas();if(!APP&&VER)addEventListener('load',()=>setTimeout(()=>sinInternet(VER),2500));
-/* ---------- arranque ---------- */
+ 
 if(yo)mioTodo();
 $('champs').innerHTML=ALL.map(c=>`<option value="${esc(c)}">`).join('');
 ponLJ();preparaPlantel();
@@ -7488,8 +7493,8 @@ fields(cur());draw();drawHome();drawP();route();
 const quiet=()=>{const a=document.activeElement,i=a?.id;if(a?.tagName==='SELECT'&&a.dataset.pl)return;draw();if(i&&!a.isConnected)$(i)?.focus({preventScroll:true})};
 const fail=()=>{if(!D.matches){$('ptitle').textContent='No se pudieron cargar las partidas';$('hteam').textContent='Sin partidas cargadas';$('psub').textContent='Revisa tu internet y recarga la página.'}$('sync').textContent='No se pudieron cargar los datos de OP.GG.'};
 const all=()=>{quiet();drawHome()};
-/* números de OP.GG: se renuevan cada día en datos/datos.json */
-function leeDatos(){return fetch('datos/datos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
+ 
+function leeDatos(){return pide1('datos/datos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
  for(const c of ['stats','matches','reports','solo','dias','detalle'])D[c]=j[c]||{};
  const t=Math.max(0,...Object.values(D.stats).map(x=>+x.at||0));if(t)$('sync').textContent='OP.GG leído el '+new Intl.DateTimeFormat('es',{dateStyle:'long',timeStyle:'short'}).format(t)+'.';
  const r=D.reports.latest;$('rep').hidden=!r;if(r){$('rept').textContent=r.t;$('repat').textContent=new Intl.DateTimeFormat('es',{dateStyle:'long'}).format(+r.at)}
@@ -7498,9 +7503,9 @@ function leeDatos(){return fetch('datos/datos.json',{cache:'no-cache'}).then(r=>
 let TV=null;const ponTier=()=>{if(TV&&TV.mix){D.tier={...D.tier,solo:TV.solo,actual:TV.mix};if(!$('hdia').firstChild)$('hdia').innerHTML=$('hdia2').innerHTML=dia(TV.mix)+pieDia(TV.mix,TV.sinFlex?'SoloQ':'Flex')}};
 deEquipo().then(t=>{TV=t;if(leido){ponTier();redo();if(!$('v-builds').hidden)drawB()}},e=>console.warn('tier en vivo',e));
 let leido=false;leeDatos().catch(e=>{console.error(e);fail()});
-/* drafts, listas y baneos: en vivo para el equipo. Quien no es del grupo no descarga ni abre esa conexión */
+ 
 let conA=0;const conBase=()=>{if(conA||!casa()&&!localStorage.getItem('flex-miembro'))return;conA=1;conectar((c,o)=>{D[c]=o;if(c==='pools'&&ponPlantel(get('pools','plantel')?.c))trasPlantel();all();if(c==='pools')drawP();if(c==='comps'&&!s.txt&&!/^f-/.test(document.activeElement?.id||''))fields(cur())},e=>console.error('base',e)).then(b=>{base=b;teamBtn()}).catch(e=>{console.error(e);teamBtn()})};conBase();
-/* la gráfica de oro del informe: con el dedo, el ratón o las flechas se lee cada minuto */
+ 
 {const e=$('tdG'),pon=(f,x)=>{const p=f.querySelector('.gfp'),r=leeMinuto(f,x),l=p.querySelector('.gfx'),t=p.querySelector('.gft');f.dataset.m=r.m;l.hidden=t.hidden=false;l.style.left=r.x+'%';t.innerHTML=r.t;t.style.left=r.x>55?'auto':'calc('+r.x+'% + 10px)';t.style.right=r.x>55?'calc('+(100-r.x)+'% + 10px)':'auto'},
  mv=v=>{const p=v.target.closest('.gfp');if(!p)return;const q=p.getBoundingClientRect();pon(p.closest('figure'),(v.clientX-q.left)/q.width)};
  e.addEventListener('pointermove',mv);e.addEventListener('pointerdown',mv);e.addEventListener('pointerleave',()=>e.querySelectorAll('.gfx,.gft').forEach(x=>x.hidden=true));
