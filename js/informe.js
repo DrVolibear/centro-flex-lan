@@ -1,9 +1,9 @@
 // El review y el informe de una sola persona: qué se repite en sus partidas, qué le sale bien y sus mejores marcas. Lógica pura: recibe partidas ya leídas.
-import {leer, revisar, META, de, mil} from './analisis.js?v=20261227w';
-import {aDetalle} from './partidas.js?v=20261227w';
-import {ids} from './practica.js?v=20261227w';
-import {muertes, temprana, sola, antesObj} from './mejorar.js?v=20261227w';
-import {primera} from './objetivo.js?v=20261227w';
+import {leer, revisar, META, de, mil} from './analisis.js?v=20261227x';
+import {aDetalle} from './partidas.js?v=20261227x';
+import {ids} from './practica.js?v=20261227x';
+import {muertes, temprana, sola, antesObj} from './mejorar.js?v=20261227x';
+import {primera} from './objetivo.js?v=20261227x';
 
 /* solo las partidas completas y con las cinco líneas se pueden revisar; en ARAM no hay rival directo */
 export const conLineas = x => !x.r && x.d >= 300 && [x.nos, x.riv].every(e => e.p.length === 5 && e.p.every((y, i) => y.r === i));

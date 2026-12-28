@@ -1,7 +1,11 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227w';
+const VER = '?v=20261227x';
 export const NOV = [
+  {id: '2026-12-27-25', f: '27 de diciembre', l: [
+    {t: 'Reportar o sugerir', x: '¿Algo falla, un dato está mal o tienes una idea? Escríbelo y, si quieres, agrega una captura. Ves en qué va y, cuando quede listo, te avisamos aquí mismo.', d: 'En Cuenta y al final de todas las pantallas.', ve: '#cuenta'},
+    {t: 'Actualizar la app con un toque', x: 'Cuando haya una versión nueva sale el botón «Actualizar»: la app se instala, se cierra y se abre sola en la misma pantalla. Si estás jugando, espera a que termine la partida.', d: 'Arriba, en la app de Windows.'}
+  ]},
   {id: '2026-12-27-24', f: '27 de diciembre', l: [
     {t: 'Aviso cuando estás bajo de vida o de maná', x: 'Sale cuando ya terminó la pelea, no en medio. Te dice cuánta vida te queda y si te alcanza para comprar algo o si llegas a tiempo al próximo objetivo.', d: 'En la partida, desde la versión 5.9 de la app.'},
     {t: 'Corregir a tiempo', x: 'Al volver de una muerte, un solo consejo: si el mismo rival ya te mató dos veces, si moriste con mucho oro o si perdieron un objetivo mientras volvías. También avisa cuando faltan dos o más de tu equipo.', d: 'En la partida.'},

@@ -320,6 +320,8 @@ const TOPES = {cuentas: 25, equipos: 25, miembros: 10, drafts: 40, bans: 20, pas
 // Un Riot ID del equipo de la casa lo puede escribir cualquiera, porque la lista es pública: manejar los enlaces de la beta pide además una sesión de confianza, que es la abierta antes de esta fecha o la que se suma desde una de ellas
 const CONFIANZA = Date.parse('2026-12-28T06:00:00Z'), fiable = c => !!c.ok || c.at < CONFIANZA;
 const FALLOS = {distintos: 60, dia: 200, dias: 14};
+// lo que la gente reporta: por persona al día, entre todos al día, guardados en total, largo del texto, peso de la captura, días tras cerrarlo y días como máximo
+const REPORTES = {dia: 5, todos: 60, guardados: 300, texto: 600, foto: 36e4, cerrado: 30, dias: 180}, LARGO = 8000, LARGOS = {reporte: 38e4};
 const NOMBRES_MAX = 60000, NOMBRES_DIAS = 30, TROZO = 1500;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
@@ -338,6 +340,12 @@ const apunta = (I, j) => { const c = j.reg + '|' + plano(j.n + '#' + j.t), q = j
 
 /* fuera lo que venga entre comillas y los Riot ID: un mensaje de fallo no debe traer nada de nadie */
 const sinDatos = t => recto(t, 400).replace(/"[^"]*"|«[^»]*»|“[^”]*”|`[^`]*`/g, '"…"').replace(/'(?![\w$.]{1,40}')[^']*'/g, "'…'").replace(/\S+#[\p{L}\p{N}]{2,5}/gu, '…').replace(/https?:\/\/\S+/g, 'enlace').slice(0, 200);
+/* dos reportes hablan de lo mismo si son del mismo tipo y comparten casi todas sus palabras. Se comparan las seis primeras letras: «congela» y «congelada» cuentan igual. Si nombran campeones distintos, no son el mismo caso */
+const VACIAS = new Set('para pero como cuando donde este esta estan esto esos esas ese eso una unos unas que con por los las del sale salen hace hacer tengo tiene tienen muy mas quinteto pagina siempre veces algo todo toda todos desde hasta sobre'.split(' '));
+const claves = t => new Set((t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(x => !VACIAS.has(x)).map(x => x.slice(0, 6)));
+const nombra = t => new Set((t.toLowerCase().match(/[a-z'’]{3,}/g) || []).map(x => x.replace(/['’]/g, '')).filter(x => Object.hasOwn(NOMBRES, x)));
+const mismoCaso = (a, b) => { const A = claves(a), B = claves(b), X = nombra(a), Y = nombra(b); if (X.size && Y.size && ![...X].some(x => Y.has(x))) return false; const n = [...A].filter(x => B.has(x)).length; return a.toLowerCase() === b.toLowerCase() || n >= 3 && n / Math.min(A.size, B.size) >= .6 && n / (A.size + B.size - n) >= .34; };
+const FOTO = /^data:image\/(?:webp;base64,UklGR|jpeg;base64,\/9j\/)[A-Za-z0-9+/]+={0,2}$/;
 const persona = u => u.slice(u.indexOf(':') + 1); // la cuenta de Riot, sin la región con que se escribió
 const deCasa = (reg, n, e) => reg === 'la1' && CUENTAS.some(([, a, b]) => (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase());
 
@@ -520,9 +528,14 @@ export class Quinteto {
   }
   async cuenta(c) {
     const j = await this.s.get('j:' + c.u), E = c.eq.length ? await this.s.get(c.eq.map(i => 'e:' + i)) : new Map();
-    return {id: c.id, me: c.me, cam: c.cam || null, j: j && this.ficha(j), eq: await Promise.all([...E.values()].map(async e => ({id: e.id, nom: e.nom, n: (await this.gente(e)).uno.length})))};
+    return {id: c.id, me: c.me, cam: c.cam || null, av: await this.arreglados(c), j: j && this.ficha(j), eq: await Promise.all([...E.values()].map(async e => ({id: e.id, nom: e.nom, n: (await this.gente(e)).uno.length})))};
   }
-  async borrarme(c) { for (const i of [...c.eq]) await this.salir(c, i, c.id); await this.s.delete('c:' + c.id); return {ok: 1}; }
+  async borrarme(c) {
+    for (const i of [...c.eq]) await this.salir(c, i, c.id); await this.s.delete('c:' + c.id);
+    // con la última sesión de esa persona se van también sus reportes y sus capturas
+    if (![...(await this.s.list({prefix: 'c:'})).values()].some(x => persona(x.u) === persona(c.u))) await this.quitaR((await this.casos()).filter(x => persona(x.u) === persona(c.u)));
+    return {ok: 1};
+  }
   /* ---------- equipos ---------- */
   async porCodigo(k) { k = recto(k, 20).toLowerCase(); const i = /^[a-z0-9]{12}$/.test(k) && await this.s.get('i:' + k), e = i && await this.s.get('e:' + i); if (!e) throw new Aviso('invitacion', 404); return e; }
   async mio(c, id) { const e = c.eq.includes(id) && await this.s.get('e:' + id); if (!e || !e.mi.includes(c.id)) throw new Aviso('equipo', 404); return e; }
@@ -576,7 +589,43 @@ export class Quinteto {
   /* solo los ve quien cuida la página */
   async fallos(c, {borra}) {
     if (!await this.cuida(c)) throw new Aviso('dueno', 403); if (borra === 'todos') await this.s.delete([...(await this.s.list({prefix: 'f:', limit: 120})).keys()]); else if (/^[a-f0-9]{16}$/.test(borra)) await this.s.delete('f:' + borra);
-    return {l: [...(await this.s.list({prefix: 'f:', limit: 120})).values()].sort((a, b) => b.at - a.at)};
+    return {l: [...(await this.s.list({prefix: 'f:', limit: 120})).values()].sort((a, b) => b.at - a.at), re: (await this.casos()).filter(x => x.e === 'n' && x.g === x.id).map(x => x.at)};
+  }
+  /* ---------- reportes de la gente ---------- */
+  // k: el reporte; K: su captura, aparte para que la lista no pese. Los que hablan de lo mismo comparten «g», y el estado es de todo el grupo
+  async casos() { return [...(await this.s.list({prefix: 'k:', limit: 1000})).values()].sort((a, b) => a.at - b.at); }
+  async quitaR(l) { const K = l.flatMap(x => ['k:' + x.id, 'K:' + x.id]); for (let i = 0; i < K.length; i += 120) await this.s.delete(K.slice(i, i + 120)); }
+  async guardaR(l) { for (let i = 0; i < l.length; i += 120) await this.s.put(Object.fromEntries(l.slice(i, i + 120).map(x => ['k:' + x.id, x]))); }
+  /* lo que esta persona reportó y ya quedó, mientras no lo haya visto */
+  async arreglados(c) { return (await this.casos()).filter(x => persona(x.u) === persona(c.u) && x.e === 'l' && !x.vi).map(x => ({id: x.id, x: x.x.slice(0, 120), r: x.r})); }
+  reporte(c, d) {
+    return this.enFila(async () => {
+      const t = Date.now(), x = recto(d.x, REPORTES.texto), L = await this.casos(), hoy = L.filter(y => t - y.at < DIA), uno = (v, re) => typeof v === 'string' && re.test(v) ? v : '';
+      if (!/^(falla|dato|idea)$/.test(d.k) || d.foto && !(typeof d.foto === 'string' && d.foto.length <= REPORTES.foto && FOTO.test(d.foto))) throw new Aviso('datos'); if (x.length < 10) throw new Aviso('corto');
+      if (hoy.filter(y => persona(y.u) === persona(c.u)).length >= REPORTES.dia) throw new Aviso('reportes', 429); if (hoy.length >= REPORTES.todos || L.length >= REPORTES.guardados) throw new Aviso('reportesT', 429);
+      const id = alAzar(10), igual = L.find(y => y.e !== 'l' && y.k === d.k && mismoCaso(y.x, x));
+      const y = {id, g: igual?.g || id, k: d.k, x, c: campeon(d.c), w: uno(d.w, /^[a-z]{1,12}$/), v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/), f: d.foto ? 1 : 0, u: c.u, at: t, e: igual?.e || 'n', ea: t, r: ''};
+      await this.s.put({['k:' + id]: y, ...(d.foto ? {['K:' + id]: d.foto} : {})}); await this.programar(); return {ok: 1, id};
+    });
+  }
+  /* los míos, para ver en qué van. Con «visto» deja de avisar los que ya quedaron */
+  async misR(c, {visto}) {
+    const l = (await this.casos()).filter(x => persona(x.u) === persona(c.u)); if (visto) { const n = l.filter(x => x.e === 'l' && !x.vi); n.forEach(x => x.vi = 1); await this.guardaR(n); }
+    return {l: l.reverse().map(({id, k, x, w, e, r, at, f}) => ({id, k, x, w, e, r, at, f}))};
+  }
+  /* la captura la ve quien la mandó y quien cuida la página */
+  async foto(c, {id}) { const x = await this.s.get('k:' + recto(id, 10)); if (!x || persona(x.u) !== persona(c.u) && !await this.cuida(c)) throw new Aviso('noexiste', 404); return {foto: await this.s.get('K:' + x.id) || ''}; }
+  /* la lista completa: solo para quien cuida la página */
+  todosR(c, d) {
+    return this.enFila(async () => {
+      if (!await this.cuida(c)) throw new Aviso('dueno', 403); const t = Date.now(), L = await this.casos(), x = L.find(y => y.id === d.id), G = x ? L.filter(y => y.g === x.g) : [];
+      if (d.id && !x) throw new Aviso('noexiste', 404);
+      if (x && /^[nel]$/.test(d.e)) { const r = d.e === 'l' ? recto(d.r, 200) : ''; for (const y of G) { if (y.e !== d.e || y.r !== r) { y.ea = t; delete y.vi; } y.e = d.e; y.r = r; } await this.guardaR(G); }
+      if (x && d.junta) { const o = L.find(y => y.id === d.junta); if (!o || o.g === x.g) throw new Aviso('datos'); for (const y of G) { y.g = o.g; if (y.e !== o.e || y.r !== o.r) { y.ea = t; delete y.vi; } y.e = o.e; y.r = o.r; } await this.guardaR(G); }
+      if (x && d.separa && G.length > 1) { const queda = G.filter(y => y !== x); if (x.g === x.id) { queda.forEach(y => y.g = queda[0].id); await this.guardaR(queda); } x.g = x.id; await this.guardaR([x]); }
+      if (x && d.borra) await this.quitaR(G); const F = d.borra ? L.filter(y => !G.includes(y)) : L, J = new Map(); for (const u of new Set(F.map(y => y.u))) { const j = await this.s.get('j:' + u); if (j) J.set(u, j.n + '#' + j.t); }
+      return {l: F.map(({u, vi, ...y}) => ({...y, q: J.get(u) || '', p: persona(u).slice(0, 8)}))};
+    });
   }
   /* ---------- pedidos ---------- */
   async hacer(op, d, req) {
@@ -592,6 +641,10 @@ export class Quinteto {
     if (op === 'borrarme') return this.borrarme(c);
     if (op === 'pases') return this.pases(c, d);
     if (op === 'fallos') return this.fallos(c, d);
+    if (op === 'reporte') return this.reporte(c, d);
+    if (op === 'reportes') return this.misR(c, d);
+    if (op === 'casos') return this.todosR(c, d);
+    if (op === 'foto') return this.foto(c, d);
     if (op === 'perfil' || op === 'minutos' || op === 'vivo') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); if (op === 'vivo') return this.vivo(u); const r = await this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); return op === 'perfil' && persona(u) !== persona(c.u) ? {...r, g: r.g.filter(m => !m.pv)} : r; } // las personalizadas solo las ve quien las jugó: Riot pide permiso para enseñarlas a otros
     if (op === 'camino') { c.cam = pasos(d.cam); await this.s.put('c:' + c.id, c); return {cam: c.cam}; }
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
@@ -609,7 +662,7 @@ export class Quinteto {
   }
   async fetch(req) {
     try {
-      const t = await req.text(); if (t.length > 8000 && !req.headers.get('x-dentro')) throw new Aviso('datos', 413); let d; try { d = JSON.parse(t || '{}'); } catch { throw new Aviso('datos'); }
+      const t = await req.text(); if (t.length > (LARGOS[new URL(req.url).pathname.slice(3)] || LARGO) && !req.headers.get('x-dentro')) throw new Aviso('datos', 413); let d; try { d = JSON.parse(t || '{}'); } catch { throw new Aviso('datos'); }
       return Response.json(await this.hacer(new URL(req.url).pathname.slice(3), d && typeof d === 'object' ? d : {}, req));
     } catch (x) { if (!(x instanceof Aviso)) { console.log('quinteto: ' + (x.stack || x.message)); await this.fallo({m: new URL(req.url).pathname.slice(3, 20) + ': ' + x.message, p: ['servidor']}, 'servidor').catch(() => {}); } return Response.json({error: x instanceof Aviso ? x.message : 'servidor', ...x.mas}, {status: x instanceof Aviso ? x.st : 500}); }
   }
@@ -629,6 +682,7 @@ export class Quinteto {
     for (const [k, x] of await this.s.list({prefix: 'u:'})) if (t - x.at > 6e5) fuera.push(k);
     for (const prefix of ['r:', 'w:']) for (const [k, r] of await this.s.list({prefix})) if (t - r[1] > 7 * DIA) fuera.push(k);
     for (const [k, x] of await this.s.list({prefix: 'f:'})) if (t - x.at > FALLOS.dias * DIA) fuera.push(k);
+    for (const x of await this.casos()) if (x.e === 'l' ? t - x.ea > REPORTES.cerrado * DIA : t - x.at > REPORTES.dias * DIA) fuera.push('k:' + x.id, 'K:' + x.id);
     fuera.push(...await this.juntar(t));
     for (const prefix of ['m:', 't:']) for (let ini; ;) { const l = await this.s.list({prefix, limit: 400, ...(ini ? {startAfter: ini} : {})}); for (const [k, m] of l) { ini = k; if (t - m.at > 45 * DIA) fuera.push(k); } if (l.size < 400) break; }
     for (let i = 0; i < fuera.length; i += 120) await this.s.delete(fuera.slice(i, i + 120)); this.nom = null;
@@ -640,7 +694,7 @@ async function puertaQ(req, env, h) {
   const H = {...h, 'access-control-allow-headers': 'content-type,x-llave', 'access-control-allow-methods': 'POST', 'access-control-max-age': '86400'};
   if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: H});
   if (req.method !== 'POST') return new Response(null, {status: 405, headers: H});
-  if (+req.headers.get('content-length') > 8000) return Response.json({error: 'datos'}, {status: 413, headers: H});
+  if (+req.headers.get('content-length') > (LARGOS[new URL(req.url).pathname.slice(3)] || LARGO)) return Response.json({error: 'datos'}, {status: 413, headers: H});
   try {
     const r = await env.QUINTETO.get(env.QUINTETO.idFromName('prueba')).fetch(new Request('https://q' + new URL(req.url).pathname, {method: 'POST', body: await req.text(), headers: {'x-ip': req.headers.get('cf-connecting-ip') || '', 'x-llave': req.headers.get('x-llave') || ''}}));
     return new Response(r.body, {status: r.status, headers: {...H, 'content-type': 'application/json; charset=utf-8'}});
@@ -802,7 +856,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227w.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227x.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
     const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|tier|tft)\.json)$/);
     if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); return new Response(r.body, {headers: {...h, 'cache-control': 'public, max-age=300', 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }

@@ -1,7 +1,7 @@
 // Rivales a la vista en la selección (Clasificatorias de 5): nombre, rango y sus campeones más jugados. Solo cuando LoL enseña sus nombres; la app no pasa los ocultos.
 // Todo queda en memoria y se borra al terminar la selección: ni se guarda ni se manda a nuestro servidor.
-import {traer} from './traer.js?v=20261227w';
-import {emblema, pic, ALL} from './campeones.js?v=20261227w';
+import {traer} from './traer.js?v=20261227x';
+import {emblema, pic, ALL} from './campeones.js?v=20261227x';
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), cp = v => v >= 55 ? 'b' : v < 47 ? 'm' : '';
 /* jugador(n, t, que): lo que contesta la app; cambio(): volver a pintar */
 export function rivales({jugador, cambio}) {
