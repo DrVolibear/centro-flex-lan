@@ -1,6 +1,6 @@
 // Cómo cambian runas, hechizos, botas y objetos según los cinco rivales, no solo el de la línea. Lógica pura.
 // Las opciones salen siempre de partidas reales; aquí solo se decide cuál conviene más contra este rival y por qué.
-import {ordenar, seguro, claro} from './confianza.js?v=20261228e';
+import {ordenar, seguro, claro} from './confianza.js?v=20261228f';
 const L = t => t.split('|');
 export const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),
@@ -124,6 +124,13 @@ export function adaptarRutas(G, tag, p, gana = true) {
   if (!gana) return r;
   const max = Math.max(...r.map(g => g.n), 1), bono = new Map(r.map(g => [g, tope(pt(g.gr.slice(0, 2)) * 6, 3)]));
   return ordenar(r, g => g.n, g => g.w, Math.max(max * .04, Math.min(60, max * .12)), g => bono.get(g));
+}
+
+/* cuánto piden estos rivales los dos primeros objetos de una build: sirve para saber si de verdad cambió por ellos */
+export const pideRuta = (g, tag, p) => g.gr.slice(0, 2).reduce((a, i) => a + pide(i, tag, p)[0], 0);
+/* el motivo que más pesa de una build contra este rival: [objeto, texto], o nada */
+export function motivoRuta(g, tag, p) {
+  return [...new Set([...g.gr.slice(0, 2), ...(g.v[0]?.fin || [])])].map(i => [i, ...pide(i, tag, p)]).filter(x => x[1] >= .12 && x[2]).sort((a, b) => b[1] - a[1]).map(x => [x[0], x[2]])[0] || null;
 }
 
 /* ---------- lo que la persona eligió a mano se conserva aunque cambie el orden ---------- */

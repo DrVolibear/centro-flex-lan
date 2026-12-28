@@ -411,6 +411,13 @@ function adaptarRutas(G, tag, p, gana = true) {
 }
 
  
+const pideRuta = (g, tag, p) => g.gr.slice(0, 2).reduce((a, i) => a + pide(i, tag, p)[0], 0);
+ 
+function motivoRuta(g, tag, p) {
+  return [...new Set([...g.gr.slice(0, 2), ...(g.v[0]?.fin || [])])].map(i => [i, ...pide(i, tag, p)]).filter(x => x[1] >= .12 && x[2]).sort((a, b) => b[1] - a[1]).map(x => [x[0], x[2]])[0] || null;
+}
+
+ 
 const id = {ru: x => [x.a, x.b, x.v[0][1][0]].join(), sp: x => [...x[0]].sort().join(), bo: x => x[0].join(), st: x => x[0].join(), sk: x => x.mx}, rv = v => [v[1], v[3], v[4]].join('/');
 function conserva(e, a, Ga, o, G) {
   const r = {}; if (!a || !o) return r;
@@ -420,7 +427,7 @@ function conserva(e, a, Ga, o, G) {
   if ('g' in e || 'v' in e) { const g = Ga.find(q => q.id === e.g) || Ga[0], h = g && G.find(q => q.id === g.id); if (h) { r.g = h.id; const v = g.v[e.v], i = v && !('g' in e && !e.v) ? h.v.findIndex(q => q.fin.join() === v.fin.join()) : -1; if (i > 0) r.v = i; } }
   return r;
 }
-return {AMENAZAS, adaptar, adaptarRutas, amenazas, conserva, pesos, pide, reparto}; })();
+return {AMENAZAS, adaptar, adaptarRutas, amenazas, conserva, motivoRuta, pesos, pide, pideRuta, reparto}; })();
 /*» catalogo.js */
 $m.catalogo = (() => { 
 const limpiar = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -718,6 +725,12 @@ function rutas(co, O, orden = 'gana') {
   return r;
 }
  
+
+function lugares(G, R) {
+  const max = Math.max(...R.map(g => g.n), 1), min = Math.max(max * .03, Math.min(100, max * .15));
+  return G.map(g => { const i = R.findIndex(r => r.id === g.id); return {...g, lug: !i ? 0 : i > 0 && i < 3 && R[i].n >= min ? i : 9}; });
+}
+ 
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
 const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
  
@@ -775,7 +788,7 @@ function rutaFavorita(G, f, O) {
   const y = g ? {...g, fav: 1, v: alFrente(g.v, g.v.findIndex(z => iguales(z.fin, fin)), v)} : {id: f.g[0], gr: f.g[1], v: [v], n: 0, w: 0, pct: 0, est: estilo(f.g[1], O), con: [], fav: 1};
   return [y, ...G.filter((_, k) => k !== i)];
 }
-return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCopia, esFavorita, estilo, juego, opciones, paginaDe, paraGuardar, porVictorias, rutaFavorita, rutas, usadas}; })();
+return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCopia, esFavorita, estilo, juego, lugares, opciones, paginaDe, paraGuardar, porVictorias, rutaFavorita, rutas, usadas}; })();
 /*» puesta.js */
 $m.puesta = (() => { 
  
@@ -3878,7 +3891,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./j-partida-muestra.js?v=20261228e').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./j-partida-muestra.js?v=20261228f').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
  

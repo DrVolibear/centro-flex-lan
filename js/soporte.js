@@ -1,7 +1,7 @@
 // La mejora del objeto de soporte: cuál de las cinco conviene y por qué. Lógica pura.
 // Manda lo que ese campeón compra y gana en partidas reales; lo que pasa en la partida solo decide entre las que van parejas.
-import {ordenar} from './confianza.js?v=20261228e';
-import {AMENAZAS} from './adaptar.js?v=20261228e';
+import {ordenar} from './confianza.js?v=20261228f';
+import {AMENAZAS} from './adaptar.js?v=20261228f';
 export const INICIAL = 3865, LISTO = 3867, CAMINO = [3865, 3866], MEJORAS = [3869, 3870, 3871, 3876, 3877];
 /* qué hace cada una, según LoL, y cuándo pensar en ella */
 export const HACE = {3869: 'recibes menos daño al entrar', 3870: 'tus curaciones y escudos protegen y hacen pegar más', 3871: 'tus habilidades hacen más daño', 3876: 'al frenar a alguien, corren más tú y un aliado', 3877: 'a quien golpeas le duele más todo'};

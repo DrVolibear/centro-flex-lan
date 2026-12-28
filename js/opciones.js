@@ -1,6 +1,6 @@
 // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
-import {ordenar, mezcla} from './confianza.js?v=20261228e';
-import {conPocion, inicios} from './catalogo.js?v=20261228e';
+import {ordenar, mezcla} from './confianza.js?v=20261228f';
+import {conPocion, inicios} from './catalogo.js?v=20261228f';
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
 /* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
 export const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
@@ -97,6 +97,12 @@ export function rutas(co, O, orden = 'gana') {
   // el nombre es el estilo; si se repite, con el objeto (o los dos) que la distingue
   const ya = {}, nom = new Set(); r.forEach(g => { g.v.sort((a, b) => b.n - a.n); const o = ya[g.est] ||= [], x = g.gr.find(i => !o.includes(i)); g.con = !o.length ? [] : x && !nom.has(g.est + x) ? [x] : g.gr.slice(0, 2); nom.add(g.est + g.con[0]); o.push(...g.gr); });
   return r;
+}
+/* el lugar de cada build según el análisis, sin importar en qué orden se enseñe: 0 es la recomendada, 1 y 2 las que siguen y 9 el resto.
+   Con pocas partidas no se puede decir que sea la segunda ni la tercera */
+export function lugares(G, R) {
+  const max = Math.max(...R.map(g => g.n), 1), min = Math.max(max * .03, Math.min(100, max * .15));
+  return G.map(g => { const i = R.findIndex(r => r.id === g.id); return {...g, lug: !i ? 0 : i > 0 && i < 3 && R[i].n >= min ? i : 9}; });
 }
 /* runas clave que no van con cada estilo de build; se usa solo para no mezclar una página de daño mágico con una compra de tanque, o al revés */
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];

@@ -1,8 +1,8 @@
 // «Reportar o sugerir»: la gente cuenta qué falla, qué dato está mal o qué le gustaría, y ve en qué va. Quien cuida la página tiene la lista completa en #cuenta/reportes.
 // perfiles.js le presta la cuenta y los pedidos al servidor (R). El servidor comprueba todo otra vez.
-import {ALL} from './campeones.js?v=20261228e';
-import {AV} from './lol.js?v=20261228e';
-import {nave} from './fallos.js?v=20261228e';
+import {ALL} from './campeones.js?v=20261228f';
+import {AV} from './lol.js?v=20261228f';
+import {nave} from './fallos.js?v=20261228f';
 export const R = {pide: null, yo: () => null, llave: () => null, cuida: () => false, di: () => {}, copia: () => {}, cambio: () => {}};
 const V = import.meta.url.match(/v=(\w+)/)?.[1] || '', $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), cu = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const hace = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + cu(Math.round(m / 1440), 'día', 'días'); };

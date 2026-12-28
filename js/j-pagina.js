@@ -556,6 +556,13 @@ function adaptarRutas(G, tag, p, gana = true) {
 }
 
  
+const pideRuta = (g, tag, p) => g.gr.slice(0, 2).reduce((a, i) => a + pide(i, tag, p)[0], 0);
+ 
+function motivoRuta(g, tag, p) {
+  return [...new Set([...g.gr.slice(0, 2), ...(g.v[0]?.fin || [])])].map(i => [i, ...pide(i, tag, p)]).filter(x => x[1] >= .12 && x[2]).sort((a, b) => b[1] - a[1]).map(x => [x[0], x[2]])[0] || null;
+}
+
+ 
 const id = {ru: x => [x.a, x.b, x.v[0][1][0]].join(), sp: x => [...x[0]].sort().join(), bo: x => x[0].join(), st: x => x[0].join(), sk: x => x.mx}, rv = v => [v[1], v[3], v[4]].join('/');
 function conserva(e, a, Ga, o, G) {
   const r = {}; if (!a || !o) return r;
@@ -565,7 +572,7 @@ function conserva(e, a, Ga, o, G) {
   if ('g' in e || 'v' in e) { const g = Ga.find(q => q.id === e.g) || Ga[0], h = g && G.find(q => q.id === g.id); if (h) { r.g = h.id; const v = g.v[e.v], i = v && !('g' in e && !e.v) ? h.v.findIndex(q => q.fin.join() === v.fin.join()) : -1; if (i > 0) r.v = i; } }
   return r;
 }
-return {AMENAZAS, adaptar, adaptarRutas, amenazas, conserva, pesos, pide, reparto}; })();
+return {AMENAZAS, adaptar, adaptarRutas, amenazas, conserva, motivoRuta, pesos, pide, pideRuta, reparto}; })();
 /*» recomendar.js */
 $m.recomendar = (() => { 
 const {amenazas} = $m.adaptar;
@@ -1051,6 +1058,12 @@ function rutas(co, O, orden = 'gana') {
   return r;
 }
  
+
+function lugares(G, R) {
+  const max = Math.max(...R.map(g => g.n), 1), min = Math.max(max * .03, Math.min(100, max * .15));
+  return G.map(g => { const i = R.findIndex(r => r.id === g.id); return {...g, lug: !i ? 0 : i > 0 && i < 3 && R[i].n >= min ? i : 9}; });
+}
+ 
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
 const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
  
@@ -1108,7 +1121,7 @@ function rutaFavorita(G, f, O) {
   const y = g ? {...g, fav: 1, v: alFrente(g.v, g.v.findIndex(z => iguales(z.fin, fin)), v)} : {id: f.g[0], gr: f.g[1], v: [v], n: 0, w: 0, pct: 0, est: estilo(f.g[1], O), con: [], fav: 1};
   return [y, ...G.filter((_, k) => k !== i)];
 }
-return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCopia, esFavorita, estilo, juego, opciones, paginaDe, paraGuardar, porVictorias, rutaFavorita, rutas, usadas}; })();
+return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCopia, esFavorita, estilo, juego, lugares, opciones, paginaDe, paraGuardar, porVictorias, rutaFavorita, rutas, usadas}; })();
 /*» puesta.js */
 $m.puesta = (() => { 
  
@@ -3645,12 +3658,12 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228e').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228f').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
  
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228e"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228f"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
  
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228e">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228f">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
  
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -3666,7 +3679,7 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261228e'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261228f'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -5683,8 +5696,11 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { 
 
-const VER = '?v=20261228e';
+const VER = '?v=20261228f';
 const NOV = [
+  {id: '2026-12-28-6', f: '28 de diciembre', l: [
+    {t: 'La mejor build lleva la etiqueta «Recomendada»', x: 'Las otras dicen «Segunda mejor», «Tercera mejor» u «Opcional», también en runas y hechizos. Si escribes contra quién juegas, la recomendada se ajusta a esos rivales y te explica por qué.', d: 'En Builds, en el Draft y en tu celular.', ve: '#builds', img: ['recom', 1200, 400, 800, 860, 'Lux contra asesinos: la recomendada empieza con Reloj de Arena de Zhonya, y debajo dice por qué']}
+  ]},
   {id: '2026-12-28-5', f: '28 de diciembre', l: [
     {t: 'Builds sin números que confunden', x: 'Runas, builds, hechizos y habilidades salen igual y en el mismo orden, pero sin cantidad de partidas ni porcentajes. La primera siempre es la más recomendada.', d: 'Todo viene de OP.GG y U.GG: nunca de tus partidas ni de las de tu equipo.', ve: '#builds', img: ['sinnum', 1200, 860, 800, 860, 'Builds de Rek\'Sai: dos builds, runas y hechizos, sin porcentajes ni partidas']},
     {t: 'Lo del equipo, solo en Equipos', x: 'Perfil, Draft, Builds y Tier list ahora son solo tuyos. El draft de los cinco, el historial, el review y el informe del equipo están juntos en Equipos.', d: 'No se borró nada: el draft de los cinco ahora se llama «Draft en vivo».', ve: '#equipos'}
@@ -5882,14 +5898,14 @@ const {listo, cargar, armar, niveles} = $m.builds;
 const {deBuild} = $m.opcionales;
 const {mejoras: mejorasS, inicioS, CUANDO: CUANDOS} = $m.soporte;
 const {pulir} = $m.confianza;
-const {RANGOS, RN, REG, estilo, opciones, clave, deCopia, rutas, afin, juego, usadas, paraGuardar, esFavorita, conFavorita, rutaFavorita, conRuna, copiaDe: copiaK} = $m.opciones;
+const {RANGOS, RN, REG, estilo, opciones, clave, deCopia, rutas, afin, juego, usadas, paraGuardar, esFavorita, conFavorita, rutaFavorita, lugares, conRuna, copiaDe: copiaK} = $m.opciones;
 const {anotaP, puesta: puestaP, olvida, ordenP: finB} = $m.puesta;
 const {elige: eligeM, guarda: guardaM, revisa, avance, tres, texto: metaTx, ejercicio, rolDe} = $m.objetivo;
 const {filas} = $m.mejorar;
 const {suyas: misP} = $m.resumen;
 const {AJENO, esSolo, okVivo, deUno, deGrupo} = $m.modo;
 const {NUM, pedir, aplicar, completa, linea, PC, AV, poner, listas, alAvisar, paginas, ajustes, quien, parpadea, jugador, actualiza, reinicia} = $m.lol;
-const {adaptar, adaptarRutas, conserva} = $m.adaptar;
+const {adaptar, adaptarRutas, motivoRuta, pideRuta, conserva} = $m.adaptar;
 const {modo, otraVez, RAREZA} = $m.aram;
 const {modoDe, colaDe, deLol, orden, frase, falta} = $m.mesa;
 const {dia, pieDia, arte, cinco} = $m.portada;
@@ -6697,12 +6713,13 @@ const algunaB=(r,c)=>setsOf(r,c)||setsOf(lanesB(c)[0],c);
 let favs=load('flex-fav',{});const favK=(c,r)=>c+'/'+r;
 function pedB(t,c,r,rival,al,en){const v=rival?NUM[ALL.indexOf(rival)]:0,ar=r===5,p=ar?{c:NUM[ALL.indexOf(c)],r,k:'all',cola:'aram',reg:'global',vs:0}:{c:NUM[ALL.indexOf(c)],r,k:rgo,cola:colB,reg:regB,vs:v},id=clave(p),S=ar?[]:algunaB(r,c),x0=ar?{k:'aram',n:0,w:0,i4:[],i5:[],i6:[],mx:''}:copiaDe(S),O=listo().obj,cl=en?id+'|'+en.join():id,ant=en&&t.u===c+r&&t.f===rgo+colB+regB&&t.o?t:null;let o=opciones(p,al),esp=false,pf=en&&en.some(Boolean)?perfil(en,TG):null;
  if(t.id!==cl){t.id=cl;if(!ant)t.e={}}if(o===null){esp=true;o=t.u===c+r?t.o:null}else{if(o===false&&ar)return{mal:true};if(o===false)o=deCopia(S,x0);if(orB==='usada')o=usadas(o);else o={...o,ru:pulir(o.ru,listo().arb)};if(pf)o=adaptar(o,pf,{c,r,quieto:STILL.includes(c),blando:!FRONT.includes(c)},en,orB!=='usada');o=conFavorita(o,favs[favK(c,r)])}
- if(!o)return{esp};const poco=ar&&o.co.reduce((a,y)=>a+y[1],0)<600;let G=rutas(o.co,O,poco?'usada':orB);if(pf)G=adaptarRutas(G,(i,k)=>!!O[i]?.[2].includes(k),pf,orB!=='usada');G=rutaFavorita(G,favs[favK(c,r)],O);
+ if(!o)return{esp};const poco=ar&&o.co.reduce((a,y)=>a+y[1],0)<600;const tg=(i,k)=>!!O[i]?.[2].includes(k),B0=rutas(o.co,O,poco?'usada':'gana'),RK=pf?adaptarRutas(B0,tg,pf):B0;let G=orB==='usada'&&!poco?rutas(o.co,O,'usada'):RK;if(pf&&G!==RK)G=adaptarRutas(G,tg,pf,false);
+ G=lugares(G,RK);const rec=RK[0]&&{cambia:!!pf&&B0[0].id!==RK[0].id&&pideRuta(RK[0],tg,pf)>pideRuta(B0[0],tg,pf),mot:pf&&motivoRuta(RK[0],tg,pf)};G=rutaFavorita(G,favs[favK(c,r)],O);
  
  const fa=favs[favK(c,r)],o0=o,idG=t.e.g??(ant&&'v'in t.e?ant.G?.[0]?.id:undefined);o=conRuna(o0,G.find(g=>g.id===idG)||G[0],G,fa);
  
  if(!esp){if(ant&&t.v!==cl&&Object.keys(t.e).length)t.e=conserva(t.e,ant.or,ant.G,o,G);t.v=cl;t.o=o0;t.or=o;t.G=G;t.u=c+r;t.f=rgo+colB+regB}
- const x=juego(o,t.e,x0,G);if(x.co)x.af=afin(x.co[0],listo().obj);return{esp,o,o0,fa,pf,G,x,e:t.e,x0,poco,otro:S.find(y=>y!==x0&&y.k!=='flex')}}
+ const x=juego(o,t.e,x0,G);if(x.co)x.af=afin(x.co[0],listo().obj);return{esp,o,o0,fa,pf,rec,G,x,e:t.e,x0,poco,otro:S.find(y=>y!==x0&&y.k!=='flex')}}
  
 const rivL=(r,l)=>l.map(c=>({c,n:roles()[c]?.sh[r]||0})).filter(x=>x.n>.1).sort((a,b)=>b.n-a.n)[0]?.c||'';
 const dd=(t,f)=>'https://ddragon.leagueoflegends.com/cdn/'+(t==='img'?'img/':listo().v+'/img/'+t+'/')+f;
@@ -6733,7 +6750,7 @@ function arbolB(x){const B=listo(),[a,A,b,C,m]=x.ru;if(!B.arb?.[a]||!B.arb[b])re
 const P0={n:0,frente:[],inicio:[],gancho:[],salto:[],quieto:[],cura:[],fis:[],mag:[],sop:'',casiFis:false,casiMag:false,sinFrente:false},SITS=[['fis','Si pegan físico',{casiFis:true}],['mag','Si pegan mágico',{casiMag:true}],['tan','Contra tanques',{frente:['§','§']}],['cur','Si se curan mucho',{cura:['§','§']}]];
 const TX={tan:'los tanques',cur:'los que se curan'};
 function modosB(x,o){const base=armar(x,o,P0),pf=rivB(),B0=[...base.ruta,base.botas],dif=z=>[...z.pronto.filter(q=>q[1]).map(q=>q[0]),...(z.bota?[z.bota[0]]:[]),...z.ruta.filter(i=>!B0.includes(i))];
- const l=[{k:'',n:'Normal',z:base,d:[]}];if(pf.n){const z=armar(x,o,pf);l.push({k:'riv',n:'Contra su rival',z,d:dif(z)})}
+ const l=[{k:'',n:'Normal',z:base,d:[]}];if(pf.n){const z=armar(x,o,pf);l.push({k:'riv',n:'Contra tu rival',z,d:dif(z)})}
  for(const[k,n,q]of SITS){const z=armar(x,o,{...P0,...q}),f=t=>t.replaceAll('§ y §',TX[k]||'');z.por=Object.fromEntries(Object.entries(z.por).map(([i,t])=>[i,f(t)]));z.pronto=z.pronto.map(([i,t])=>[i,f(t)]);const d=dif(z);if(d.length)l.push({k,n,z,d})}
  return l}
  
@@ -6771,9 +6788,9 @@ const sopV=l=>l.length?'<section class="zop"><div class="zq"><h3>Mejora del obje
 const opcV=l=>l.length?'<section class="zop"><div class="zq"><h3>Opcionales para la partida</h3><span class="wr"><small>Cambia uno solo si hace falta.</small></span></div><div class="so">'+l.map(q=>'<div><h4>'+esc(q.t)+'</h4><ul><li>'+obj(q.i,44)+'<span><b>'+onom(q.i)+'</b>'+(q.por?'<small>En lugar de '+onom(q.por)+'</small>':'')+'</span></li></ul>'+(optT&&q.mas.length?'<p class="opm"><small>También:</small> '+q.mas.map(i=>obj(i,28)).join('')+'</p>':'')+'</div>').join('')+'</div></section>':'';
  
 const pulB=(p,v)=>(p?.pul||[]).filter(([a,b])=>[...v[1],...v[3]].includes(b)).map(([a,b,g])=>'<p class="why">'+esc(listo().run[b]?.[0])+' en lugar de '+esc(listo().run[a]?.[0])+': aquí funciona mejor.</p>').join('');
-function cuerpoB(n,r,{o,e,x,G=[]},z,pf=P0){const B=listo(),{hi,ab}=habB(n===1?bs.c:vbN);
- let h=lolB(n,0,x.sp?.[0])+'<div class="z2"><section><div class="zq"><h3>Runas</h3>'+'</div>'+runB(o,e,n)+(optT||e.rv?varB(o,e,n):'')+(x.ru?arbolB(x)+pulB(o.ru[e.ru||0],x.ru)+'<details class="dd" id="dr'+n+'"'+(B.arb?'':' open')+'><summary>Qué hace cada runa</summary><div>'+runasL(x,o)+'</div></details>':'<p class="note">Sin partidas suficientes.</p>')+'</section>'
- +'<section><h3>Hechizos</h3>'+hecB(o,e,x,n)+'<div class="zq zo"><h3>Habilidades</h3></div>'+(o.sk.length>1&&(optT||e.sk)?'<div class="oc hb" role="group" aria-label="Orden de habilidades">'+o.sk.slice(0,3).map((y,i)=>[y,i]).filter(([y,i])=>!i||y.n>=15).map(([y,i])=>opB(n,'sk',i,(e.sk||0)===i,'<b>'+[...y.mx].join(' › ')+'</b>',y.mx.split('').join(', '))).join('')+'</div>':'')+ordenB(x,hi,ab)+'</section></div>';
+function cuerpoB(n,r,{o,e,x,fa,G=[]},z,pf=P0){const B=listo(),{hi,ab}=habB(n===1?bs.c:vbN);
+ let h=lolB(n,0,x.sp?.[0])+'<div class="z2"><section><div class="zq"><h3>Runas</h3>'+'</div>'+runB(o,e,n,fa)+(optT||e.rv?varB(o,e,n):'')+(x.ru?arbolB(x)+pulB(o.ru[e.ru||0],x.ru)+'<details class="dd" id="dr'+n+'"'+(B.arb?'':' open')+'><summary>Qué hace cada runa</summary><div>'+runasL(x,o)+'</div></details>':'<p class="note">Sin partidas suficientes.</p>')+'</section>'
+ +'<section><h3>Hechizos</h3>'+hecB(o,e,x,n,fa)+'<div class="zq zo"><h3>Habilidades</h3></div>'+(o.sk.length>1&&(optT||e.sk)?'<div class="oc hb" role="group" aria-label="Orden de habilidades">'+o.sk.slice(0,3).map((y,i)=>[y,i]).filter(([y,i])=>!i||y.n>=15).map(([y,i])=>opB(n,'sk',i,(e.sk||0)===i,'<b>'+[...y.mx].join(' › ')+'</b>',y.mx.split('').join(', '),etO(i,fa?.sk))).join('')+'</div>':'')+ordenB(x,hi,ab)+'</section></div>';
   
  let g=0;const fin=finB(z),pz=pzB,pq=q=>q?'<p class="why">'+esc(q)+'.</p>':'';let nu=0;
  const st0=x.st&&inicioS(x.st[0],r),pasos=[x.st?pz('ini',st0.map(i=>obj(i,tamI(st0))).join(''),'Al empezar',[...new Set(st0)].map(onom).join(' y ')):'',...z.pronto.map(([i,q])=>pz(q?'rtv':'',obj(i,52),onom(i),'Temprano, '+mil(oro(i))+' de oro',pq(q))),...fin.map(i=>{const bo=i===z.botas||i===z.bota?.[0];g+=oro(i);if(!bo)nu++;const q=bo?z.bota?.[1]:z.por[i],al=optT&&!bo&&nu>3?(z.otras[nu-4]||[]).filter(k=>!fin.includes(k)).slice(0,2):[];
@@ -6802,7 +6819,7 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  if(bs.ver){bs.ver=0;const L=$('blist'),q=L.querySelector('[aria-pressed=true]');if(q)L.scrollTop=q.offsetTop-L.clientHeight/2+q.offsetHeight/2}
  if(bs.m==='caos')return drawC(Mo);
  $('bmeta').textContent='Runas, hechizos y objetos: OP.GG, leídos al momento'+(B.p?', parche '+B.p:'')+'. Tier: '+(A?'OP.GG':vistaV()?.de==='ugg'?'U.GG':'cálculo nuestro, a la manera de U.GG')+'.';
- const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),pq=pedB(bs,c,r,vs,redB),{esp,o,x,e,otro,mal,poco}=pq,L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),{H,ab}=habB(c),lan=A?[]:lanesB(c);
+ const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),pq=pedB(bs,c,r,vs,redB,A||!en.length?undefined:en.reduce((a,k)=>reparte(a,k),['','','','',''])),{esp,o,x,e,otro,mal,poco}=pq,L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),{H,ab}=habB(c),lan=A?[]:lanesB(c);
   
  let h=cabB(c,H,A?ma.t:t?.t,A?'Builds de ARAM, todos los rangos'+(B.p?'. Parche '+esc(B.p):''):'Builds de '+low(r)+' en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(vs?', contra '+esc(vs):'')+(B.p?'. Parche '+esc(B.p):'')+(t?.d?'. <b class="'+(t.d>0?'up':'dn')+'">'+(t.d>0?'Subió ':'Bajó ')+cu(Math.abs(t.d),'puesto','puestos')+'</b> este parche':''),ab);
   
@@ -6818,7 +6835,7 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  h+='<div class="zg"><aside>'+ladoB(1,pq,z,md.k==='riv'?rivB():P0)
  +(M.length>1&&(optT||en.length||md!==M[0])?'<h3 class="zj">Ajustar a la partida</h3><div class="aj">'+M.map(m=>'<button type="button" id="bs-'+(m.k||'0')+'" data-bs="'+(m.k||'0')+'" aria-pressed="'+(m===md)+'">'+m.n+'<span>'+m.d.slice(0,3).map(i=>obj(i,24)).join('')+'</span></button>').join('')+'</div>':'')+'</aside><div class="zb">';
  const mot=[...z.pronto.filter(y=>y[1]),...Object.entries(z.por).map(([i,q])=>[+i,q]),...(z.bota?[z.bota]:[])],du=en.map(k=>[k,dueloB(c,r,k,o)]);
- if(en.length)h+='<section class="zr"><h3>Contra '+en.map(esc).join(', ').replace(/, ([^,]*)$/,' y $1')+'</h3>'+(du.some(q=>q[1])?'<p>'+du.filter(q=>q[1]).map(([k,m])=>esc(c)+' le gana a '+esc(k)+' el <b class="'+(m.w>=51?'up':m.w<49?'dn':'')+'">'+m.w+'%</b> de las veces').join('. ')+'.</p>':'')+(md.k==='riv'?(mot.length?'':'<p>Aquí sirve la compra normal.</p>'):M.some(m=>m.k==='riv')?'<p>Toca «Contra su rival» para ver qué objetos cambian.</p>':'')+'</section>';
+ if(en.length)h+='<section class="zr"><h3>Contra '+en.map(esc).join(', ').replace(/, ([^,]*)$/,' y $1')+'</h3>'+(du.some(q=>q[1])?'<p>'+du.filter(q=>q[1]).map(([k,m])=>esc(c)+' le gana a '+esc(k)+' el <b class="'+(m.w>=51?'up':m.w<49?'dn':'')+'">'+m.w+'%</b> de las veces').join('. ')+'.</p>':'')+motL(motX(x))+(md.k==='riv'?(mot.length||motX(x).length?'':'<p>Aquí sirve la compra normal.</p>'):M.some(m=>m.k==='riv')?'<p>Toca «Contra tu rival» para ver qué objetos cambian.</p>':'')+'</section>';
  favQ[1]={c,r,x};h+=cuerpoB(1,r,pq,z,rivB())+'</div></div>'+contraB(c,r,o,1)+'</div>';
  lolQ[1]=esp?null:()=>paraLol(c,r,x,M,md,otro,o,rivB(),bs.m?[]:enB());$('bdet').innerHTML=h;puV(1)}
  
@@ -6830,7 +6847,7 @@ function drawC(M){const B=listo(),c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]
  const op=(q,i,ic,nom,cl='')=>'<button type="button" class="'+cl+'" id="oe-1'+q+i+'" data-oe="'+q+':'+i+'" data-n="1" aria-pressed="'+(i===(e[q]||0))+'" title="'+esc(nom)+'">'+ic+'</button>',vis=new Set(),noms=co.map(l=>{const s=estilo(l,O),n=vis.has(s)?s+' con '+(O[l.find(i=>!vis.has(i))]||O[l[2]]||O[l[0]])[0]:s;vis.add(s);l.forEach(i=>vis.add(i));return n});
  let h=cabB(c,H,x.t,'Aumentos y objetos de ARAM: Caos'+(M.p?'. Parche '+esc(B.p||M.p):''),ab)+'<div class="zs">'+D3('Tier',x.t,'go')+D3('Puesto en Caos',x.n+' de '+Object.keys(M.ch).length)+(x.mx?D3('Subir primero',x.mx[0]):'')+D3('Hechizos',sp?esc(parH(sp)):'')+'</div>';
  h+=auSec(M,c,x);
- h+='<div class="zg"><aside><div class="zq"><h3>Builds</h3></div><div class="gb" role="group" aria-label="Builds">'+co.map((l,i)=>op('co',i,'<b>'+esc(noms[i])+'</b><span>'+l.map(q=>obj(q,30)).join('')+'</span>',l.map(q=>O[q][0]).join(', '))).join('')+'</div>'+(co.length?'':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>')+'</aside><div class="zb">'+lolB(1,1);
+ h+='<div class="zg"><aside><div class="zq"><h3>Builds</h3></div><div class="gb" role="group" aria-label="Builds">'+co.map((l,i)=>op('co',i,'<span class="lus">'+etB(i?'Opcional':LUG[0])+'</span><b>'+esc(noms[i])+'</b><span>'+l.map(q=>obj(q,30)).join('')+'</span>',l.map(q=>O[q][0]).join(', '))).join('')+'</div>'+(co.length?'':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>')+'</aside><div class="zb">'+lolB(1,1);
  h+='<div class="z2"><section><h3>Hechizos</h3><div class="oc hz" role="group" aria-label="Parejas de hechizos">'+x.sp.map((l,i)=>op('sp',i,'<span class="oi">'+l.map(q=>hz1(q,36)).join('')+'<em>'+esc(parH(l))+'</em></span>',parH(l))).join('')+'</div><p class="note">OP.GG no publica runas para este modo.</p></section><section><h3>Habilidades</h3>'+(x.mx?ordenB({mx:x.mx,sk:[x.sk]},hi,ab):'<p class="note">Todavía no hay datos suficientes.</p>')+'</section></div>';
  let g=0;const ruta=[...nuc];if(bota&&!nuc.some(i=>O[i][2].includes('b')))ruta.splice(1,0,bota);const fila=(q,n,l)=>l.length>1?'<div class="fi"><h4>'+n+'</h4><div class="oc" role="group" aria-label="'+n+'">'+l.map((y,i)=>{const z=[y].flat();return op(q,i,'<span class="oi">'+z.map(k=>obj(k,34)).join('')+'</span>',z.map(k=>O[k][0]).join(', '),'solo')}).join('')+'</div></div>':'';
  h+='<section class="zc"><div class="zq"><h3>La compra, en orden</h3></div><ol class="rt">'+(ini.length?pzB('ini',ini.map(i=>obj(i,tamI(ini))).join(''),'Al empezar',[...new Set(ini)].map(onom).join(' y ')):'')+ruta.map(i=>{g+=oro(i);return pzB('',obj(i,52),onom(i),mil(oro(i))+' de oro','<i class="gs">'+mil(g)+'</i>')}).join('')+'</ol>'+fila('st','Al empezar',st)+fila('bo','Botas',bo)+'</section></div></div>';
@@ -6843,7 +6860,17 @@ const PAR={ru:'las runas',sp:'los hechizos',co:'los objetos',bo:'las botas',sk:'
 function avisoB(o){if(o.copia)return'OP.GG no respondió, así que esto es de la copia guardada el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(listo().at)+'. Recarga en un rato para ver todas las opciones.';
  const cz=o.cruce?'Aquí cuentan más las partidas contra ese rival. ':'';const m={};for(const k in PAR)if(o.de[k])(m[o.de[k]]??=[]).push(PAR[k]);const l=Object.entries(m);return cz+(l.length?'Con estos filtros, '+l.map(([t,q])=>q.join(', ').replace(/, ([^,]*)$/,' y $1')+(q.length>1||/^l[ao]s /.test(q[0])?' salen de ':' sale de ')+t.toLowerCase().replace('soloq','SoloQ')).join('; ')+'.':'')}
  
-const opB=(n,k,v,on,ic,nom)=>'<button type="button" class="solo" id="oe-'+n+k+v+'" data-oe="'+k+':'+v+'" data-n="'+n+'" aria-pressed="'+on+'" title="'+esc(nom)+'" aria-label="'+esc(nom)+'"><span class="oi">'+ic+'</span></button>';
+const opB=(n,k,v,on,ic,nom,et='')=>'<button type="button" class="solo" id="oe-'+n+k+v+'" data-oe="'+k+':'+v+'" data-n="'+n+'" aria-pressed="'+on+'" title="'+esc(nom)+'" aria-label="'+esc(nom)+(et?', '+et.toLowerCase():'')+'"><span class="oi">'+ic+'</span>'+(et?etB(et):'')+'</button>';
+ 
+const LUG=['Recomendada','Segunda mejor','Tercera mejor'],etB=t=>'<small class="lu'+(t===LUG[0]?' re':'')+'">'+t+'</small>';
+ 
+const etO=(i,fav)=>i?'Opcional':fav?'Tu favorita':orB==='usada'?'Más usada':LUG[0];
+ 
+function porqB(q,n){const{rec,poco,pf}=q;if(!rec)return'';const c=pf?.n===1?'este rival':'estos rivales',m=rec.mot&&onom(rec.mot[0])+' '+esc(rec.mot[1][0].toLowerCase()+rec.mot[1].slice(1));
+ return'<b>Recomendada:</b> '+(poco?'es la más usada; todavía hay pocas partidas para comparar.':rec.cambia?'es la que mejor se adapta a '+c+(m?'. '+m:'')+'.':'es la que mejor resultado da'+(pf?.n?', también contra '+c+(m?'. '+m:''):'')+'.'+(n===1&&!pf?' Escribe arriba contra quién juegas y se ajusta.':''))}
+ 
+const motX=x=>[...(x.ru?.[7]||[]).map(([i,t])=>[esc(listo().run[i]?.[0]||SH[i]||''),t]),...(x.sp?.[3]?[[esc(hzn(x.sp[3][0])),x.sp[3][1]]]:[]),...(x.st?.[3]?[[onom(x.st[3][0]),x.st[3][1]]]:[]),...(x.bo?.[3]?[[onom(x.bo[3][0]),x.bo[3][1]]]:[])],
+ motL=m=>m.length?'<ul class="list">'+Object.entries(m.reduce((a,[i,t])=>((a[t]??=[]).push(i),a),{})).map(([t,l])=>'<li class="go"><b>'+yy(l)+':</b> '+esc(t[0].toLowerCase()+t.slice(1))+'.</li>').join('')+'</ul>':'';
  
 let optT=load('flex-opciones',false);
 const corta=(l,on,n=2)=>optT?l:l.filter((y,i)=>i<n||on(y)),optBt=n=>'<button type="button" class="opt" id="opt-'+n+'" data-opt="'+n+'" aria-expanded="'+optT+'">'+(optT?'Ver menos opciones':'Ver todas las opciones')+'</button>';
@@ -6851,10 +6878,10 @@ const nomG=g=>g.est+(g.con.length?' con '+g.con.map(i=>listo().obj[i][0]).join('
  
 function llevaB({o0,G,x,e,x0,otro,fa},g,z,p){let y=x;if(g!==x.g){y=juego(conRuna(o0,g,G,fa),{...e,g:g.id,v:0,ru:undefined,rv:undefined},x0,G);if(y.co)y.af=afin(y.co[0],listo().obj);z=armar(y,otro,p)}
  const R=y.ru,ps=(l,s)=>l.map(i=>perk(i,s)).join('');return'<span class="gr">'+(R?'<span class="gk">'+perk(R[1][0],34)+ps(R[1].slice(1),20)+'</span><span class="gk">'+perk(R[2],16)+ps(R[3],20)+'</span>':'')+'<span class="gh">'+(y.sp?.[0]||[]).map(i=>hz1(i,24)).join('')+'</span></span><span class="go6">'+finB(z).slice(0,6).map(i=>obj(i,32)).join('')+'</span>'}
-const grupB=(q,z,p,n,tope=8)=>{const{G,x}=q;return G.length?'<div class="gb bx" role="group" aria-label="Builds">'+corta(G.slice(0,tope),g=>g===x.g).map(g=>'<button type="button" id="oe-'+n+'g'+g.id+'" data-oe="g:'+g.id+'" data-n="'+n+'" aria-pressed="'+(g===x.g)+'"><b>'+esc(nomG(g))+'</b><small>'+(g.fav?'<em>Favorita</em>':'')+'</small>'+llevaB(q,g,z,p)+'</button>').join('')+'</div><p class="note gn">'+(orB==='usada'?'Van de la más usada a la menos usada.':'Van en orden: la primera es la más recomendada.')+'</p>':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>'};
+const grupB=(q,z,p,n,tope=8)=>{const{G,x}=q;return G.length?'<div class="gb bx" role="group" aria-label="Builds">'+corta(G.slice(0,tope),g=>g===x.g||!g.lug).map(g=>'<button type="button" id="oe-'+n+'g'+g.id+'" data-oe="g:'+g.id+'" data-n="'+n+'" aria-pressed="'+(g===x.g)+'"><span class="lus">'+(g.fav&&g.lug?'':etB(LUG[g.lug]||'Opcional'))+(g.fav?'<small class="lu"><em>Tu favorita</em></small>':'')+'</span><b>'+esc(nomG(g))+'</b>'+llevaB(q,g,z,p)+'</button>').join('')+'</div><p class="note gn">'+(orB==='usada'?'Van de la más usada a la menos usada. ':'')+porqB(q,n)+'</p>':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>'};
 const perk=(i,s)=>{const o=listo().run[i];return o?im(dd('img',o[1]),s,o[0]):''},shard=(i,s)=>im(dd('img','perk-images/StatMods/StatMods'+SI[i]+'Icon.png'),s,SH[i]||'');
  
-const runB=(o,e,n)=>o.ru.length>1?'<div class="oc ru" role="group" aria-label="Páginas de runas">'+corta(o.ru.map((y,i)=>[y,i]),q=>q[1]===(e.ru||0)).map(([y,i])=>opB(n,'ru',i,(e.ru||0)===i,perk(y.v[0][1][0],38)+perk(y.b,20),(listo().run[y.v[0][1][0]]?.[0]||'')+' con '+(listo().run[y.b]?.[0]||''))).join('')+'</div>':'';
+const runB=(o,e,n,q0)=>o.ru.length>1?'<div class="oc ru" role="group" aria-label="Páginas de runas">'+corta(o.ru.map((y,i)=>[y,i]),q=>q[1]===(e.ru||0)).map(([y,i])=>opB(n,'ru',i,(e.ru||0)===i,perk(y.v[0][1][0],38)+perk(y.b,20),(listo().run[y.v[0][1][0]]?.[0]||'')+' con '+(listo().run[y.b]?.[0]||''),etO(i,q0?.ru))).join('')+'</div>':'';
  
 function varB(o,e,n){const p=o.ru[e.ru||0],a=p?.v[0],on=e.rv??p?.m??0;if(!a||p.v.length<2)return'';const l=p.v.map((y,i)=>{const ds=[...y[1],...y[3]].filter(k=>![...a[1],...a[3]].includes(k)),fr=y[4].filter((k,q)=>k!==a[4][q]);return i&&(y[5]>=20||on===i)&&(ds.length||fr.length)?opB(n,'rv',i,on===i,ds.map(k=>perk(k,26)).join('')+(ds.length?'':fr.map(k=>shard(k,20)).join('')),'Cambia a '+[...ds.map(k=>listo().run[k]?.[0]),...(ds.length?[]:fr.map(k=>SH[k]))].join(' y ')):''}).filter(Boolean);
  return l.length?'<div class="fi"><h4>Con un cambio</h4><div class="oc" role="group" aria-label="Cambios en las runas">'+opB(n,'rv',0,!on,'<em>La más usada</em>','La más usada')+l.join('')+'</div></div>':''}
@@ -6862,8 +6889,8 @@ const hz1=(i,s)=>{const h=listo().hz[i];return h?im(dd('spell',h[1]),s,h[0]):''}
  
 const parH=l=>{const[a,b]=[...l].sort((a,b)=>(b===4)-(a===4)).map(hzn);return a+(/^i/i.test(b||'')?' e ':' y ')+b};
 const HZ=[4,14,12,6,21,3,7,1,11];
-function hecB(o,e,x,n){const mio=e.hz,l=corta(o.sp.map((y,i)=>[y,i]).filter(([y,i])=>!i||y[1]>=5),q=>!mio&&q[1]===(e.sp||0)),ya=mio||x.sp?.[0]||[];
- return'<div class="oc hz" role="group" aria-label="Parejas de hechizos">'+l.map(([y,i])=>opB(n,'sp',i,!mio&&(e.sp||0)===i,y[0].map(k=>hz1(k,36)).join('')+'<em>'+esc(parH(y[0]))+'</em>',parH(y[0]))).join('')+'</div>'+(!optT&&!mio?'':'<details class="dd hx" id="hx'+n+'"'+(mio?' open':'')+'><summary>Elegir otros dos</summary><div><div class="hs" role="group" aria-label="Todos los hechizos">'+HZ.map(k=>'<button type="button" id="oe-'+n+'hz'+k+'" data-oe="hz:'+k+'" data-n="'+n+'" aria-pressed="'+ya.includes(k)+'" aria-label="'+esc(hzn(k))+'" title="'+esc(hzn(k))+'">'+hz1(k,34)+'</button>').join('')+'</div>'+(mio?.length===1?'<p class="note">Falta uno: toca otro hechizo.</p>':'')+'</div></details>')}
+function hecB(o,e,x,n,fa){const mio=e.hz,l=corta(o.sp.map((y,i)=>[y,i]).filter(([y,i])=>!i||y[1]>=5),q=>!mio&&q[1]===(e.sp||0)),ya=mio||x.sp?.[0]||[];
+ return'<div class="oc hz" role="group" aria-label="Parejas de hechizos">'+l.map(([y,i])=>opB(n,'sp',i,!mio&&(e.sp||0)===i,y[0].map(k=>hz1(k,36)).join('')+'<em>'+esc(parH(y[0]))+'</em>',parH(y[0]),etO(i,fa?.sp))).join('')+'</div>'+(!optT&&!mio?'':'<details class="dd hx" id="hx'+n+'"'+(mio?' open':'')+'><summary>Elegir otros dos</summary><div><div class="hs" role="group" aria-label="Todos los hechizos">'+HZ.map(k=>'<button type="button" id="oe-'+n+'hz'+k+'" data-oe="hz:'+k+'" data-n="'+n+'" aria-pressed="'+ya.includes(k)+'" aria-label="'+esc(hzn(k))+'" title="'+esc(hzn(k))+'">'+hz1(k,34)+'</button>').join('')+'</div>'+(mio?.length===1?'<p class="note">Falta uno: toca otro hechizo.</p>':'')+'</div></details>')}
  
 function sitB(o,fin){const B=listo(),T=(i,t)=>B.obj[i][2].includes(t),ok=o.la.filter(y=>B.obj[y[0]]&&oro(y[0])>=2000&&!T(y[0],'b')&&y[1]>=20&&!fin.includes(y[0])),vis=new Set(),g=(n,f)=>{const l=ok.filter(y=>!vis.has(y[0])&&f(y[0])).slice(0,3);l.forEach(y=>vis.add(y[0]));return l.length?'<div><h4>'+n+'</h4><ul>'+l.map(y=>'<li>'+obj(y[0],36)+'<span><b>'+onom(y[0])+'</b></span></li>').join('')+'</ul></div>':''};
  const h=g('Si se curan mucho',i=>T(i,'g'))+g('Contra tanques',i=>T(i,'p'))+g('Si pegan físico',i=>T(i,'a'))+g('Si pegan mágico',i=>T(i,'m'))+g('Para pegar más',i=>/[fhcl]/.test(B.obj[i][2]));return h?'<section><h3>Otros objetos, según la partida</h3><div class="so">'+h+'</div></section>':''}
@@ -6886,11 +6913,10 @@ function pintaVB(){const B=listo(),yoL=lineaYo(),mio=yoL>=0?s.pick[yoL]||miC():'
  const riv=s.en[r]||'',pq=pedB(bs.vb,c,r,riv,redV,s.en),{esp,o,x,e,otro}=pq,en=s.en.filter(Boolean),{H,ab}=habB(c),t=(vistaT(r)||TL(r)).find(k=>k.c===c),
   cab=cabB(c,H,t?.t,'Build de '+low(r)+' para <b>'+(esYo(r)?'ti':esc(nomR(r)))+'</b> en '+(colB==='flex'?'Flex':'SoloQ')+', '+RN[rgo].toLowerCase()+(regB==='global'?'':', '+REG[regB])+(B.p?'. Parche '+esc(B.p):''),ab)+'<div class="zf">'+rangoB(2)+'<div class="seg st" role="group" aria-label="Cola">'+[['ranked','SoloQ'],['flex','Flex']].map(([k,n])=>'<button type="button" id="vco-'+k+'" data-vco="'+k+'" aria-pressed="'+(k===colB)+'">'+n+'</button>').join('')+'</div><a class="btn" href="#builds/'+LK[r]+'/'+norm(c)+'">Abrir en Builds</a></div>'+(mio&&r!==yoL?'<p class="vaj" role="status"><span>Esta build es de '+esc(c)+' de '+low(r)+', no la tuya.</span><button type="button" class="main" id="vmi" data-slot="'+yoL+'">Ver la mía: '+esc(mio)+' de '+low(yoL)+'</button></p>':'');
  if(!o){$('vbox').innerHTML=cab+'<p role="status">Buscando las mejores opciones…</p>';lolQ[2]=null;return}
-  
- const z=armar(x,otro,perfil(s.en,TG)),m=[...(x.ru?.[7]||[]).map(([i,t])=>[esc(B.run[i]?.[0]||SH[i]||''),t]),...(x.sp?.[3]?[[esc(hzn(x.sp[3][0])),x.sp[3][1]]]:[]),...(x.st?.[3]?[[onom(x.st[3][0]),x.st[3][1]]]:[]),...(x.bo?.[3]?[[onom(x.bo[3][0]),x.bo[3][1]]]:[])],cam=esp?vbC:camB(c,r,x,z),du=riv&&dueloB(c,r,riv,o),av=avisoB(o);
+ const z=armar(x,otro,perfil(s.en,TG)),m=motX(x),cam=esp?vbC:camB(c,r,x,z),du=riv&&dueloB(c,r,riv,o),av=avisoB(o);
  favQ[2]={c,r,x};
  $('vbox').innerHTML=cab+'<div class="'+(esp?'esp':'')+'" aria-busy="'+esp+'">'+tiraB(c,r,o,x)+(av?'<p class="za">'+av+'</p>':'')+'<div class="zg"><aside>'+ladoB(2,pq,z,perfil(s.en,TG))+'</aside><div class="zb">'
-  +(en.length?'<section class="zr"><h3>Contra '+yy(en.map(esc))+'</h3>'+(cam?'<p class="vcam" role="status">'+cam+'</p>':'')+(du?'<p>'+esc(c)+' le gana a '+esc(riv)+' el <b class="'+(du.w>=51?'up':du.w<49?'dn':'')+'">'+du.w+'%</b> de las veces.</p>':'')+(m.length?'<ul class="list">'+Object.entries(m.reduce((a,[i,t])=>((a[t]??=[]).push(i),a),{})).map(([t,l])=>'<li class="go"><b>'+yy(l)+':</b> '+esc(t[0].toLowerCase()+t.slice(1))+'.</li>').join('')+'</ul>':'')+'<p class="note">La build ya está ajustada a '+(en.length>1?'los '+en.length+' rivales que se ven':'el rival que se ve')+'.</p></section>':'')
+  +(en.length?'<section class="zr"><h3>Contra '+yy(en.map(esc))+'</h3>'+(cam?'<p class="vcam" role="status">'+cam+'</p>':'')+(du?'<p>'+esc(c)+' le gana a '+esc(riv)+' el <b class="'+(du.w>=51?'up':du.w<49?'dn':'')+'">'+du.w+'%</b> de las veces.</p>':'')+motL(m)+'<p class="note">La build ya está ajustada a '+(en.length>1?'los '+en.length+' rivales que se ven':'el rival que se ve')+'.</p></section>':'')
   +cuerpoB(2,r,pq,z,perfil(s.en,TG))+'</div></div>'+contraB(c,r,o,2)+(s.pick.filter(Boolean).length>1?'<p class="note">Toca otra línea, arriba, para ver la build de su campeón.</p>':'')+'</div>';
  lolQ[2]=esp?null:()=>paraLol(c,r,x,[{k:'',z,d:[]}],{k:'',z},otro,o,perfil(s.en,TG),s.en);puV(2)}
  
@@ -6898,9 +6924,9 @@ let lolQ={},favQ={},lolOc=false;
  
 function puV(n){const e=$('lpu'+n);if(!e||!PC)return;const m=lolQ[n]?.()?.mia,p=m&&puestaP(m);if(!p||p.r!==m.r){e.innerHTML='';return}const a=finB(p.z),ig=a.join()===finB(m.z).join();e.innerHTML='<p>'+(ig?'<b>Esta es la que está en tu LoL.</b> En la partida sale igual.':'<b>En tu LoL está esta otra:</b>')+'</p>'+(ig?'':'<span class="go6">'+a.map(i=>obj(i,32)).join('')+'</span><p>En la partida sale esa. Para cambiarla, toca «Poner en LoL».</p>')}
  
-const favB=n=>{const q=favQ[n],f=q&&favs[favK(q.c,q.r)],ya=f&&esFavorita(q.x,f);return q?'<button type="button" id="fv-'+n+'" data-fv="'+n+'" aria-pressed="'+!!ya+'">'+(ya?'Es su favorita: quitar':f?'Cambiar favorita por esta':'Guardar como favorita')+'</button>':''};
+const favB=n=>{const q=favQ[n],f=q&&favs[favK(q.c,q.r)],ya=f&&esFavorita(q.x,f);return q?'<button type="button" id="fv-'+n+'" data-fv="'+n+'" aria-pressed="'+!!ya+'">'+(ya?'Es tu favorita: quitar':f?'Cambiar favorita por esta':'Guardar como favorita')+'</button>':''};
 function favTap(n){const q=favQ[n];if(!q)return;const k=favK(q.c,q.r),f=favs[k];if(f&&esFavorita(q.x,f))delete favs[k];else favs[k]=paraGuardar(q.x);keep('flex-fav',favs);for(const t of[bs,bs.vb,au.b])if(t.u===q.c+q.r){t.id='';t.e={}}
- if(n===2)drawVB();else drawB();const m=$('lolm'+n);if(m)m.innerHTML='<p>'+(favs[k]?'Guardada. La próxima vez, '+esc(q.c)+(q.r===5?' en ARAM':' de '+low(q.r))+' sale primero así'+(AV>1&&q.r!==5?', y el automático usa esta.':'.'):'Ya no es su favorita: primero sale lo que más gana.')+'</p>';$('fv-'+n)?.focus({preventScroll:true})}
+ if(n===2)drawVB();else drawB();const m=$('lolm'+n);if(m)m.innerHTML='<p>'+(favs[k]?'Guardada. La próxima vez, '+esc(q.c)+(q.r===5?' en ARAM':' de '+low(q.r))+' sale primero así'+(AV>1&&q.r!==5?', y el automático usa esta.':'.'):'Ya no es tu favorita: primero sale la recomendada.')+'</p>';$('fv-'+n)?.focus({preventScroll:true})}
  
 let HK=load('flex-teclas',{});const HN={4:'Destello',11:'Castigo'},parK=l=>[...l].sort((a,b)=>a-b).join(),eje=l=>l.includes(4)?4:l.includes(11)?11:l[0];
 const ordenH=l=>{if(l?.length!==2)return null;const i=[4,11].find(i=>l.includes(i)&&HK[i]),d=i?(HK[i]==='d'?i:l.find(k=>k!==i)):l.includes(4)?0:HK.p?.[parK(l)];return d?[d,l.find(k=>k!==d)]:null};
@@ -7007,7 +7033,7 @@ function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=
   if(x.runas==='ok'){au.ru=true;AUT.pag=0;autG();au.pag=null}if(ok.length)au.veces++;
   if(x.runas==='lleno'){au.cla=cla;au.f=f;pidePag();return}
   if(Object.values(x).includes('error')&&au.mal++<2){setTimeout(autoPasa,1500);return}
-  au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+(am?' en ARAM':' de '+low(r))+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'su favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'»'+(am?'':', en '+esc(RN[rgo]))+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'')+(x.objetos==='lleno'?' LoL ya no tiene espacio para la lista de objetos: bórrenlas en «Ajustes de la app».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
+  au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+(am?' en ARAM':' de '+low(r))+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'tu favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'»'+(am?'':', en '+esc(RN[rgo]))+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'')+(x.objetos==='lleno'?' LoL ya no tiene espacio para la lista de objetos: bórrenlas en «Ajustes de la app».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
  
 let celB={e:{}},celP={k:'',e:{}};const celK=c=>(ultJ?.id||'')+'/'+c;
 function anotaC(mia,l){anotaP(mia,l);if(!mia?.c)return;const k=celK(mia.c);if(celP.k!==k)celP={k,e:{}};for(const x of l)celP.e[x]='ok';MANDO.repasa()}
@@ -7091,7 +7117,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
  
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228e').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228f').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}

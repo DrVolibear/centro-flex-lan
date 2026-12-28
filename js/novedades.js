@@ -1,7 +1,10 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228e';
+const VER = '?v=20261228f';
 export const NOV = [
+  {id: '2026-12-28-6', f: '28 de diciembre', l: [
+    {t: 'La mejor build lleva la etiqueta «Recomendada»', x: 'Las otras dicen «Segunda mejor», «Tercera mejor» u «Opcional», también en runas y hechizos. Si escribes contra quién juegas, la recomendada se ajusta a esos rivales y te explica por qué.', d: 'En Builds, en el Draft y en tu celular.', ve: '#builds', img: ['recom', 1200, 400, 800, 860, 'Lux contra asesinos: la recomendada empieza con Reloj de Arena de Zhonya, y debajo dice por qué']}
+  ]},
   {id: '2026-12-28-5', f: '28 de diciembre', l: [
     {t: 'Builds sin números que confunden', x: 'Runas, builds, hechizos y habilidades salen igual y en el mismo orden, pero sin cantidad de partidas ni porcentajes. La primera siempre es la más recomendada.', d: 'Todo viene de OP.GG y U.GG: nunca de tus partidas ni de las de tu equipo.', ve: '#builds', img: ['sinnum', 1200, 860, 800, 860, 'Builds de Rek\'Sai: dos builds, runas y hechizos, sin porcentajes ni partidas']},
     {t: 'Lo del equipo, solo en Equipos', x: 'Perfil, Draft, Builds y Tier list ahora son solo tuyos. El draft de los cinco, el historial, el review y el informe del equipo están juntos en Equipos.', d: 'No se borró nada: el draft de los cinco ahora se llama «Draft en vivo».', ve: '#equipos'}
