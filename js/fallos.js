@@ -1,6 +1,6 @@
 // Avisos de fallos propios: si algo se rompe en la página, llega al servidor de Quinteto qué fue, en qué archivo y con qué versión.
 // Sin cuenta, sin nombres y sin dirección IP. Lo escrito entre comillas se borra, por si trae algo de la persona.
-import {SERVIDOR} from './config.js?v=20261227v';
+import {SERVIDOR} from './config.js?v=20261227w';
 const V = import.meta.url.match(/v=(\w+)/)?.[1] || '', dentro = location.pathname.includes('overlay'), local = /^(localhost|127\.)/.test(location.hostname);
 /* sin internet, pedidos cortados y bloqueos del navegador no son fallos de la página */
 const COMUN = /failed to fetch|load failed|networkerror|network request|importing a module|dynamically imported|resizeobserver|script error|the operation was aborted|signal timed out|the play\(\) request|not allowed by the user|document is not focused/i;

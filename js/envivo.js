@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261227v';
-import {objeto} from './partidas.js?v=20261227v';
-import {perfil, repartir} from './recomendar.js?v=20261227v';
-import {reparto} from './adaptar.js?v=20261227v';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261227w';
+import {objeto} from './partidas.js?v=20261227w';
+import {perfil, repartir} from './recomendar.js?v=20261227w';
+import {reparto} from './adaptar.js?v=20261227w';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -106,7 +106,7 @@ export function alcanza(n, oro) { const l = []; (function ve(y) { if (y.ya) retu
 
 /* ---------- objetivos ---------- */
 /* de qué equipo es quien mató: el juego da solo el nombre */
-const equipoDe = (x, e) => { const q = n => (x.j || []).find(p => p.n === n || p.n + '#' + p.t === n)?.eq; return q(e.k) || (e.as || []).map(q).find(Boolean) || ''; };
+export const equipoDe = (x, e) => { const q = n => (x.j || []).find(p => p.n === n || p.n + '#' + p.t === n)?.eq; return q(e.k) || (e.as || []).map(q).find(Boolean) || ''; };
 /* faltan: segundos para que salga; 0 = ya está; null = no vuelve o no se sabe */
 export function objetivos(x) {
   if (!normal(x)) return null;

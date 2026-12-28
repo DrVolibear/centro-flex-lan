@@ -1,5 +1,5 @@
 // «Tu mejor momento»: la pelea en que más pesó una persona en una partida, y qué hizo bien ahí. Lógica pura: sale del minuto a minuto de Riot, sin suponer nada que no esté en él.
-import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227v';
+import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227w';
 const OBJ = {b: ['el Barón', 4], e: ['el Dragón Anciano', 4.5], d: ['un dragón', 2.5], h: ['el Heraldo', 2], g: ['larvas del Vacío', 1]}, NU = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'], num = n => NU[n] || String(n);
 const y = l => l.length < 2 ? l[0] || '' : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
 /* una pelea: bajas seguidas, con menos de 15 segundos entre una y otra, en la misma zona del mapa */
@@ -39,6 +39,18 @@ export function perdidos(o) {
     L.push({k, s, u: s, t: {b: 'Barón', e: 'Dragón Anciano', d: 'Dragón', h: 'Heraldo', g: 'Larvas'}[k], yo: mia ? s - mia[0] : null, n: q.length, c: q.length === 1 ? o.nos.p[q[0] % 5]?.c || '' : '', tr: (o.t.t || []).some(z => z[1] === l && Math.abs(z[0] - s) <= 60)});
   }
   return L.length ? {l: L, v: L.filter(z => z.n).length} : null;
+}
+/* qué ganó su equipo mientras duró cada buff de Barón o de Dragón Anciano. El oro se cuenta desde el minuto antes, así que incluye lo que da el propio Barón */
+const DURA = {b: 180, e: 150}, cu = (n, a, b, f) => (n === 1 ? f ? 'una' : 'un' : n) + ' ' + (n === 1 ? a : b);
+export function buffs(o) {
+  if (!o?.t?.o || !o.t.k || o.i < 0) return null; const l = lado(o.i), C = String(o.t.c ?? '').split(',').map(Number), L = [];
+  for (const [s, k, e] of [...o.t.o].sort((a, b) => a[0] - b[0])) {
+    if (e !== l || !DURA[k]) continue; const f = s + DURA[k], en = z => z[1] === l && z[0] >= s && z[0] <= f, tr = (o.t.t || []).filter(en).length, ih = (o.t.ih || []).filter(en).length, dr = o.t.o.filter(z => z[2] === l && z[1] !== k && /[de]/.test(z[1]) && z[0] > s && z[0] <= f).length, fin = !!o.w && o.x.d <= f + 20;
+    const m0 = Math.floor(s / 60), m1 = Math.min(C.length - 1, Math.ceil(f / 60)), oro = C.length > m0 && m1 > m0 ? (C[m1] - C[m0]) * (l ? -1 : 1) : 0, ca = o.t.k.filter(q => lado(q[2]) === l && q[0] > s && q[0] <= f), caen = new Set(ca.map(q => q[2])).size;
+    const q = [tr && cu(tr, 'torre', 'torres', 1), ih && cu(ih, 'inhibidor', 'inhibidores'), dr && 'un dragón'].filter(Boolean), nota = fin || ih || tr >= 2 ? 'b' : tr || dr ? '' : 'm';
+    L.push({s, k, t: k === 'b' ? 'Barón' : 'Dragón Anciano', q, oro: Math.round(oro / 100) * 100, caen, fin, nota, x: nota === 'm' ? caen >= 2 ? 'Murieron ' + caen + ' de [tu|su] equipo con el buff puesto. Primero volver a base juntos, después empujar.' : 'Con el buff, los súbditos pegan mucho más: agrúpense y empujen una línea juntos.' : ''});
+  }
+  return L.length ? L : null;
 }
 const cuando = s => s < 8 ? 'enseguida' : s < 60 ? s + ' segundos después' : 'un minuto después';
 /* sin una pelea que contar: la ventaja que sacó en su línea, si fue clara */

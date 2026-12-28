@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261227v';
+import {RCS} from './envivo.js?v=20261227w';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -8,12 +8,13 @@ export const SOB = [['vj', 'Jugadores', '', 'tecla'], ['vb', 'Mi build', '', 'te
   ['pv', 'Puntos de visión', 'Dónde poner centinelas, según tu línea y el objetivo que viene. En dorado, las Luxfeéricas de LoL', 'panel'],  ['mapa', 'Tiempos en el minimapa', 'Dragón, Barón, inhibidores y torres del nexo', 'si'], ['nivel', 'Aviso de habilidad', 'Al subir de nivel, señala el botón que toca', 'si'],
   ['mu', 'Mientras vuelves', 'Qué te alcanza y qué objetivo sigue', 'mu'], ['fin', 'Cierre de partida', 'Tu KDA, tus CS y si cumpliste la meta', 'si'],
   ['al', 'Plan del equipo', 'Al empezar: quién inicia, a quién cuidar y qué objetivo va primero', 'si'], ['ah', 'Tu línea', 'Al empezar: qué cuidar de tu rival directo', 'si'], ['ap', 'Prepárate', '1 minuto y 20 segundos antes de cada objetivo', 'si'], ['ad', 'Objetivo por salir', '30 segundos antes: dragón, larvas, Heraldo y Barón', 'si'], ['as', 'Punto de alma', 'Cuando el próximo dragón decide el alma', 'si'], ['ai', 'Inhibidores y torres del nexo', '30 segundos antes de que vuelvan', 'si'],
-  ['av', 'Centinelas', 'Cuando llevas rato sin visión puesta', 'si'], ['ab', 'Volver a base', 'Llevas más de 1.500 de oro sin gastar', 'si'], ['ao', 'Ya te alcanza', 'Tu oro alcanza para lo que sigue, o tu misión te da algo nuevo', 'si'], ['ar', 'Rival muy fuerte', 'Qué objeto te sirve contra esa persona. Es opcional', 'si'], ['ae', 'Se adapta al rival', 'Si compran armadura, resistencia, vida o curación, o cambian de tipo de daño: qué objeto responde. Es opcional', 'si'], ['ac', 'Tus CS', 'Cómo vas con tu meta en los minutos 5, 10 y 15', 'si'],
+  ['av', 'Centinelas', 'Cuando llevas rato sin visión puesta', 'si'], ['ab', 'Volver a base', 'Llevas más de 1.500 de oro sin gastar', 'si'], ['ao', 'Ya te alcanza', 'Tu oro alcanza para lo que sigue, o tu misión te da algo nuevo', 'si'], ['ar', 'Rival con ventaja', 'Desde el minuto 4, qué objeto te sirve contra quien se está adelantando. Es opcional', 'si'], ['ae', 'Se adapta al rival', 'Si compran armadura, resistencia, vida o curación, o cambian de tipo de daño: qué objeto responde. Es opcional', 'si'], ['ac', 'Tus CS', 'Cómo vas con tu meta en los minutos 5, 10 y 15', 'si'],
+  ['aq', 'Vida o maná bajos', 'Al salir de una pelea con poca vida o sin maná: si te alcanza algo o si da tiempo antes del objetivo', 'si'], ['ay', 'Corregir a tiempo', 'Al volver de una muerte, qué cambiar. Y cuando faltan dos o más de tu equipo', 'si'], ['ak', 'Buff por acabar', '30 segundos antes de que se acabe el de Barón o el de Anciano', 'si'],
   ['vm', 'Modo mínimo', 'Esconde todo menos los avisos, hasta que la aprieten otra vez', 'tecla']];
 /* lo que dibuja la app desde la versión 5.0 */
-export const DE5 = /^(fin|a[a-z]|vm|son)$/, desde = k => k === 'pv' ? 5.1 : DE5.test(k) ? 5 : 0, AVI = /^a[a-z]$/;
+export const DE5 = /^(fin|a[a-z]|vm|son)$/, desde = k => k === 'aq' ? 5.9 : k === 'pv' ? 5.1 : DE5.test(k) ? 5 : 0, AVI = /^a[a-z]$/;
 /* cada aviso tiene su sonido, y cada objetivo el suyo */
-export const SONIDOS = [['dr', 'Dragón'], ['la', 'Larvas'], ['he', 'Heraldo'], ['ba', 'Barón'], ['an', 'Dragón Anciano'], ['as', 'Punto de alma'], ['ai', 'Inhibidor o torre del nexo'], ['av', 'Centinelas'], ['ab', 'Volver a base'], ['ao', 'Ya te alcanza'], ['ar', 'Rival muy fuerte'], ['ac', 'Tus CS'], ['n', 'Subir de nivel']];
+export const SONIDOS = [['dr', 'Dragón'], ['la', 'Larvas'], ['he', 'Heraldo'], ['ba', 'Barón'], ['an', 'Dragón Anciano'], ['as', 'Punto de alma'], ['ai', 'Inhibidor o torre del nexo'], ['av', 'Centinelas'], ['ab', 'Volver a base'], ['ao', 'Ya te alcanza'], ['ar', 'Rival con ventaja'], ['ac', 'Tus CS'], ['n', 'Subir de nivel']];
 export const VOLS = [[1, 'Bajo'], [2, 'Medio'], [3, 'Alto']], CADAS = [[2, '2 min'], [3, '3 min'], [5, '5 min']];
 /* encendidos si no se dice otra cosa */
 export const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
@@ -21,7 +22,9 @@ export const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
 export const NSON = [['', 'El de tu estilo'], ['x', 'El de siempre']], sonN = (q, gran) => q.nson === 'x' ? 'n' : 'n' + estilo(q) + (gran ? 'r' : '');
 /* con el estilo Arcade los avisos suenan a máquina de 8 bits; con «El de siempre», como en los demás */
 export const sonA = (q, k) => estilo(q) === 'R' && q.nson !== 'x' && /^a[a-z]$|^(dr|la|he|ba|an)$/.test(k) ? k + 'R' : k;
-export const leeS = () => { let q; try { q = JSON.parse(localStorage.getItem('flex-sobre')); } catch {} q ||= {}; return {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; };
+/* avisos que llegaron después: quien ya estaba en Básico no los recibe sin pedirlos */
+const NUE = ['aq', 'ay', 'ak'];
+export const leeS = () => { let q; try { q = JSON.parse(localStorage.getItem('flex-sobre')); } catch {} q ||= {}; q = {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; if (NUE.some(k => !(k in q.no)) && SOB.every(([k]) => NUE.includes(k) || estado(q, k) === (PRE.b[k] || ''))) q.no = {...Object.fromEntries(NUE.map(k => [k, 1])), ...q.no}; return q; };
 export const guardaS = q => { try { localStorage.setItem('flex-sobre', JSON.stringify(q)); } catch {} };
 /* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
 export const estado = (q, k) => k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|fin|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
@@ -33,7 +36,7 @@ export const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.st
 export const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
 /* cuánto se ve dentro del juego, de una sola vez. Completo es todo lo de siempre; cada pieza se sigue pudiendo cambiar aparte */
 export const CUANTO = [['b', 'Básico', 'Aviso antes de cada dragón y Barón, y tu build con Tab. Nada fijo en la pantalla.'], ['n', 'Normal', 'Tus CS, qué habilidad subir y los objetivos. Lo que más ayuda, sin tapar el juego.'], ['c', 'Completo', 'Todos los paneles y avisos: oro de cada jugador, misiones, visión y rivales.']];
-const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
+const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's', aq: 's', ay: 's', ak: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
 /* en cuál va; '' si cambió algo a mano */
 export const cuanto = q => ['c', 'n', 'b'].find(m => SOB.every(([k]) => estado(q, k) === (PRE[m][k] || ''))) || '';
 /* lo que alguien eligió pieza por pieza se guarda antes de cambiar, para poder volver */
@@ -43,7 +46,7 @@ function ponCuanto(q, m) {
 }
 export function cambia(q, k, v) {
   if (k === 'cuanto') return ponCuanto(q, v);
-  if (k === 'lint') q.lin = {}; else if (k === 'temaE' || k === 'pag') { const p = enPagina(q), j = estilo(q); q.pag = k === 'pag' ? v : p; q.tema = k === 'pag' ? j : v; delete q.temaj; delete q.temaq; } else if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac') q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
+  if (k === 'lint') q.lin = {}; else if (k === 'temaE' || k === 'pag') { const p = enPagina(q), j = estilo(q); q.pag = k === 'pag' ? v : p; q.tema = k === 'pag' ? j : v; delete q.temaj; delete q.temaq; } else if (k === 'mapa') q.chapas = !!v; else if (SOB.some(y => y[0] === k)) { if (!v) q.no[k] = 1; else if (k === 'ac' || NUE.includes(k)) q.no[k] = 0; else delete q.no[k]; if (k === 'cs') { if (v) q.cst = v; } else if (v === 's') q.fijo[k] = 1; else delete q.fijo[k]; }
   else if (/^mudo/.test(k)) { q.mudo ||= {}; if (v) delete q.mudo[k.slice(4)]; else q.mudo[k.slice(4)] = 1; }
   else if (/^lin\d$/.test(k)) { if (v) delete q.lin[k[3]]; else q.lin[k[3]] = 1; } else if (/^tec[jbom]$/.test(k)) q.tec[k[3]] = v; else q[k] = v;
   return q;

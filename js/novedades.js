@@ -1,7 +1,14 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227v';
+const VER = '?v=20261227w';
 export const NOV = [
+  {id: '2026-12-27-24', f: '27 de diciembre', l: [
+    {t: 'Aviso cuando estás bajo de vida o de maná', x: 'Sale cuando ya terminó la pelea, no en medio. Te dice cuánta vida te queda y si te alcanza para comprar algo o si llegas a tiempo al próximo objetivo.', d: 'En la partida, desde la versión 5.9 de la app.'},
+    {t: 'Corregir a tiempo', x: 'Al volver de una muerte, un solo consejo: si el mismo rival ya te mató dos veces, si moriste con mucho oro o si perdieron un objetivo mientras volvías. También avisa cuando faltan dos o más de tu equipo.', d: 'En la partida.'},
+    {t: 'El rival que se adelanta, desde el minuto 4', x: 'Ya no espera a que lleve cuatro bajas: compara sus bajas, súbditos y nivel con los de quien juega en su línea. Te dice qué objeto sirve y con qué pieza empezar. Tu build no cambia hasta que lo aceptes.', d: 'En la partida, con Tab.'},
+    {t: 'Aviso antes de que acabe un buff', x: '30 segundos antes de que se termine el de Barón o el de Anciano, tuyo o del rival.', d: 'En la partida.'},
+    {t: 'Qué ganaron con cada Barón', x: 'Cuántas torres, inhibidores y oro sacaron mientras duró el buff, y cuándo no lo aprovecharon.', d: 'En Review, en «Qué pasó en la partida».', ve: '#yo/review'}
+  ]},
   {id: '2026-12-27-23', f: '27 de diciembre', l: [
     {t: 'Review: una sola cosa para corregir', x: 'Arriba queda un solo consejo, con los dos momentos que más costaron. Lo demás sigue ahí, cerrado con su título: tus números, dónde moriste, los diez jugadores y el draft.', d: 'En Perfil, en «Review».', ve: '#yo/review'},
     {t: 'Cuánto costó cada muerte', x: 'Al lado de tus muertes más caras ves lo que el rival ganó después: dragón, torres u oro. No todo es por esa muerte, pero te dice cuál evitar primero.', d: 'En Review, en «Dónde moriste».', ve: '#yo/review'},

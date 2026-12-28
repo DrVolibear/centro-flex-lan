@@ -1,33 +1,33 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261227v';
-import {deEquipo,tier} from './tier.js?v=20261227v';
-import {dia,pieDia} from './portada.js?v=20261227v';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227v';
-import {jugandoH} from './jugando.js?v=20261227v';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227v';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227v';
-import {TIPOS,valida,lunes} from './metas.js?v=20261227v';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227v';
-import {plDe,camino} from './pl.js?v=20261227v';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227v';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227v';
-import {listo,cargar} from './builds.js?v=20261227v';
-import {contraRango} from './comparar.js?v=20261227v';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227v';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227v';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227v';
-import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227v';
-import {SERVIDOR} from './config.js?v=20261227v';
-import {NUM,AV,repeticion} from './lol.js?v=20261227v';
-import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261227v';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227v';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227v';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227v';
-import {momento,comun,caidas,perdidos} from './momento.js?v=20261227v';
-import * as CA from './camino.js?v=20261227v';
-import {antes as antesDe} from './antes.js?v=20261227v';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227v';
+import {HAY} from './bajar.js?v=20261227w';
+import {deEquipo,tier} from './tier.js?v=20261227w';
+import {dia,pieDia} from './portada.js?v=20261227w';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227w';
+import {jugandoH} from './jugando.js?v=20261227w';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227w';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227w';
+import {TIPOS,valida,lunes} from './metas.js?v=20261227w';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227w';
+import {plDe,camino} from './pl.js?v=20261227w';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227w';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227w';
+import {listo,cargar} from './builds.js?v=20261227w';
+import {contraRango} from './comparar.js?v=20261227w';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227w';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227w';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227w';
+import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227w';
+import {SERVIDOR} from './config.js?v=20261227w';
+import {NUM,AV,repeticion} from './lol.js?v=20261227w';
+import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261227w';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227w';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227w';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227w';
+import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261227w';
+import * as CA from './camino.js?v=20261227w';
+import {antes as antesDe} from './antes.js?v=20261227w';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227w';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -133,6 +133,9 @@ function muerH(x,mia){if(sinL()||!cabe(x))return'';const o=filas(misP([x],-1),TM
 /* lo que se llevó el rival y si alguien acababa de caer: casi siempre se pierde antes de llegar */
 function objH(x,mia){if(sinL()||!cabe(x))return'';const q=perdidos(filas(misP([x],-1),TM)[0]);if(!q)return'';const R1=mia&&conRep(x),tu=mia?'tu':'su',seg=n=>n<2?'justo antes':n+' segundos antes';
  return'<div class="mrt obp"><h3>Objetivos que se llevó el rival</h3>'+(q.l.length>1&&q.v*2>=q.l.length?'<p class="mrf">En '+q.v+' de '+q.l.length+', alguien de '+tu+' equipo acababa de morir. Un minuto antes de un objetivo, vale más llegar con todos que buscar otra pelea.</p>':'')+'<ol>'+q.l.map(z=>'<li><span class="mi">'+mmss(z.s)+'</span><span>'+z.t+'<small>'+[z.yo!==null?(mia?'Moriste ':'Murió ')+seg(z.yo)+(z.n>1?', con '+(z.n-1)+' más de '+tu+' equipo':''):z.n>1?'Acababan de caer '+z.n+' de '+tu+' equipo':z.n?'Acababa de caer '+esc(z.c||'alguien de '+tu+' equipo'):'Nadie de '+tu+' equipo acababa de morir',z.tr?'A cambio cayó una torre rival':''].filter(Boolean).join('. ')+'</small></span>'+(R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(z.s)+'|2" aria-label="Ver '+z.t+', minuto '+mmss(z.s)+', en la repetición" title="Ver en la repetición de LoL"><i aria-hidden="true"></i>Ver</button>':'')+'</li>').join('')+'</ol>'+(R1?'<div class="repe" role="status" data-s="2" data-m="'+esc(x.m)+'">'+repE(x.m,2)+'</div>':'')+'</div>'}
+/* qué hicieron con cada Barón y cada Dragón Anciano propio */
+const uneY=l=>l.join(', ').replace(/, ([^,]*)$/,' y $1'),bufQ=x=>sinL()||!cabe(x)?null:buffs(filas(misP([x],-1),TM)[0]);
+function bufH(x,mia){const q=bufQ(x);if(!q)return'';const R1=mia&&conRep(x);return'<div class="mrt obp buf"><h3>Qué ganaron con cada buff</h3><ol>'+q.map(z=>'<li><span class="mi">'+mmss(z.s)+'</span><span><b class="'+z.nota+'">'+z.t+(z.nota==='m'?', sin aprovechar':'')+'</b><small>'+(z.q.length||z.fin?voz(z.fin?'Ganaron la partida'+(z.q.length?', con '+uneY(z.q):''):'Se llevaron '+uneY(z.q),mia)+'. ':'No cayó ninguna torre. ')+(z.oro>=300?'La ventaja subió '+mil(z.oro)+' de oro.':z.oro<=-300?'Aun así, en ese rato el rival sacó '+mil(-z.oro)+' de oro más.':z.fin?'':'La ventaja de oro quedó igual.')+'</small>'+(z.x?'<small class="cto">'+esc(voz(z.x,mia))+'</small>':'')+'</span>'+(R1?'<button type="button" class="rep" data-rep="'+esc(x.m)+'|'+Math.round(z.s)+'|3" aria-label="Ver '+z.t+', minuto '+mmss(z.s)+', en la repetición" title="Ver en la repetición de LoL"><i aria-hidden="true"></i>Ver</button>':'')+'</li>').join('')+'</ol>'+(R1?'<div class="repe" role="status" data-s="3" data-m="'+esc(x.m)+'">'+repE(x.m,3)+'</div>':'')+'</div>'}
 export{marcador,nomL,itI,te,color,kda,hace,dur};
 /* rombos de las últimas partidas, de la más vieja a la más nueva: lleno si ganó, hueco si perdió. l = [[ganó, texto]] de la más nueva a la más vieja */
 export const tira=l=>{const u=l.slice(0,10),w=u.filter(x=>x[0]).length;return u.length?'<div class="tira"><p><span>'+(u.length<10?cu(u.length,'última partida','últimas partidas'):'Últimas 10')+'</span><b><span class="up">'+w+'</span>-<span class="dn">'+(u.length-w)+'</span></b></p><div role="img" aria-label="'+cu(w,'victoria','victorias')+' y '+cu(u.length-w,'derrota','derrotas')+'">'+[...u].reverse().map(([g,t])=>'<i class="'+(g?'w':'l')+'" title="'+esc(t)+'"></i>').join('')+'</div></div>':''};
@@ -378,13 +381,13 @@ function miaH(S,x,X,K){const mia=S.mia,y=revisar(X,K.P).jug[K.yo],e=y.e,tu=mia?t
  +'<section class="card vsU"><h3>'+(mia?'Tú':esc(S.j.n))+' contra '+esc(e.c)+'</h3><div class="vs">'+F.map(([t,a,b,men])=>'<div><b class="'+((men?a<b:a>b)?'win':'')+'">'+mil(a)+'</b><span>'+t+'</span><b class="'+((men?b<a:b>a)?'win':'')+'">'+mil(b)+'</b><i><i style="width:'+(a+b?a/(a+b)*100:50)+'%"></i></i></div>').join('')+'</div></section>';
  /* una sola cosa arriba: el paso de «Tu camino» o, si no hay, lo que más se repite */
  const top=camR(S,x),una=q&&!top.includes('class="cjr"')?'<section class="card cos unaR"><h3>'+(mia?'Para la próxima, solo esto':'Una cosa para corregir')+'</h3><p class="note">'+(q.n>1?'De lo que falló aquí, es lo que más se repite en '+(mia?'tus':'sus')+' últimas partidas.':'Lo más importante de esta partida.')+'</p><ol><li>'+pic(y.c,46)+'<div><b>'+esc(tu(q.t))+'</b><p>'+esc(tu(q.c))+'</p></div>'+(q.n>1?'<p class="cor"><span aria-hidden="true">'+Array.from({length:q.de},(_,i)=>'<i class="'+(i<q.n?'s':'')+'"></i>').join('')+'</span>En '+q.n+' de '+q.de+'</p>':'')+'</li></ol></section>':'';
- const o=!sinL()&&cabe(x)?filas(misP([x],-1),TM)[0]:null,peor=o?.t?CA.costos(o,1)[0]:null,mue=muerH(x,mia),obj=objH(x,mia),mom=momH(x,mia),tra=traR(S,x),puesto=pos===1?', la mejor de los diez':pos>1&&pos<11?', puesto '+pos+' de diez':'';
+ const o=!sinL()&&cabe(x)?filas(misP([x],-1),TM)[0]:null,peor=o?.t?CA.costos(o,1)[0]:null,mue=muerH(x,mia),obj=objH(x,mia),buf=bufH(x,mia),mom=momH(x,mia),tra=traR(S,x),puesto=pos===1?', la mejor de los diez':pos>1&&pos<11?', puesto '+pos+' de diez':'';
  return{tu:top+una,mas:({a,b,c})=>'<p class="toq">¿Quieres ver más de esta partida?</p>'
  +gru('rnum',mia?'Tu partida en números':'Su partida en números',(y.s?'Nota '+de(y.s)+puesto+'. ':'')+'Qué falló, qué salió bien y contra '+esc(e.c),num)
  +(tra?gru('rmin','Minuto a minuto','Inicio, medio y final',()=>tra):'')
  +(mue+obj?gru('rmue',!y.d?'Objetivos que se llevó el rival':mia?'Dónde moriste':'Dónde murió',y.d?cu(y.d,'muerte','muertes')+(peor?'. La que más costó, al '+mmss(peor.s)+': '+esc(peor.t):''):'',()=>mue+obj):'')
  +(mom?gru('rmom',mia?'Tu mejor momento':'Su mejor momento','La pelea en que más '+(mia?'pesaste':'pesó'),()=>mom):'')
- +gru('rhis','Qué pasó en la partida','Dónde se decidió, minuto a minuto',a)
+ +gru('rhis','Qué pasó en la partida',buf?'Dónde se decidió y qué ganaron con cada Barón':'Dónde se decidió, minuto a minuto',()=>buf+a())
  +gru('rjug','Los diez jugadores','Pros, contras y consejo de cada quien',()=>tabla(x,S.j.reg,mia?'Tu equipo':'Su equipo')+'<h3 class="h">Uno por uno</h3>'+b())
  +gru('rdra','Draft','Cómo quedó cada equipo',c)}}
 /* qué se repite en sus últimas derrotas y casi no cuando gana, con cada una a un toque */

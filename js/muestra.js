@@ -1,6 +1,6 @@
 // La muestra de un estilo: la animación de subir de nivel y un aviso, tal como salen en la partida, con su sonido. Se usa en Ajustes de la página y en Ajustes de la ventana del juego.
-import {nivel, aviso} from './laminas.js?v=20261227v';
-import {foto} from './lienzo.js?v=20261227v';
+import {nivel, aviso} from './laminas.js?v=20261227w';
+import {foto} from './lienzo.js?v=20261227w';
 const AN = 640, AL = 330, VER = {Q: 'Sube la Q', R: 'Sube la R', a: 'Aviso del dragón'};
 let turno = 0;
 export const para = () => { turno++; };

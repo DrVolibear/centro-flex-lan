@@ -74,9 +74,11 @@ namespace CentroDeFlex {
       var yo = Lol.V(j, "activePlayer"); if (Lol.V(yo, "error") != null) return null; // es una repetición o se está mirando a otro: no hay partida propia
       var id = Lol.T(yo, "riotId"); if (id == "" && Lol.T(yo, "riotIdGameName") != "") id = Lol.T(yo, "riotIdGameName") + "#" + Lol.T(yo, "riotIdTagLine"); if (id == "") id = Lol.T(yo, "summonerName");
       var hab = new Mapa(); foreach (var k in new[] { "Q", "W", "E", "R" }) hab[k] = Lol.N(Lol.V(Lol.V(Lol.V(yo, "abilities"), k), "abilityLevel"));
+      // la vida y el maná propios, de 0 a 1: LoL ya los enseña abajo en la pantalla. mn queda en -1 si ese campeón no usa maná
+      var cs = Lol.V(yo, "championStats"); double vm = Seg(Lol.V(cs, "maxHealth")), mm = Seg(Lol.V(cs, "resourceMax")); double vd = vm > 0 ? Math.Round(Seg(Lol.V(cs, "currentHealth")) / vm, 3) : -1, mn = mm > 0 && Lol.T(cs, "resourceType").ToUpperInvariant() == "MANA" ? Math.Round(Seg(Lol.V(cs, "resourceValue")) / mm, 3) : -1;
       var js = todos.Select(p => (object)Fila(p)).ToArray();
       lock (pedidos) { estan.Clear(); foreach (Mapa p in js) if ((string)p["t"] != "") estan.Add(p["n"] + "#" + p["t"]); }
-      return new Mapa { { "t", Seg(Lol.V(g, "gameTime")) }, { "modo", Lol.T(g, "gameMode") }, { "mapa", Lol.N(Lol.V(g, "mapNumber")) }, { "cola", cola }, { "yo", id }, { "nivel", Lol.N(Lol.V(yo, "level")) }, { "oro", Seg(Lol.V(yo, "currentGold")) }, { "hab", hab }, { "j", js }, { "ev", Eventos(j) }, { "cfg", cfg ?? new Mapa() } };
+      return new Mapa { { "t", Seg(Lol.V(g, "gameTime")) }, { "modo", Lol.T(g, "gameMode") }, { "mapa", Lol.N(Lol.V(g, "mapNumber")) }, { "cola", cola }, { "yo", id }, { "nivel", Lol.N(Lol.V(yo, "level")) }, { "oro", Seg(Lol.V(yo, "currentGold")) }, { "hab", hab }, { "vd", vd }, { "mn", mn }, { "j", js }, { "ev", Eventos(j) }, { "cfg", cfg ?? new Mapa() } };
     }
     static double Seg(object v) { try { return Math.Round(Convert.ToDouble(v ?? 0), 1); } catch { return 0; } }
     static Mapa Fila(object p) {
