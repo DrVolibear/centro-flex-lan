@@ -1,12 +1,12 @@
 // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
-import {ALL, pic} from './campeones.js?v=20261228f';
-import {NUM} from './lol.js?v=20261228f';
-import {tubo, azar} from './tunel.js?v=20261228f';
-import {SERVIDOR} from './config.js?v=20261228f';
-import {marca as usoP} from './uso.js?v=20261228f';
-import {arte, interno} from './portada.js?v=20261228f';
-import * as TI from './timbre.js?v=20261228f';
-import {reflejo, PUEDE} from './espejo.js?v=20261228f';
+import {ALL, pic} from './campeones.js?v=20261228g';
+import {NUM} from './lol.js?v=20261228g';
+import {tubo, azar} from './tunel.js?v=20261228g';
+import {SERVIDOR} from './config.js?v=20261228g';
+import {marca as usoP} from './uso.js?v=20261228g';
+import {arte, interno} from './portada.js?v=20261228g';
+import * as TI from './timbre.js?v=20261228g';
+import {reflejo, PUEDE} from './espejo.js?v=20261228g';
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
 let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
@@ -14,6 +14,8 @@ let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = n
 let avS = null, avP = false, avO = false, avK = null, siT = 0;
 /* la selección: ver, la parte a la vista (d Draft, e Elegir, b Build, q Equipo, k Aspecto); eT, cuándo llegó lo último de la PC; vistos, los cambios que ya sonaron */
 let ver = 'd', eT = 0, espT = 0, holaT = 0, vistos = new Set();
+/* la sala: MD, los modos abiertos; eli, si está escogiendo modo; LP, las líneas recién tocadas; pF, cuándo acaba la espera que pone LoL; vC, hasta dónde leyó el chat */
+let MD = null, mdT = 0, eli = false, LP = null, sigL = null, pF = 0, vC = {id: 0, o: 0};
 const RF = reflejo({toca: tocaD, listo: () => { tinte(); pinta(); }}), hola = () => { holaT = Date.now(); return T?.manda({k: 'hola', z: PUEDE}); };
 
 /* ---------- conexión ---------- */
@@ -23,13 +25,13 @@ else try { g = JSON.parse(localStorage.getItem(G)); } catch {}
 function abre() {
   if (!g?.s || !g.K || !(g.t || g.c)) { g = null; return pinta(); }
   T = tubo({base: SERVIDOR, sala: g.s, ficha: () => g.t ? 'tel.' + g.t : 'cod.' + g.c, K: g.K, yo: 'tel', recibe: async m => {
-    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
+    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; pF = E.pena?.queda > 0 ? Date.now() + E.pena.queda : 0; if (ocup !== 'lineas') LP = null; if (E.f !== 'Lobby') eli = false; if (tab === 'c' && (!E.ch || E.sel && E.sel.id !== s)) { tab = 'p'; $('v').dataset.s = ''; } leido(); if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
     else if (m.k === 'esp') { if (!await RF.recibe(m) && m.i === m.de - 1 && Date.now() - holaT > 1500) hola(); }
     else if (m.k === 'resp' && m.p === P) { const f = esperan.get(m.id); esperan.delete(m.id); f?.(m.r); }
   }, aviso: j => { if (j.ev === 'timbre') { avK?.(j.k); avK = null; } if (j.ev === 'llave') { g = {s: g.s, K: g.K, t: j.k}; guarda(g); } if (j.ev === 'pc') { pc = j.on; if (pc) { hola(); cuenta(); } else { E = X = null; suena(); } pinta(); } },
   cambio: e => { red = e; if (e === 'fuera') { TI.apaga(); avS = null; } if (e !== 'si') { pc = false; E = X = null; suena(); } if (e === 'fuera') { guarda(null); g = null; } pinta(); }});
 }
-const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
+const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos', 'modo', 'modos', 'buscar', 'otra'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
 /* si la PC se queda callada en plena selección, la conexión está muerta aunque parezca viva: se abre otra. La app manda algo cada tres segundos desde la 6.1 */
 setInterval(() => { if (E?.sel?.eq && pc && !document.hidden && Date.now() - eT > 1e4) { eT = Date.now(); T?.renueva(); } }, 2e3);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !pc || red !== 'si') return; const de = eT; hola(); setTimeout(() => { if (eT === de && !document.hidden && red === 'si' && pc) T?.renueva(); }, 2500); });
@@ -54,7 +56,7 @@ const hayPartida = () => E?.f === 'ReadyCheck' && E.va === 'InProgress' && E.yo 
 function suena() { const si = hayPartida(); if (si && !tono) { const f = () => { pita(); vibra([350, 150, 350]); }; f(); tono = setInterval(f, 1500); } else if (!si && tono) { clearInterval(tono); tono = 0; vibra(0); } pantalla(); }
 /* la pantalla no se apaga mientras busca partida o elige: si se apaga, el celular corta la conexión */
 async function pantalla() { const si = !document.hidden && (avS ? ['ReadyCheck', 'ChampSelect'] : ['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect']).includes(E?.f); try { if (si && !luz) { luz = await navigator.wakeLock?.request('screen') || null; luz?.addEventListener('release', () => luz = null); } else if (!si && luz) { await luz.release(); luz = null; } } catch {} }
-document.addEventListener('visibilitychange', () => { pantalla(); cuenta(); if (!document.hidden) mira(); });
+document.addEventListener('visibilitychange', () => { pantalla(); cuenta(); if (!document.hidden) { mira(); leido(); pinta(); } });
 const mira = async () => { siT = await TI.tocado() || siT; if (siT && hayPartida()) { siT = 0; haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } }; navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'toco') mira(); });
  addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} });
 
@@ -86,33 +88,73 @@ const GE = [[120, 30], [205.6, 92.2], [172.9, 192.8], [67.1, 192.8], [34.4, 92.2
 /* m: listo (todas encendidas), busca (se encienden por turnos), hay (son el reloj: se apagan una por una) */
 const insignia = (m, dentro = '') => '<div class="ins ' + m + '"><svg viewBox="0 0 240 240" aria-hidden="true"><path class="pf" d="' + PEN + '"/><path class="pl" d="M120 30L172.9 192.8 34.4 92.2H205.6L67.1 192.8Z"/><path class="pb" d="' + PEN + '"/><path class="pt" pathLength="100" d="' + PEN + '"/>' + (m === 'busca' ? '<path class="pc" pathLength="100" d="' + PEN + '"/>' : '') + GE.map(([x, y], i) => gema(x, y, i)).join('') + (dentro ? '' : '<g class="cr"><path d="M120 88L143 121H97Z"/><path d="M120 158L143 125H97Z"/></g>') + '</svg>' + dentro + '</div>';
 const metaH = () => { const p = X?.mi?.p; return p ? '<div class="met"><h2>Para esta partida: ' + esc(p[0][0].toLowerCase() + p[0].slice(1)) + '</h2>' + (p[1] ? '<p>' + esc(p[1]) + '</p>' : '') + '</div>' : ''; };
-const escena = (m, t, x, b = '', mas = '') => '<div class="esce">' + insignia(m, m === 'busca' && bus ? '<b id="busS" role="timer" aria-label="Tiempo buscando"></b>' : '') + '<h1>' + t + '</h1><p>' + x + '</p>' + mas + (b ? '<div class="ac">' + b + '</div>' : '') + '</div>';
+const escena = (m, t, x, b = '', mas = '', dentro = '') => '<div class="esce">' + insignia(m, dentro ? dentro : m === 'busca' && bus ? '<b id="busS" role="timer" aria-label="Tiempo buscando"></b>' : '') + '<h1>' + t + '</h1><p>' + x + '</p>' + mas + (b ? '<div class="ac">' + b + '</div>' : '') + '</div>';
 const nada = (t, x, b = '', va = '') => '<div class="nada">' + cielo(va) + '<h1>' + t + '</h1><p>' + x + '</p>' + (b ? '<div class="ac">' + b + '</div>' : '') + '</div>';
 function pinta() {
   $('red').textContent = !g ? 'Sin conectar' : red === 'otra' ? 'Abierto en otra pestaña' : red !== 'si' ? 'Conectando…' : !pc ? 'Tu PC no está conectada' : E?.sel ? faseT(E.sel) : 'Conectado a tu PC'; document.body.classList.toggle('sel', !!(pc && E?.sel && tab === 'p')); $('red').className = pc && red === 'si' ? 'si' : '';
-  const v = $('v'), lol = pc && E && E.estado === 'ok'; $('tabs').hidden = !lol; for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  const v = $('v'), lol = pc && E && E.estado === 'ok'; $('tabs').hidden = !lol; for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab); $('tabs').children[1].hidden = !E?.ch; $('tcT').textContent = E?.sel ? 'Equipo' : 'Sala'; const nu = nuevos(); $('tcN').hidden = !nu; $('tcN').textContent = nu > 9 ? '9+' : nu; $('tcN').title = nu + (nu === 1 ? ' mensaje nuevo' : ' mensajes nuevos');
   if (!hayPartida()) $('lis').hidden = true; else pintaLis();
-  fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p'));
+  fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p' && !enModos()));
   if (!g) return pon(v, nada('Conecta este celular', 'En tu PC abre Quinteto, entra a Cuenta y toca «LoL desde tu celular». Sale un código: léelo con la cámara de este teléfono.') + '<p class="pie">El código sirve una sola vez. Si ya lo usaste o venció, pide otro en la PC.</p>');
   if (red === 'otra') return pon(v, nada('El control está abierto en otra pestaña', 'Usa esa, o sigue en esta.', '<button type="button" class="main" data-h="aqui">Usar esta</button>'));
   if (red !== 'si') return pon(v, nada('Conectando…', 'Si tarda, revisa el internet de este celular.')); if (!pc) return pon(v, nada('Abre Quinteto en tu PC', 'Tiene que estar abierta para que esto funcione. Se conecta sola.', '<button type="button" data-h="olvida">Desconectar este celular</button>'));
   if (!E) return pon(v, nada('Leyendo LoL…', '')); if (E.estado !== 'ok') return pon(v, nada('LoL está cerrado', 'Ábrelo en tu PC y entra a tu cuenta.'));
-  if (tab === 'a') return chat ? pintaChat() : pintaAm(); if (E.sel) return pintaSel(v);
+  if (tab === 'c' && E.ch) return pintaCS(v); if (tab === 'a') return chat ? pintaChat() : pintaAm(); if (v.dataset.s === 'cs') v.dataset.s = ''; if (E.sel) return pintaSel(v);
+  if (E.k >= 2 && (SUELTO.includes(E.f) || E.f === 'Lobby' && E.sala)) return pintaCola(v);
   const f = E.f, prueba = avB() + (avS ? '' : '<button type="button" data-h="prueba">Probar el sonido</button>');
   const como = avS ? 'Puedes apagar la pantalla: te llega una notificación.' : 'Deja esta página abierta. Suena, vibra y sale el botón para aceptar.';
   pon(v, f === 'InProgress' || f === 'GameStart' || f === 'Reconnect' ? escena('listo', 'Tu partida ya empezó', 'Hora de volver a la PC.')
-    : f === 'ReadyCheck' ? escena('listo', E.yo === 'Declined' ? 'Rechazaste la partida' : E.yo === 'Accepted' ? 'Aceptaste' : 'Partida encontrada', E.yo === 'Declined' ? 'Para jugar, vuelve a buscar partida desde la PC.' : 'Faltan los demás. Si alguien no acepta, la búsqueda sigue sola.', '', E.yo === 'Accepted' ? metaH() : '')
-    : f === 'Matchmaking' ? escena('busca', 'Buscando partida', como, avB(), metaH())
-    : escena('listo', f === 'Lobby' ? 'Estás en la sala' : 'Todo listo', avS ? 'Cuando LoL encuentre partida te llega una notificación, aunque la pantalla esté apagada.' : 'Cuando LoL encuentre partida, aquí sale el botón para aceptarla.', prueba)); reloj();
+    : f === 'ReadyCheck' ? escena('listo', E.yo === 'Declined' ? 'Rechazaste la partida' : E.yo === 'Accepted' ? 'Aceptaste' : 'Partida encontrada', E.yo === 'Declined' ? 'Para jugar, vuelve a buscar partida.' : 'Faltan los demás. Si alguien no acepta, la búsqueda sigue sola.', '', E.yo === 'Accepted' ? metaH() : '')
+    : f === 'Matchmaking' ? pF && E.pena?.t === 'baja' ? escena('busca', 'Cola de baja prioridad', penaT(E.pena), cancB, '', '<b id="penS" role="timer" aria-label="Tiempo que falta"></b>') : escena('busca', 'Buscando partida', modoT() + como, cancB + avB().replace(' class="main"', ''), metaH())
+    : escena('listo', f === 'Lobby' ? 'Estás en la sala' : 'Todo listo', (avS ? 'Cuando LoL encuentre partida te llega una notificación, aunque la pantalla esté apagada.' : 'Cuando LoL encuentre partida, aquí sale el botón para aceptarla.') + (E.k >= 2 ? '' : ' Para buscar partida y escoger el modo desde aquí, actualiza Quinteto en tu PC.'), prueba)); reloj();
 }
 /* el botón va abajo, donde llega el pulgar; arriba, tu campeón y el reloj de cinco gemas */
 function pintaLis() { const e = $('lis'); e.hidden = false; fondo(true); pon(e, '<span class="ray" aria-hidden="true"></span>' + insignia('hay', '<b id="lisS" role="timer" aria-label="Segundos para aceptar"></b>') + '<h1 id="lisT">Partida encontrada</h1><div class="ac"><span class="bri"><button type="button" class="acepta" data-h="acepta"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'aceptar' ? 'Aceptando…' : 'Aceptar') + '</button></span><button type="button" class="rec" data-h="rechaza"' + (ocup ? ' disabled' : '') + '>Rechazar</button></div>'); reloj(); }
 let rjK = '', rjT = 0;
 function reloj() { const s = Math.max(0, (fin - Date.now()) / 1000), b = $('lisS'), c = $('selS'), q = $('rjA'), z = $('busS');
   if (b) { const p = Math.min(100, s / 12 * 100), e = b.parentNode; b.textContent = s > 0 ? Math.ceil(s) : ''; e.querySelector('.pt').style.strokeDasharray = p + ' 100'; e.querySelectorAll('.ge').forEach((x, i) => x.classList.toggle('no', p <= i * 20)); e.classList.toggle('ya', s < 4); }
-  if (z && bus) { const t = Math.max(0, Math.floor((Date.now() - bus) / 1000)); z.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  if (z && bus) z.textContent = mmss((Date.now() - bus) / 1000); const pe = $('penS'); if (pe) pe.textContent = mmss(Math.ceil((pF - Date.now()) / 1000));
   $('rj').hidden = !E?.sel || !pc || !fin; c.textContent = Math.ceil(s); $('rj').className = s < 8 ? 'ya' : ''; const k = E?.sel ? E.sel.id + E.sel.fase + E.sel.turno : ''; if (k !== rjK || s > rjT + 1) { rjK = k; rjT = s; } q.style.strokeDasharray = Math.min(100, s / (rjT || 1) * 100) + ' 100'; }
-setInterval(reloj, 250);
+setInterval(reloj, 250); addEventListener('scroll', () => document.body.classList.toggle('baj', scrollY > 16), {passive: true});
+
+/* ---------- modos, sala y cola ---------- */
+const mmss = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }, junta = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
+/* fuera de sala y de partida: se escoge modo. SUELTO incluye el final de una partida */
+const FINAL = ['WaitingForStats', 'PreEndOfGame', 'EndOfGame'], SUELTO = ['None', ...FINAL], enModos = () => E?.k >= 2 && (SUELTO.includes(E.f) || E.f === 'Lobby' && eli);
+/* nombre, explicación, campeón de la foto y grupo. Los que no están aquí salen con el nombre que les pone LoL */
+const MODO = {420: ['SoloQ', 'Sube de rango, solo o en dúo', 'Yasuo', 0], 440: ['Flex', 'Sube de rango con tu equipo', 'Garen', 0], 710: ['Clasificatorias de 5', 'Los cinco del mismo equipo', 'Azir', 0], 400: ['Reclutamiento', 'Normal, con baneos y líneas', 'Ahri', 1], 480: ['Partida casual', 'Más corta y sin baneos', 'Teemo', 1], 450: ['ARAM', 'Un carril, campeones al azar', 'Braum', 2], 2400: ['ARAM: Caos', 'ARAM con aumentos', 'Jinx', 2], 1750: ['', 'Combates por rondas', 'Sett', 2]}, GRU = ['Clasificatorias', 'Normales', 'Otros modos'];
+const nomM = q => MODO[q]?.[0] || MD?.find?.(x => x.q === q)?.n || (q === 1750 ? 'Arena' : 'Tu sala'), modoT = () => { const e = E.cola?.est; return esc([E.sala ? nomM(E.sala.q) : '', e > 0 ? 'LoL calcula ' + mmss(e) : ''].filter(Boolean).join('. ')) + (E.sala || e > 0 ? '. ' : ''); };
+function traeM() { if (MD === 0 || MD && Date.now() - mdT < 3e5) return; const era = MD; MD = MD || 0; mdT = Date.now(); orden('modos').then(r => { if (r?.estado !== 'ok') throw 0; MD = r.l; pinta(); }).catch(() => { MD = era; mdT = 0; if (!era) setTimeout(pinta, 3e3); }); }
+const cancB = '<button type="button" class="canc" data-h="cancela">Cancelar búsqueda</button>';
+/* lo mismo que avisa LoL: a quién hace esperar, por qué y cuánto */
+const QUEPASA = [[/SIZE/, 'no se puede con esta cantidad de personas'], [/LEVEL/, 'a alguien de la sala le falta nivel'], [/DIVISION|MMR|TIER|RANK/, 'los rangos de la sala no lo permiten'], [/CHAMPION/, 'a alguien de la sala le faltan campeones'], [/DISABLED|UNAVAILABLE/, 'ese modo está cerrado ahora']];
+const penaT = p => { const q = [...p.yo ? ['ti'] : [], ...p.n || []].map(esc), a = q.length === 1 && p.yo ? 'te hace' : q.length ? 'hace' : 'los hace', b = q.length === 1 && p.yo ? '' : q.length ? ' a ' + junta(q) : ''; return p.t === 'baja' ? 'LoL ' + a + ' esperar' + b + ' antes de buscar, por salir de partidas o quedarse ausente. ' + (pF ? 'Cuando el reloj llegue a cero, la búsqueda empieza sola. Si cancelas, la espera vuelve a empezar.' : 'Son ' + mmss(p.total) + ' cada vez que buscas.') : p.t === 'espera' ? 'LoL ' + a + ' esperar' + b + (/DODG/.test(p.por) ? ', por salir de una selección.' : ', por una penalización.') : 'Motivo: ' + (QUEPASA.find(x => x[0].test(p.por))?.[1] || 'LoL no lo explica. Míralo en la PC') + '.'; };
+const penaH = p => !p || p.t === 'espera' && !pF ? '' : '<div class="pen" role="status">' + (p.t === 'espera' ? '<b id="penS" role="timer" aria-label="Tiempo que falta"></b>' : '') + '<div><h2>' + (p.t === 'baja' ? 'Cola de baja prioridad' : p.t === 'espera' ? 'Todavía no se puede buscar' : 'LoL no deja buscar') + '</h2><p>' + penaT(p) + '</p></div></div>';
+const LINS = ['top', 'jungle', 'middle', 'bottom', 'utility', 'fill'], nL = r => r === 'fill' ? 'Cualquiera' : LN[r] || '';
+const lineasL = () => LP || [E.sala.a, E.sala.b].filter(Boolean), listaL = l => l[0] === 'fill' || l.length === 2;
+/* se tocan en orden: la primera es la que más quieres. Tocar una puesta la quita */
+function tocaL(r) { let l = [...lineasL()]; if (l.includes(r)) l = l.filter(x => x !== r); else if (l[0] === 'fill') l = [r, 'fill']; else if (l.length < 2) l.push(r); else l[1] = r; if (l[0] === 'fill') l = ['fill']; ponL(l); }
+async function ponL(l) { LP = l; pinta(); if (!l.length) return; if (ocup === 'lineas') { sigL = l; return; } const r = await haz('lineas', {t: l[0], h: l[1] || ''}, {tarde: 'Ya no estás en la sala.', no: 'LoL no dejó cambiar tus líneas.'}), s = sigL; sigL = null; if (s) return ponL(s); if (r?.estado !== 'ok') { LP = null; pinta(); } }
+function pintaCola(v) {
+  const s = E.sala; traeM();
+  if (enModos()) return pon(v, '<div class="cab"><h1>¿Qué quieres jugar?</h1>' + (eli ? '<button type="button" data-h="noeli" aria-label="Volver a la sala">‹</button>' : '') + '</div>' + (FINAL.includes(E.f) ? '<button type="button" class="main otra" data-h="otra"' + (ocup ? ' disabled' : '') + '>Volver a la sala</button>' : '') + (!MD ? '<p>Leyendo los modos abiertos…</p>' : GRU.map((g, i) => { const l = MD.filter(x => (MODO[x.q]?.[3] ?? 2) === i); return l.length ? '<h2>' + g + '</h2><div class="mos">' + l.map(x => { const m = MODO[x.q] || ['', '', 'Ryze']; return '<button type="button" data-q="' + x.q + '"' + (s?.q === x.q ? ' aria-current="true"' : '') + (ocup ? ' disabled' : '') + ' style="--u:url(' + esc(arte(m[2])) + ')"><b>' + esc(m[0] || x.n) + '</b><small>' + (ocup === 'modo' && queM === x.q ? 'Abriendo…' : esc(m[1])) + '</small></button>'; }).join('') + '</div>' : ''; }).join('')) + '<div class="ac2">' + avB().replace(' class="main"', '') + '</div>');
+  const l = lineasL(), falta = s.pos && !listaL(l), p = E.pena, no = p?.t === 'espera' && pF, solo = s.m.length < 2;
+  pon(v, '<div class="sa"><div class="sat"><div><h1>' + esc(s.perso ? 'Partida personalizada' : nomM(s.q)) + '</h1><p>' + (solo ? 'Solo tú en la sala.' : 'Son ' + s.m.length + ' en la sala.') + '</p></div>' + (s.lid || solo ? '<button type="button" data-h="eli">Cambiar modo</button>' : '') + '</div>'
+    + penaH(p) + (solo ? '' : '<ul class="gen">' + s.m.map(m => '<li class="' + (m.yo ? 'yo' : '') + '"><b>' + esc(m.yo ? 'Tú' : m.n || 'Invitado') + '</b><small>' + (s.pos ? m.a ? [m.a, m.b].filter(Boolean).map((r, i) => i && r === 'fill' ? 'cualquiera' : nL(r)).join(' o ') : 'Sin línea' : '') + '</small>' + (m.lid ? '<i>Lleva la sala</i>' : '') + '</li>').join('') + '</ul>')
+    + (s.pos ? '<h2 id="lnT">' + (l.length && !falta ? 'Tus líneas' : l.length ? 'Falta tu segunda línea' : 'Elige dos líneas') + '</h2><div class="lns" role="group" aria-labelledby="lnT">' + LINS.map(r => { const i = l.indexOf(r); return '<button type="button" data-ln="' + r + '" aria-pressed="' + (i >= 0) + '">' + nL(r) + (i >= 0 ? '<i>' + (i + 1) + '.ª</i>' : '') + '</button>'; }).join('') + '</div>' : '')
+    + (s.q === 480 ? '<h2>Tus campeones</h2>' + (s.sl.length ? '<div class="cas">' + s.sl.map(x => '<span>' + pic(nom(x.c), 44) + '<b>' + esc(nom(x.c)) + '</b><small>' + nL(x.r) + '</small></span>').join('') + '</div><p class="pie">LoL guarda los últimos que pusiste. Se cambian en la PC.</p>' : '<p>En este modo se eligen antes de buscar, en la PC.</p>') : '')
+    + '<div class="ac2">' + avB().replace(' class="main"', '') + '<button type="button" class="sinb" data-h="salir"' + (ocup ? ' disabled' : '') + '>Salir de la sala</button></div>'
+    + '<div class="fijo">' + (s.perso ? '<p>Esta partida se empieza desde la PC.</p>' : s.lid ? '<button type="button" class="main fij" data-h="busca"' + (ocup || falta || no ? ' disabled' : '') + '>' + (ocup === 'buscar' ? 'Un momento…' : falta ? 'Primero elige tus líneas' : 'Buscar partida') + '</button>' : '<p>Solo ' + esc(s.m.find(m => m.lid)?.n || 'quien creó la sala') + ' puede buscar partida.</p>') + '</div></div>'); reloj();
+}
+let queM = 0;
+/* ---------- el chat de la sala y el del equipo ---------- */
+const nuevos = () => E?.ch ? Math.max(0, E.ch.o - (vC.id === E.ch.id ? vC.o : 0)) : 0; function leido() { if (tab === 'c' && E?.ch && !document.hidden) vC = {id: E.ch.id, o: E.ch.o}; }
+function pintaCS(v) {
+  const c = E.ch, s = E.sel, k = 'cs'; if (v.dataset.s !== k || !$('cl')) { v.__h = ''; pon(v, '<div class="cab"><h1 id="csT"></h1></div><div id="csV"></div><div id="cl" aria-live="polite"></div><form id="cf"><input id="cx" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="main">Enviar</button></form>'); v.dataset.s = k; }
+  pon($('csT'), s ? 'Chat de tu equipo' : 'Chat de la sala'); pon($('csV'), s?.turno && !s.fijo ? '<button type="button" class="main tur" data-tab="p">' + faseT(s) + '. Ir al Draft</button>' : '');
+  let de = ''; const e = $('cl'), abajo = e.scrollHeight - e.scrollTop - e.clientHeight < 60, h = c.l.length ? c.l.map(m => { const q = m.yo ? '' : m.n || (s ? nomQ(deQ(m.i)) : 'Alguien'), b = q && q !== de ? '<b>' + esc(q) + '</b>' : ''; de = q; return '<p class="' + (m.yo ? 'yo' : '') + '">' + b + esc(m.x) + '</p>'; }).join('') : '<p class="vac">' + (s ? 'Todavía nadie escribió.' : E.sala?.m.length > 1 ? 'Todavía nadie escribió en la sala.' : 'Estás a solas en la sala. Cuando entre alguien, le escribes aquí.') + '</p>';
+  if (e.__h !== h) { const era = e.__h; pon(e, h); if (abajo || !era) e.scrollTop = e.scrollHeight; } $('cf').lastChild.disabled = !!ocup;
+}
 
 let LK = '';
 const quien = () => {
@@ -192,11 +234,15 @@ function pintaChat() {
 const LLENO = {lleno: 'LoL no tiene espacio para otra página de runas. Borra una en la PC.'};
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, s = E?.sel;
-  if (d.tab) { tab = d.tab; chat = ''; $('v').dataset.s = ''; if (tab === 'a') traeAm(); pinta(); scrollTo(0, 0); }
+  if (d.tab) { tab = d.tab; leido(); chat = ''; $('v').dataset.s = ''; if (tab === 'a') traeAm(); pinta(); scrollTo(0, 0); }
   else if (d.h === 'acepta') haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); else if (d.h === 'rechaza') haz('rechazar', {}, {tarde: 'Esa partida ya no está.'});
   else if (d.h === 'prueba') { pita(); vibra([350, 150, 350]); di(ac?.state === 'running' ? 'Así va a sonar.' : 'Este navegador no deja sonar. Mira la pantalla.'); }
   else if (d.v) { ver = d.v; pinta(); const y = $('st').getBoundingClientRect().top; if (y < 60) scrollBy(0, y - 60); }
   else if (d.ct && s) haz('cambio', {t: d.ct, c: +d.ci, h: d.ch}, {tarde: 'Ese cambio ya no está disponible.', no: 'LoL no dejó hacer el cambio.'}, () => di({pedir: 'Pedido. Falta que acepte.', aceptar: 'Listo, cambiaron.', rechazar: 'Rechazado.', cancelar: 'Cancelado.'}[d.ch]));
+  else if (d.q) { queM = +d.q; if (E?.sala?.q === queM) { eli = false; return pinta(); } haz('modo', {c: queM}, {lider: 'Solo quien creó la sala cambia el modo.', muchos: 'Son demasiados para ese modo.', cerrado: 'Ese modo acaba de cerrar.', tarde: 'Ahora no se puede cambiar de modo.', no: 'LoL no dejó abrir ese modo. Puede que falte nivel o rango.'}, () => { eli = false; scrollTo(0, 0); }); }
+  else if (d.ln) tocaL(d.ln); else if (d.h === 'eli') { eli = true; pinta(); scrollTo(0, 0); } else if (d.h === 'noeli') { eli = false; pinta(); scrollTo(0, 0); }
+  else if (d.h === 'busca') haz('buscar', {}, {lider: 'Solo quien creó la sala puede buscar.', lineas: 'Elige tus líneas primero.', tarde: 'Ya no estás en la sala.', no: 'LoL no dejó buscar. Si da un motivo, sale en esta pantalla.'}, () => scrollTo(0, 0));
+  else if (d.h === 'cancela') haz('cancelar', {}, {tarde: 'La búsqueda ya había terminado.'}); else if (d.h === 'salir') haz('salir', {}, {tarde: 'Ya no estás en la sala.'}); else if (d.h === 'otra') haz('otra', {}, {tarde: 'Ya no estás en esa partida.', no: 'LoL todavía no deja volver a la sala. Prueba en unos segundos.'}, () => scrollTo(0, 0));
   else if (d.h === 'dado') haz('relanzar', {});
   else if (d.h === 'aqui') { T?.fin(); red = 'no'; abre(); pinta(); } else if (d.h === 'avsi') prende();
   else if (d.h === 'avprueba') { const r = await haz('timbre', {e: avS.e}, {error: 'La PC no tiene este celular. Quita el aviso y ponlo otra vez.'}); if (r?.estado === 'ok') di('Apaga la pantalla ahora. Te llega en unos segundos.'); }
@@ -210,5 +256,5 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
 document.addEventListener('input', e => { if (e.target.id === 'bus') { q = e.target.value; pinta(); } });
-document.addEventListener('submit', async e => { e.preventDefault(); const i = $('cx'), x = i.value.trim(), de = chat; if (!x || ocup) return; const r = await haz('escribe', {id: de, x}, {no: 'LoL no envió el mensaje. Prueba otra vez.'}); if (r?.estado === 'ok') { if ($('cx')) $('cx').value = ''; traeCh(); } });
+document.addEventListener('submit', async e => { e.preventDefault(); const i = $('cx'), x = i.value.trim(), de = tab === 'c' ? 'sala' : chat; if (!x || ocup) return; const r = await haz('escribe', {id: de, x}, {no: 'LoL no envió el mensaje. Prueba otra vez.'}); if (r?.estado === 'ok') { if ($('cx')) $('cx').value = ''; if (chat) traeCh(); } });
 pinta(); mira(); TI.hay().then(s => { avS = s; cuenta(); pinta(); }); abre(); usoP('mando');

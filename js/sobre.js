@@ -1,13 +1,13 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import './fallos.js?v=20261228f';
-import {crear, pintaEn} from './tablero.js?v=20261228f';
-import {leeS, guardaS, modoP, ponModo, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261228f';
-import {revisa} from './avisos.js?v=20261228f';
-import {pic} from './campeones.js?v=20261228f';
-import {modo} from './aram.js?v=20261228f';
-import {nombres, cartas, letras, toca, sigue, LET, CLA} from './aumentos.js?v=20261228f';
-import {empezo} from './envivo.js?v=20261228f';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261228f';
+import './fallos.js?v=20261228g';
+import {crear, pintaEn} from './tablero.js?v=20261228g';
+import {leeS, guardaS, modoP, ponModo, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261228g';
+import {revisa} from './avisos.js?v=20261228g';
+import {pic} from './campeones.js?v=20261228g';
+import {modo} from './aram.js?v=20261228g';
+import {nombres, cartas, letras, toca, sigue, LET, CLA} from './aumentos.js?v=20261228g';
+import {empezo} from './envivo.js?v=20261228g';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261228g';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -136,7 +136,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./muestra.js?v=20261228f'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./muestra.js?v=20261228g'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
 /* la fila de botones de LoL: se arrastra encima de los suyos y se estira desde la esquina */

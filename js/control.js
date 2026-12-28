@@ -1,11 +1,11 @@
 // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
 // Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
-import {celular, AV} from './lol.js?v=20261228f';
-import {tubo, clave, azar, huella} from './tunel.js?v=20261228f';
-import {qrSvg} from './qr.js?v=20261228f';
-import {sella, vale} from './timbre.js?v=20261228f';
-import {SERVIDOR} from './config.js?v=20261228f';
-import {espejo, PUEDE} from './espejo.js?v=20261228f';
+import {celular, AV} from './lol.js?v=20261228g';
+import {tubo, clave, azar, huella} from './tunel.js?v=20261228g';
+import {qrSvg} from './qr.js?v=20261228g';
+import {sella, vale} from './timbre.js?v=20261228g';
+import {SERVIDOR} from './config.js?v=20261228g';
+import {espejo, PUEDE} from './espejo.js?v=20261228g';
 /* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
 export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 export const HAY = AV >= 6;
@@ -51,10 +51,10 @@ export function llega(d) { if (!d) return; E = d; eT = Date.now(); if (d.f) busc
 /* la build tarda en llegar: se manda otra vez solo si cambió */
 export const repasa = () => { if (n > 0) manda(false); };
 async function manda(fuerza) {
-  if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]); if (!fuerza && c === ult) return; ult = c;
-  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, queda: Math.max(0, queda - (Date.now() - eT)), lleva: bus ? Date.now() - bus : -1}, x}));
+  if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]), ya = Date.now(), pena = e.pena?.fin ? {...e.pena, queda: Math.max(0, e.pena.fin - ya)} : e.pena, de = e.cola?.de || bus; if (!fuerza && c === ult) return; ult = c;
+  await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, pena, queda: Math.max(0, queda - (ya - eT)), lleva: de ? ya - de : -1}, x}));
 }
-const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x']}, MUEVE = ['aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
+const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x'], modos: [], modo: ['c'], lineas: ['t', 'h'], buscar: [], cancelar: [], salir: [], otra: []}, MUEVE = ['modo', 'lineas', 'buscar', 'cancelar', 'salir', 'otra', 'escribe', 'aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
 /* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
 async function recibe(m) {
   if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
@@ -80,12 +80,12 @@ async function crea() {
   catch (x) { msg = x.t || 'No se pudo conectar. Revisa tu internet y prueba otra vez.'; } oc = false; pinta();
 }
 async function quita() { if (oc) return; oc = true; const era = g; suelta(); msg = 'Listo. Ningún celular puede controlar tu LoL.'; pinta(); try { await H.pide('celular', {quita: 1}); } catch { if (era) { g = era; try { localStorage.setItem(G, JSON.stringify(g)); } catch {} arranca(); } msg = 'No se pudo quitar. Revisa tu internet y prueba otra vez.'; } oc = false; pinta(); }
-const PASOS = [['Aceptar la partida', 'Te avisa aunque la pantalla esté apagada'], ['Ver el mismo Draft', 'Tus opciones, el rival, y todas las runas y builds'], ['Banear y elegir', 'Con los recomendados de tu línea y buscador'], ['Cambiar el orden de selección, la línea o el campeón', 'Lo pides, lo aceptas o lo rechazas'], ['Cambiar el aspecto', 'Solo salen los que tienes'], ['Escribir a tus amigos', 'Los de tu lista de LoL']];
+const PASOS = [['Elegir el modo y buscar partida', 'SoloQ, Flex, reclutamiento, casual, ARAM o Arena. También cancelas la búsqueda'], ['Aceptar la partida', 'Te avisa aunque la pantalla esté apagada'], ['Ver el mismo Draft', 'Tus opciones, el rival, y todas las runas y builds'], ['Banear y elegir', 'Con los recomendados de tu línea y buscador'], ['Cambiar el orden de selección, la línea o el campeón', 'Lo pides, lo aceptas o lo rechazas'], ['Cambiar el aspecto', 'Solo salen los que tienes'], ['Escribir por el chat', 'A tu sala, a tu equipo en la selección y a tus amigos']];
 const lista = () => '<ul class="cel-l">' + PASOS.map(([a, b]) => '<li><b>' + a + '</b><span>' + b + '</span></li>').join('') + '</ul>';
 export function vista(donde) { if (donde) donde.innerHTML = '<div id="celv" class="celv"></div>'; pinta(); }
 function pinta() {
   H.cambio(); const e = $('celv'); if (!e) return; let tel = null; try { tel = JSON.parse(localStorage.getItem('quinteto-mando')); } catch {}
-  const h = '<h1 class="t">LoL desde tu celular</h1><p class="lead">Si tienes que levantarte mientras buscas partida, sigue desde el teléfono. Quinteto queda abierta en la PC y tú tocas.</p>';
+  const h = '<h1 class="t">LoL desde tu celular</h1><p class="lead">Busca partida, elige campeón y escribe a tu equipo sin estar frente a la PC. Quinteto queda abierta en la PC y tú tocas.</p>';
   if (!HAY) { e.innerHTML = h + (tel?.t ? '<p class="row"><a class="btn main" href="celular.html">Abrir el control</a></p>' : '<p class="note">Se conecta desde la app de Windows, con la versión 6.0 o más nueva: Cuenta, «LoL desde tu celular».</p>') + lista(); return; }
   e.innerHTML = h + '<div class="cel2"><section class="card cel-q">' + (cod ? '<div class="qrs' + (cod.ya ? '' : ' va') + '">' + qrSvg(cod.u) + '</div><h2 class="h0">Apunta la cámara del celular aquí</h2><p class="note">El código sirve una vez y vence en 5 minutos. Es como una llave de tu LoL: no lo enseñes ni lo mandes a nadie.</p><div class="row"><button type="button" data-ctl="copia">Copiar el enlace</button><button type="button" data-ctl="no">Cancelar</button></div>'
     : g ? '<p class="celn ' + (n ? 'si' : '') + '"><b>' + (red !== 'si' ? 'Conectando…' : n ? n === 1 ? 'Hay un celular conectado' : 'Hay ' + n + ' celulares conectados' : 'Tu celular no tiene el control abierto') + '</b></p><p class="note">' + (n ? 'Lo que toques ahí pasa en este LoL.' : 'Ábrelo en el teléfono: quinteto.app/celular') + '</p><div class="row"><button type="button" class="main" data-ctl="crea"' + (oc ? ' disabled' : '') + '>Conectar otro celular</button><button type="button" data-ctl="quita"' + (oc ? ' disabled' : '') + '>Quitar todos</button></div>'

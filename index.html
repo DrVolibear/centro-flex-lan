@@ -9,13 +9,13 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quinteto">
 <meta name="author" content="DrVolibear"><meta name="copyright" content="© 2026 DrVolibear. Todos los derechos reservados."><link rel="canonical" href="https://quinteto.app/">
 <title>Quinteto</title>
-<link rel="stylesheet" href="css/estilo.css?v=20261228f"><link rel="stylesheet" href="css/perfiles.css?v=20261228f"><link rel="stylesheet" href="css/draft.css?v=20261228f"><link rel="stylesheet" href="css/temas.css?v=20261228f">
+<link rel="stylesheet" href="css/estilo.css?v=20261228g"><link rel="stylesheet" href="css/perfiles.css?v=20261228g"><link rel="stylesheet" href="css/draft.css?v=20261228g"><link rel="stylesheet" href="css/temas.css?v=20261228g">
 <script>try{var q=JSON.parse(localStorage.getItem("flex-sobre"))||{};var t="pag"in q?q.pag:q.temaq===""?"":q.tema;if(/^[ABCR]$/.test(t))document.documentElement.dataset.tema=t}catch(e){}
 /* mientras carga el programa se ve «Cargando…» y no el resumen del equipo, salvo que esa sea la página pedida */
 try{var h=location.hash.slice(1).split("/")[0],D=document.documentElement;if(h?/^(mudanza|portada|yo|buscar|perfil|equipos|equipo|unirse|beta|cuenta|llave|draft|vivo|builds|tier|historial|review|jugadores|partidas|partida)$/.test(h):1){D.dataset.ini="";setTimeout(function(){delete D.dataset.ini},9000)}}catch(e){}
 /* los datos se piden ya, junto con el programa, y no después de él (los recibe pide1, en js/partidas.js) */
 try{var pre=window.__pre={},trae=function(u,ms,c){pre[u]=fetch(u,{cache:c||"no-cache",signal:ms?AbortSignal.timeout(ms):null});pre[u].catch(function(){})};trae("datos/datos.json",0);if(h==="builds"){trae("https://ddragon.leagueoflegends.com/api/versions.json",3000,"default");if(location.hostname==="quinteto.app")trae("/vivo/builds.json",12000)}}catch(e){}</script>
-<!--Las páginas ya abiertas buscan aquí la versión: js/app.js?v=20261228f--><link rel="modulepreload" fetchpriority="low" href="js/j-pagina.js?v=20261228f">
+<!--Las páginas ya abiertas buscan aquí la versión: js/app.js?v=20261228g--><link rel="modulepreload" fetchpriority="low" href="js/j-pagina.js?v=20261228g">
 </head>
 <body>
 <header id="bar"><div class="in">
@@ -225,6 +225,6 @@ try{var pre=window.__pre={},trae=function(u,ms,c){pre[u]=fetch(u,{cache:c||"no-c
 <datalist id="champs"></datalist>
 <footer class="band deep" style="padding-block:34px"><div class="in"><p class="note" style="margin:0;max-width:none">Datos: Riot Games, <a href="https://op.gg/">OP.GG</a>, <a href="https://u.gg/lol/tier-list">U.GG</a>, <a href="https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/">notas del parche 26.24</a>, <a href="https://lolvalue.com/lol-tier-list">LoLValue</a>, <a href="https://www.mobatrainer.com/lol/tier-list">MOBA Trainer</a> y <a href="https://lexu.gg/lol/tier-list/">Lexu</a>. Fotos: Data Dragon de Riot Games. Las lecturas y el informe se escriben con IA a partir de esos números. Página de fans, sin relación con Riot Games.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>© 2026 <a href="https://github.com/DrVolibear">DrVolibear</a>. Todos los derechos reservados.</b> Página original: <a href="https://quinteto.app/">quinteto.app</a>. No se permite copiarla ni publicarla en otro sitio. League of Legends y sus campeones son de Riot Games, Inc.</p><p class="note" style="margin:12px 0 0;max-width:none"><b>Tus datos.</b> Si entras con tu Riot ID guardamos tu cuenta, tu meta, tus equipos y tus partidas públicas de los últimos 45 días. No pedimos correo ni contraseña, y puedes borrarla cuando quieras en <a href="#cuenta">Cuenta</a>. Lee los <a href="terminos/">términos de uso</a> y la <a href="privacidad/">privacidad</a>.</p><div class="row" style="margin:14px 0 0"><button type="button" data-nov>Novedades de Quinteto</button><button type="button" data-tic>Reportar o sugerir</button></div><p class="note" lang="en" style="margin:12px 0 0;max-width:none">Quinteto isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 
-<script type="module" src="js/j-pagina.js?v=20261228f"></script>
+<script type="module" src="js/j-pagina.js?v=20261228g"></script>
 </body>
 </html>

@@ -1,7 +1,11 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228f';
+const VER = '?v=20261228g';
 export const NOV = [
+  {id: '2026-12-28-7', f: '28 de diciembre', l: [
+    {t: 'Busca partida desde tu celular', x: 'Elige SoloQ, Flex, reclutamiento, casual, ARAM, ARAM: Caos o Arena, pon tus líneas y busca. También cancelas, cambias de modo o vuelves a la sala al terminar. Si LoL pone cola de baja prioridad, ves a quién hace esperar y cuánto falta.', d: 'En tu celular, desde la versión 6.2 de la app.', ve: '#cuenta/celular', img: ['cola', 1400, 736, 686, 728, 'Cuatro pantallas del celular: los modos de juego, la sala con tus líneas, la cola de baja prioridad y el chat del equipo']},
+    {t: 'El chat de la sala y el de tu equipo, en el celular', x: 'Lee y escribe mientras buscas partida y durante la selección. Te marca los mensajes nuevos y, si te toca elegir, un botón te lleva al Draft. Si LoL esconde un nombre, dice «Tu jungla» o la línea que sea.', d: 'En tu celular, en «Sala» y «Equipo». Desde la versión 6.2 de la app.', ve: '#cuenta/celular'}
+  ]},
   {id: '2026-12-28-6', f: '28 de diciembre', l: [
     {t: 'La mejor build lleva la etiqueta «Recomendada»', x: 'Las otras dicen «Segunda mejor», «Tercera mejor» u «Opcional», también en runas y hechizos. Si escribes contra quién juegas, la recomendada se ajusta a esos rivales y te explica por qué.', d: 'En Builds, en el Draft y en tu celular.', ve: '#builds', img: ['recom', 1200, 400, 800, 860, 'Lux contra asesinos: la recomendada empieza con Reloj de Arena de Zhonya, y debajo dice por qué']}
   ]},

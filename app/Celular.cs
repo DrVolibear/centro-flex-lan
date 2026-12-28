@@ -1,8 +1,8 @@
 // Quinteto, app para Windows. (c) 2026 DrVolibear. Todos los derechos reservados.
-// Lo que se puede hacer en LoL desde el celular: aceptar la partida, elegir, banear, cambiar de turno, de línea, de campeón o de aspecto y escribir a los amigos.
+// Lo que se puede hacer en LoL desde el celular: elegir el modo de juego, buscar o cancelar, aceptar la partida, elegir, banear, cambiar de turno, de línea, de campeón o de aspecto y escribir a los amigos, a la sala y al equipo.
 //  - Cada orden es un toque de la persona en su celular. Aquí no hay nada automático: la app nunca acepta, elige ni escribe por su cuenta.
 //  - Solo existen las órdenes de esta lista. El celular no puede pedir otra dirección del cliente ni otra cosa de esta PC.
-//  - Los mensajes solo van a personas que ya están en la lista de amigos. No se guardan ni aquí ni en el registro.
+//  - Los mensajes solo van a personas que ya están en la lista de amigos, a la sala donde está la persona o a su equipo en la selección. No se guardan ni aquí ni en el registro.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +29,14 @@ namespace CentroDeFlex {
         case "aspecto": return Aspecto(c, n);
         case "amigos": return Amigos(c);
         case "chat": return Chat(c, Lol.T(d, "id"));
-        case "escribe": lock (uno) return Escribe(c, Lol.T(d, "id"), Lol.T(d, "x"));
+        case "escribe": lock (uno) return Lol.T(d, "id") == "sala" ? EscribeSala(c, Lol.T(d, "x")) : Escribe(c, Lol.T(d, "id"), Lol.T(d, "x"));
+        case "modos": { var l = Modos(c); if (l == null) return Lol.Est("error"); var s = Lol.Est("ok"); s["l"] = l.ToArray(); return s; }
+        case "modo": lock (uno) return Modo(c, n);
+        case "lineas": lock (uno) return Lineas(c, Lol.T(d, "t"), Lol.T(d, "h"));
+        case "buscar": lock (uno) return Buscar(c);
+        case "cancelar": lock (uno) return Fase(c) != "Matchmaking" ? Lol.Est("tarde") : Si(Bien(Lol.Pedir(c, "DELETE", "/lol-lobby/v2/lobby/matchmaking/search")), "ok", "no");
+        case "salir": lock (uno) return Fase(c) != "Lobby" ? Lol.Est("tarde") : Si(Bien(Lol.Pedir(c, "DELETE", "/lol-lobby/v2/lobby")), "ok", "no");
+        case "otra": lock (uno) return !TERMINO.Contains(Fase(c)) ? Lol.Est("tarde") : Si(Bien(Lol.Pedir(c, "POST", "/lol-lobby/v2/play-again")), "ok", "no");
         default: return Lol.Est("error");
       }
     }
@@ -38,7 +45,9 @@ namespace CentroDeFlex {
     public static Mapa Ver(string[] c = null) {
       c = c ?? Lol.Cliente(); if (c == null) return Lol.Est("sin-cliente");
       var g = Lol.Pedir(c, "GET", "/lol-gameflow/v1/gameflow-phase"); if (g.cod == 0) return Lol.Est("sin-cliente");
-      var s = Lol.Est("ok"); var f = Bien(g) ? g.j as string ?? "" : ""; s["f"] = f;
+      var s = Lol.Est("ok"); var f = Bien(g) ? g.j as string ?? "" : ""; s["f"] = f; s["k"] = 2; // k: lo que sabe hacer esta versión. 2 = modos, cola y chats
+      object sala = null; if (f == "Lobby" || f == "Matchmaking" || f == "ReadyCheck") { var y = Lol.Pedir(c, "GET", "/lol-lobby/v2/lobby"); if (Bien(y)) { sala = y.j; s["sala"] = Sala(c, sala); } if (f != "ReadyCheck") Cola(c, f, sala, s); s["ch"] = ChatDe(c, false, sala); }
+      else lock (fijos) fijos.Clear();
       if (f == "ReadyCheck") {
         var r = Lol.Pedir(c, "GET", "/lol-matchmaking/v1/ready-check");
         if (Bien(r)) { double t = 0; try { t = Convert.ToDouble(Lol.V(r.j, "timer") ?? 0); } catch { } s["yo"] = Lol.T(r.j, "playerResponse"); s["va"] = Lol.T(r.j, "state"); s["queda"] = (long)Math.Max(0, 12000 - t * 1000); }
@@ -59,9 +68,101 @@ namespace CentroDeFlex {
           { "banca", banca ? Lol.L(Lol.V(x, "benchChampions")).Select(q => Lol.N(Lol.V(q, "championId"))).Where(q => q > 0).ToArray() : new long[0] }, { "aram", banca }, { "cartas", cartas }, { "dados", Lol.B(x, "allowRerolling") ? Lol.N(Lol.V(x, "rerollsRemaining")) : 0 },
           { "eq", Lol.L(Lol.V(x, "myTeam")).OrderBy(m => Lol.N(Lol.V(m, "cellId"))).Select(uno1).ToArray() }, { "riv", Lol.L(Lol.V(x, "theirTeam")).OrderBy(m => Lol.N(Lol.V(m, "cellId"))).Select(m => (object)new Mapa { { "c", Lol.N(Lol.V(m, "championId")) }, { "r", Lol.T(m, "assignedPosition").ToLowerInvariant() } }).ToArray() },
           { "cam", CAMBIOS.SelectMany(k => Lol.L(Lol.V(x, k.Value[0])).Where(q => { var e = Lol.T(q, "state"); return e == "AVAILABLE" || e == "SENT" || e == "RECEIVED"; }).Select(q => (object)new Mapa { { "t", k.Key }, { "id", Lol.N(Lol.V(q, "id")) }, { "i", Lol.N(Lol.V(q, "cellId")) }, { "e", Lol.T(q, "state") } })).ToArray() } };
+        s["ch"] = ChatDe(c, true, x);
       }
       return s;
     }
+
+    /* ---------- la sala y la cola ---------- */
+    static readonly string[] TERMINO = { "WaitingForStats", "PreEndOfGame", "EndOfGame" };
+    static string Fase(string[] c) { var g = Lol.Pedir(c, "GET", "/lol-gameflow/v1/gameflow-phase"); return Bien(g) ? g.j as string ?? "" : ""; }
+    /* los modos que LoL tiene abiertos ahora mismo. TFT no: Quinteto no lo cubre. Cambian poco, así que se leen cada cinco minutos */
+    static List<object> modos; static DateTime modosT; static string modosC = "";
+    static List<object> Modos(string[] c) {
+      lock (fijos) if (modos != null && modosC == c[1] && (DateTime.UtcNow - modosT).TotalMinutes < 5) return modos;
+      var r = Lol.Pedir(c, "GET", "/lol-game-queues/v1/queues"); if (!Bien(r)) return null;
+      var l = Lol.L(r.j).Where(q => Lol.T(q, "category") == "PvP" && Lol.T(q, "queueAvailability") == "Available" && Lol.B(q, "isVisible") && Lol.B(q, "isEnabled") && !Lol.B(q, "isCustom") && Lol.T(q, "gameMode") != "TFT" && Lol.N(Lol.V(q, "id")) > 0)
+        .Select(q => (object)new Mapa { { "q", Lol.N(Lol.V(q, "id")) }, { "n", Lol.T(q, "description") != "" ? Lol.T(q, "description") : Lol.T(q, "name") }, { "m", Lol.N(Lol.V(q, "maximumParticipantListSize")) }, { "niv", Lol.N(Lol.V(q, "minLevel")) }, { "pos", Lol.B(q, "showPositionSelector") } }).Take(20).ToList();
+      lock (fijos) { modos = l; modosT = DateTime.UtcNow; modosC = c[1]; } return l;
+    }
+    static readonly Dictionary<string, string> nombres = new Dictionary<string, string>();
+    static string Nombre(string[] c, string puuid) {
+      if (puuid.Length < 20 || !puuid.All(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')) return ""; string n; lock (nombres) if (nombres.TryGetValue(puuid, out n)) return n;
+      var r = Lol.Pedir(c, "GET", "/lol-summoner/v2/summoners/puuid/" + puuid); if (!Bien(r)) return ""; n = Lol.T(r.j, "gameName"); lock (nombres) { if (nombres.Count > 60) nombres.Clear(); if (n != "") nombres[puuid] = n; } return n;
+    }
+    static string Linea(object m, string k) { var v = Lol.T(m, k).ToLowerInvariant(); return v == "unselected" ? "" : v; }
+    /* quiénes están en la sala: son la persona y quienes entraron con ella, así que LoL enseña sus nombres */
+    static Mapa Sala(string[] c, object x) {
+      var g = Lol.V(x, "gameConfig"); var yo = Lol.V(x, "localMember"); var mi = Lol.T(yo, "puuid");
+      return new Mapa { { "q", Lol.N(Lol.V(g, "queueId")) }, { "perso", Lol.B(g, "isCustom") }, { "max", Lol.N(Lol.V(g, "maxLobbySize")) }, { "pos", Lol.B(g, "showPositionSelector") }, { "lid", Lol.B(yo, "isLeader") }, { "a", Linea(yo, "firstPositionPreference") }, { "b", Linea(yo, "secondPositionPreference") }, { "va", Lol.B(x, "canStartActivity") },
+        { "m", Lol.L(Lol.V(x, "members")).Take(18).Select(m => (object)new Mapa { { "n", Nombre(c, Lol.T(m, "puuid")) }, { "a", Linea(m, "firstPositionPreference") }, { "b", Linea(m, "secondPositionPreference") }, { "lid", Lol.B(m, "isLeader") }, { "yo", Lol.T(m, "puuid") == mi } }).ToArray() },
+        // Partida casual: los dos campeones que LoL ya tiene guardados
+        { "sl", Lol.L(Lol.V(yo, "playerSlots")).Where(z => Lol.N(Lol.V(z, "championId")) > 0).Take(3).Select(z => (object)new Mapa { { "c", Lol.N(Lol.V(z, "championId")) }, { "r", Linea(z, "positionPreference") } }).ToArray() } };
+    }
+    /* un momento fijo a partir de los segundos que da LoL. Si LoL repite el mismo número o se mueve un poco, el momento no cambia: así el celular cuenta parejo y no se avisa por nada */
+    static readonly Dictionary<string, double[]> fijos = new Dictionary<string, double[]>();
+    static long Momento(string k, double seg, int va) {
+      double f = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + va * seg * 1000; double[] v; lock (fijos) { if (fijos.TryGetValue(k, out v) && (v[0] == seg || Math.Abs(v[1] - f) < 2500)) { v[0] = seg; return (long)v[1]; } fijos[k] = new[] { seg, f }; } return (long)f;
+    }
+    static double D(object o, string k) { try { return Convert.ToDouble(Lol.V(o, k) ?? 0); } catch { return 0; } }
+    static string faseC = "";
+    /* cuánto lleva buscando, y si LoL hace esperar a alguien: cola de baja prioridad o castigo por salirse de una selección */
+    static void Cola(string[] c, string f, object sala, Mapa s) {
+      lock (fijos) if (faseC != f) { faseC = f; fijos.Clear(); }
+      if (f == "Matchmaking") { var b = Lol.Pedir(c, "GET", "/lol-matchmaking/v1/search"); if (Bien(b)) s["cola"] = new Mapa { { "de", Momento("cola", D(b.j, "timeInQueue"), -1) }, { "est", (long)Math.Round(D(b.j, "estimatedQueueTime") / 5) * 5 } }; }
+      var r = Lol.Pedir(c, "GET", "/lol-lobby/v2/lobby/matchmaking/search-state"); if (!Bien(r)) return;
+      var ms = Lol.L(Lol.V(sala, "members")).ToList(); var mi = Lol.N(Lol.V(Lol.V(sala, "localMember"), "summonerId"));
+      Func<IEnumerable<long>, Mapa> quien = l => { var q = l.Where(z => z > 0).Distinct().ToList(); return new Mapa { { "yo", q.Contains(mi) }, { "n", ms.Where(m => { var z = Lol.N(Lol.V(m, "summonerId")); return z != mi && q.Contains(z); }).Select(m => Nombre(c, Lol.T(m, "puuid"))).Where(z => z != "").ToArray() } }; };
+      var lp = Lol.V(r.j, "lowPriorityData"); double falta = D(lp, "penaltyTimeRemaining"), total = D(lp, "penaltyTime");
+      if (falta > 0) { var b = quien(Lol.L(Lol.V(lp, "penalizedSummonerIds")).Select(Lol.N)); b["t"] = "baja"; b["total"] = (long)Math.Round(total); if (f == "Matchmaking") b["fin"] = Momento("baja", falta, 1); else b["total"] = (long)Math.Round(Math.Max(total, falta)); s["pena"] = b; return; }
+      var er = Lol.L(Lol.V(r.j, "errors")).Where(z => z != null).ToList(); var e = er.OrderByDescending(z => D(z, "penaltyTimeRemaining")).FirstOrDefault(); if (e == null) return;
+      falta = D(e, "penaltyTimeRemaining"); var p = quien(er.Select(z => Lol.N(Lol.V(z, "penalizedSummonerId")))); p["t"] = falta > 0 ? "espera" : "no"; p["por"] = Lol.T(e, "errorType"); if (falta > 0) p["fin"] = Momento("espera", falta, 1); s["pena"] = p;
+    }
+    static Mapa Modo(string[] c, long q) {
+      var f = Fase(c); if (f != "None" && f != "Lobby" && !TERMINO.Contains(f)) return Lol.Est("tarde"); var l = Modos(c); var m = l == null ? null : l.FirstOrDefault(z => Lol.N(Lol.V(z, "q")) == q); if (m == null) return Lol.Est("cerrado");
+      if (f == "Lobby") { var y = Lol.Pedir(c, "GET", "/lol-lobby/v2/lobby"); if (Bien(y)) {
+        if (Lol.N(Lol.V(Lol.V(y.j, "gameConfig"), "queueId")) == q) return Lol.Est("ok"); if (!Lol.B(Lol.V(y.j, "localMember"), "isLeader")) return Lol.Est("lider");
+        if (Lol.L(Lol.V(y.j, "members")).Count() > Lol.N(Lol.V(m, "m"))) return Lol.Est("muchos"); } }
+      var r = Lol.Pedir(c, "POST", "/lol-lobby/v2/lobby", new Mapa { { "queueId", q } }); return Si(Bien(r), "ok", "no");
+    }
+    static readonly string[] LINEAS = { "TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY", "FILL" };
+    static Mapa Lineas(string[] c, string a, string b) {
+      a = (a ?? "").ToUpperInvariant(); b = (b ?? "").ToUpperInvariant(); if (!LINEAS.Contains(a) || b != "" && !LINEAS.Contains(b) || a == b) return Lol.Est("error"); if (a == "FILL" || b == "") b = "UNSELECTED"; if (Fase(c) != "Lobby") return Lol.Est("tarde");
+      var m = new Mapa { { "firstPreference", a }, { "secondPreference", b } }; if (Bien(Lol.Pedir(c, "PUT", "/lol-lobby/v2/lobby/members/localMember/position-preferences", m))) return Lol.Est("ok");
+      return Si(Bien(Lol.Pedir(c, "PUT", "/lol-lobby/v1/lobby/members/localMember/position-preferences", m)), "ok", "no");
+    }
+    static Mapa Buscar(string[] c) {
+      if (Fase(c) != "Lobby") return Lol.Est("tarde"); var y = Lol.Pedir(c, "GET", "/lol-lobby/v2/lobby"); if (!Bien(y)) return Lol.Est("tarde"); var yo = Lol.V(y.j, "localMember"); if (Lol.B(Lol.V(y.j, "gameConfig"), "isCustom")) return Lol.Est("perso"); if (!Lol.B(yo, "isLeader")) return Lol.Est("lider");
+      if (Lol.B(Lol.V(y.j, "gameConfig"), "showPositionSelector") && (Linea(yo, "firstPositionPreference") == "" || Linea(yo, "firstPositionPreference") != "fill" && Linea(yo, "secondPositionPreference") == "")) return Lol.Est("lineas");
+      return Si(Bien(Lol.Pedir(c, "POST", "/lol-lobby/v2/lobby/matchmaking/search")), "ok", "no"); // si LoL no deja, el porqué sale en «pena»
+    }
+
+    /* ---------- el chat de la sala y el de la selección ---------- */
+    static string yoK = "", yoId = "";
+    static string Yo(string[] c) { if (yoK != c[1] || yoId == "") { yoId = Lol.T(Lol.Pedir(c, "GET", "/lol-chat/v1/me").j, "id"); yoK = c[1]; } return yoId; }
+    /* LoL tiene una sala de chat antes de la partida y otra en la selección. Se reconocen por su dirección o por su tipo */
+    static string SalaDe(string[] c, bool sel) {
+      var r = Lol.Pedir(c, "GET", "/lol-chat/v1/conversations"); if (!Bien(r)) return "";
+      return Lol.L(r.j).Where(x => Lol.T(x, "id").Contains(sel ? "champ-select" : "pre-game") || Lol.T(x, "type") == (sel ? "championSelect" : "customGame")).Select(x => Lol.T(x, "id")).FirstOrDefault() ?? "";
+    }
+    /* x: la sala o la selección. En la selección el nombre solo va si LoL lo enseña; si no, va la casilla, y el celular dice «Tu jungla» */
+    static Mapa ChatDe(string[] c, bool sel, object x) {
+      var id = SalaDe(c, sel); if (id == "") return null; var r = Lol.Pedir(c, "GET", "/lol-chat/v1/conversations/" + Uri.EscapeDataString(id) + "/messages"); var yo = Yo(c);
+      var ms = Lol.L(Lol.V(x, sel ? "myTeam" : "members")).ToList(); long miC = sel ? Lol.N(Lol.V(x, "localPlayerCellId")) : -1; var miP = Lol.T(Lol.V(x, "localMember"), "puuid");
+      var l = (Bien(r) ? Lol.L(r.j).ToList() : new List<object>()).Where(m => { var t = Lol.T(m, "type"); return (t == "groupchat" || t == "chat") && Lol.T(m, "body") != ""; }).Select(m => {
+        long s = Lol.N(Lol.V(m, "fromSummonerId")), o = Lol.N(Lol.V(m, "fromObfuscatedSummonerId")); var de = ms.FirstOrDefault(q => s > 0 && Lol.N(Lol.V(q, "summonerId")) == s || o > 0 && Lol.N(Lol.V(q, "obfuscatedSummonerId")) == o);
+        bool mio = yo != "" && Lol.T(m, "fromId") == yo || de != null && (sel ? Lol.N(Lol.V(de, "cellId")) == miC : Lol.T(de, "puuid") == miP); var v = Lol.T(de, "nameVisibilityType").ToUpperInvariant(); var t = Lol.T(m, "body");
+        return (object)new Mapa { { "yo", mio }, { "x", t.Length > 600 ? t.Substring(0, 600) : t }, { "i", sel && de != null ? Lol.N(Lol.V(de, "cellId")) : -1 }, { "n", mio || de == null ? "" : !sel ? Nombre(c, Lol.T(de, "puuid")) : v == "VISIBLE" || v == "UNHIDDEN" ? Lol.T(de, "gameName") : "" } }; }).ToList();
+      return new Mapa { { "t", sel ? "sel" : "sala" }, { "id", (uint)id.GetHashCode() }, { "o", l.Count(m => !Lol.B(m, "yo")) }, { "l", l.Skip(Math.Max(0, l.Count - 30)).ToArray() } };
+    }
+    static Mapa EscribeSala(string[] c, string x) {
+      x = (x ?? "").Trim(); if (x == "" || x.Length > 500) return Lol.Est("error"); if (!Turnos()) return Lol.Est("despacio"); var f = Fase(c); bool sel = f == "ChampSelect"; if (!sel && f != "Lobby" && f != "Matchmaking" && f != "ReadyCheck") return Lol.Est("tarde");
+      var id = SalaDe(c, sel); if (id == "") return Lol.Est("no"); escritos.Enqueue(DateTime.UtcNow); var ruta = "/lol-chat/v1/conversations/" + Uri.EscapeDataString(id) + "/messages"; var r = Lol.Pedir(c, "POST", ruta, new Mapa { { "body", x }, { "type", "groupchat" } });
+      if (r.cod >= 400 && r.cod < 500) r = Lol.Pedir(c, "POST", ruta, new Mapa { { "body", x }, { "type", "chat" } }); return Si(Bien(r), "ok", "no");
+    }
+    /* ocho mensajes cada veinte segundos, como mucho */
+    static bool Turnos() { while (escritos.Count > 0 && (DateTime.UtcNow - escritos.Peek()).TotalSeconds > 20) escritos.Dequeue(); return escritos.Count < 8; }
+
     static List<object> Acciones(object x, long yo) { return Lol.L(Lol.V(x, "actions")).SelectMany(Lol.L).Where(a => Lol.N(Lol.V(a, "actorCellId")) == yo).ToList(); }
     static object Turno(List<object> l) { return l.FirstOrDefault(a => Lol.B(a, "isInProgress") && !Lol.B(a, "completed")); }
 
@@ -123,7 +224,7 @@ namespace CentroDeFlex {
       s["l"] = m.Skip(Math.Max(0, m.Count - 40)).Select(x => { var t = Lol.T(x, "body"); return (object)new Mapa { { "yo", Lol.T(x, "fromId") == yo }, { "x", t.Length > 600 ? t.Substring(0, 600) : t }, { "t", Lol.T(x, "timestamp") } }; }).ToArray(); return s;
     }
     static Mapa Escribe(string[] c, string id, string x) {
-      x = (x ?? "").Trim(); if (x == "" || x.Length > 500) return Lol.Est("error"); while (escritos.Count > 0 && (DateTime.UtcNow - escritos.Peek()).TotalSeconds > 20) escritos.Dequeue(); if (escritos.Count >= 8) return Lol.Est("despacio");
+      x = (x ?? "").Trim(); if (x == "" || x.Length > 500) return Lol.Est("error"); if (!Turnos()) return Lol.Est("despacio");
       var l = DeLista(c); if (l == null || !l.Any(y => Lol.T(y, "id") == id)) return Lol.Est("no"); escritos.Enqueue(DateTime.UtcNow);
       var ruta = "/lol-chat/v1/conversations/" + Uri.EscapeDataString(id) + "/messages"; var m = new Mapa { { "body", x }, { "type", "chat" } }; var r = Lol.Pedir(c, "POST", ruta, m);
       if (r.cod == 404 || r.cod == 400) { Lol.Pedir(c, "POST", "/lol-chat/v1/conversations", new Mapa { { "id", id }, { "type", "chat" } }); r = Lol.Pedir(c, "POST", ruta, m); } // todavía no había conversación abierta
