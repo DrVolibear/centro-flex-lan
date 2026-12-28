@@ -1,31 +1,31 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261227t';
-import {NUM} from './lol.js?v=20261227t';
-import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261227t';
-import {conPocion} from './catalogo.js?v=20261227t';
-import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261227t';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261227t';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261227t';
-import {puesta} from './puesta.js?v=20261227t';
-import {modoDe} from './mesa.js?v=20261227t';
-import {perfil} from './recomendar.js?v=20261227t';
-import {deBuild} from './opcionales.js?v=20261227t';
-import {mejoras as mejorasS, punto, conCentinelas, inicioS, CUANDO} from './soporte.js?v=20261227t';
-import {NOR, RAN} from './roles.js?v=20261227t';
-import {misiones, PREMIO, COMO} from './mision.js?v=20261227t';
-import {contra, fuerte} from './avisos.js?v=20261227t';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261227t';
-import {pulir} from './confianza.js?v=20261227t';
-import {deVivo} from './vision.js?v=20261227t';
-import {planear, corto} from './plan.js?v=20261227t';
-import {linea, breve, dejado} from './linea.js?v=20261227t';
-import {lineas} from './analisis.js?v=20261227t';
-import {vaAhora} from './avances.js?v=20261227t';
-import {copia} from './tier.js?v=20261227t';
-import {traer} from './traer.js?v=20261227t';
-import {enVivo, anota as anotaM, guardada, texto as metaT, plano} from './objetivo.js?v=20261227t';
-import {SOB, VERM, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} from './sobreop.js?v=20261227t';
-import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261227t';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261227u';
+import {NUM} from './lol.js?v=20261227u';
+import {listo, cargar, armar, niveles, conMedidas} from './builds.js?v=20261227u';
+import {conPocion} from './catalogo.js?v=20261227u';
+import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261227u';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261227u';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261227u';
+import {puesta} from './puesta.js?v=20261227u';
+import {modoDe} from './mesa.js?v=20261227u';
+import {perfil} from './recomendar.js?v=20261227u';
+import {deBuild} from './opcionales.js?v=20261227u';
+import {mejoras as mejorasS, punto, conCentinelas, inicioS, CUANDO} from './soporte.js?v=20261227u';
+import {NOR, RAN} from './roles.js?v=20261227u';
+import {misiones, PREMIO, COMO} from './mision.js?v=20261227u';
+import {contra, fuerte} from './avisos.js?v=20261227u';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261227u';
+import {pulir} from './confianza.js?v=20261227u';
+import {deVivo} from './vision.js?v=20261227u';
+import {planear, corto} from './plan.js?v=20261227u';
+import {linea, breve, dejado} from './linea.js?v=20261227u';
+import {lineas} from './analisis.js?v=20261227u';
+import {vaAhora} from './avances.js?v=20261227u';
+import {copia} from './tier.js?v=20261227u';
+import {traer} from './traer.js?v=20261227u';
+import {enVivo, anota as anotaM, guardada, deLinea, texto as metaT, plano} from './objetivo.js?v=20261227u';
+import {SOB, VERM, desde, AVI, VOLS, CADAS, CSE, RCS, TABS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} from './sobreop.js?v=20261227u';
+import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, objetivos, arriba, mejoras, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261227u';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -258,7 +258,7 @@ export function crear({jugador, cambio, partes = () => false}) {
   }
   /* la meta de esta partida: la que guardó la página para esta cuenta. En el ejemplo sale una inventada */
   function meta_() {
-    const g = E.yo?.id === 'Tú#EJEM' ? {k: 'mu', v: 6} : guardada(), mia = g && (!g.ids || g.ids.includes(plano(E.yo?.id))); anotaM(MM, E, x); const z = mia ? enVivo(g, E, x, MM) : null; mt = z && {g, ...z};
+    const g = E.yo?.id === 'Tú#EJEM' ? {k: 'mu', v: 6} : deLinea(guardada(), E.yo?.r ?? -1), mia = g && (!g.ids || g.ids.includes(plano(E.yo?.id))); anotaM(MM, E, x); const z = mia ? enVivo(g, E, x, MM) : null; mt = z && {g, ...z};
     const k = mt ? mt.s + mt.fin + (/^(mu|tem|sola|obj)$/.test(g.k) ? mt.v : '') : ''; if (k !== mt0) { mt0 = k; mtA = x.t || 0; }
   }
   /* se asoma sola al empezar la partida y ocho segundos cuando algo cambia */

@@ -1,7 +1,12 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261227t';
+const VER = '?v=20261227u';
 export const NOV = [
+  {id: '2026-12-27-22', f: '27 de diciembre', l: [
+    {t: 'Tu camino: un error a la vez', x: 'Quinteto revisa tus partidas minuto a minuto y elige lo que más te conviene corregir en tu línea: farmeo, muertes, posición, visión, objetivos o peleas. Las metas salen de lo que hacen los jugadores de Maestro. Con 7 de 10 partidas cumplidas pasas al siguiente paso.', d: 'En Perfil, arriba. También antes de jugar y durante la partida, con la app.', ve: '#yo', img: ['camino', 1163, 724, 343, 547, 'El primer paso, qué hacer en la próxima partida y cómo juega por tramos']},
+    {t: 'Dónde se fue tu paso', x: 'Después de cada partida ves si lo cumpliste, en qué minutos falló, lo que sí hiciste bien y qué hacer en la próxima.', d: 'En Review, en cada partida tuya.', ve: '#yo/review'},
+    {t: 'La app de Windows se puede descargar', x: 'Windows Defender puede dar una falsa alarma: el aviso explica por qué y qué hacer.', d: 'En la computadora, con la flecha de descarga de arriba.'}
+  ]},
   {id: '2026-12-27-21', f: '27 de diciembre', l: [
     {t: 'Consejos para los diez jugadores', x: 'Cada jugador de la partida trae sus pros, sus contras y qué hacer la próxima. Antes solo salían para ti y tu equipo guardado. También puedes ver a los cinco rivales.', d: 'En Review, en «Jugador por jugador». Arriba eliges tu equipo o el rival.', ve: '#yo/review'}
   ]},

@@ -158,7 +158,8 @@ function tiempo(t, m) {
 }
 
 /* lo que un perfil necesita del minuto a minuto, para los diez jugadores en el orden u (los mismos de la partida guardada):
-   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató], t = [segundo, lado que tumbó la torre], ih = igual con los inhibidores, c = oro de cada minuto, primer equipo menos segundo. x, y: de 0 a 100 del mapa */
+   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató, [quién participó]], t = [segundo, lado que tumbó la torre], ih = igual con los inhibidores, c = oro de cada minuto, primer equipo menos segundo. x, y: de 0 a 100 del mapa.
+   d = el detalle de cada uno, un carácter por minuto en base 36: c = CS que sumó en ese minuto, g = oro sin gastar en cientos, p = dónde estaba (dos caracteres: x, y de 0 a 35); w = segundo de cada centinela que puso (negativo si es de control) y b = segundo de cada vuelta a base en la que compró */
 const CORTES = [5, 10, 15, 20, 25, 30, 35];
 function fondo(t, u) {
   const F = t.info.frames, quien = t.info.participants?.length ? t.info.participants : t.metadata.participants.map((puuid, i) => ({puuid, participantId: i + 1})), pos = {}; for (const x of quien) pos[x.participantId] = u.indexOf(x.puuid);
@@ -169,11 +170,23 @@ function fondo(t, u) {
   for (const e of F.flatMap(f => f.events || [])) {
     const s = Math.round(e.timestamp / 1000);
     if (e.type === 'CHAMPION_KILL' && q(e.victimId) >= 0) k.push([s, q(e.killerId), q(e.victimId), (e.assistingParticipantIds || []).map(q).filter(i => i >= 0), pc(e.position?.x, 14870), pc(e.position?.y, 14980)]);
-    else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) o.push([s, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], e.killerTeamId === 200 ? 1 : 0]);
+    else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) o.push([s, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], e.killerTeamId === 200 ? 1 : 0, [...new Set([e.killerId, ...(e.assistingParticipantIds || [])].map(q).filter(i => i >= 0))]]);
     else if (e.type === 'BUILDING_KILL') (e.buildingType === 'INHIBITOR_BUILDING' ? ih : tr).push([s, e.teamId === 200 ? 0 : 1]);
   }
   const c = F.map(f => Object.entries(f.participantFrames || {}).reduce((s, [id, x]) => s + (q(id) < 0 ? 0 : q(id) < 5 ? 1 : -1) * (x.totalGold || 0), 0)).join();
-  return {m, k, o, t: tr, ih, c};
+  return {m, k, o, t: tr, ih, c, d: porMinuto(F, q)};
+}
+
+const c36 = v => Math.max(0, Math.min(35, Math.round(v || 0))).toString(36);
+function porMinuto(F, q) {
+  const D = Array.from({length: 10}, () => ({c: '', g: '', p: '', w: [], b: []})), an = Array(10).fill(0);
+  F.forEach((f, n) => { if (!f.participantFrames || n && f.timestamp - F[n - 1].timestamp < 3e4) return; for (const [id, x] of Object.entries(f.participantFrames)) { const i = q(id); if (i < 0) continue; const cs = (x.minionsKilled || 0) + (x.jungleMinionsKilled || 0), d = D[i]; if (n) d.c += c36(cs - an[i]); an[i] = cs; d.g += c36(Math.floor((x.currentGold || 0) / 100)); d.p += c36((x.position?.x || 0) / 14870 * 35) + c36((x.position?.y || 0) / 14980 * 35); } });
+  for (const e of F.flatMap(f => f.events || [])) {
+    const s = Math.round(e.timestamp / 1000);
+    if (e.type === 'WARD_PLACED' && q(e.creatorId) >= 0 && e.wardType !== 'UNDEFINED') D[q(e.creatorId)].w.push(e.wardType === 'CONTROL_WARD' ? -s : s);
+    else if (e.type === 'ITEM_PURCHASED' && q(e.participantId) >= 0) { const b = D[q(e.participantId)].b; if (!b.length || s - b.at(-1) > 60) b.push(s); }
+  }
+  return D;
 }
 
 /* OP.GG puede tener los equipos o las líneas en otro orden: se emparejan por campeón y línea */
@@ -328,6 +341,10 @@ const sinDatos = t => recto(t, 400).replace(/"[^"]*"|«[^»]*»|“[^”]*”|`[
 const persona = u => u.slice(u.indexOf(':') + 1); // la cuenta de Riot, sin la región con que se escribió
 const deCasa = (reg, n, e) => reg === 'la1' && CUENTAS.some(([, a, b]) => (a + '#' + b).toLowerCase() === (n + '#' + e).toLowerCase());
 
+/* los pasos de «Tu camino»: en qué va cada línea (R) y lo ya superado (S). Solo claves cortas y números, con tope */
+const pasos = c => { if (!c || typeof c !== 'object' || !Number.isFinite(c.t)) return null; const n = x => Number.isFinite(x) ? Math.round(x * 100) / 100 : 0, par = l => Array.isArray(l) ? [n(l[0]), n(l[1])] : [0, 0], K = /^[a-z0-9]{2,4}$/, R = {}, linea = r => Number.isInteger(+r) && +r >= 0 && +r < 5;
+  for (const [r, x] of Object.entries(c.R || {}).slice(0, 5)) if (linea(r) && x && K.test(x.k)) R[+r] = {k: x.k, v: n(x.v), at: n(x.at), b: par(x.b), ...(x.de === 'tuya' || x.de === 'vuelve' ? {de: x.de} : {})};
+  return {t: n(c.t), R, S: (Array.isArray(c.S) ? c.S : []).slice(0, 40).filter(x => x && K.test(x.k) && linea(x.r)).map(x => ({r: +x.r, k: x.k, v: n(x.v), fin: n(x.fin), a: par(x.a), d: par(x.d)}))}; };
 export class Quinteto {
   constructor(estado, env) { this.s = estado.storage; this.env = env; this.va = {}; this.uso = {}; this.alto = {}; this.puerta = {}; this.viva = {}; }
   /* ---------- Riot ---------- */
@@ -390,15 +407,16 @@ export class Quinteto {
     const j = await this.s.get('j:' + u), t = Date.now(); if (!j) throw new Aviso('noexiste', 404); const l = (j.ids[cola]?.l || []).slice(0, cant); let aviso = null; if (!l.length) return {t: {}, faltan: 0, de: 0, aviso};
     const M = await this.s.get(l.map(i => 'm:' + i)), sirve = l.filter(i => { const m = M.get('m:' + i); return m && !m.x && !m.g.r && m.g.d >= 300 && m.g.p.every(p => p.split('|')[2] !== ''); }).slice(0, 40);
     const H = sirve.length ? await this.s.get(sirve.map(i => 't:' + i)) : new Map(); for (const [k, v] of H) if (v.x && t - v.x > DIA) H.delete(k); // sin datos: se prueba otra vez al día siguiente
-    const faltan = sirve.filter(i => !H.has('t:' + i)), lote = faltan.slice(0, 8);
-    for (let i = 0; i < lote.length && !aviso; i += 4) await Promise.all(lote.slice(i, i + 4).map(async id => { const r = await this.linea(id, M.get('m:' + id), j.reg); if (r.v) H.set('t:' + id, r.v); else aviso ??= r.aviso; }));
-    const r = {}; for (const i of sirve) { const v = H.get('t:' + i); if (v && !v.x) { const {at, c: _, ih, ...y} = v; r[at] = y; } }
-    return {t: r, sin: [...H.values()].filter(v => v.x).length, de: sirve.length, faltan: sirve.filter(i => !H.has('t:' + i)).length, aviso};
+    // las leídas antes de guardar el detalle de cada minuto se piden otra vez, solo las más nuevas y después de las que faltan
+    const faltan = sirve.filter(i => !H.has('t:' + i)), sinD = i => { const v = H.get('t:' + i); return !!v && !v.x && !v.d && !v.nd; }, lote = [...faltan, ...sirve.slice(0, 20).filter(sinD)].slice(0, 8);
+    for (let i = 0; i < lote.length && !aviso; i += 4) await Promise.all(lote.slice(i, i + 4).map(async id => { const r = await this.linea(id, M.get('m:' + id), j.reg, H.has('t:' + id) ? H.get('t:' + id) : undefined); if (r.v) H.set('t:' + id, r.v); else aviso ??= r.aviso; }));
+    const r = {}; for (const i of sirve) { const v = H.get('t:' + i); if (v && !v.x) { const {at, c: _, ih, nd, d, ...y} = v, m = M.get('m:' + i), a = d ? m.u.indexOf(u.split(':')[1]) : -1; r[at] = y; if (a >= 0) { const li = k => m.g.p[k].split('|')[2], b = [0, 1, 2, 3, 4].map(k => k + (a < 5 ? 5 : 0)).find(k => li(k) === li(a)); y.d = {[a]: d[a], ...(b === undefined ? {} : {[b]: d[b]})}; } } }
+    return {t: r, sin: [...H.values()].filter(v => v.x).length, de: sirve.length, faltan: sirve.filter(i => !H.has('t:' + i)).length, mas: sirve.slice(0, 20).filter(sinD).length, aviso};
   }
   /* pide a Riot el minuto a minuto de una partida y lo guarda. Si Riot no lo tiene, queda anotado y se prueba otro día */
   async linea(id, m, reg, tenia) {
     const t = Date.now(); let d; try { d = await this.pedir(REGIONES[reg], `/lol/match/v5/matches/${id}/timeline`); } catch (x) { if (x.message !== 'noexiste') return {aviso: {c: x instanceof Aviso ? x.message : 'riot', seg: x.mas?.seg || 0}}; d = null; }
-    try { d = d ? fondo(d, m.u) : {x: t}; } catch (x) { console.log(id + ' sin minuto a minuto: ' + x.message); d = {x: t}; } if (tenia && d.x) return {v: d};
+    try { d = d ? fondo(d, m.u) : {x: t}; } catch (x) { console.log(id + ' sin minuto a minuto: ' + x.message); d = {x: t}; } if (tenia && d.x) { if (!tenia.m) return {v: d}; const v = {...tenia, nd: 1}; await this.s.put('t:' + id, v); return {v}; }
     const v = {at: m.at, ...d}; await this.s.put('t:' + id, v); return {v};
   }
   /* el review de una partida, minuto a minuto. Con equipo: una que jugaron juntos. Sin equipo: una del perfil que se está viendo. Se pide a Riot solo la que se abre, y una vez */
@@ -502,7 +520,7 @@ export class Quinteto {
   }
   async cuenta(c) {
     const j = await this.s.get('j:' + c.u), E = c.eq.length ? await this.s.get(c.eq.map(i => 'e:' + i)) : new Map();
-    return {id: c.id, me: c.me, j: j && this.ficha(j), eq: await Promise.all([...E.values()].map(async e => ({id: e.id, nom: e.nom, n: (await this.gente(e)).uno.length})))};
+    return {id: c.id, me: c.me, cam: c.cam || null, j: j && this.ficha(j), eq: await Promise.all([...E.values()].map(async e => ({id: e.id, nom: e.nom, n: (await this.gente(e)).uno.length})))};
   }
   async borrarme(c) { for (const i of [...c.eq]) await this.salir(c, i, c.id); await this.s.delete('c:' + c.id); return {ok: 1}; }
   /* ---------- equipos ---------- */
@@ -575,6 +593,7 @@ export class Quinteto {
     if (op === 'pases') return this.pases(c, d);
     if (op === 'fallos') return this.fallos(c, d);
     if (op === 'perfil' || op === 'minutos' || op === 'vivo') { const cola = Object.hasOwn(COLASQ, d.cola) ? d.cola : 'todas'; let u = c.u; if (d.cuenta) { const o = await this.s.get('c:' + recto(d.cuenta, 10)); if (!o || !o.eq.some(x => c.eq.includes(x))) throw new Aviso('noexiste', 404); u = o.u; } else if (d.id) u = await this.quien(d.reg, d.id); if (op === 'vivo') return this.vivo(u); const r = await this[op === 'perfil' ? 'leer' : 'minutos'](u, cola, [20, 40, 60].includes(d.n) ? d.n : 20); return op === 'perfil' && persona(u) !== persona(c.u) ? {...r, g: r.g.filter(m => !m.pv)} : r; } // las personalizadas solo las ve quien las jugó: Riot pide permiso para enseñarlas a otros
+    if (op === 'camino') { c.cam = pasos(d.cam); await this.s.put('c:' + c.id, c); return {cam: c.cam}; }
     if (op === 'meta') { c.me = Array.isArray(d.me) && /^(mu|cs|kp|vi)$/.test(d.me[0]) && Number.isFinite(d.me[1]) ? [d.me[0], d.me[1]] : null; await this.s.put('c:' + c.id, c); return {me: c.me}; }
     if (op === 'crear') return this.crear(c, d);
     if (op === 'unirse') { const e = await this.porCodigo(d.inv); await this.sumar(e, c); return this.ver(c, e); }
@@ -783,7 +802,7 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227t.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227u.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
     const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|tier|tft)\.json)$/);
     if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); return new Response(r.body, {headers: {...h, 'cache-control': 'public, max-age=300', 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }

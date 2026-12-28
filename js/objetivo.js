@@ -1,10 +1,10 @@
 // Una meta por partida: sale de su error principal, se sigue mientras juega y se revisa al terminar. Lógica pura.
-import {de, mil} from './analisis.js?v=20261227t';
-import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227t';
-import {lunes, sugerida, valida} from './metas.js?v=20261227t';
-import {porMin, metaYa} from './envivo.js?v=20261227t';
+import {de, mil} from './analisis.js?v=20261227u';
+import {en, muertes, sola, temprana, antesObj, mejorar, girar, LINEA} from './mejorar.js?v=20261227u';
+import {lunes, sugerida, valida} from './metas.js?v=20261227u';
+import {porMin, metaYa} from './envivo.js?v=20261227u';
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), una = (n, a, b) => n === 1 ? 'Una ' + a : n + ' ' + b;
-const cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
+const lado5 = i => i < 5 ? 0 : 1, cuenta = (o, f) => o.t ? muertes(o, o.i).filter(k => f(o, k, o.i)).length : null, farm = o => o.y.r !== 4;
 /* t: la meta en palabras; va: lo que hizo en una partida (null: no se puede saber o no aplica); menos: se cumple con ese número o menos; q: lo que hizo, dicho corto; e: ejercicio de la semana */
 export const TIPO = {
   mu: {menos: 1, t: v => una(v, 'muerte o ninguna', 'muertes o menos'), va: o => o.y.d, q: x => cu(x, 'muerte', 'muertes'), n: 'Muertes', e: 'Al terminar cada partida, abre tus tres primeras muertes en el mapa y busca a qué rival no estabas viendo.'},
@@ -18,14 +18,25 @@ export const TIPO = {
   kp: {t: v => 'Estar en el ' + v + '% de las bajas', va: o => o.y.kp, q: x => Math.round(x) + '% de las bajas', n: 'Participación', e: 'Un minuto antes de cada objetivo, empuja tu línea y camina con tu equipo. Llega antes de que empiece la pelea.'},
   vi: {t: v => cu(v, 'centinela puesto', 'centinelas puestos'), va: o => o.y.wa, q: x => cu(x, 'centinela puesto', 'centinelas puestos'), n: 'Centinelas', e: 'Nunca vuelvas a base con el amuleto lleno: pon el centinela de camino, en el río o en su jungla.'},
   ctl: {t: v => cu(v, 'centinela de control', 'centinelas de control'), va: o => o.y.cw, q: x => cu(x, 'centinela de control', 'centinelas de control'), n: 'Centinelas de control', e: 'Compra el de control antes que cualquier otra cosa en cada vuelta a base, si no tienes uno puesto.'},
-  dan: {t: v => mil(v) + ' de daño por minuto', va: o => o.y.dm / o.m, q: x => mil(x) + ' de daño por minuto', n: 'Daño por minuto', e: 'En cada pelea, pega primero a quien tengas más cerca. No esperes a su tirador.'}
+  dan: {t: v => mil(v) + ' de daño por minuto', va: o => o.y.dm / o.m, q: x => mil(x) + ' de daño por minuto', n: 'Daño por minuto', e: 'En cada pelea, pega primero a quien tengas más cerca. No esperes a su tirador.'},
+  med: {menos: 1, t: v => (v ? una(v, 'muerte o ninguna', 'muertes o menos') : 'Ninguna muerte') + ' del minuto 14 al 25', va: o => o.m >= 20 ? cuenta(o, media2) : null, q: x => cu(x, 'muerte', 'muertes') + ' del 14 al 25', n: 'Muertes del 14 al 25', e: 'Del minuto 14 al 25, antes de salir de tu lado del mapa cuenta a cuántos rivales ves. Con menos de tres, no pases.'},
+  pos: {menos: 1, t: v => v ? 'Caer primero ' + (v === 1 ? 'una vez' : v + ' veces') + ' o menos' : 'No caer primero', va: o => cuenta(o, primera), q: x => x ? 'caíste primero ' + (x === 1 ? 'una vez' : x + ' veces') : 'nunca caíste primero', n: 'Veces que caes primero', e: 'En cada pelea, entra después de tu compañero más resistente. Si tú eres esa persona, entra solo cuando los demás estén a un paso.'},
+  est: {t: v => 'Estar en el ' + v + '% de los dragones, Heraldos y Barones', va: o => { const l = grandes(o); return l && l.length >= 3 ? l.filter(z => z.yo).length / l.length * 100 : null; }, q: x => 'estuviste en el ' + Math.round(x) + '% de los objetivos', n: 'Presencia en objetivos', e: 'Un minuto antes de cada dragón o Barón, empuja la oleada que tengas y camina hacia allá. No esperes a que lo empiecen.'}
 };
+/* del minuto 14 al 25 es cuando se pelean los objetivos y se separan las partidas */
+export const media2 = (o, k) => k[0] >= LINEA && k[0] < 1500;
+/* cayó antes que nadie de su equipo y no se llevaron a nadie a cambio: lo agarraron mal puesto. En partidas reales pasa el doble al perder; morir a cambio de una baja casi no cambia el resultado */
+export const primera = (o, k, i) => k[1] >= 0 && !o.t.k.some(z => z !== k && (lado5(z[2]) !== lado5(i) ? z[0] >= k[0] - 15 && z[0] - k[0] <= 20 : z[0] < k[0] && k[0] - z[0] <= 20));
+/* dragones, Heraldos y Barones de los dos equipos, y si estuvo: participó o andaba cerca en ese minuto. null si falta el detalle por minuto */
+const FOSA = {d: [66, 30], e: [66, 30], b: [34, 70], h: [34, 70]};
+export const donde = (o, s, i = o.i) => { const p = o.t?.d?.[i]?.p; if (!p) return null; const m = Math.min(p.length / 2 - 1, Math.round(s / 60)); return m < 0 ? null : [parseInt(p[m * 2], 36) / .35, parseInt(p[m * 2 + 1], 36) / .35]; };
+export const grandes = o => { if (!o.t?.d?.[o.i]) return null; const l = o.t.o.filter(z => FOSA[z[1]] && z[3]); return l.map(z => { const p = donde(o, z[0]), [a, b] = FOSA[z[1]]; return {s: z[0], m: z[1], mio: z[2] === lado5(o.i), yo: z[3].includes(o.i) || !!p && Math.hypot(p[0] - a, p[1] - b) <= 22}; }); };
 /* la línea que más juega */
 export const rolDe = F => { const n = [0, 0, 0, 0, 0]; F.slice(0, 40).forEach(o => n[o.y.r]++); return n.indexOf(Math.max(...n)); };
-export const ENVIVO = ['mu', 'tem', 'sola', 'obj', 'c10', 'cs', 'cst', 'kp'];
+export const ENVIVO = ['mu', 'tem', 'sola', 'obj', 'c10', 'cs', 'cst', 'kp', 'med'];
 const DE = {cs10: 'c10', csm: 'cs', cst: 'cst', tem: 'tem', oro: 'oro', sola: 'sola', obj: 'obj', mue: 'mu', kp: 'kp', vis: 'vi', ctl: 'ctl', dan: 'dan'};
 export const ok = (k, x, v) => TIPO[k].ok ? TIPO[k].ok(x, v) : TIPO[k].menos ? x <= v : x >= v - (TIPO[k].tol || 0);
-export const red = {mu: x => Math.max(2, Math.round(x)), tem: x => Math.max(1, Math.floor(x)), sola: x => Math.max(0, Math.round(x)), obj: () => 0, c10: x => Math.ceil(x / 5) * 5, cs: x => Math.round(x * 10) / 10, cst: x => Math.round(x * 10) / 10, kp: x => Math.round(x), vi: x => Math.ceil(x), ctl: x => Math.max(1, Math.ceil(x)), dan: x => Math.round(x / 10) * 10};
+export const red = {mu: x => Math.max(2, Math.round(x)), tem: x => Math.max(1, Math.floor(x)), sola: x => Math.max(0, Math.round(x)), obj: () => 0, c10: x => Math.ceil(x / 5) * 5, cs: x => Math.round(x * 10) / 10, cst: x => Math.round(x * 10) / 10, kp: x => Math.round(x), vi: x => Math.ceil(x), ctl: x => Math.max(1, Math.ceil(x)), dan: x => Math.round(x / 10) * 10, med: x => Math.max(1, Math.floor(x)), pos: x => Math.max(1, Math.round(x)), est: x => Math.round(x / 5) * 5};
 const cumplidas = (F, k, v) => { const l = F.map(o => TIPO[k].va(o)).filter(x => x !== null && Number.isFinite(x)); return l.length ? l.filter(x => ok(k, x, v)).length / l.length : 0; };
 
 /* la meta que pide un error. Si llegar a lo de su rival casi nunca le sale, esta semana se va a la mitad del camino */
@@ -64,7 +75,7 @@ export function avance(g, F, ahora = Date.now()) {
 export function anota(M, E, x) {
   const p = E.yo, t = x.t || 0; if (!p) return M; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k];
   M.de ??= t; M.k ??= []; const cs = p.ce ?? p.cs, es = n => n && (n === p.n || n === p.n + '#' + p.t);
-  if (t < LINEA) M.tem = p.d || 0; if (t <= 603) M.c10 = cs; if (t <= 903) M.c15 = cs;
+  if (t < LINEA) M.tem = p.d || 0; if (t < 1500) M.med = p.d || 0; if (t <= 603) M.c10 = cs; if (t <= 903) M.c15 = cs;
   for (const e of x.ev || []) if (e.n === 'ChampionKill' && !M.k.some(q => q.t === e.t && q.v === e.v)) M.k.push({t: e.t, v: e.v, k: e.k, mia: es(e.v)});
   M.t = t; return M;
 }
@@ -76,6 +87,7 @@ export function enVivo(g, E, x, M) {
   const paso = (y, m, v) => ({v, m: y >= m * .97 ? 'Vas a buen ritmo' : 'A buen ritmo serían ' + (g.k === 'c10' ? Math.round(m) : de(m)), p: Math.min(1, m ? y / m : 0), s: y >= m * .97 ? 'b' : y >= m * .85 ? 'n' : 'm'});
   if (g.k === 'mu') return margen(p.d || 0);
   if (g.k === 'tem') return t < LINEA ? margen(p.d || 0) : M.de > LINEA ? luego : margen(M.tem, true);
+  if (g.k === 'med') return t < LINEA ? {...luego, m: 'Empieza a contar en el minuto 14'} : M.de > LINEA ? luego : margen(Math.max(0, M.med - M.tem), t >= 1500);
   if (g.k === 'c10') { const y = p.ce ?? p.cs; if (t < 600) return t < 120 ? {...luego, m: 'Empieza a contar en el minuto 2'} : paso(y, g.v * (t - 60) / 540, Math.round(y) + ' CS'); return M.de > 600 ? luego : {v: Math.round(M.c10) + ' CS', m: M.c10 >= g.v ? 'Cumplida' : 'Esta vez no salió', p: Math.min(1, M.c10 / g.v), s: M.c10 >= g.v ? 'b' : 'm', fin: 1}; }
   if (g.k === 'cs') { const y = porMin(p, t); return y === null ? {...luego, m: 'Empieza a contar en el minuto 2'} : paso(y, metaYa(g.v, t), de(y)); }
   if (g.k === 'cst') { if (t < 1080) return {...luego, m: 'Empieza a contar en el minuto 18'}; if (M.de > 900) return luego; const y = ((p.ce ?? p.cs) - M.c15) / (t - 900) * 60; return paso(y, g.v, de(y)); }
@@ -87,23 +99,26 @@ export function enVivo(g, E, x, M) {
     const riv = new Set(E.riv.flatMap(q => [q.n, q.n + '#' + q.t])), ob = (x.ev || []).filter(e => /^(Dragon|Baron|Herald)Kill$/.test(e.n) && (riv.has(e.k) || (e.as || []).some(a => riv.has(a))));
     return margen(mias.filter(k => ob.some(e => e.t >= k.t && e.t - k.t <= 60)).length);
   }
-  return {...luego, m: T.n + ': se revisa al terminar'};
+  return {...luego, m: g.h || T.n + ': se revisa al terminar'};
 }
 
 /* la meta se guarda en esta PC con las cuentas de la persona: la ventana del juego la lee de ahí */
 export const plano = t => String(t || '').normalize('NFC').toLowerCase().replace(/\s/g, '');
 export const guardada = () => { try { const g = JSON.parse(localStorage.getItem('flex-obj')); return sirve(g) ? g : null; } catch { return null; } };
 /* se cambia al empezar la semana, al elegir otra a mano o cuando llega el minuto a minuto, que afina la primera */
+/* con «Tu camino», cada línea tiene su paso: en la partida se sigue el de la línea que tocó */
+export const deLinea = (g, r) => { if (!g || g.de !== 'camino') return g; const x = g.R?.[r]; return r >= 0 && r !== g.r ? x && TIPO[x.k] && Number.isFinite(x.v) ? {...g, k: x.k, v: x.v, h: x.h} : null : g; };
 export function guarda(g, ids) {
   const a = guardada(), sus = [...new Set((ids || []).map(plano).filter(Boolean))], suya = !!a && (a.ids || []).some(i => sus.includes(i)); if (!g) return suya ? a : null;
+  if (suya && a.de === 'camino' && g.de !== 'tuya' && g.de !== 'camino') return a;
   // la que eligieron en su perfil y la que fijó el equipo no se pisan entre sí
   if (suya && a.de === 'tuya' && a.por !== g.por) return a;
   const misma = suya && a.sem === g.sem && (a.de === 'tuya') === (g.de === 'tuya');
-  const n = {...(misma && g.de !== 'tuya' && (a.mn || !g.mn) ? a : g), ids: misma ? [...new Set([...a.ids, ...sus])] : sus}; try { if (JSON.stringify(n) !== JSON.stringify(a)) localStorage.setItem('flex-obj', JSON.stringify(n)); } catch {} return n;
+  const n = {...(misma && g.de !== 'tuya' && g.de !== 'camino' && (a.mn || !g.mn) ? a : g), ids: misma ? [...new Set([...a.ids, ...sus])] : sus}; try { if (JSON.stringify(n) !== JSON.stringify(a)) localStorage.setItem('flex-obj', JSON.stringify(n)); } catch {} return n;
 }
 
 /* ---------- repaso de muertes ---------- */
-const lado5 = i => i < 5 ? 0 : 1, MON = {d: 'dragón', e: 'Dragón Anciano', b: 'Barón', h: 'Heraldo'};
+const MON = {d: 'dragón', e: 'Dragón Anciano', b: 'Barón', h: 'Heraldo'};
 /* o = una fila con su minuto a minuto. Cada muerte: cuándo, dónde (su base abajo a la izquierda), quién, con cuántos y qué tuvo de particular */
 export function repaso(o) {
   if (!o?.t) return null; const i = o.i, b = i < 5 ? 5 : 0, jg = o.riv.p.findIndex(z => z.r === 1) + b;

@@ -1,5 +1,5 @@
 // Pasa las partidas de la API de Riot al formato de js/partidas.js. Lógica pura: la usan herramientas/leer-riot.mjs y el servidor.
-import {calcular} from './notas.js?v=20261227t';
+import {calcular} from './notas.js?v=20261227u';
 const LIN = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 export const COLA = {420: 'SOLORANKED', 440: 'FLEXRANKED', 400: 'RECLUTA', 430: 'NORMAL', 480: 'NORMAL', 490: 'NORMAL', 450: 'ARAM', 2400: 'CAOS', 2401: 'CAOS', 2403: 'CAOS', 2405: 'CAOS', 2410: 'CAOS', 2450: 'CAOS', 3240: 'CAOS', 3270: 'CAOS', 3280: 'CAOS', 710: 'RANKED'};
 const lados = i => [...i.participants].map((x, n) => ({x, n: x.participantId || n + 1})).sort((a, b) => a.x.teamId - b.x.teamId || (LIN[a.x.teamPosition] ?? 9) - (LIN[b.x.teamPosition] ?? 9));
@@ -34,7 +34,8 @@ export function tiempo(t, m) {
 }
 
 /* lo que un perfil necesita del minuto a minuto, para los diez jugadores en el orden u (los mismos de la partida guardada):
-   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató], t = [segundo, lado que tumbó la torre], ih = igual con los inhibidores, c = oro de cada minuto, primer equipo menos segundo. x, y: de 0 a 100 del mapa */
+   m = {minuto: [[oro, experiencia, CS] de cada uno]}, k = [segundo, quién (-1: torre o monstruo), víctima, [quién ayudó], x, y], o = [segundo, monstruo, lado que lo mató, [quién participó]], t = [segundo, lado que tumbó la torre], ih = igual con los inhibidores, c = oro de cada minuto, primer equipo menos segundo. x, y: de 0 a 100 del mapa.
+   d = el detalle de cada uno, un carácter por minuto en base 36: c = CS que sumó en ese minuto, g = oro sin gastar en cientos, p = dónde estaba (dos caracteres: x, y de 0 a 35); w = segundo de cada centinela que puso (negativo si es de control) y b = segundo de cada vuelta a base en la que compró */
 export const CORTES = [5, 10, 15, 20, 25, 30, 35];
 export function fondo(t, u) {
   const F = t.info.frames, quien = t.info.participants?.length ? t.info.participants : t.metadata.participants.map((puuid, i) => ({puuid, participantId: i + 1})), pos = {}; for (const x of quien) pos[x.participantId] = u.indexOf(x.puuid);
@@ -45,11 +46,23 @@ export function fondo(t, u) {
   for (const e of F.flatMap(f => f.events || [])) {
     const s = Math.round(e.timestamp / 1000);
     if (e.type === 'CHAMPION_KILL' && q(e.victimId) >= 0) k.push([s, q(e.killerId), q(e.victimId), (e.assistingParticipantIds || []).map(q).filter(i => i >= 0), pc(e.position?.x, 14870), pc(e.position?.y, 14980)]);
-    else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) o.push([s, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], e.killerTeamId === 200 ? 1 : 0]);
+    else if (e.type === 'ELITE_MONSTER_KILL' && MON[e.monsterType]) o.push([s, e.monsterSubType === 'ELDER_DRAGON' ? 'e' : MON[e.monsterType], e.killerTeamId === 200 ? 1 : 0, [...new Set([e.killerId, ...(e.assistingParticipantIds || [])].map(q).filter(i => i >= 0))]]);
     else if (e.type === 'BUILDING_KILL') (e.buildingType === 'INHIBITOR_BUILDING' ? ih : tr).push([s, e.teamId === 200 ? 0 : 1]);
   }
   const c = F.map(f => Object.entries(f.participantFrames || {}).reduce((s, [id, x]) => s + (q(id) < 0 ? 0 : q(id) < 5 ? 1 : -1) * (x.totalGold || 0), 0)).join();
-  return {m, k, o, t: tr, ih, c};
+  return {m, k, o, t: tr, ih, c, d: porMinuto(F, q)};
+}
+
+const c36 = v => Math.max(0, Math.min(35, Math.round(v || 0))).toString(36);
+function porMinuto(F, q) {
+  const D = Array.from({length: 10}, () => ({c: '', g: '', p: '', w: [], b: []})), an = Array(10).fill(0);
+  F.forEach((f, n) => { if (!f.participantFrames || n && f.timestamp - F[n - 1].timestamp < 3e4) return; for (const [id, x] of Object.entries(f.participantFrames)) { const i = q(id); if (i < 0) continue; const cs = (x.minionsKilled || 0) + (x.jungleMinionsKilled || 0), d = D[i]; if (n) d.c += c36(cs - an[i]); an[i] = cs; d.g += c36(Math.floor((x.currentGold || 0) / 100)); d.p += c36((x.position?.x || 0) / 14870 * 35) + c36((x.position?.y || 0) / 14980 * 35); } });
+  for (const e of F.flatMap(f => f.events || [])) {
+    const s = Math.round(e.timestamp / 1000);
+    if (e.type === 'WARD_PLACED' && q(e.creatorId) >= 0 && e.wardType !== 'UNDEFINED') D[q(e.creatorId)].w.push(e.wardType === 'CONTROL_WARD' ? -s : s);
+    else if (e.type === 'ITEM_PURCHASED' && q(e.participantId) >= 0) { const b = D[q(e.participantId)].b; if (!b.length || s - b.at(-1) > 60) b.push(s); }
+  }
+  return D;
 }
 
 /* OP.GG puede tener los equipos o las líneas en otro orden: se emparejan por campeón y línea */

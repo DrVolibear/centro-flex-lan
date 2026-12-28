@@ -1,6 +1,6 @@
 // Lo que se dibuja suelto encima del juego: los avisos cortos, la tarjeta de CS y los puntos de visión. El de subir de nivel está en niveles.js.
 // Aquí se dibuja cada cuadro y la app solo los va mostrando: así la animación no le cuesta nada al juego, y el diseño se cambia desde la página.
-import {CLARA, GEMA, LETRA, MONEDA, NEG, NEG2, ORO, azar, brocha, caja, cuadros, estrella, flor, fondo, foto, gema, gotas, hexa, inclinado, letra, letras, lineal, medir, mezcla, mide, mojada, oroR, pieza, pildora, pon, rebota, rombo, ruido, sale, sprite, suave, tramo} from './lienzo.js?v=20261227t';
+import {CLARA, GEMA, LETRA, MONEDA, NEG, NEG2, ORO, azar, brocha, caja, cuadros, estrella, flor, fondo, foto, gema, gotas, hexa, inclinado, letra, letras, lineal, medir, mezcla, mide, mojada, oroR, pieza, pildora, pon, rebota, rombo, ruido, sale, sprite, suave, tramo} from './lienzo.js?v=20261227u';
 
 const TXT = 15.5, propia = u => new URL('../' + u, import.meta.url).href;
 /* ---------- avisos ----------
@@ -109,5 +109,5 @@ export async function vision({l, x, y, s, e = 'C'}) {
     g.restore(); } });
   return {x, y, ms: 0, q};
 }
-export {nivel} from './niveles.js?v=20261227t';
-export {sonido, prepara} from './sonidos.js?v=20261227t';
+export {nivel} from './niveles.js?v=20261227u';
+export {sonido, prepara} from './sonidos.js?v=20261227u';

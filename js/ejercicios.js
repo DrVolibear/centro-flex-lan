@@ -1,7 +1,7 @@
 // ¿Te sirvió practicar? La persona marca que hizo el ejercicio de su meta y, diez partidas después, se compara ese número con el de antes.
 // Se guarda solo en este dispositivo: qué se practicó y cuándo. Sin nombres.
-import {TIPO, plano} from './objetivo.js?v=20261227t';
-import {cotejo, MIDE, vale, MINP} from './progreso.js?v=20261227t';
+import {TIPO, plano} from './objetivo.js?v=20261227u';
+import {cotejo, MIDE, vale, MINP} from './progreso.js?v=20261227u';
 
 export const FALTAN = 10; const TOPE = 20, DIA = 864e5;
 /* si el número no cambió, se propone otro ejercicio para lo mismo. j: el que va en la jungla */
@@ -17,7 +17,10 @@ const OTRO = {
   kp: {e: 'Cada vez que limpies una oleada, mira el mapa y decide dónde será la próxima pelea antes de moverte.', j: 'Cada vez que limpies un campamento, mira las tres líneas y decide a cuál vas antes de moverte.'},
   vi: {e: 'Al salir de la base, decide dónde irá tu próximo centinela y ponlo antes de llegar a tu línea.'},
   ctl: {e: 'Aparta 75 de oro en cada vuelta a base, aunque el objeto grande tenga que esperar.'},
-  dan: {e: 'Mira en la repetición una pelea que perdieron y cuenta los segundos que estuviste con vida sin pegar.'}
+  dan: {e: 'Mira en la repetición una pelea que perdieron y cuenta los segundos que estuviste con vida sin pegar.'},
+  med: {e: 'Desde el minuto 14, después de cada oleada elige: volver a base o ir con tu equipo. No te quedes en medio del mapa.'},
+  pos: {e: 'En las próximas tres partidas, cuenta dos segundos antes de entrar a cada pelea. Si nadie de tu equipo está más cerca del rival que tú, retrocede.'},
+  est: {e: 'Mira el reloj del dragón cada vez que vuelvas a base. Si falta un minuto y medio o menos, sal hacia el río y no hacia tu línea.'}
 };
 const lista = (k, r) => [TIPO[k], OTRO[k]].filter(Boolean).map(x => r === 1 && x.j || x.e);
 const llave = j => 'quinteto-practica-' + j.reg + '-' + plano(j.n + '#' + j.t), bien = x => x && TIPO[x.k] && Number.isFinite(x.at) && x.r >= 0 && x.r < 5;

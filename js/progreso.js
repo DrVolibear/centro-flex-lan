@@ -1,12 +1,13 @@
 // ¿Está mejorando? Compara sus últimas partidas con las de antes, en la misma línea. También recuerda qué error se repite con cada campeón.
 // El diario guarda en este dispositivo solo los números propios de cada partida, sin nombres: así la comparación sigue creciendo aunque Riot ya no muestre las partidas viejas.
-import {TIPO, plano} from './objetivo.js?v=20261227t';
-import {mira} from './informe.js?v=20261227t';
-import {de, mil, ESTILO} from './analisis.js?v=20261227t';
-import {DIVE} from './campeones.js?v=20261227t';
-import {amenazas} from './adaptar.js?v=20261227t';
+import {TIPO, plano} from './objetivo.js?v=20261227u';
+import {mira} from './informe.js?v=20261227u';
+import {de, mil, ESTILO} from './analisis.js?v=20261227u';
+import {DIVE} from './campeones.js?v=20261227u';
+import {amenazas} from './adaptar.js?v=20261227u';
 
-const KS = Object.keys(TIPO), TOPE = 120, media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
+/* NV: los números que se guardan en v. Los que llegaron después van aparte, en n, para que un diario viejo siga sirviendo */
+const KS = Object.keys(TIPO), NV = 12, TOPE = 120, media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
 /* cómo era el equipo rival, en letras: tanques, asesinos y gente que salta encima, control y daño de lejos. No se guarda qué campeones eran */
 const SALTAN = [...new Set([...ESTILO.A.c, ...DIVE])];
 export const tipoRival = l => { const n = q => l.filter(c => q.includes(c)).length; return (n(ESTILO.T.c) >= 2 ? 'T' : '') + (n(SALTAN) >= 2 ? 'A' : '') + (amenazas(l).control.length >= 3 ? 'C' : '') + (n(ESTILO.P.c) >= 2 ? 'P' : ''); };
@@ -23,16 +24,18 @@ export function junta(viejo, nuevo) {
   return [...M.values()].sort((a, b) => b.i - a.i).slice(0, TOPE);
 }
 const llaveD = j => 'quinteto-diario-' + j.reg + '-' + plano(j.n + '#' + j.t);
-const bien = x => x && Number.isFinite(x.i) && x.r >= 0 && x.r < 5 && typeof x.c === 'string' && Array.isArray(x.f) && Array.isArray(x.v) && x.v.length === KS.length;
-export const diario = j => { try { const l = JSON.parse(localStorage.getItem(llaveD(j))); return Array.isArray(l) ? l.filter(bien) : []; } catch { return []; } };
-export function apunta(j, F) { const a = diario(j), l = junta(a, F.map(apunte).filter(Boolean)); try { const t = JSON.stringify(l); if (l.length && t !== JSON.stringify(a)) localStorage.setItem(llaveD(j), t); } catch {} return l; }
+const bien = x => x && Number.isFinite(x.i) && x.r >= 0 && x.r < 5 && typeof x.c === 'string' && Array.isArray(x.f) && Array.isArray(x.v) && x.v.length === NV;
+const abreV = ({n, ...x}) => ({...x, v: [...x.v, ...KS.slice(NV).map((_, i) => Array.isArray(n) && Number.isFinite(n[i]) ? n[i] : null)]}), cierraV = x => ({...x, v: x.v.slice(0, NV), n: x.v.slice(NV)});
+export const diario = j => { try { const l = JSON.parse(localStorage.getItem(llaveD(j))); return Array.isArray(l) ? l.filter(bien).map(abreV) : []; } catch { return []; } };
+export function apunta(j, F) { const a = diario(j), l = junta(a, F.map(apunte).filter(Boolean)); try { const t = JSON.stringify(l.map(cierraV)); if (l.length && t !== JSON.stringify(a.map(cierraV))) localStorage.setItem(llaveD(j), t); } catch {} return l; }
 export const olvidaD = j => { try { localStorage.removeItem(llaveD(j)); localStorage.removeItem('flex-vas'); } catch {} };
 
 /* n: nombre; min: cambio desde el que se nota; g: de cada grupo sale uno, para no decir lo mismo dos veces */
 export const MIDE = {
   mu: {n: 'Muertes por partida', g: 'mu', min: .8}, tem: {n: 'Muertes antes del minuto 14', g: 'tem', min: .5}, sola: {n: 'Muertes a solas', g: 'sola', min: .5}, obj: {n: 'Muertes justo antes de un objetivo', g: 'obj', min: .35},
   c10: {n: 'CS al minuto 10', g: 'cs', min: 5, d: 0}, cs: {n: 'CS por minuto', g: 'cs', min: .4}, cst: {n: 'CS por minuto desde el 15', g: 'cs', min: .5}, oro: {n: 'Oro contra tu rival al minuto 15', g: 'oro', min: 350, d: 0, sg: 1},
-  kp: {n: 'Participación en las bajas', g: 'kp', min: 6, d: 0, u: '%'}, vi: {n: 'Centinelas puestos', g: 'vi', min: 1.5}, ctl: {n: 'Centinelas de control', g: 'ctl', min: .5}, dan: {n: 'Daño por minuto', g: 'dan', min: 70, d: 0}
+  kp: {n: 'Participación en las bajas', g: 'kp', min: 6, d: 0, u: '%'}, vi: {n: 'Centinelas puestos', g: 'vi', min: 1.5}, ctl: {n: 'Centinelas de control', g: 'ctl', min: .5}, dan: {n: 'Daño por minuto', g: 'dan', min: 70, d: 0},
+  med: {n: 'Muertes del minuto 14 al 25', g: 'mu', min: .6}, pos: {n: 'Veces que caes primero', g: 'sola', min: .5}, est: {n: 'Presencia en dragones, Heraldos y Barones', g: 'obj', min: 15, d: 0, u: '%'}
 };
 /* en jungla el amuleto se cambia por el lente, y de soporte no se farmea ni se mide el daño */
 export const vale = (k, r) => !(k === 'vi' && r === 1) && !(r === 4 && /^(c10|cs|cst|dan)$/.test(k));
