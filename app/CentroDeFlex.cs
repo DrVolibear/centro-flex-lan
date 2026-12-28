@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("5.9.0.0")]
-[assembly: AssemblyFileVersion("5.9.0.0")]
+[assembly: AssemblyVersion("6.0.0.0")]
+[assembly: AssemblyFileVersion("6.0.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -142,10 +142,10 @@ namespace CentroDeFlex {
       espera.Di("Quinteto", "Abriendo…", true, null); espera.Boton.Click += delegate { if (alTocar != null) alTocar(); }; Controls.Add(espera); espera.BringToFront();
       var menu = new ContextMenuStrip(); menu.Items.Add("Abrir Quinteto", null, delegate { Mostrarse(); }); menu.Items.Add("Salir", null, delegate { salir = true; Close(); });
       junto.Icon = Icon; junto.Text = "Quinteto"; junto.ContextMenuStrip = menu; junto.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Mostrarse(); }; junto.Visible = aj.ConLol;
-      Load += delegate { Abrir(); }; Task.Delay(8000).ContinueWith(x => { if (nueva == "" && !buscando) Nueva.Limpiar(); }); reloj.Tick += delegate { Registro.Vive(enSeleccion ? "en selección" : Ocupada ? "en partida" : escondida ? "escondida" : ""); Mirar(); }; cuenta.Tick += delegate { Contar(); };
+      Load += delegate { Abrir(); }; Task.Delay(8000).ContinueWith(x => { if (nueva == "" && !buscando) Nueva.Limpiar(); }); reloj.Tick += delegate { Registro.Vive(enSeleccion ? "en selección" : Ocupada ? "en partida" : escondida ? "escondida" : ""); Mirar(); }; cuenta.Tick += delegate { Contar(); }; celular.Tick += delegate { MirarC(); };
       FormClosing += (s, e) => {
         Registro.Cierra(e.CloseReason, salir, aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing); Guardar(); if (aj.ConLol && !salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; escondida = true; habia = lol.Abierto; Hide(); if (!aviseJunto) { aviseJunto = true; junto.ShowBalloonTip(5000, "Quinteto sigue abierta", "Vuelve sola cuando abran LoL. Para cerrarla del todo, usen el ícono junto al reloj.", ToolTipIcon.None); } return; }
-        reloj.Stop(); cuenta.Stop(); juego.Fin(); junto.Visible = false;
+        reloj.Stop(); cuenta.Stop(); celular.Stop(); juego.Fin(); junto.Visible = false;
       };
       if (escondida) { var h = Handle; reloj.Start(); }
     }
@@ -241,6 +241,7 @@ namespace CentroDeFlex {
         else if ((op as string) == "listas") r = await Task.Run(() => lol.Listas(d as Mapa));
         else if ((op as string) == "quien") r = await Task.Run(() => lol.Quien());
         else if ((op as string) == "repeticion") r = await Task.Run(() => Repeticion.Pide(d as Mapa));
+        else if ((op as string) == "celular") { var q = d as Mapa; if (Lol.T(q, "que") == "mira") { conCel = Lol.B(q, "si"); vistoC = ""; celular.Enabled = conCel; r = Lol.Est("ok"); } else r = await Task.Run(() => Celular.Pide(q)); }
         else if ((op as string) == "jugador") r = await juego.Jugador(d);
         else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
         else if ((op as string) == "parpadea") { Parpadear(); r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
@@ -279,6 +280,18 @@ namespace CentroDeFlex {
         var t = new JavaScriptSerializer().Serialize(r); if (t != visto) { visto = t; web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"cambio\"}"); }
       } catch { } finally { mirando = false; }
     }
+    /* con un celular conectado se mira LoL cada segundo y se avisa a la página solo si algo cambió. Lo lleva la app porque una página tapada se atrasa */
+    bool conCel, mirandoC; string vistoC = ""; readonly System.Windows.Forms.Timer celular = new System.Windows.Forms.Timer { Interval = 1000 };
+    async void MirarC() {
+      if (mirandoC || !conCel || IsDisposed || web.CoreWebView2 == null) return; mirandoC = true;
+      try {
+        var r = await Task.Run(() => Celular.Ver()); if (IsDisposed || !conCel) return; object q; long queda = r.TryGetValue("queda", out q) ? Lol.N(q) : 0; r.Remove("queda"); var js = new JavaScriptSerializer(); var t = js.Serialize(r);
+        // el reloj del turno solo cuenta como cambio si se movió más de lo que pasó
+        long fin = queda > 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + queda : 0; if (t == vistoC && Math.Abs(fin - finC) < 1800) return; vistoC = t; finC = fin; r["queda"] = queda;
+        web.CoreWebView2.PostWebMessageAsJson(js.Serialize(new Mapa { { "ev", "celular" }, { "d", r } }));
+      } catch { } finally { mirandoC = false; }
+    }
+    long finC;
     void Parpadear() { if (ActiveForm == this) return; var a = new Nativo.Aviso { v = Handle, f = 2 | 12, n = 6 }; a.t = (uint)Marshal.SizeOf(a); Nativo.FlashWindowEx(ref a); }
     // queda encima de las demás ventanas sin quitarle el teclado a la que estén usando
     void AlFrente() {

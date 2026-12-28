@@ -1,5 +1,5 @@
 // «Tu mejor momento»: la pelea en que más pesó una persona en una partida, y qué hizo bien ahí. Lógica pura: sale del minuto a minuto de Riot, sin suponer nada que no esté en él.
-import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227x';
+import {en, lado, girar, muertes, sola, antesObj} from './mejorar.js?v=20261227y';
 const OBJ = {b: ['el Barón', 4], e: ['el Dragón Anciano', 4.5], d: ['un dragón', 2.5], h: ['el Heraldo', 2], g: ['larvas del Vacío', 1]}, NU = ['', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco'], num = n => NU[n] || String(n);
 const y = l => l.length < 2 ? l[0] || '' : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), mil = n => Math.round(n).toLocaleString('es', {useGrouping: 'always'});
 /* una pelea: bajas seguidas, con menos de 15 segundos entre una y otra, en la misma zona del mapa */

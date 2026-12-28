@@ -321,7 +321,11 @@ const TOPES = {cuentas: 25, equipos: 25, miembros: 10, drafts: 40, bans: 20, pas
 const CONFIANZA = Date.parse('2026-12-28T06:00:00Z'), fiable = c => !!c.ok || c.at < CONFIANZA;
 const FALLOS = {distintos: 60, dia: 200, dias: 14};
 // lo que la gente reporta: por persona al día, entre todos al día, guardados en total, largo del texto, peso de la captura, días tras cerrarlo y días como máximo
-const REPORTES = {dia: 5, todos: 60, guardados: 300, texto: 600, foto: 36e4, cerrado: 30, dias: 180}, LARGO = 8000, LARGOS = {reporte: 38e4};
+const REPORTES = {dia: 5, todos: 60, guardados: 300, texto: 600, foto: 36e4, cerrado: 30, dias: 180}, LARGO = 8000, LARGOS = {reporte: 38e4, respaldo: 38e4};
+// cuántos dispositivos abrieron cada pantalla cada día. Nada que diga de quién: ni cuenta, ni nombre, ni IP
+const USO = {dias: 60, dia: 3000, hora: 12, l: new Set('portada perfil review progreso buscar equipos equipo cuenta draft vivo builds tier inicio jugadores partida celular mando'.split(' '))};
+// el respaldo lo baja quien cuida la página. No lleva partidas (se vuelven a leer de Riot), reportes ni la clave de Riot, y las llaves van como huella. Vale 30 días
+const RESPALDO = {dias: 30, l: ['c:', 'e:', 'i:', 'p:', 'j:'], k: /^(c:[a-z0-9]{6,12}|e:[a-z0-9]{8}|[ip]:[a-z0-9]{12}|j:[a-z0-9]{2,4}:[\w-]{20,100})$/};
 const NOMBRES_MAX = 60000, NOMBRES_DIAS = 30, TROZO = 1500;
 const CUPO = {regional: 55, plataforma: 25}; // consultas a Riot cada 2 minutos; el resto queda para el historial de la página del equipo
 class Aviso extends Error { constructor(c, st = 400, mas = {}) { super(c); this.st = st; this.mas = mas; } }
@@ -522,7 +526,7 @@ export class Quinteto {
   async cabe(pa, u) { if (u) { const ya = [...(await this.s.list({prefix: 'c:'})).values()].filter(c => persona(c.u) === persona(u)); if (ya.length) return ya.find(c => c.pa) || ya[0]; } const x = await this.lugares(), y = pa && x.l.find(p => p.cod === pa.cod); if (pa && !y) throw new Aviso('invitacion', 404); if (y && y.u >= y.n) throw new Aviso('usado'); if (x.cu >= x.tope || !y && !x.libres) throw new Aviso('cupo'); }
   async pases(c, {nuevo, borra}) {
     const j = await this.s.get('j:' + c.u); await alDiaPlantel(this.env); if (!j || !deCasa(j.reg, j.n, j.t)) throw new Aviso('dueno', 403); if (!fiable(c)) throw new Aviso('confianza', 403);
-    if (borra) await this.s.delete('p:' + recto(borra, 12));
+    if (borra) { await this.s.delete('p:' + recto(borra, 12)); await this.borrado(['p:' + recto(borra, 12)]); }
     if (nuevo) await this.enFila(async () => { const nom = recto(nuevo.nom, 24), n = nuevo.n, x = await this.lugares(); if (nom.length < 3) throw new Aviso('nombre'); if (!Number.isInteger(n) || n < 1 || n > TOPES.cuentas) throw new Aviso('datos'); if (x.l.length >= TOPES.pases) throw new Aviso('muchos'); if (n > x.libres) throw new Aviso('cupo'); const cod = alAzar(12); await this.s.put('p:' + cod, {cod, nom, n, at: Date.now()}); });
     return this.lugares();
   }
@@ -530,8 +534,15 @@ export class Quinteto {
     const j = await this.s.get('j:' + c.u), E = c.eq.length ? await this.s.get(c.eq.map(i => 'e:' + i)) : new Map();
     return {id: c.id, me: c.me, cam: c.cam || null, av: await this.arreglados(c), j: j && this.ficha(j), eq: await Promise.all([...E.values()].map(async e => ({id: e.id, nom: e.nom, n: (await this.gente(e)).uno.length})))};
   }
+  /* el enlace entre la PC de esta sesión y sus celulares: uno por sesión, y al pedir otro el anterior deja de servir. La clave que cifra los mensajes la hace la PC y no pasa por aquí */
+  async celular(c, {quita}) {
+    const E = this.env.ENLACE, va = (s, r, b = {}) => E.get(E.idFromName(s)).fetch(new Request('https://e/' + r, {method: 'POST', body: JSON.stringify(b)})), hoy = Math.floor(Date.now() / DIA), n = c.cen?.[0] === hoy ? c.cen[1] : 0;
+    if (!quita && n >= 15) throw new Aviso('despacio', 429); const viejo = c.cel, s = alAzar(20), k = alAzar(40); if (quita) delete c.cel; else { c.cel = s; c.cen = [hoy, n + 1]; } await this.s.put('c:' + c.id, c);
+    if (viejo) await va(viejo, 'fuera'); if (quita) return {ok: 1}; await va(s, 'nueva', {h: await huella(k)}); return {s, k};
+  }
   async borrarme(c) {
-    for (const i of [...c.eq]) await this.salir(c, i, c.id); await this.s.delete('c:' + c.id);
+    if (c.cel) await this.celular(c, {quita: 1}).catch(() => {});
+    for (const i of [...c.eq]) await this.salir(c, i, c.id); await this.s.delete('c:' + c.id); await this.borrado(['c:' + c.id]);
     // con la última sesión de esa persona se van también sus reportes y sus capturas
     if (![...(await this.s.list({prefix: 'c:'})).values()].some(x => persona(x.u) === persona(c.u))) await this.quitaR((await this.casos()).filter(x => persona(x.u) === persona(c.u)));
     return {ok: 1};
@@ -552,7 +563,7 @@ export class Quinteto {
     const fuera = quien === c.id ? [quien] : e.mi.filter(i => i === quien || g.has(quien) && g.get(i) === g.get(quien)); // quien sale, sale de este dispositivo; a quien sacan, de todos
     for (const i of fuera) { const o = i === c.id ? c : await this.s.get('c:' + i); if (o) { o.eq = o.eq.filter(x => x !== id); await this.s.put('c:' + i, o); } }
     e.mi = e.mi.filter(x => !fuera.includes(x)); const otro = x => fuera.includes(x) ? e.mi.find(i => g.get(i) === g.get(x)) || '' : x; for (const d of Object.values(e.dr)) d.qu = d.qu.map(otro);
-    if (!e.mi.length) { await this.s.delete(['e:' + id, 'i:' + e.cod]); return null; } e.due = otro(e.due) || e.mi[0]; await this.s.put('e:' + id, e); return e;
+    if (!e.mi.length) { await this.s.delete(['e:' + id, 'i:' + e.cod]); await this.borrado(['e:' + id, 'i:' + e.cod]); return null; } e.due = otro(e.due) || e.mi[0]; await this.s.put('e:' + id, e); return e;
   }
   /* miembros con lo que jugaron, drafts, baneos y las partidas en que coincidieron dos o más del mismo lado */
   async ver(c, e) {
@@ -585,6 +596,30 @@ export class Quinteto {
     const uno = (x, re) => typeof x === 'string' && re.test(x) ? x : ''; await this.s.put('f:' + f, {f, m, p, n: (ya?.n || 0) + 1, de: ya?.de || t, at: t, v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), w: uno(d.w, /^[a-z]{1,12}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/)});
     await this.programar(); return {ok: 1};
   }
+  async usa(d, ip) {
+    const t = Date.now(), k = 's' + ip, v = this.puerta[k] = (this.puerta[k] || []).filter(x => t - x < 36e5); if (v.length >= USO.hora) return {ok: 0}; v.push(t);
+    const l = [...new Set(Array.isArray(d.l) ? d.l.slice(0, 20) : [])].filter(x => USO.l.has(x)), dia = 's:' + new Date(t - 216e5).toISOString().slice(0, 10); if (!l.length) return {ok: 0};
+    const x = await this.s.get(dia) || {n: 0, a: 0, c: 0, t: 0, w: {}}; if (x.t >= USO.dia) return {ok: 0}; x.t++; if (d.u === 1) { x.n++; if (d.a === 1) x.a++; if (d.c === 1) x.c++; } for (const w of l) x.w[w] = (x.w[w] || 0) + 1;
+    await this.s.put(dia, x); await this.programar(); return {ok: 1};
+  }
+  async usos(c) { if (!await this.cuida(c)) throw new Aviso('dueno', 403); return {l: [...await this.s.list({prefix: 's:', limit: 100})].map(([k, {t, ...x}]) => ({d: k.slice(2), ...x}))}; }
+  /* baja: un trozo de la copia, y desde dónde seguir. sube: devuelve solo lo que falta. Lo que ya existe no se toca y lo que alguien borró no vuelve */
+  async respaldo(c, d) {
+    if (!await this.cuida(c)) throw new Aviso('dueno', 403); const t = Date.now();
+    if (!d.sube) {
+      let p = Math.max(0, RESPALDO.l.indexOf(d.p)), ini = typeof d.ini === 'string' && RESPALDO.k.test(d.ini) ? d.ini : ''; const prefix = RESPALDO.l[p], l = [...await this.s.list({prefix, limit: 100, ...(ini ? {startAfter: ini} : {})})];
+      const sig = l.length === 100 ? {p: prefix, ini: l.at(-1)[0]} : p + 1 < RESPALDO.l.length ? {p: RESPALDO.l[p + 1], ini: ''} : null; return {l: l.map(([k, v]) => { if (k[1] === ':' && k[0] === 'c') { const {cel, cen, ...x} = v; return [k, x]; } return [k, v]; }), sig, at: t};
+    }
+    if (!(t - d.at < RESPALDO.dias * DIA) || d.at > t) throw new Aviso('viejo'); return this.enFila(async () => {
+      let n = 0, ya = 0, no = 0; for (const [k, v] of (Array.isArray(d.sube) ? d.sube : []).slice(0, 120)) {
+        if (typeof k !== 'string' || !RESPALDO.k.test(k) || (k[0] === 'i' ? !/^[a-z0-9]{8}$/.test(v) : !v || typeof v !== 'object' || Array.isArray(v)) || /^[ce]/.test(k) && v.id !== k.slice(2) || k[0] === 'c' && !/^[a-f0-9]{64}$/.test(v.h)) { no++; continue; }
+        if (await this.s.get(k) !== undefined) { ya++; continue; } if (await this.s.get('x:' + k)) { no++; continue; } await this.s.put(k, v); n++;
+        // un equipo que vuelve se enlaza otra vez con quienes siguen teniendo cuenta
+        if (k[0] === 'e') for (const i of Array.isArray(v.mi) ? v.mi : []) { const o = await this.s.get('c:' + i); if (o && !o.eq.includes(v.id)) { o.eq.push(v.id); await this.s.put('c:' + i, o); } }
+      } return {n, ya, no};
+    });
+  }
+  async borrado(l) { const t = Date.now(); await this.s.put(Object.fromEntries(l.map(k => ['x:' + k, t]))); }
   async cuida(c) { const j = await this.s.get('j:' + c.u); await alDiaPlantel(this.env); return !!j && fiable(c) && j.reg === 'la1' && CUENTAS.some(([l, a, b]) => l === 'T' && plano(a + '#' + b) === plano(j.n + '#' + j.t)); }
   /* solo los ve quien cuida la página */
   async fallos(c, {borra}) {
@@ -630,6 +665,7 @@ export class Quinteto {
   /* ---------- pedidos ---------- */
   async hacer(op, d, req) {
     if (op === 'fallo') return this.fallo(d, req.headers.get('x-ip') || '');
+    if (op === 'usa') return this.usa(d, req.headers.get('x-ip') || '');
     if (op === 'anota' && req.headers.get('x-dentro')) return this.anota(d); // solo lo llama el historial, desde el mismo servidor
     if (op === 'entrar') return this.entrar(d, req.headers.get('x-ip') || '', req.headers.get('x-llave'));
     if (op === 'muda' || op === 'mudado') return this.muda(op, d, req.headers.get('x-ip') || '');
@@ -639,8 +675,11 @@ export class Quinteto {
     if (op === 'sugerir') return this.sugerir(d);
     if (op === 'donde') return this.donde(d);
     if (op === 'borrarme') return this.borrarme(c);
+    if (op === 'celular') return this.celular(c, d);
     if (op === 'pases') return this.pases(c, d);
     if (op === 'fallos') return this.fallos(c, d);
+    if (op === 'usos') return this.usos(c);
+    if (op === 'respaldo') return this.respaldo(c, d);
     if (op === 'reporte') return this.reporte(c, d);
     if (op === 'reportes') return this.misR(c, d);
     if (op === 'casos') return this.todosR(c, d);
@@ -653,7 +692,7 @@ export class Quinteto {
     if (op === 'equipo') return this.ver(c, await this.mio(c, d.eq));
     if (op === 'review') return this.review(c, d);
     if (op === 'salir') { const e = await this.salir(c, d.eq, recto(d.quien, 10) || c.id); return e && e.mi.includes(c.id) ? this.ver(c, e) : {ok: 1}; }
-    if (op === 'codigo') { const e = await this.mio(c, d.eq); this.dueno(c, e); await this.s.delete('i:' + e.cod); e.cod = alAzar(12); await this.s.put({['i:' + e.cod]: e.id, ['e:' + e.id]: e}); return {cod: e.cod}; }
+    if (op === 'codigo') { const e = await this.mio(c, d.eq); this.dueno(c, e); await this.s.delete('i:' + e.cod); await this.borrado(['i:' + e.cod]); e.cod = alAzar(12); await this.s.put({['i:' + e.cod]: e.id, ['e:' + e.id]: e}); return {cod: e.cod}; }
     if (op === 'vivos') { const e = await this.mio(c, d.eq), l = await Promise.all((await this.gente(e)).uno.map(async id => { const m = await this.s.get('c:' + id); try { const v = m && (await this.vivo(m.u)).v, x = v?.p.find(z => z.yo); return x ? {id, c: x.c, q: v.q, ini: v.ini, g: v.g} : null; } catch { return null; } })); return {l: l.filter(Boolean)}; }
     if (op === 'nombre') { const e = await this.mio(c, d.eq), n = recto(d.nom, 24); this.dueno(c, e); if (n.length < 3) throw new Aviso('nombre'); e.nom = n; await this.s.put('e:' + e.id, e); return {nom: n}; }
     if (op === 'draft') return this.draft(c, d);
@@ -682,6 +721,8 @@ export class Quinteto {
     for (const [k, x] of await this.s.list({prefix: 'u:'})) if (t - x.at > 6e5) fuera.push(k);
     for (const prefix of ['r:', 'w:']) for (const [k, r] of await this.s.list({prefix})) if (t - r[1] > 7 * DIA) fuera.push(k);
     for (const [k, x] of await this.s.list({prefix: 'f:'})) if (t - x.at > FALLOS.dias * DIA) fuera.push(k);
+    for (const k of (await this.s.list({prefix: 's:'})).keys()) if (t - Date.parse(k.slice(2)) > USO.dias * DIA) fuera.push(k);
+    for (const [k, x] of await this.s.list({prefix: 'x:'})) if (t - x > (RESPALDO.dias + 2) * DIA) fuera.push(k);
     for (const x of await this.casos()) if (x.e === 'l' ? t - x.ea > REPORTES.cerrado * DIA : t - x.at > REPORTES.dias * DIA) fuera.push('k:' + x.id, 'K:' + x.id);
     fuera.push(...await this.juntar(t));
     for (const prefix of ['m:', 't:']) for (let ini; ;) { const l = await this.s.list({prefix, limit: 400, ...(ini ? {startAfter: ini} : {})}); for (const [k, m] of l) { ini = k; if (t - m.at > 45 * DIA) fuera.push(k); } if (l.size < 400) break; }
@@ -699,6 +740,73 @@ async function puertaQ(req, env, h) {
     const r = await env.QUINTETO.get(env.QUINTETO.idFromName('prueba')).fetch(new Request('https://q' + new URL(req.url).pathname, {method: 'POST', body: await req.text(), headers: {'x-ip': req.headers.get('cf-connecting-ip') || '', 'x-llave': req.headers.get('x-llave') || ''}}));
     return new Response(r.body, {status: r.status, headers: {...H, 'content-type': 'application/json; charset=utf-8'}});
   } catch (x) { console.log(x.message); return Response.json({error: 'servidor'}, {status: 503, headers: H}); }
+}
+/* ---------- control de LoL desde el celular ---------- */
+// Une la app de una PC con los celulares que esa persona conectó. Solo pasa mensajes de un lado al otro: van cifrados con una clave que viaja en el código QR y nunca llega aquí, así que el servidor no puede leerlos ni inventar una orden.
+// Guarda la huella de la llave de la PC, la de cada celular (tres como máximo) y la fecha del último uso. A los 30 días sin usarse se borra todo.
+// El aviso con la pantalla apagada: la PC manda el mensaje ya cifrado para el celular y aquí solo se firma y se entrega a quien lleva las notificaciones de ese teléfono. La dirección no se guarda.
+const TIMBRES = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/, b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), de64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());
+const CEL = {tel: 3, avisos: 12, codigo: 3e5, dias: 30, largo: 65536, ritmo: 80};
+export class Enlace {
+  constructor(estado, env) { this.env = env || {}; this.av = [0, 0]; this.e = estado; this.s = estado.storage; this.v = new Map(); try { estado.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'P')); } catch {} }
+  vivos(l, menos) { return this.e.getWebSockets(l).filter(w => w !== menos && w.readyState === 1); }
+  di(l, x, menos) { const t = JSON.stringify(x); for (const w of this.vivos(l, menos)) try { w.send(t); } catch {} }
+  avisa(menos) { this.di('pc', {ev: 'tel', n: this.vivos('tel', menos).length}, menos); this.di('tel', {ev: 'pc', on: this.vivos('pc', menos).length > 0}, menos); }
+  async fetch(req) {
+    const ruta = new URL(req.url).pathname, t = Date.now();
+    if (ruta === '/nueva') { await this.s.put('d', {h: (await req.json()).h, tel: [], cod: null, at: t}); await this.s.setAlarm(t + CEL.dias * DIA); return Response.json({ok: 1}); }
+    if (ruta === '/fuera') { await this.fuera(); return Response.json({ok: 1}); }
+    // primero las huellas: desde que se lee lo guardado hasta que se escribe no se espera nada más, o un código serviría dos veces
+    const [tipo, k = ''] = (req.headers.get('x-ficha') || '').split('.'), h = await huella(k), llave = alAzar(40), hl = await huella(llave), d = await this.s.get('d'), par = new WebSocketPair(), [a, b] = [par[0], par[1]];
+    const sale = () => new Response(null, {status: 101, webSocket: a, headers: {'sec-websocket-protocol': 'quinteto'}}); let lado = '', da = '', mia = h;
+    if (d && k.length >= 20) {
+      if (tipo === 'pc' && h === d.h) lado = 'pc';
+      else if (tipo === 'tel' && d.tel.includes(h)) lado = 'tel';
+      else if (tipo === 'cod' && d.cod && d.cod.h === h && t - d.cod.at < CEL.codigo) { lado = 'tel'; da = llave; mia = hl; d.tel = [...d.tel, hl].slice(-CEL.tel); d.cod = null; }
+    }
+    if (!lado) { b.accept(); b.close(4004, 'fuera'); return sale(); }
+    if (da || t - d.at > DIA) { d.at = t; await this.s.put('d', d); }
+    this.e.acceptWebSocket(b, [lado]); b.serializeAttachment({l: lado, h: mia});
+    // la PC es una sola; los celulares que ya no están en la lista, y las conexiones viejas del mismo, se cierran
+    for (const w of this.vivos(lado, b)) { const x = w.deserializeAttachment(); if (lado === 'pc' || x.h === mia || !d.tel.includes(x.h)) w.close(lado === 'pc' || x.h === mia ? 4001 : 4004, 'otra'); }
+    if (da) b.send(JSON.stringify({ev: 'llave', k: da}));
+    this.avisa(); return sale();
+  }
+  async webSocketMessage(w, m) {
+    const x = w.deserializeAttachment(), t = Date.now(), v = this.v.get(w) || [t, 0]; if (t - v[0] > 1e4) { v[0] = t; v[1] = 0; } this.v.set(w, v);
+    if (++v[1] > CEL.ritmo || (m.length ?? m.byteLength) > CEL.largo) return w.close(4008, 'despacio');
+    if (typeof m !== 'string') { for (const o of this.vivos(x.l === 'pc' ? 'tel' : 'pc')) try { o.send(m); } catch {} return; }
+    let j; try { j = JSON.parse(m); } catch { return; }
+    if (x.l === 'tel') { if (j?.op === 'timbre') w.send(JSON.stringify({ev: 'timbre', k: (await this.firma()).k})); return; }
+    if (j?.op === 'aviso') { const cod = await this.entrega(j).catch(e => { console.log('aviso: ' + e.message); return 0; }); try { w.send(JSON.stringify({ev: 'aviso', u: String(j.u).slice(0, 1000), cod})); } catch {} return; }
+    // aceptar un código nuevo durante cinco minutos
+    if (x.l !== 'pc' || j?.op !== 'codigo' || !/^[a-f0-9]{64}$/.test(j.h)) return;
+    const d = await this.s.get('d'); if (!d) return; d.cod = {h: j.h, at: t}; await this.s.put('d', d); w.send(JSON.stringify({ev: 'codigo'}));
+  }
+  /* la clave con que esta sala firma sus avisos. Se hace la primera vez que un celular la pide y se borra con la sala */
+  async firma() {
+    let f = await this.s.get('f'); if (!f) { const p = await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']), n = {k: b64u(await crypto.subtle.exportKey('raw', p.publicKey)), j: await crypto.subtle.exportKey('jwk', p.privateKey)}; f = await this.s.get('f'); if (!f && await this.s.get('d')) await this.s.put('f', f = n); }
+    return f || {k: ''};
+  }
+  async entrega(j) {
+    const t = Date.now(); if (t - this.av[0] > 6e4) this.av = [t, 0]; if (++this.av[1] > CEL.avisos) return 429;
+    let u; try { u = new URL(j.u); } catch { return 400; } if (u.origin !== this.env.TIMBRE && (u.protocol !== 'https:' || u.port || u.username || u.password || !TIMBRES.test(u.hostname))) return 400;
+    if (typeof j.b !== 'string' || !/^[\w-]{140,1200}$/.test(j.b)) return 400; const f = await this.firma(); if (!f.j) return 0;
+    const te = x => new TextEncoder().encode(x), c = b64u(te('{"typ":"JWT","alg":"ES256"}')) + '.' + b64u(te(JSON.stringify({aud: u.origin, exp: Math.floor(t / 1e3) + 3600, sub: 'https://quinteto.app'})));
+    const s = await crypto.subtle.sign({name: 'ECDSA', hash: 'SHA-256'}, await crypto.subtle.importKey('jwk', f.j, {name: 'ECDSA', namedCurve: 'P-256'}, false, ['sign']), te(c));
+    const r = await fetch(u.href, {method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8e3), headers: {authorization: 'vapid t=' + c + '.' + b64u(s) + ', k=' + f.k, 'content-type': 'application/octet-stream', 'content-encoding': 'aes128gcm', ttl: String(Math.min(30, Math.max(5, j.ttl | 0))), urgency: 'high'}, body: de64u(j.b)});
+    return r.status;
+  }
+  webSocketClose(w, c) { this.v.delete(w); try { w.close(c === 1005 || c === 1006 ? 1000 : c); } catch {} this.avisa(w); }
+  webSocketError(w) { this.v.delete(w); this.avisa(w); }
+  async fuera() { for (const w of this.vivos()) w.close(4004, 'fuera'); await this.s.deleteAlarm(); await this.s.deleteAll(); }
+  async alarm() { const d = await this.s.get('d'), t = Date.now(); if (d && (t - d.at < CEL.dias * DIA || this.vivos().length)) return this.s.setAlarm(Math.max(t + DIA, d.at + CEL.dias * DIA)); await this.fuera(); }
+}
+/* la puerta: solo conexiones de la página publicada. La ficha viaja en el protocolo y no en la dirección, para que no quede en ningún registro */
+async function puertaCel(req, env, sala) {
+  const o = req.headers.get('origin'), [p, ficha = ''] = (req.headers.get('sec-websocket-protocol') || '').split(',').map(x => x.trim());
+  if (req.headers.get('upgrade') !== 'websocket') return new Response(null, {status: 426}); if (o !== env.SITIO && !SITIOS.includes(o) || p !== 'quinteto' || !/^(pc|tel|cod)\.[A-Za-z0-9]{20,60}$/.test(ficha)) return new Response(null, {status: 403});
+  try { return await env.ENLACE.get(env.ENLACE.idFromName(sala)).fetch(new Request('https://e/ws', {headers: {upgrade: 'websocket', 'x-ficha': ficha}})); } catch (x) { console.log('enlace: ' + x.message); return new Response(null, {status: 503}); }
 }
 // Servidor del historial (Cloudflare Workers). Le pregunta a Riot por las partidas nuevas del equipo cuando alguien abre la página.
 // La clave vive solo aquí, en el secreto RIOT_API_KEY. Solo consulta las cuentas de CUENTAS. Los nombres de los demás en las partidas recientes se quedan aquí: nunca se publican en el repositorio.
@@ -855,8 +963,9 @@ export default {
   async fetch(req, env) {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
+    const cel = u.pathname.match(/^\/cel\/([a-z0-9]{20})$/); if (cel) return puertaCel(req, env, cel[1]);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227x.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261227y.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
     const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|tier|tft)\.json)$/);
     if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); return new Response(r.body, {headers: {...h, 'cache-control': 'public, max-age=300', 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }

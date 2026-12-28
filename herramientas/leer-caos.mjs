@@ -45,7 +45,9 @@ async function todo() {
   const D = (await (await fetch(`${DD}cdn/${B.v}/data/es_MX/item.json`)).json()).data, us = new Set(Object.values(c).flatMap(x => [...x.st, x.bo, ...x.co].flat()));
   for (const [i, x] of Object.entries(D)) if (x.maps?.['12'] && x.gold.purchasable && x.gold.total && +i < 10000) us.add(+i);
   const obj = Object.fromEntries(Object.entries(catalogo(D, us).obj).filter(([i]) => !B.obj[i]).map(([i, x]) => [i, [x[0], x[1], x[2].replace('g', ''), x[3]]]));
-  const p = L.ch[0].image_url.match(/lol\/([\d.]+)\//)?.[1] || '', txt = JSON.stringify({p, at: Date.now(), au, c, obj}), n = Object.keys(c).length;
+  // los nombres de los aumentos en otros idiomas del juego, para reconocerlos dentro de la partida. Si no contesta, se quedan los de antes
+  const no = {}; try { for (const id of ['es_mx', 'es_ar', 'es_es', 'en_us', 'pt_br', 'fr_fr', 'de_de', 'it_it']) for (const a of JSON.parse(await bajar('https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/' + (id === 'en_us' ? 'default' : id) + '/v1/cherry-augments.json'))) { const n = limpio(a.nameTRA); if (au[a.id] && n && n !== au[a.id][0] && !no[a.id]?.includes(n)) (no[a.id] ??= []).push(n); } } catch (e) { console.log('Sin nombres en otros idiomas: ' + e.message); try { Object.assign(no, JSON.parse(fs.readFileSync(SAL, 'utf8')).no); } catch {} }
+  const p = L.ch[0].image_url.match(/lol\/([\d.]+)\//)?.[1] || '', txt = JSON.stringify({p, at: Date.now(), au, no, c, obj}), n = Object.keys(c).length;
   console.log('caos ' + n + ' de ' + total + ', aumentos ' + Object.keys(au).length + ', objetos propios ' + Object.keys(obj).length + ', ' + Math.round(txt.length / 1024) + ' KB'); if (mal.length) console.log('Con problemas: ' + mal.length + '\n' + mal.slice(0, 12).join('\n'));
   if (prueba) { console.log(JSON.stringify(c, null, 0).slice(0, 2500)); console.log(Object.values(au).slice(0, 6), Object.entries(obj).slice(0, 12).map(x => x[0] + ' ' + x[1][0]).join(', ')); return; }
   if (n < total * .9) { console.log('NO se guardó: faltan demasiados.'); process.exitCode = 1; return; }

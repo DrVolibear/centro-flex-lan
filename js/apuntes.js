@@ -1,5 +1,5 @@
 // Lo que la persona anota de sus propias partidas («¿Qué harías distinto?») y lo que se repitió en sus muertes de los últimos 7 días. Todo queda en este dispositivo, sin nombres.
-import {plano} from './objetivo.js?v=20261227x';
+import {plano} from './objetivo.js?v=20261227y';
 /* [clave, el botón, cómo se le recuerda]; la última no pide cambiar nada */
 export const OPC = [['map', 'Mirar el mapa antes de avanzar', 'mirar el mapa antes de avanzar'], ['equ', 'Esperar a mi equipo', 'esperar a tu equipo'], ['per', 'No perseguir tanto', 'no perseguir tanto'], ['bas', 'Volver a base antes', 'volver a base antes'], ['obj', 'Llegar antes al objetivo', 'llegar antes al objetivo'], ['no', 'Nada, valió la pena', '']];
 const DIA = 864e5, K = (que, j) => 'quinteto-' + que + '-' + j.reg + '-' + plano(j.n + '#' + j.t), lee = k => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };

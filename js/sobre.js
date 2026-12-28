@@ -1,9 +1,13 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import './fallos.js?v=20261227x';
-import {crear, pintaEn} from './tablero.js?v=20261227x';
-import {leeS, guardaS, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261227x';
-import {revisa} from './avisos.js?v=20261227x';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227x';
+import './fallos.js?v=20261227y';
+import {crear, pintaEn} from './tablero.js?v=20261227y';
+import {leeS, guardaS, modoP, ponModo, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261227y';
+import {revisa} from './avisos.js?v=20261227y';
+import {pic} from './campeones.js?v=20261227y';
+import {modo} from './aram.js?v=20261227y';
+import {nombres, cartas, letras, toca, sigue, LET, CLA} from './aumentos.js?v=20261227y';
+import {empezo} from './envivo.js?v=20261227y';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261227y';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -17,7 +21,7 @@ const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
 const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, cambio: () => pinta()});
 let pz = null; // la pieza abierta en «Tu build»: null cerrado, 0 la que sigue
-const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], mis: ['Misiones', m => T.pMision(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: ['Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
+const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], mis: ['Misiones', m => T.pMision(m)], tus: ['Tus aumentos', m => T.pAum(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: [() => S.modo ? 'Al morir' : 'Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
 /* el tamaño acompaña al alto de la pantalla, para que se lea igual en 1080 y en 1440 */
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) agranda(e, mide(e.id.replace('p-', ''))); };
 let AJ = 1, sinO = false, cl0 = ''; // cuánto se achican los paneles para no pisarse, y si «Orden de habilidades» deja su lugar a las piezas de la build
@@ -31,9 +35,9 @@ function lugar(k) {
   // que ninguno de los dos llegue a los botones de habilidades de LoL
   const abajo = Math.min(h * .68, h * .86 - Math.max(d.height, b.height));
   // de fábrica: oro y objetivos a la izquierda; tu partida a la derecha; habilidades y build juntas, debajo de la tabla del juego
-  const fab = {oro: [w * .008, h * .05], obj: [w * .008, h * .05 + o.height + 8], orden: [iz, abajo], build: [iz + d.width + 8, abajo], ritmo: [w * .992 - r.width, h * .15], mis: [w * .992 - r.width, h * .15 + (t0 => t0.width ? t0.height + 8 : 0)($('p-ritmo').getBoundingClientRect())], una: [(w - r.width) / 2, h * .012], mu: [w * .992 - r.width, h * .15], fin: [(w - r.width) / 2, h * .16]}[k], q = p ? [p[0] * w, p[1] * h] : fab;
+  const fab = {oro: [w * .008, h * .05], obj: [w * .008, h * .05 + o.height + 8], orden: [iz, abajo], build: [iz + d.width + 8, abajo], ritmo: [w * .992 - r.width, h * .15], mis: [w * .992 - r.width, h * .15 + (t0 => t0.width ? t0.height + 8 : 0)($('p-ritmo').getBoundingClientRect())], una: [(w - r.width) / 2, h * .012], tus: [w * .992 - r.width, h * .15], mu: [w * .992 - r.width, h * .15], fin: [(w - r.width) / 2, h * .16]}[k], q = p ? [p[0] * w, p[1] * h] : fab;
   // «Mientras vuelves» y «Tu partida» comparten lugar de fábrica: si salen juntos, va debajo, o al lado si no cabe
-  if (k === 'mu' && !p) { for (const n of ['p-ritmo', 'p-mis']) { const t = $(n).getBoundingClientRect(); if (t.width && t.right > q[0] && t.left < q[0] + r.width && t.top < q[1] + r.height && t.bottom > q[1]) { if (t.bottom + 8 + r.height < h * .74) q[1] = t.bottom + 8; else q[0] = t.left - r.width - 8; } } }
+  if (k === 'mu' && !p) { for (const n of ['p-ritmo', 'p-mis', 'p-tus']) { const t = $(n).getBoundingClientRect(); if (t.width && t.right > q[0] && t.left < q[0] + r.width && t.top < q[1] + r.height && t.bottom > q[1]) { if (t.bottom + 8 + r.height < h * .74) q[1] = t.bottom + 8; else q[0] = t.left - r.width - 8; } } }
   const x = Math.max(0, Math.min(w - r.width, q[0])), y = Math.max(0, Math.min(h - r.height, q[1])); const z = mide(k); e.style.left = x / z + 'px'; e.style.top = y / z + 'px';
 }
 /* los paneles que siguen en su lugar de fábrica no se pisan: primero cede el orden de habilidades si están abiertas las piezas, y si no alcanza se achican todos un poco */
@@ -49,14 +53,27 @@ function acomoda(sale) {
 }
 const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el tamaño"></i>`;
 function pinta() {
-  if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (k !== 'mis' || T.conMis()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
+  if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (k !== 'mis' || T.conMis()) && (k !== 'tus' || !!T.caos()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta; if (v.hidden || ver !== 'a') cierraM();
   if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z); /* si con todo lo que trae no cabe de alto, se achica lo justo */ for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
-  for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
+  for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0].call ? PAN[k][0]() : PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
   if (hay && !ajusta && !mueve) acomoda(sale); else if (ajusta && !mueve && !$('p-mu').hidden) { agranda($('p-mu'), mide('mu')); lugar('mu'); }
-  const ps = libre && !tab; if (ps !== p0) { p0 = ps; W.postMessage({op: 'pasa', d: ps}); } // sin Tab, los clics pasan de largo al juego
+  pintaAu(); const ps = libre && !tab; if (ps !== p0) { p0 = ps; W.postMessage({op: 'pasa', d: ps}); } // sin Tab, los clics pasan de largo al juego
   $('mapa').hidden = !hay || !ajusta; if (hay && ajusta) marco();
   zonas(); chapas();
+}
+/* ---------- ARAM: Caos: la letra de cada aumento con tu campeón, sobre las cartas que LoL enseña ---------- */
+/* LoL no dice cuáles ofrece: la app mira el centro de la pantalla solo cuando toca elegir, y aquí se reconocen los nombres */
+let NM = null, NMde = null, MC = {}, AUL = [], auR = 0, auY = false;
+function pintaAu() {
+  const ch = T.hay() && T.caos(), p = devicePixelRatio || 1, hay = AUL.length && ch && !ver && !ajusta && !tab && estado(S, 'caos');
+  for (let i = 0; i < 3; i++) { const e = $('au' + i), a = hay && AUL[i]; e.hidden = !a; if (!a) continue; const s = a.paso / p, h = Math.max(30, s * .135), t = LET[a.t]; e.className = 'v au t' + CLA[a.t]; e.style.cssText = `--h:${h}px;left:${a.x / p}px;top:${a.y / p + s * .752}px`; e.setAttribute('aria-label', t ? 'Aumento de letra ' + t : 'Aumento sin datos'); const c = T.E().yo.c, k = c + (t || '?'); if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = `${pic(c, 40)}<b>${t || 'Sin datos'}</b>`; } }
+}
+async function miraAu() {
+  auR = 0; const ch = T.hay() && !T.termino() && (estado(S, 'caos') || estado(S, 'tus')) && T.caos(), x = T.x(), yo = T.E()?.yo, va = ch && toca(MC, x, yo); if (ch) T.ponAu(MC.el ||= [], null, MC.van); if (!va) { if (AUL.length) { AUL = []; pintaAu(); zonas(); } if (!T.hay()) { MC = {}; T.ponAu(null); } return; }
+  if (tab || ver || ajusta) { auR = setTimeout(miraAu, 500); return; } // el marcador y las ventanas tapan las cartas: no se lee
+  const M = modo('caos', () => {}), m = M && M.ch[ch]; if (m && !auY) { auY = true; try { if (NMde !== M) { NM = nombres(M.au, M.no); NMde = M; } const r = await app('lee', null, 4000), l = Array.isArray(r?.l) ? r.l : null; if (l) { const C = cartas(l, NM, r.w), Z = letras(C, m.ta, M.au), n = MC.el?.length; sigue(MC, C, Z, r.m, (yo.k || 0) + (yo.a || 0)); if (n !== MC.el.length) T.ponAu(MC.el, M.au, MC.van); if (n !== MC.el.length) pinta(); if (C.length || !MC.vio) { AUL = Z; pintaAu(); zonas(); } } } catch {} auY = false; }
+  if (!auR) auR = setTimeout(miraAu, MC.vio ? 450 : 1000);
 }
 /* la app recorta su ventana a estas zonas: fuera de ellas se ve y se toca el juego */
 function zonas() {
@@ -73,13 +90,14 @@ function cuadro() {
 const ponCuadro = r => { const g = T.x()?.cfg || {}, w = innerWidth, h = innerHeight; S.mapa = {k: [w, h, g.mm, g.flip].join(), r: [r[0] / w, r[1] / h, r[2] / h]}; };
 /* el centro de la tarjeta de CS (arriba a la derecha, debajo de los números del juego) y el del aviso de habilidad (encima de la barra de habilidades) */
 const sitio = () => { const q = S.cs || [1 - 110 * K / innerWidth, .095]; return [q[0] * innerWidth, q[1] * innerHeight]; }, sitioS = () => { const q = S.sub || [.5, .83]; return [q[0] * innerWidth, q[1] * innerHeight]; };
+const yaVa = empezo(); let corre = false; // nada sale encima del juego mientras carga
 const manda0 = {}, manda = (op, d) => { const t = JSON.stringify(d); if (t !== manda0[op]) { manda0[op] = t; W.postMessage({op, d}); } };
 /* anota una vez por partida si la tarjeta de CS llegó a salir; si no, el último motivo. Antes del minuto 2 todavía no toca */
 let TJ = ''; const porQ = () => { const y = T.E()?.yo; return y?.lin ? y.r > 3 ? 'p' : S.lin[y.r] ? 'l' + y.r : '' : ''; };
 function apunta(si, por) { const t = T.x()?.t || 0; if (TJ === 'si' || !T.E()?.grieta || !si && (t < 130 || !por)) return; const q = si ? 'si' : por; if (q === TJ) return; TJ = q; guardaT(si ? {si: Math.floor(t / 60)} : {por}); }
 /* esto lo dibuja la app aparte, muy liviano: así el juego no carga con una página encima todo el tiempo */
 function chapas() {
-  const viva = T.hay() && !ajusta && !T.termino(), hay = viva && !mini, l = hay && S.chapas !== false ? T.chapas() : [], [x, y, s] = cuadro(), p = devicePixelRatio || 1, n = v => Math.round(v * p), d = {f: n(Math.max(11, s * .05) * (S.letra || 1)), l: l.map(c => [n(x + c[0] * s), n(y + c[1] * s), c[2], c[3], c[4]])};
+  const viva = T.hay() && corre && !ajusta && !T.termino(), hay = viva && !mini, l = hay && S.chapas !== false ? T.chapas() : [], [x, y, s] = cuadro(), p = devicePixelRatio || 1, n = v => Math.round(v * p), d = {f: n(Math.max(11, s * .05) * (S.letra || 1)), l: l.map(c => [n(x + c[0] * s), n(y + c[1] * s), c[2], c[3], c[4]])};
   const e = estado(S, 'cs'), c = hay && (e === 's' || e && tab) ? (c => c?.t && AV < 5 ? null : c)(T.contador()) : null, q = viva && estado(S, 'nivel') && !((tab || ver) && AV >= 5) ? T.sube() : '', [a, b] = sitio(), [f, g] = sitioS(), z = K * S.z;
   if (AV < 4.2) { if (c) d.l.push([n(a), n(b), c.m + (c.v ? ' / ' + c.v : '') + ' CS/min', '#0b1230', '#f6dfa4']); if (q) d.l.push([n(f), n(g), 'Sube ' + q, '#e3bd6a', '#0b1026']); }
   else if (AV >= 5) {
@@ -118,7 +136,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./muestra.js?v=20261227x'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./muestra.js?v=20261227y'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
 /* la fila de botones de LoL: se arrastra encima de los suyos y se estira desde la esquina */
@@ -147,22 +165,22 @@ addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta)
 addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ver) { ensena(b.dataset.ver); return; }
-  if (b.dataset.cam) T.cambio1(b.dataset.cam); else if ('pest' in b.dataset) { ver = b.dataset.pest; pasa(); } else if (b.dataset.fija) { const k = b.dataset.fija; cambia(S, k, S.fijo[k] ? 't' : 's'); guarda(); } else if ('pieza' in b.dataset) pz = b.dataset.pieza === '' ? null : pz === +b.dataset.pieza && pz ? 0 : +b.dataset.pieza;
+  if (b.dataset.aum) { const [r, i] = b.dataset.aum.split(',').map(Number), e = MC.el?.[r]; if (e) e.i = e.i === i ? 0 : i; } else if (b.dataset.cam) T.cambio1(b.dataset.cam); else if ('pest' in b.dataset) { ver = b.dataset.pest; pasa(); } else if (b.dataset.fija) { const k = b.dataset.fija; cambia(S, k, S.fijo[k] ? 't' : 's'); guarda(); } else if ('pieza' in b.dataset) pz = b.dataset.pieza === '' ? null : pz === +b.dataset.pieza && pz ? 0 : +b.dataset.pieza;
   else if (b.dataset.op) { const k = b.dataset.op, v = b.dataset.v; cambia(S, k, /^lin/.test(k) ? !v : /^(z|letra|vol|cada)$/.test(k) ? +v : v); guarda(); relee(); if (k === 'son' && v || k === 'vol') suena('dr'); if (k === 'nson') suena(sonN(S), 0, 'n'); if (k === 'temaE' && AV >= 5) { pinta(); ensena('Q'); return; } }
-  else if (b.id === 'aMapa') ajusta = true; else if (b.id === 'mListo') { ponCuadro(cuadro()); ajusta = false; guarda(); } else if (b.id === 'aLugar') { S.pos = {}; S.tam = {}; S.z = 1; delete S.cs; delete S.sub; delete S.hud; delete S.avi; guarda(); escala(); }
+  else if (b.id === 'aMapa') ajusta = true; else if (b.id === 'mListo') { ponCuadro(cuadro()); ajusta = false; guarda(); } else if (b.id === 'aLugar') { S.pos = {}; S.tam = {}; S.z = 1; delete S.avi; if (!S.modo) { delete S.cs; delete S.sub; delete S.hud; } guarda(); escala(); }
   pinta();
 });
 $('mst').addEventListener('click', () => { cierraM(); zonas(); });
 addEventListener('input', e => { if (e.target.dataset.op !== 'claro') return; cambia(S, 'claro', +e.target.value); guarda(); relee(); pinta(); });
 addEventListener('resize', () => { escala(); pinta(); });
-addEventListener('storage', e => { if (e.key === 'flex-sobre' || e.key === 'flex-obj' || e.key === 'flex-cambio' || e.key === 'flex-puesta') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });
+addEventListener('storage', e => { if (/^flex-sobre/.test(e.key) || e.key === 'flex-obj' || e.key === 'flex-cambio' || e.key === 'flex-puesta') { relee(); pinta(); } else if (e.key === 'flex-pest' && ver && e.newValue && !S.no['v' + e.newValue]) { ver = e.newValue; pinta(); } });
 const tecla = k => { relee(); if (k === 'm') { if (S.no.vm || !T.hay()) return; mini = !mini; if (mini) { ver = ''; ajusta = false; } pinta(); const Q = 'Alt + ' + teclas(S).m; saca(mini ? {t: 'Modo mínimo', s: 'Solo quedan los avisos. ' + Q + ' para volver'} : {t: 'Todo a la vista', s: Q + ' para esconderlo'}, {u: 'img/icono-192.png'}); return; } if (S.no['v' + k]) return; ajusta = false; ver = ver === k ? '' : k; pasa(); pinta(); };
 /* la pestaña abierta va junta con «En partida» de la app */
 const pasa = () => { if (ver && ver !== 'a') try { localStorage.setItem('flex-pest', ver); } catch {} };
 addEventListener('keydown', e => { const k = cual(S, e); if (k) { e.preventDefault(); tecla(k); } });
 W?.addEventListener('message', e => {
   const {id, r, ev, d} = e.data || {}; if (id) { const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } return; }
-  if (ev === 'partida') { const nueva = d && !T.hay(); T.pon(d); if (nueva) { pz = null; mini = false; MA = {}; cola = []; TJ = ''; if (S.abre && d.t < 90 && !S.no['v' + S.abre]) ver = S.abre; } if (!d) { ver = ''; tab = ajusta = false; mueve = null; } pinta(); }
+  if (ev === 'partida') { const nueva = d && !T.hay(); corre = yaVa(d); if (d && ponModo(modoP(d))) relee(); T.pon(d); if (AV >= 6 && !auR && !auY) miraAu(); if (nueva) { pz = null; mini = false; MA = {}; cola = []; TJ = ''; if (S.abre && d.t < 90 && !S.no['v' + S.abre]) ver = S.abre; } if (!d) { ver = ''; tab = ajusta = false; mueve = null; } pinta(); }
   else if (ev === 'tab') { relee(); tab = !!d; if (!tab && (mueve?.k || mueve?.tam && mueve.tam !== 'ven')) suelta(); pinta(); }
   else if (ev === 'tecla') tecla(d);
 });

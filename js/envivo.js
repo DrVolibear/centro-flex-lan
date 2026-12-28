@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261227x';
-import {objeto} from './partidas.js?v=20261227x';
-import {perfil, repartir} from './recomendar.js?v=20261227x';
-import {reparto} from './adaptar.js?v=20261227x';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261227y';
+import {objeto} from './partidas.js?v=20261227y';
+import {perfil, repartir} from './recomendar.js?v=20261227y';
+import {reparto} from './adaptar.js?v=20261227y';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -84,6 +84,8 @@ export function ritmo(E, f, cola, el) {
   const L = E.grieta && !c ? (f?.ul || []).filter(g => g.r === p.r && g.min >= 15) : [], m = L.reduce((a, g) => a + g.min, 0), s = c ? c.cs / c.min : L.length > 2 ? L.reduce((a, g) => a + g.cs, 0) / m : null;
   return {p, riv, me: E.clasica ? metaCS(p, f, cola, el, E.t) : null, m: porMin(p, E.t), mr: riv?.hace ? (riv.cs || 0) / ((E.t - riv.hace) / 60) : porMin(riv, E.t), mio: s && E.clasica ? metaYa(s, E.t) : s, conEl: !!c, kp: K ? Math.min(100, Math.round(((p.k || 0) + (p.a || 0)) / K * 100)) : null, vi: p.vi};
 }
+/* mientras carga la partida LoL ya dice «nivel 1, sin habilidades», con el reloj quieto. Empezó cuando LoL lo anuncia (d.ini, desde la app 6.0) y el reloj avanza */
+export function empezo() { let u = null, si = false; return d => { if (!d) { u = null; return si = false; } const t = d.t || 0; if (!si) si = t > 60 || d.ini !== false && u !== null && t >= 1 && t > u; u = t; return si; }; }
 /* puntos de habilidad que ya se gastaron. Elise, Jayce, Karma y Nidalee empiezan con la R puesta, y esa no cuenta */
 const RGRATIS = ['Elise', 'Jayce', 'Karma', 'Nidalee'];
 export function gastados(x, p) { const h = x.hab || {}, n = p.nv || x.nivel || 1, v = ['Q', 'W', 'E', 'R'].map(k => h[k]); if (v.some(y => y === undefined)) return n; const s = v.reduce((a, y) => a + y, 0) - (RGRATIS.includes(p.c) && h.R > 0 ? 1 : 0); return Math.max(0, Math.min(18, s)); }
@@ -103,6 +105,15 @@ export function piezas(i, it, O) {
 }
 /* lo más completo que alcanza con el oro que tiene */
 export function alcanza(n, oro) { const l = []; (function ve(y) { if (y.ya) return; if (y.falta <= oro) { l.push(y); return; } y.h.forEach(ve); })(n); return l.sort((a, b) => b.falta - a.falta)[0] || null; }
+
+/* todo lo que se puede comprar de una vez hacia los objetos de la build, en orden y sin pasar de seis casillas. En ARAM solo se compra al morir, así que importa cada moneda. it = lo que lleva */
+export function compra(van, it, O, oro) {
+  const l = []; let m = (it || []).map(y => [y[0], y[1] || 1]), g = oro;
+  for (const i of van) while (l.length < 4) {
+    const n = piezas(i, m, O), a = n.ya ? null : alcanza(n, g); if (!a) break; const quedan = k => m.filter(y => O[y[0]]?.[1] > 0).length - k; let usa = 0; (function cuenta(y) { if (y.ya) usa++; else y.h.forEach(cuenta); })(a); if (quedan(usa) >= 6) return {l, resta: Math.max(0, Math.floor(g))}; g -= a.falta; l.push(a.i); (function quita(y) { if (y.ya) { const q = m.find(z => z[0] === y.i); if (q && !--q[1]) m = m.filter(z => z !== q); } else y.h.forEach(quita); })(a); m.push([a.i, 1]); if (a.i === i) break;
+  }
+  return {l, resta: Math.max(0, Math.floor(g))};
+}
 
 /* ---------- objetivos ---------- */
 /* de qué equipo es quien mató: el juego da solo el nombre */

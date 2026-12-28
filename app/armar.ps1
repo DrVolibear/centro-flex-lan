@@ -19,8 +19,10 @@ else { New-Item -ItemType Directory -Force (Split-Path $fir) | Out-Null; [IO.Fil
 $nueva = Join-Path ([IO.Path]::GetTempPath()) 'Quinteto-Nueva.cs'
 [IO.File]::WriteAllText($nueva, [IO.File]::ReadAllText("$PSScriptRoot\Nueva.cs").Replace('@LLAVE@', [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($rsa.ToXmlString($false)))), (New-Object Text.UTF8Encoding $true))
 $net = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+# el lector de texto que trae Windows 10 y 11 (app\Lector.cs)
+$win = @('Foundation', 'Graphics', 'Media', 'Globalization', 'Storage' | ForEach-Object { "/reference:$env:WINDIR\System32\WinMetadata\Windows.$_.winmd" }) + @('System.Runtime', 'System.Runtime.WindowsRuntime', 'System.Runtime.InteropServices.WindowsRuntime' | ForEach-Object { "/reference:$net\$_.dll" })
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warn:4 /codepage:65001 "/out:$Salida\Quinteto.exe" "/win32icon:$PSScriptRoot\icono.ico" "/win32manifest:$PSScriptRoot\app.manifest" "/resource:$PSScriptRoot\icono.ico,icono.ico" `
-  "/reference:$Salida\Microsoft.Web.WebView2.Core.dll" "/reference:$Salida\Microsoft.Web.WebView2.WinForms.dll" /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll "$PSScriptRoot\CentroDeFlex.cs" "$PSScriptRoot\Partida.cs" "$PSScriptRoot\Registro.cs" "$PSScriptRoot\Repeticion.cs" "$nueva"
+  "/reference:$Salida\Microsoft.Web.WebView2.Core.dll" "/reference:$Salida\Microsoft.Web.WebView2.WinForms.dll" $win /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll "$PSScriptRoot\CentroDeFlex.cs" "$PSScriptRoot\Partida.cs" "$PSScriptRoot\Registro.cs" "$PSScriptRoot\Repeticion.cs" "$PSScriptRoot\Lector.cs" "$PSScriptRoot\Celular.cs" "$nueva"
 if ($LASTEXITCODE) { throw 'No compiló' }
 Remove-Item -LiteralPath $nueva
 Copy-Item -LiteralPath "$PSScriptRoot\LEEME.txt" -Destination $Salida -Force

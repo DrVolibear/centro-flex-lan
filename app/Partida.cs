@@ -1,6 +1,6 @@
 // Quinteto, app para Windows. (c) 2026 DrVolibear. Todos los derechos reservados.
 // La partida en curso y la ventana que va encima del juego.
-//  - Lee solo lo que el juego publica en esta misma PC (Live Client Data API de Riot). No lee la memoria del juego ni manda teclas ni clics.
+//  - Lee solo lo que el juego publica en esta misma PC (Live Client Data API de Riot). No lee la memoria del juego ni manda teclas ni clics. Los nombres de los aumentos de ARAM: Caos los lee de la pantalla (Lector.cs).
 //  - Las partidas públicas de los diez se piden a OP.GG desde esta PC. Quedan en memoria mientras dura la partida y se borran al terminar: no se escriben en disco ni pasan por el servidor de Quinteto.
 //  - La ventana va encima, recortada a lo que muestra: fuera de sus paneles se ve y se toca el juego.
 using System;
@@ -78,7 +78,7 @@ namespace CentroDeFlex {
       var cs = Lol.V(yo, "championStats"); double vm = Seg(Lol.V(cs, "maxHealth")), mm = Seg(Lol.V(cs, "resourceMax")); double vd = vm > 0 ? Math.Round(Seg(Lol.V(cs, "currentHealth")) / vm, 3) : -1, mn = mm > 0 && Lol.T(cs, "resourceType").ToUpperInvariant() == "MANA" ? Math.Round(Seg(Lol.V(cs, "resourceValue")) / mm, 3) : -1;
       var js = todos.Select(p => (object)Fila(p)).ToArray();
       lock (pedidos) { estan.Clear(); foreach (Mapa p in js) if ((string)p["t"] != "") estan.Add(p["n"] + "#" + p["t"]); }
-      return new Mapa { { "t", Seg(Lol.V(g, "gameTime")) }, { "modo", Lol.T(g, "gameMode") }, { "mapa", Lol.N(Lol.V(g, "mapNumber")) }, { "cola", cola }, { "yo", id }, { "nivel", Lol.N(Lol.V(yo, "level")) }, { "oro", Seg(Lol.V(yo, "currentGold")) }, { "hab", hab }, { "vd", vd }, { "mn", mn }, { "j", js }, { "ev", Eventos(j) }, { "cfg", cfg ?? new Mapa() } };
+      return new Mapa { { "t", Seg(Lol.V(g, "gameTime")) }, { "modo", Lol.T(g, "gameMode") }, { "mapa", Lol.N(Lol.V(g, "mapNumber")) }, { "cola", cola }, { "yo", id }, { "nivel", Lol.N(Lol.V(yo, "level")) }, { "oro", Seg(Lol.V(yo, "currentGold")) }, { "hab", hab }, { "vd", vd }, { "mn", mn }, { "j", js }, { "ev", Eventos(j) }, { "ini", Lol.L(Lol.V(Lol.V(j, "events"), "Events")).Any(e => Lol.T(e, "EventName") == "GameStart") }, { "cfg", cfg ?? new Mapa() } };
     }
     static double Seg(object v) { try { return Math.Round(Convert.ToDouble(v ?? 0), 1); } catch { return 0; } }
     static Mapa Fila(object p) {
@@ -164,7 +164,7 @@ namespace CentroDeFlex {
     readonly Partida datos = new Partida(); readonly Action<string> avisa; readonly Func<bool> encima; readonly Func<string, bool> propia; readonly string url; public CoreWebView2Environment Amb;
     readonly System.Windows.Forms.Timer rapido = new System.Windows.Forms.Timer { Interval = 30 }; IntPtr v; Sobre sobre; bool leyendo; DateTime prox; int fallos; string ultima;
     public EnJuego(string pagina, Func<string, bool> esPropia, Action<string> aLaPagina, Func<bool> conVentana) { url = pagina + "overlay.html?app=" + Nueva.Version; propia = esPropia; avisa = aLaPagina; encima = conVentana; rapido.Tick += delegate { Paso(); }; }
-    public bool Hay { get { return v != IntPtr.Zero; } }
+    public bool Hay { get { return v != IntPtr.Zero; } } public IntPtr Ventana { get { return v; } } public bool Abismo { get; private set; }
     public void Seleccion(Mapa d) { datos.Seleccion(d); }
     public Task<Mapa> Jugador(object d) { return datos.Jugador(Lol.T(d, "n"), Lol.T(d, "t"), Lol.T(d, "que")); }
     /* se llama cada 2 segundos: fuera de una partida no hace nada más */
@@ -180,7 +180,7 @@ namespace CentroDeFlex {
         var m = await Task.Run(() => datos.Leer()); if (v != de) return;
         // el juego deja de contestar al terminar; un fallo suelto no cierra nada
         if (m == null) { if (ultima != null && ++fallos >= 6) { ultima = null; Manda("null"); datos.Olvidar(); } return; }
-        fallos = 0; ultima = Lol.Js().Serialize(m); Manda(ultima);
+        fallos = 0; Abismo = Lol.N(m["mapa"]) == 12; ultima = Lol.Js().Serialize(m); Manda(ultima);
       } catch { } finally { leyendo = false; }
     }
     void Manda(string d) { var t = "{\"ev\":\"partida\",\"d\":" + d + "}"; avisa(t); if (sobre != null) sobre.Manda(t); }
@@ -226,6 +226,10 @@ namespace CentroDeFlex {
         else if (op == "lamina") { Lamina l; if (laminas.TryGetValue(Lol.T(d, "id"), out l)) l.Pon(d as Mapa); }
         else if (op == "suena") Suena(Convert.ToString(d));
         else if (op == "chapas") chapas.Pon((int)Lol.N(Lol.V(d, "f")), Lol.L(Lol.V(d, "l")).Select(x => Lol.L(x).ToArray()).Where(x => x.Length == 5).ToList());
+        else if (op == "lee") { // los nombres de los aumentos de ARAM: Caos. Solo en el Abismo y con el juego al frente: así nunca se mira otra ventana
+          object[] l = null; var q = donde; if (dueno.Abismo && Win.GetForegroundWindow() == dueno.Ventana && !Win.IsIconic(dueno.Ventana)) l = await Lector.Leer(q, null);
+          if (!IsDisposed) Manda(Lol.Js().Serialize(new Mapa { { "id", Lol.V(m, "id") }, { "r", new Mapa { { "w", q.Width }, { "l", l }, { "m", l == null ? null : new object[] { Cursor.Position.X - q.X, Cursor.Position.Y - q.Y } } } } }));
+        }
         else if (op == "jugador") { var r = await dueno.Jugador(d); if (!IsDisposed) Manda(Lol.Js().Serialize(new Mapa { { "id", Lol.V(m, "id") }, { "r", r } })); }
       } catch { }
     }

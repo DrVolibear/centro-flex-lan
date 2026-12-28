@@ -1,34 +1,36 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261227x';
-import {deEquipo,tier} from './tier.js?v=20261227x';
-import {dia,pieDia} from './portada.js?v=20261227x';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227x';
-import {jugandoH} from './jugando.js?v=20261227x';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227x';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227x';
-import {TIPOS,valida,lunes} from './metas.js?v=20261227x';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227x';
-import {plDe,camino} from './pl.js?v=20261227x';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227x';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227x';
-import {listo,cargar} from './builds.js?v=20261227x';
-import {contraRango} from './comparar.js?v=20261227x';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227x';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227x';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227x';
-import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227x';
-import {SERVIDOR} from './config.js?v=20261227x';
-import {NUM,AV,repeticion} from './lol.js?v=20261227x';
-import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261227x';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227x';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227x';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227x';
-import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261227x';
-import * as CA from './camino.js?v=20261227x';
-import * as TK from './reportes.js?v=20261227x';
-import {antes as antesDe} from './antes.js?v=20261227x';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227x';
+import {HAY} from './bajar.js?v=20261227y';
+import {deEquipo,tier} from './tier.js?v=20261227y';
+import {dia,pieDia} from './portada.js?v=20261227y';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261227y';
+import {jugandoH} from './jugando.js?v=20261227y';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261227y';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261227y';
+import {TIPOS,valida,lunes} from './metas.js?v=20261227y';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261227y';
+import {plDe,camino} from './pl.js?v=20261227y';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261227y';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261227y';
+import {listo,cargar} from './builds.js?v=20261227y';
+import {contraRango} from './comparar.js?v=20261227y';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261227y';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261227y';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261227y';
+import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261227y';
+import {SERVIDOR} from './config.js?v=20261227y';
+import {NUM,AV,repeticion} from './lol.js?v=20261227y';
+import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261227y';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261227y';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261227y';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261227y';
+import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261227y';
+import * as CA from './camino.js?v=20261227y';
+import * as TK from './reportes.js?v=20261227y';
+import * as CT from './control.js?v=20261227y';
+import * as US from './uso.js?v=20261227y';
+import {antes as antesDe} from './antes.js?v=20261227y';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261227y';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -263,8 +265,8 @@ function sigueC(j,L,F,listo){const r=L.length?suLinea(L):-1;let E=CA.junta(CA.gu
 let camT=0;const minu=t=>/^[A-ZÁÉÍÓÚ][a-záéíóú]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
 const pasoG=(E,L,ids)=>{const r=suLinea(L),x=E?.R?.[r];if(!x)return null;const f=(q,l)=>({k:q.k,v:q.v,h:CA.haz(q.k,l)});return guarda({...f(x,r),de:'camino',r,n:CA.numero(E,r),at:x.at,R:Object.fromEntries(Object.entries(E.R).map(([l,q])=>[l,f(q,+l)])),sem:lunes(Date.now()),por:'perfil',mn:1},ids)};
 /* todo lo que hace falta para pintarlo, una vez por pintada */
-function caminoS(S){if(!S.mia||sinL())return null;const k=[S.dk,S.mn?.falta,S.mn?.mas,Object.keys(TM).length,yo?.cam?.t,camV].join();if(S.ck===k&&S.cm)return S.cm;const T=PF['yo/todas'],F=filas(misP((T?.X.length>=S.X.length?T:S).X,-1),TM),L=S.dia||diario(S.j),lee=!S.mn||!!S.mn.falta||!!S.mn.mas;
- const E=sigueC(S.j,L,F,!lee&&!S.mn.av&&cola==='todas');S.ck=k;return S.cm={E,L,F,lee}}
+function caminoS(S){if(!S.mia||sinL())return null;const k=[S.dk,S.mn?.falta,S.mn?.mas,Object.keys(TM).length,yo?.cam?.t,camV].join();if(S.ck===k&&S.cm)return S.cm;const T=PF['yo/todas'],F=filas(misP((T?.X.length>=S.X.length?T:S).X,-1),TM),L=S.dia||diario(S.j),lee=!!(S.X.length||S.falta)&&(!S.mn||!!S.mn.falta||!!S.mn.mas);
+ const E=sigueC(S.j,L,F,!lee&&!S.mn?.av&&cola==='todas');S.ck=k;return S.cm={E,L,F,lee}}
 let camV=0;
 const rombos=(l,mia)=>'<div class="cjp">'+Array.from({length:CA.DE},(_,i)=>{const q=l[i],t=q&&q.c+': '+TIPO[q.k].q(q.x)+(q.si?', cumplido':', no se cumplió');return q?'<a href="'+baseP()+'/review/'+q.i+'" class="'+(q.si?'s':'n')+'" title="'+esc(t)+'" aria-label="'+esc(t)+'"></a>':'<i aria-hidden="true"></i>'}).join('')+'</div>';
 const barraT=l=>'<div class="cjt">'+l.map(x=>'<div class="'+(x.s||'')+' t'+x.k+'"><b>'+x.n+'</b><span>'+esc(x.t)+(x.dec?'. Aquí se deciden tus derrotas':'')+'</span></div>').join('')+'</div>';
@@ -284,6 +286,14 @@ function camH(S,todo){const q=caminoS(S);if(!q)return planH(S);const{E,L,F,lee}=
  +(b?'<p class="cjz"><b>Volvió un error que ya habías superado:</b> '+esc(CA.PASO[b.k].n.toLowerCase())+'. En tus últimas '+b.n+' partidas lo cumpliste '+(b.ok===1?'una vez':b.ok?b.ok+' veces':'cero veces')+'. <button type="button" data-cvu="'+b.k+'">Volver a ese paso</button></p>':'')
  +(todo?'<details class="cje"><summary>Ejercicio para practicarlo</summary>'+ejeH(S,x,r)+'</details>':'')+'<div class="row">'+(vistaP==='h'?'<button type="button" data-pvi="i">Ver mi progreso</button>':'')+'<button type="button" id="plB" data-pla="1" aria-expanded="'+ab+'">Elegir yo la meta</button></div>'+(ab?metaF('cs',TIPOS.cs.op[4],false):'')+'</section>';
  return todo?'<div class="cjn"><div>'+A+recH(E,L,r)+'</div>'+(comoH(L,F,r,x,true)||'<section class="card cjB"><h2>Cómo juegas</h2>'+leyendo(S)+'</section>')+'</div>':A}
+/* la primera vez que alguien abre su perfil: una sola cosa, lo que más le cuesta. Lo demás sale con un botón y ya no se vuelve a esconder */
+const CUESTA={cs:'Farmeas poco',c10:'Empiezas atrás en súbditos',cst:'Dejas de farmear después del minuto 15',mu:'Mueres demasiado',tem:'Mueres mucho en la fase de líneas',med:'Mueres mucho entre el minuto 14 y el 25',pos:'Caes primero en las peleas',sola:'Mueres a solas',obj:'Mueres justo antes de los objetivos',est:'Faltas cuando se pelea un objetivo',vi:'Pones poca visión',ctl:'Compras pocos centinelas de control',kp:'Participas en pocas peleas'};
+const primera1=S=>S.mia&&cola==='todas'&&vistaP==='h'&&!load('quinteto-primera',0)&&load('flex-guia',null)?.fin===0;
+function primeraH(S){const q=caminoS(S);if(!q)return'';const{E,L,lee}=q,r=L.length?suLinea(L):-1,x=E?.R?.[r],bot=t=>'<div class="row"><button type="button" class="main" data-pri="1">'+t+'</button></div>';
+ if(!x&&(lee||S.falta))return'<section class="card pri1" role="status"><h2>Buscando qué te hace perder más</h2><p>Se están leyendo tus partidas minuto a minuto. Suele tardar un minuto.</p>'+leyendo(S)+'<div class="row"><button type="button" data-pri="1">Ver mi perfil mientras tanto</button></div></section>';
+ if(!x){const l=r<0?0:CA.deR(L,r).length;return'<section class="card pri1"><h2>'+(l<CA.MINC?'Juega '+(CA.MINC-l)+(l?' más':'')+' y te decimos qué corregir primero':'No encontramos un error que te cueste partidas')+'</h2><p>'+(l<CA.MINC?'Hacen falta '+CA.MINC+' partidas de 15 minutos o más en una misma línea.':'Cumples lo normal de tu línea. Si algo empieza a fallar, sale en tu perfil.')+'</p>'+bot('Ver mi perfil')+'</section>'}
+ const c=CA.cambia(CA.deR(L,r),x.k,x.v),n=c.si[0]+c.si[1],m=c.no[0]+c.no[1],pesa=n>=3&&m>=3&&c.si[0]/n>c.no[0]/m;
+ return'<section class="card pri1"><p>'+(pesa?'Lo que más te está costando partidas de ':'Lo primero que te conviene corregir en ')+LINT(r)+'</p><h2>'+esc(CUESTA[x.k]||CA.PASO[x.k].n)+'</h2><p>'+'Una buena meta es '+esc(minu(metaT(x)))+(x.b?.[1]?', y hoy la cumples en '+x.b[0]+' de '+cu(x.b[1],'partida','partidas'):'')+'. '+esc(CA.porque({...x,b:null},L,r))+(pesa?' Cuando sí lo cumples ganaste '+c.si[0]+' de '+n+'; cuando no, '+c.no[0]+' de '+m+'.':'')+'</p><p class="cjr"><b>En tu próxima partida</b> '+esc(CA.haz(x.k,r))+'</p>'+bot('Entendido, ver mi perfil')+'<p class="note">Lo seguimos partida por partida en «Tu camino», arriba en tu perfil.</p></section>'}
 /* lo superado, dónde va y lo que sigue */
 function recH(E,L,r){const S=(E?.S||[]).filter(z=>z.r===r),x=E?.R?.[r],b=x?.b;return'<section class="card cjC"><h2>Tu recorrido</h2><ol>'+S.map((z,i)=>({z,i})).slice(-6).map(({z,i})=>'<li class="h" value="'+(i+1)+'"><b>'+esc(CA.PASO[z.k]?.n||'')+'</b><p>'+esc(metaT(z))+'. '+(z.a?.[1]?'Antes, en '+z.a[0]+' de '+z.a[1]+' partidas; ':'')+(z.a?.[1]?'al superarlo':'Superado')+', en '+z.d[0]+' de '+z.d[1]+'.</p></li>').join('')+(x?'<li class="y"><b>'+esc(CA.PASO[x.k].n)+'</b><p>Estás aquí.</p></li>':'')+'<li><b>El que siga</b><p>Se elige con tus partidas nuevas'+(x?' cuando superes este':'')+'. Se revisan farmeo, muertes, posición, visión, objetivos y peleas.</p></li></ol></section>'}
 /* el paso en una partida ya jugada: si se cumplió, en qué minutos se fue y qué hacer la próxima */
@@ -418,12 +428,12 @@ function pliega(){const p=$('pfb');if(!p||!CEL.matches)return;
   const a=e.previousElementSibling,H=t&&!(k0==='tab'&&a?.matches('h2'))?null:e.querySelector('h2,h3')&&!e.matches('.recs')?e.querySelector('h2,h3'):a?.matches('h2')?a:null,k=i&&['par','ada'].includes(k0)?k0+i:k0,n=e.dataset.t||H?.textContent.trim()||t;if(!n||e.children.length===1&&e.firstElementChild===H)return;
   const s=f?.(e)||'',b=document.createElement('h3');b.className='pgb';b.innerHTML='<button type="button" data-pgx="'+k+'" aria-expanded="'+ABL.has(k)+'"><span>'+esc(n)+(s?'<small>'+esc(s)+'</small>':'')+'</span><i aria-hidden="true"></i></button>';H?.classList.add('pgo');e.prepend(b);e.classList.add('pgx');e.classList.toggle('pga',ABL.has(k))})}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgx]');if(!b)return;const k=b.dataset.pgx,s=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',s);b.closest('.pgx').classList.toggle('pga',s);ABL[s?'add':'delete'](k);keep('quinteto-abre',[...ABL])});
-export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;requestAnimationFrame(pestV);S.X.forEach(notaU);anotaD(S);const F=S.j,O=misP(S.X,lin);
+export function pintaPerfil(){const S=F0;if(!S||!$('pfb'))return;requestAnimationFrame(pestV);S.X.forEach(notaU);anotaD(S);const F=S.j,O=misP(S.X,lin),pri=primera1(S)?primeraH(S):'';
  $('pfb').innerHTML='<header class="pfh"><div class="ico">'+(F.ic!==null&&listo()?ico(F.ic,84):'<span class="bi vac"></span>')+(F.nv?'<b>'+F.nv+'</b>':'')+'</div><div><h1>'+esc(F.n)+' <span>#'+esc(F.t)+'</span></h1><p>'+REG[F.reg][1]+(F.at?'. Actualizado '+hace(F.at):'')+'</p></div><div class="row"><button type="button" class="main" data-act="1">Actualizar</button><button type="button" data-cop="'+esc(CASA+aPerfil(F.reg,F.n,F.t))+'">Copiar enlace</button></div></header>'+(baseP()==='#yo'?(anotaF(F),ofreceC()+otrasC('Cambiar de cuenta')):'')
- +vivoH(S)+(vistaP==='h'?unoH(S,O):'')+'<div class="tabs pft" role="group" aria-label="Qué ver">'+PEST.map(([k,t])=>'<button type="button" id="pv-'+k+'" data-pvi="'+k+'" aria-pressed="'+(k===vistaP)+'">'+(k==='i'&&!S.mia?'Progreso':t)+'</button>').join('')+'</div>'
+ +(pri||vivoH(S)+(vistaP==='h'?unoH(S,O):'')+'<div class="tabs pft" role="group" aria-label="Qué ver">'+PEST.map(([k,t])=>'<button type="button" id="pv-'+k+'" data-pvi="'+k+'" aria-pressed="'+(k===vistaP)+'">'+(k==='i'&&!S.mia?'Progreso':t)+'</button>').join('')+'</div>'
  +'<div class="modos"><div class="row" role="group" aria-label="Modo de juego">'+Object.entries(MODOS).map(([k,t])=>'<button type="button" id="mo-'+k+'" data-mo="'+k+'" aria-pressed="'+(k===cola)+'">'+t+'</button>').join('')+'</div>'
  +(['caos','aram'].includes(cola)?'':'<div class="seg lns" role="group" aria-label="Línea">'+['Todas',...R].map((n,i)=>'<button type="button" id="ln-'+i+'" data-lin="'+(i-1)+'" aria-pressed="'+(i-1===lin)+'" aria-label="'+(i?n:'Todas las líneas')+'" title="'+(i?n:'Todas las líneas')+'">'+(i?LI[i-1]:'Todas')+'</button>').join('')+'</div>')+'</div>'
- +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')+({h:pfHist,r:pfRev,i:pfInf,c:pfCam})[vistaP](S,O);if(vistaP==='r')montaR(S);pliega();if(vistaP!=='h'||S.mia||abN.size)traeMin(S)}
+ +(S.av?'<p class="av">'+esc(S.av)+'</p>':'')+({h:pfHist,r:pfRev,i:pfInf,c:pfCam})[vistaP](S,O));if(vistaP==='r')montaR(S);pliega();if(vistaP!=='h'||S.mia||abN.size)traeMin(S)}
 /* al terminar una partida se lee el rango enseguida: así los PL salen de esa partida y no de varias juntas. Riot tarda un poco en actualizarlo, por eso se pregunta dos veces */
 export function trasPartida(at){if(!llave)return;ultJ=at||0;keep('flex-ultj',ultJ);diaT=0;for(const s of[50,240])setTimeout(()=>pide('perfil',{cola:'todas',n:20}).then(()=>{if(F0?.mia&&$('pfb')?.offsetParent)verPerfil(...dePerfil(),true)},()=>{}),s*1000)}
 document.addEventListener('error',e=>{if(e.target.dataset?.foto)e.target.remove()},true);
@@ -511,7 +521,7 @@ document.addEventListener('focusin',e=>{if(e.target.id==='buI'&&e.target.value&&
 document.addEventListener('keydown',e=>{if(e.target.id!=='buI'||!sgL.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sgS=(sgS+(e.key==='ArrowDown'?1:-1)+sgL.length+(sgS<0&&e.key==='ArrowUp'?1:0))%sgL.length;pintaSug()}else if(e.key==='Enter'&&sgS>=0){e.preventDefault();eligeSug(sgS)}else if(e.key==='Escape'){e.preventDefault();sgL=[];pintaSug()}});
 document.addEventListener('pointerdown',e=>{const li=e.target.closest('#buS li');if(!li&&sgL.length&&e.target.id!=='buI'){sgL=[];pintaSug()}});
 document.addEventListener('click',e=>{const li=e.target.closest('#buS [data-sg]');if(li){e.preventDefault();eligeSug(+li.dataset.sg)}});
-function vCuenta(){const j=yo.j;$('v').innerHTML='<h1 class="t">Tu cuenta</h1><p class="lead">Entraste como '+esc(j?.n)+'#'+esc(j?.t)+', '+REG[j?.reg]?.[1]+'.</p><section class="card ctc"><h2 class="h0">Tus cuentas en este dispositivo</h2><p class="note">Agrega tus otras cuentas de LoL y pasa de una a otra con un toque. Cada una tiene su perfil, su review y sus equipos.</p>'+(otrasC('Cambiar a')||'')+'<div class="row" style="margin-top:16px"><a class="btn'+(CTS().length>1?'':' main')+'" href="#cuenta/otra">Agregar otra cuenta</a></div></section><div class="two"><section class="card"><h2 class="h0">Entrar desde otro dispositivo</h2><p class="note">Este enlace es tu llave: ábrelo en tu celular y entras con tu misma cuenta. No se lo pases a nadie.</p><div class="row" style="margin-top:14px"><button type="button" data-llave="1">Copiar mi enlace privado</button></div></section><section class="card"><h2 class="h0">Salir o borrar</h2><p class="note">Al salir, solo podrás volver con tu enlace privado. Al borrar, se quita tu cuenta y sales de tus equipos. No se puede deshacer. Más detalles en <a href="privacidad/">Privacidad</a>.</p><div class="row" style="margin-top:14px"><button type="button" data-sal="1">Salir en este dispositivo</button><button type="button" class="pel" data-bor="1">Borrar mi cuenta</button></div></section>'+TK.tarjeta()+(deCasa()?'<section class="card" id="beta"></section>':'')+(deT()?'<section class="card" id="fall"></section>':'')+'<section class="card" id="ajc"></section></div>';C.ajustes();TK.mios();TK.baja();if(deCasa())pases();if(deT()){pintaFallos();leeF()}}
+function vCuenta(){const j=yo.j;$('v').innerHTML='<h1 class="t">Tu cuenta</h1><p class="lead">Entraste como '+esc(j?.n)+'#'+esc(j?.t)+', '+REG[j?.reg]?.[1]+'.</p><section class="card ctc"><h2 class="h0">Tus cuentas en este dispositivo</h2><p class="note">Agrega tus otras cuentas de LoL y pasa de una a otra con un toque. Cada una tiene su perfil, su review y sus equipos.</p>'+(otrasC('Cambiar a')||'')+'<div class="row" style="margin-top:16px"><a class="btn'+(CTS().length>1?'':' main')+'" href="#cuenta/otra">Agregar otra cuenta</a></div></section>'+(CT.HAY||load('quinteto-mando',null)?'<section class="card ctc"><h2 class="h0">LoL desde tu celular</h2><p class="note">Acepta la partida, elige, banea, pon la build y escribe a tus amigos desde el teléfono, si tienes que levantarte de la PC.</p><div class="row" style="margin-top:16px"><a class="btn main" href="#cuenta/celular">'+(CT.puesto()||load('quinteto-mando',null)?'Abrir':'Conectar mi celular')+'</a></div></section>':'')+'<div class="two"><section class="card"><h2 class="h0">Entrar desde otro dispositivo</h2><p class="note">Este enlace es tu llave: ábrelo en tu celular y entras con tu misma cuenta. No se lo pases a nadie.</p><div class="row" style="margin-top:14px"><button type="button" data-llave="1">Copiar mi enlace privado</button></div></section><section class="card"><h2 class="h0">Salir o borrar</h2><p class="note">Al salir, solo podrás volver con tu enlace privado. Al borrar, se quita tu cuenta y sales de tus equipos. No se puede deshacer. Más detalles en <a href="privacidad/">Privacidad</a>.</p><div class="row" style="margin-top:14px"><button type="button" data-sal="1">Salir en este dispositivo</button><button type="button" class="pel" data-bor="1">Borrar mi cuenta</button></div></section>'+TK.tarjeta()+(deCasa()?'<section class="card" id="beta"></section>':'')+(deT()?'<section class="card" id="fall"></section><section class="card" id="usoT"></section><section class="card" id="resp"></section>':'')+'<section class="card" id="ajc"></section></div>';C.ajustes();TK.mios();TK.baja();if(deCasa())pases();if(deT()){pintaFallos();leeF();US.resumen($('usoT'),$('resp'),pide,di)}}
 function vOtra(){const l=C.lol(),v=l&&!CTS().some(x=>plano(x.n+'#'+x.t)===plano(l))?l:'';$('v').innerHTML='<div class="ini"><div><h1 class="t">Agrega otra cuenta</h1><p class="lead">'+esc(yo.j?.n)+'#'+esc(yo.j?.t)+' sigue guardada aquí: vuelves a ella cuando quieras desde Cuenta o desde tu perfil.</p><p style="margin-top:18px"><a class="btn" href="#cuenta">Volver a Cuenta</a></p></div>'+forma('',null,v)+'</div>';if(!l)C.traeLol().then(n=>{const e=$('enI');if(n&&e&&!e.value&&otraC()&&!CTS().some(x=>plano(x.n+'#'+x.t)===plano(n)))e.value=n}).catch(()=>{})}
 /* enlaces de la beta cerrada: solo los ven las cuentas del equipo de la casa, y el servidor lo comprueba otra vez */
 const deCasa=()=>yo?.j?.reg==='la1'&&!!dueno(yo.j.n,yo.j.t);
@@ -526,7 +536,7 @@ async function pases(d={}){pintaPases();try{BP=await pide('pases',d);pintaPases(
 /* fallos de la página que llegaron solos (js/fallos.js). Solo los ve quien la cuida: el servidor lo comprueba. Se mira cada hora y, si hay uno nuevo, «Cuenta» lleva un punto */
 const deT=()=>yo?.j?.reg==='la1'&&dueno(yo.j.n,yo.j.t)==='T';
 /* los reportes de la gente (js/reportes.js) cuentan en el mismo punto que los fallos */
-Object.assign(TK.R,{pide,yo:()=>yo,llave:()=>llave,cuida:deT,di,copia,cambio:l=>{keep('quinteto-fallos',{...load('quinteto-fallos',{v:0}),re:l.length});puntoF()}});let FL=null,flE='';
+Object.assign(TK.R,{pide,yo:()=>yo,llave:()=>llave,cuida:deT,di,copia,cambio:l=>{keep('quinteto-fallos',{...load('quinteto-fallos',{v:0}),re:l.length});puntoF()}});Object.assign(CT.H,{pide,copia:(u,x)=>copia(u).then(()=>di(x))});let FL=null,flE='';
 const puntoF=()=>{const re=load('quinteto-fallos',{}).re||0,n=FL?FL.filter(x=>x.at>load('quinteto-fallos',{}).v).length:load('quinteto-fallos',{}).n||0;document.querySelectorAll('#nav a[href="#cuenta"]').forEach(a=>{a.classList.toggle('hayf',!!(n+re)&&deT());if(n+re&&deT())a.title='Hay '+[re&&cu(re,'reporte nuevo','reportes nuevos'),n&&cu(n,'fallo nuevo','fallos nuevos')+' de la página'].filter(Boolean).join(' y ');else a.removeAttribute('title')})};
 async function miraF(){if(!deT())return;const g=load('quinteto-fallos',{});if(!Number.isFinite(g.v))keep('quinteto-fallos',{...g,v:0});if(Date.now()-(g.t||0)<36e5)return puntoF();try{const r=await pide('fallos');FL=r.l;const h=load('quinteto-fallos',{v:0});keep('quinteto-fallos',{...h,t:Date.now(),n:FL.filter(x=>x.at>h.v).length,re:r.re?.length||0})}catch{}puntoF()}
 const DONF={juego:'en el juego',portada:'en la portada'},fallT=x=>x.m+' | '+x.p.join(' < ')+' | '+x.n+' veces, última '+new Date(x.at).toISOString().slice(0,16)+' | página '+(x.v||'?')+(x.a?', app '+x.a:'')+(x.w?', '+(DONF[x.w]||'en #'+x.w):'')+(x.nv?', '+x.nv:'');
@@ -588,7 +598,7 @@ export async function ir(){const[a,b,c]=location.hash.slice(1).split('/');vuelta
  if(llave&&!yo)try{yo=await pide('yo');anota();miraF();TK.avisa(yo.av);keep('quinteto-casa',deCasa())}catch(x){if(!yo&&x.message!=='entrar'){$('v').innerHTML='<h1 class="t">No se pudo abrir</h1><p class="lead">'+esc(x.t)+'</p><div class="row" style="margin-top:18px"><button type="button" class="main" data-otra="1">Probar otra vez</button></div>';return}}
  const s=a==='llave'?'yo':a;C.nav(!!yo);const nav={perfil:'buscar',equipo:'equipos',unirse:'equipos',beta:'yo',inicio:'yo','':'yo'}[s]||s;document.querySelectorAll('.qnav a').forEach(e=>e.hash==='#'+nav?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
  if(s==='portada')await vPortada();else if(s==='unirse'||s==='beta')await vInicio(b);else if(!yo)await vInicio();
- else if(s==='buscar')vBuscar(b);else if(s==='equipos')vEquipos();else if(s==='cuenta'&&b==='otra')vOtra();else if(s==='cuenta'&&b==='reportes'&&deT())TK.lista();else if(s==='cuenta')vCuenta();else if(s==='equipo'&&b)vEquipo(b,c);
+ else if(s==='buscar')vBuscar(b);else if(s==='equipos')vEquipos();else if(s==='cuenta'&&b==='otra')vOtra();else if(s==='cuenta'&&b==='reportes'&&deT())TK.lista();else if(s==='cuenta'&&b==='celular')CT.vista($('v'));else if(s==='cuenta')vCuenta();else if(s==='equipo'&&b)vEquipo(b,c);
  else{let id=null;if(s==='perfil')try{id=[b,decodeURIComponent(c||'')]}catch{}const suf=ruta.match(SUF)?.[1]||'',mismo=sinSuf(antes)===sinSuf(ruta)&&!!F0&&!!$('pfb'),venia=/\/review/.test(antes);pr=+suf.split('/')[1]||0;
   if(suf.startsWith('review')){vistaP='r';irR=!mismo&&pr||mismo&&!venia?1:0}else if(suf)vistaP='i';else if('ri'.includes(vistaP))vistaP='h';
   if(mismo&&!C.abre){verPerfil(...dePerfil());return}
@@ -618,6 +628,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.qx button');if(
  else if(d.rep){const[m,s,mo]=d.rep.split('|');verRep(m,+s,!!d.ok,mo||'')}
  else if(d.nto){const[i,k]=d.nto.split('|');anotaN(F0.j,i,k);pintaPerfil();document.getElementById('nt-'+i+'-'+k)?.focus({preventScroll:true})}
  else if(d.repno){REP=null;pintaRep()}
+ else if(d.pri){keep('quinteto-primera',1);pintaPerfil();scrollTo(0,0)}
  else if(d.fcop)intenta(b,async()=>{await copia(FL.map(fallT).join('\n'));di('Copiados.')});
  else if(d.fbor){if(confirm('¿Borrar la lista de fallos?'))leeF({borra:'todos'})}
  else if(d.pega)abrePega();
