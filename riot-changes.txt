@@ -1,5 +1,5 @@
 QUINTETO: ALL CHANGES SINCE THE PRODUCTION KEY REQUEST
-App ID 929711. Updated 29 December 2026, Windows app 6.9.
+App ID 929711. Updated 29 December 2026, Windows app 7.0.
 Everything below is free. There are no ads or payments.
 
 1. LEAGUE CLIENT API (desktop app)
@@ -17,6 +17,8 @@ Everything below is free. There are no ads or payments.
 - New in 6.6: during a match, the players window shows each player's current Solo/Duo, Flex and 5v5 rank, read from the client (ranked stats) once per match. Only for players whose Riot ID the game shows; hidden names show nothing. Ranks stay in memory and are discarded when the match ends.
 - Ranked 5v5: enemy names and ranks are shown only if the client itself marks them as visible.
 - Item sets made by Quinteto are named "Quinteto Champion Role". Old ones made by Quinteto are removed when the client runs out of space. The player's own sets are never removed automatically. A button can delete all sets, only after the player confirms, and a backup is saved first.
+- New in 7.0: a button switches the game between full screen and borderless through the client settings (WindowMode), because windows cannot be shown over full screen. Only when the player presses it, never during a match.
+- New in 7.0: to protect performance, the app reads the average FPS and the display mode that the game writes in its own log after each match, and compares them with Quinteto open and closed. Nothing else is used from that log. The averages leave the PC only if the player sends a problem report, and the form says so.
 - Replays: a button opens the player's own match replay at the moment of a death or objective.
 
 2. IN-GAME OVERLAY (Live Client Data API, optional)

@@ -1,8 +1,9 @@
 // «Reportar o sugerir»: la gente cuenta qué falla, qué dato está mal o qué le gustaría, y ve en qué va. Quien cuida la página tiene la lista completa en #cuenta/reportes.
 // perfiles.js le presta la cuenta y los pedidos al servidor (R). El servidor comprueba todo otra vez.
-import {ALL} from './campeones.js?v=20261229d';
-import {AV} from './lol.js?v=20261229d';
-import {nave} from './fallos.js?v=20261229d';
+import {ALL} from './campeones.js?v=20261229e';
+import {AV} from './lol.js?v=20261229e';
+import {nave} from './fallos.js?v=20261229e';
+import {resumen} from './rendimiento.js?v=20261229e';
 export const R = {pide: null, yo: () => null, llave: () => null, cuida: () => false, di: () => {}, copia: () => {}, cambio: () => {}};
 const V = import.meta.url.match(/v=(\w+)/)?.[1] || '', $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), cu = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const hace = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + cu(Math.round(m / 1440), 'día', 'días'); };
@@ -29,13 +30,13 @@ function pinta(msg = '') {
     + '<label for="tkx">Cuéntanos</label><textarea id="tkx" rows="4" maxlength="600" minlength="10" required placeholder="' + pista + '">' + esc(B.x) + '</textarea>'
     + '<label for="tkw">Dónde</label><select id="tkw">' + Object.entries(LUGAR).map(([k, n]) => '<option value="' + k + '"' + (B.w === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
     + '<div class="tkp">' + (B.foto ? '<img src="' + B.foto + '" alt="Tu captura"><button type="button" data-rtk="sinfoto">Quitar captura</button>' : '<button type="button" id="tkc" data-rtk="foto">Agregar captura</button><span class="note">' + (matchMedia('(pointer:fine)').matches ? 'O pégala con Ctrl + V.' : 'Es opcional.') + '</span>') + '<input type="file" id="tki" accept="image/*" hidden></div>'
-    + '<p class="note tkn">También se envía: tu Riot ID, ' + esc(datosDe()) + (B.c ? ', ' + esc(B.c) + ' <button type="button" class="tkq" data-rtk="sincamp" aria-label="No enviar ' + esc(B.c) + '">Quitar</button>' : '') + '. Lo lee solo quien hace Quinteto.' + (B.foto ? ' Revisa que en la captura no salga nada privado.' : '') + '</p>'
+    + '<p class="note tkn">También se envía: tu Riot ID, ' + esc(datosDe()) + (B.k === 'falla' && AV >= 7 ? ', tus FPS promedio en LoL' : '') + (B.c ? ', ' + esc(B.c) + ' <button type="button" class="tkq" data-rtk="sincamp" aria-label="No enviar ' + esc(B.c) + '">Quitar</button>' : '') + '. Lo lee solo quien hace Quinteto.' + (B.foto ? ' Revisa que en la captura no salga nada privado.' : '') + '</p>'
     + '<p id="tkm" class="tkm" role="alert">' + esc(msg) + '</p><div class="row tkf"><button class="main" id="tke"' + (van ? ' disabled' : '') + '>' + (van ? 'Enviando…' : 'Enviar') + '</button><button type="button" data-rtk="cierra">Cancelar</button></div></form>';
 }
 const lee = () => { if ($('tkx')) { B.x = $('tkx').value; B.w = $('tkw').value; } };
 async function manda() {
   if (van) return; lee(); if (B.x.trim().length < 10) { pinta('Cuéntalo con un poco más de detalle.'); $('tkx').focus(); return; } van = true; pinta();
-  try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave()}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-rtk="cierra">Entendido</button><button type="button" data-rtk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
+  try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave(), fp: B.k === 'falla' ? await resumen() : ''}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-rtk="cierra">Entendido</button><button type="button" data-rtk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
   catch (x) { van = false; if (caja().open) pinta(x.t || 'No se pudo enviar. Prueba otra vez.'); else R.di(x.t || 'No se pudo enviar tu reporte.'); } finally { van = false; }
 }
 /* la captura se achica aquí hasta que quepa: nunca sale del dispositivo la original */
@@ -70,7 +71,7 @@ const grupos = () => { const m = new Map(); for (const x of T || []) (m.get(x.g)
 const cuantos = G => ({n: G.filter(g => g.e === 'n').length, e: G.filter(g => g.e === 'e').length, l: G.filter(g => g.e === 'l').length});
 function pintaR() { const e = $('tkT'); if (!e) return; const c = T && cuantos(grupos()); e.innerHTML = '<h2 class="h0">Reportes de la gente</h2><p class="note">' + (tE ? esc(tE) : !c ? 'Leyendo…' : c.n + c.e ? (c.n ? cu(c.n, 'nuevo', 'nuevos') : 'Ninguno nuevo') + (c.e ? ' y ' + c.e + ' en eso' : '') + '. Solo los ves tú.' : 'No hay ninguno pendiente. Solo los ves tú.') + '</p>' + (tE ? '' : '<div class="row" style="margin-top:14px"><a class="btn' + (c?.n ? ' main' : '') + '" href="#cuenta/reportes">Abrir la lista</a></div>'); }
 async function casos(d = {}) { try { T = (await R.pide('casos', d)).l; tE = ''; R.cambio(grupos().filter(g => g.e === 'n')); } catch (x) { if (T && x.message !== 'dueno') { R.di(x.t || 'No se pudo guardar.'); return; } tE = x.message === 'dueno' ? 'Ábrelos en el dispositivo donde ya tenías tu cuenta de antes.' : x.t || 'No se pudo leer la lista.'; } pintaR(); pintaT(); }
-const linea = x => [LUGAR[x.w] || '', x.c, x.a && 'app ' + x.a, x.v && 'página ' + x.v, x.nv && x.nv.replace(',', ' en')].filter(Boolean).join(', ');
+const linea = x => [LUGAR[x.w] || '', x.c, x.a && 'app ' + x.a, x.v && 'página ' + x.v, x.nv && x.nv.replace(',', ' en'), x.fp && 'FPS: ' + x.fp].filter(Boolean).join(', ');
 const texto = g => g.l.map(x => TIP1[x.k] + ': ' + x.x + ' | ' + linea(x) + ' | ' + new Date(x.at).toISOString().slice(0, 16) + (x.f ? ' | con captura' : '')).join('\n');
 const uno = (x, sep) => '<p class="tkx">' + esc(x.x) + '</p><p class="tkd">' + esc(x.q || 'Cuenta borrada') + ', ' + hace(x.at) + (linea(x) ? '. ' + esc(linea(x)) : '') + '</p>' + (x.f ? FO[x.id] ? '<img class="tkfo" src="' + esc(FO[x.id]) + '" alt="Captura de ' + esc(x.q) + '">' : '<button type="button" data-rtk="ver" data-v="' + x.id + '">Ver captura</button>' : '') + (sep ? '<button type="button" data-rtk="separa" data-v="' + x.id + '">Es otra cosa, separar</button>' : '');
 function pintaT() {

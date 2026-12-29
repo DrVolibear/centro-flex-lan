@@ -83,6 +83,8 @@ const app = (op, d, espera) => new Promise((ok, no) => {
 const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
  
 const listas = (que, n) => app('listas', {que, n}, 30000);
+ 
+const rinde = () => app('rinde', null, 15000), pantalla = d => app('pantalla', d || null, 12000);
 const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), repeticion = d => app('repeticion', d, 25000), celular = d => app('celular', d, 12000), jugador = (n, t, que) => app('jugador', {n, t, que}, 60000);
 async function pedir(espera) {
   if (W) return app('draft', null, Math.min(espera, 8000));
@@ -120,7 +122,7 @@ function aplicar(s, j, nombre, repartir) {
   s.lolu = {nos, riv, bans, ...(j.fase === 'final' && nos.some(Boolean) ? {fin: 1} : {})};
   return nuevo;
 }
-return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, parpadea, pedir, poner, quien, reinicia, repeticion}; })();
+return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, pantalla, parpadea, pedir, poner, quien, reinicia, repeticion, rinde}; })();
 /*» partidas.js */
 $m.partidas = (() => { 
 
@@ -4107,7 +4109,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./j-partida-muestra.js?v=20261229d').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./j-partida-muestra.js?v=20261229e').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
  

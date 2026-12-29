@@ -641,7 +641,7 @@ export class Quinteto {
       if (!/^(falla|dato|idea)$/.test(d.k) || d.foto && !(typeof d.foto === 'string' && d.foto.length <= REPORTES.foto && FOTO.test(d.foto))) throw new Aviso('datos'); if (x.length < 10) throw new Aviso('corto');
       if (hoy.filter(y => persona(y.u) === persona(c.u)).length >= REPORTES.dia) throw new Aviso('reportes', 429); if (hoy.length >= REPORTES.todos || L.length >= REPORTES.guardados) throw new Aviso('reportesT', 429);
       const id = alAzar(10), igual = L.find(y => y.e !== 'l' && y.k === d.k && mismoCaso(y.x, x));
-      const y = {id, g: igual?.g || id, k: d.k, x, c: campeon(d.c), w: uno(d.w, /^[a-z]{1,12}$/), v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/), f: d.foto ? 1 : 0, u: c.u, at: t, e: igual?.e || 'n', ea: t, r: ''};
+      const y = {id, g: igual?.g || id, k: d.k, x, c: campeon(d.c), w: uno(d.w, /^[a-z]{1,12}$/), v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/), fp: uno(d.fp, /^[a-z\d ,]{1,90}$/), f: d.foto ? 1 : 0, u: c.u, at: t, e: igual?.e || 'n', ea: t, r: ''};
       await this.s.put({['k:' + id]: y, ...(d.foto ? {['K:' + id]: d.foto} : {})}); await this.programar(); return {ok: 1, id};
     });
   }
@@ -979,7 +979,7 @@ export default {
     const cel = u.pathname.match(/^\/cel\/([a-z0-9]{20})$/); if (cel) return puertaCel(req, env, cel[1]);
     const si = u.pathname.match(/^\/cel\/([a-z0-9]{20})\/si$/); if (si) return siCel(req, env, si[1], h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261229d.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261229e.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
     const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|arena|tier|tft)\.json)$/);
     if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); const et = (r.headers.get('etag') || '').replace(/^W\//, ''), c = {...h, 'cache-control': 'public, max-age=300', ...(et && {etag: 'W/' + et})}; if (et && (req.headers.get('if-none-match') || '').includes(et)) { r.body?.cancel(); return new Response(null, {status: 304, headers: c}); } /* si no cambió, no se manda otra vez */ return new Response(r.body, {headers: {...c, 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }

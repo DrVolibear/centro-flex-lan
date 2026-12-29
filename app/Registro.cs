@@ -12,7 +12,7 @@ namespace CentroDeFlex {
   static class Registro {
     [DllImport("user32.dll")] static extern bool InSendMessage();
     const int Tope = 300; static readonly object llave = new object(); static bool pedido, fin; static string hace = "", ultimo = ""; static int iguales; static DateTime senal;
-    static string Nota { get { return Path.Combine(Programa.Carpeta, "cierres.txt"); } }
+    internal static string Nota { get { return Path.Combine(Programa.Carpeta, "cierres.txt"); } }
     public static void Di(string t) {
       lock (llave) try {
         // el mismo fallo repetido no llena el archivo

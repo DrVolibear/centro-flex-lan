@@ -1,6 +1,6 @@
 // Los yunques: en ARAM: Caos, estadísticas permanentes cuando ya no cabe nada; en Arena, además, objetos al azar de tu tipo. Lógica pura.
 // Precios y modos, de los datos de LoL (parche 16.24). En la tienda, el de estadísticas se llama «Estadística adicional».
-import {miDano} from './lectura.js?v=20261229d';
+import {miDano} from './lectura.js?v=20261229e';
 export const YC = 6032, YE = 220000, YP = 220007, LEG = 2250;
 const TIPO = {peleador: [220001, 'Peleador'], tirador: [220002, 'Tirador'], asesino: [220003, 'Asesino'], mago: [220004, 'Mago'], tanque: [220005, 'Tanque'], soporte: [220006, 'Soporte']};
 /* objetos que solo existen en ARAM: Caos, como los que se unen con un aumento. Ocupan casilla: sin contarlos, parecería que te cabe otro */

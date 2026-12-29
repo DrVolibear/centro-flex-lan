@@ -1862,6 +1862,8 @@ const app = (op, d, espera) => new Promise((ok, no) => {
 const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
  
 const listas = (que, n) => app('listas', {que, n}, 30000);
+ 
+const rinde = () => app('rinde', null, 15000), pantalla = d => app('pantalla', d || null, 12000);
 const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), repeticion = d => app('repeticion', d, 25000), celular = d => app('celular', d, 12000), jugador = (n, t, que) => app('jugador', {n, t, que}, 60000);
 async function pedir(espera) {
   if (W) return app('draft', null, Math.min(espera, 8000));
@@ -1899,7 +1901,7 @@ function aplicar(s, j, nombre, repartir) {
   s.lolu = {nos, riv, bans, ...(j.fase === 'final' && nos.some(Boolean) ? {fin: 1} : {})};
   return nuevo;
 }
-return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, parpadea, pedir, poner, quien, reinicia, repeticion}; })();
+return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, pantalla, parpadea, pedir, poner, quien, reinicia, repeticion, rinde}; })();
 /*» aram.js */
 $m.aram = (() => { 
 const {leerVivo} = $m.partidas;
@@ -3917,17 +3919,20 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, guardaS, cambia, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, rangos: () => !!ej || o.av >= 6.6, cabe: () => (caja?.clientWidth || 0) >= 1380, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261229d').then(m => m.jugador(n, g, que)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, rangos: () => !!ej || o.av >= 6.6, cabe: () => (caja?.clientWidth || 0) >= 1380, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261229e').then(m => m.jugador(n, g, que)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
  
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261229d"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261229e"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
  
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261229d">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261229e">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
  
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
+ 
+let tapa = false;
+const tapada = si => { tapa = !!si; if (!tapa) pinta(); };
 function pinta() {
-  if (!viendo()) return; const hay = van || ej, e = $('pvi'); $('pvn').hidden = !!hay; e.hidden = !hay; $('pvx').hidden = !ej;
+  if (tapa || !viendo()) return; const hay = van || ej, e = $('pvi'); $('pvn').hidden = !!hay; e.hidden = !hay; $('pvx').hidden = !ej;
   if (hay) pintaEn(lugar(), tab().hay() ? tab().cabeza(t) + tab().cuerpo(t) : '<p class="nt gr">Leyendo la partida…</p>');
   else { $('pvt').textContent = o.av >= 4 ? 'Ahora no estás en una partida' : 'Tu partida, en vivo'; $('pvl').textContent = o.av >= 4 ? 'Cuando empiece, esta parte se abre sola. Déjala en tu otro monitor: tiene los diez jugadores, tu build y el oro.' : o.av ? 'Pide la versión nueva de la app de Windows. Con ella se abre sola al empezar la partida.' : 'Funciona con la app de Windows: los diez jugadores, tu build y el oro mientras juegas.'; }
 }
@@ -3938,13 +3943,50 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261229d'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261229e'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.op === 'arte') guardaS(cambia(leeS(), 'arte', b.dataset.v)); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
 addEventListener('keydown', e => { const k = van || ej ? cual({...leeS(), no: {}}, e) : ''; if (!k || !(van || ej)) return; e.preventDefault(); t = k; pasa(); if (!viendo()) location.hash = '#partida'; pinta(); });
 addEventListener('storage', e => { if (/^flex-sobre/.test(e.key) || e.key === 'flex-cambio' || e.key === 'flex-puesta') pinta(); else if (e.key === 'flex-pest' && van && /^[jbo]$/.test(e.newValue)) { t = e.newValue; pinta(); } });
-return {conPartida, deja, enJuego, llega, pinta}; })();
+return {conPartida, deja, enJuego, llega, pinta, tapada}; })();
+/*» rendimiento.js */
+$m.rendimiento = (() => { 
+
+const {AV, rinde, pantalla, ajustes} = $m.lol;
+const F = {aj: () => null, ya: () => {}, barra: () => {}, cierra: () => {}, ocupada: () => false, lee: () => null, guarda: () => {}};
+const HAY = AV >= 7, $ = i => document.getElementById(i);
+let R = null, M = null, msg = '', van = false;
+const NOPAN = {jugando: 'Hay una partida en marcha. Cámbialo al terminar.', 'sin-lol': 'Abre LoL primero.'};
+ 
+const lado = (k, t) => R?.[k]?.[0] >= 2 ? '<b>' + R[k][1] + '</b> ' + t : '';
+const fps = () => { const l = [lado('sin', 'con Quinteto cerrada'), lado('con', 'con Quinteto abierta'), lado('liv', 'en modo liviano')].filter(Boolean); return l.length ? '<p class="note">Tus FPS en LoL: ' + l.join(', ') + '.</p>' : ''; };
+const tarjeta = () => {
+  if (!HAY) return ''; const a = F.aj(), si = !!a?.liviano, falta = a && a.liviano !== a.livUsa;
+  return '<label class="sw"><span><b>Modo liviano</b><small>Quinteto no usa la tarjeta gráfica: queda toda para LoL. ' + (a?.livSola ? 'Se encendió solo porque con Quinteto abierta te bajaban los FPS' : a?.diez ? 'En Windows 10 viene encendido' : 'Enciéndelo si te bajan los FPS') + '</small></span><input type="checkbox" role="switch" id="aj-liviano" data-aj="liviano"' + (si ? ' checked' : '') + (a ? '' : ' disabled') + '></label>'
+    + (falta ? '<div class="row"><button type="button" class="main" id="rnY" data-rn="ya">Abrir otra vez para aplicarlo</button></div>' : '') + fps()
+    + (M === null ? '' : '<div class="sw"><span><b>Pantalla de LoL</b><small>' + (M === 0 ? 'En pantalla completa, LoL no deja ver las ventanas de Quinteto encima' : 'Sin bordes se ve igual y deja ver las ventanas de Quinteto') + '</small></span><div class="seg" role="group" aria-label="Pantalla de LoL">' + [[0, 'Completa'], [2, 'Sin bordes']].map(([v, n]) => '<button type="button" id="rn-' + v + '" data-rn="' + v + '" aria-pressed="' + (M === v) + '"' + (van ? ' disabled' : '') + '>' + n + '</button>').join('') + '</div></div>')
+    + (msg ? '<p class="note" role="status">' + msg + '</p>' : '');
+};
+async function lee() { if (!HAY) return; const [a, b] = await Promise.all([rinde().catch(() => null), pantalla().catch(() => null)]); R = a?.estado === 'ok' ? a : R; M = b?.estado === 'ok' ? b.modo : null; F.ya(); }
+async function pon(v) {
+  if (van) return false; van = true; msg = ''; F.ya(); let r = null; try { r = await pantalla({v}); } catch {} van = false;
+  if (r?.estado === 'ok') { M = r.modo; msg = 'Listo. Se nota en tu próxima partida.'; } else msg = NOPAN[r?.estado] || 'No se pudo cambiar. Hazlo en LoL: Opciones, Video, Modo de ventana.'; F.ya(); return r?.estado === 'ok';
+}
+const toca = async b => { const k = b.dataset.rn; if (k === 'ya') { msg = await F.reinicia() ? '' : 'Hay una partida en marcha. Se aplica al abrirla otra vez.'; F.ya(); return; } await pon(+k); $('rn-' + k)?.focus({preventScroll: true}); };
+ 
+let mira = 0, puesta = false;
+const enBarra = () => puesta;
+async function avisa() {
+  if (!HAY || puesta || F.ocupada() || F.lee('flex-completa', 0) || Date.now() - mira < 45e3) return; mira = Date.now(); let r = null; try { r = await pantalla(); } catch {}
+  if (r?.estado !== 'ok' || r.modo !== 0 || F.ocupada()) return; let a = F.aj(); if (!a) try { a = await ajustes({}); } catch {} if (!a?.sobre || F.ocupada()) return;
+  puesta = true; F.barra('<b>LoL está en pantalla completa.</b> Así no se ven las ventanas de Quinteto dentro de la partida. «Sin bordes» se ve igual y sí las deja ver.', 'Poner «Sin bordes»');
+}
+const deja = () => { puesta = false; F.guarda('flex-completa', 1); F.cierra(); };
+async function acepta() { F.barra('<b>Cambiando la pantalla de LoL…</b>', ''); const si = await pon(2); F.barra(si ? '<b>Listo.</b> En tu próxima partida ya se ven. Si te bajan los FPS, vuelve a pantalla completa en Cuenta.' : '<b>No se pudo cambiar.</b> ' + msg, ''); if (si) F.guarda('flex-completa', 1); }
+ 
+async function resumen() { if (!HAY) return ''; try { const r = await rinde(), g = k => k + ' ' + (r[k]?.[1] || 0) + 'x' + (r[k]?.[0] || 0); return [r.diez ? 'win10' : 'win11', r.usa ? 'liviano' : 'normal', (r.modo || 'nada').toLowerCase(), g('sin'), g('con'), g('liv')].join(', '); } catch { return ''; } }
+return {F, acepta, avisa, deja, enBarra, lee, resumen, tarjeta, toca}; })();
 /*» sonidos8.js */
 $m.sonidos8 = (() => { 
  
@@ -4528,6 +4570,7 @@ $m.reportes = (() => {
 const {ALL} = $m.campeones;
 const {AV} = $m.lol;
 const {nave} = $m.fallos;
+const {resumen} = $m.rendimiento;
 const R = {pide: null, yo: () => null, llave: () => null, cuida: () => false, di: () => {}, copia: () => {}, cambio: () => {}};
 const V = import.meta.url.match(/v=(\w+)/)?.[1] || '', $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), cu = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const hace = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + cu(Math.round(m / 1440), 'día', 'días'); };
@@ -4554,13 +4597,13 @@ function pinta(msg = '') {
     + '<label for="tkx">Cuéntanos</label><textarea id="tkx" rows="4" maxlength="600" minlength="10" required placeholder="' + pista + '">' + esc(B.x) + '</textarea>'
     + '<label for="tkw">Dónde</label><select id="tkw">' + Object.entries(LUGAR).map(([k, n]) => '<option value="' + k + '"' + (B.w === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
     + '<div class="tkp">' + (B.foto ? '<img src="' + B.foto + '" alt="Tu captura"><button type="button" data-rtk="sinfoto">Quitar captura</button>' : '<button type="button" id="tkc" data-rtk="foto">Agregar captura</button><span class="note">' + (matchMedia('(pointer:fine)').matches ? 'O pégala con Ctrl + V.' : 'Es opcional.') + '</span>') + '<input type="file" id="tki" accept="image/*" hidden></div>'
-    + '<p class="note tkn">También se envía: tu Riot ID, ' + esc(datosDe()) + (B.c ? ', ' + esc(B.c) + ' <button type="button" class="tkq" data-rtk="sincamp" aria-label="No enviar ' + esc(B.c) + '">Quitar</button>' : '') + '. Lo lee solo quien hace Quinteto.' + (B.foto ? ' Revisa que en la captura no salga nada privado.' : '') + '</p>'
+    + '<p class="note tkn">También se envía: tu Riot ID, ' + esc(datosDe()) + (B.k === 'falla' && AV >= 7 ? ', tus FPS promedio en LoL' : '') + (B.c ? ', ' + esc(B.c) + ' <button type="button" class="tkq" data-rtk="sincamp" aria-label="No enviar ' + esc(B.c) + '">Quitar</button>' : '') + '. Lo lee solo quien hace Quinteto.' + (B.foto ? ' Revisa que en la captura no salga nada privado.' : '') + '</p>'
     + '<p id="tkm" class="tkm" role="alert">' + esc(msg) + '</p><div class="row tkf"><button class="main" id="tke"' + (van ? ' disabled' : '') + '>' + (van ? 'Enviando…' : 'Enviar') + '</button><button type="button" data-rtk="cierra">Cancelar</button></div></form>';
 }
 const lee = () => { if ($('tkx')) { B.x = $('tkx').value; B.w = $('tkw').value; } };
 async function manda() {
   if (van) return; lee(); if (B.x.trim().length < 10) { pinta('Cuéntalo con un poco más de detalle.'); $('tkx').focus(); return; } van = true; pinta();
-  try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave()}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-rtk="cierra">Entendido</button><button type="button" data-rtk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
+  try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave(), fp: B.k === 'falla' ? await resumen() : ''}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-rtk="cierra">Entendido</button><button type="button" data-rtk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
   catch (x) { van = false; if (caja().open) pinta(x.t || 'No se pudo enviar. Prueba otra vez.'); else R.di(x.t || 'No se pudo enviar tu reporte.'); } finally { van = false; }
 }
  
@@ -4595,7 +4638,7 @@ const grupos = () => { const m = new Map(); for (const x of T || []) (m.get(x.g)
 const cuantos = G => ({n: G.filter(g => g.e === 'n').length, e: G.filter(g => g.e === 'e').length, l: G.filter(g => g.e === 'l').length});
 function pintaR() { const e = $('tkT'); if (!e) return; const c = T && cuantos(grupos()); e.innerHTML = '<h2 class="h0">Reportes de la gente</h2><p class="note">' + (tE ? esc(tE) : !c ? 'Leyendo…' : c.n + c.e ? (c.n ? cu(c.n, 'nuevo', 'nuevos') : 'Ninguno nuevo') + (c.e ? ' y ' + c.e + ' en eso' : '') + '. Solo los ves tú.' : 'No hay ninguno pendiente. Solo los ves tú.') + '</p>' + (tE ? '' : '<div class="row" style="margin-top:14px"><a class="btn' + (c?.n ? ' main' : '') + '" href="#cuenta/reportes">Abrir la lista</a></div>'); }
 async function casos(d = {}) { try { T = (await R.pide('casos', d)).l; tE = ''; R.cambio(grupos().filter(g => g.e === 'n')); } catch (x) { if (T && x.message !== 'dueno') { R.di(x.t || 'No se pudo guardar.'); return; } tE = x.message === 'dueno' ? 'Ábrelos en el dispositivo donde ya tenías tu cuenta de antes.' : x.t || 'No se pudo leer la lista.'; } pintaR(); pintaT(); }
-const linea = x => [LUGAR[x.w] || '', x.c, x.a && 'app ' + x.a, x.v && 'página ' + x.v, x.nv && x.nv.replace(',', ' en')].filter(Boolean).join(', ');
+const linea = x => [LUGAR[x.w] || '', x.c, x.a && 'app ' + x.a, x.v && 'página ' + x.v, x.nv && x.nv.replace(',', ' en'), x.fp && 'FPS: ' + x.fp].filter(Boolean).join(', ');
 const texto = g => g.l.map(x => TIP1[x.k] + ': ' + x.x + ' | ' + linea(x) + ' | ' + new Date(x.at).toISOString().slice(0, 16) + (x.f ? ' | con captura' : '')).join('\n');
 const uno = (x, sep) => '<p class="tkx">' + esc(x.x) + '</p><p class="tkd">' + esc(x.q || 'Cuenta borrada') + ', ' + hace(x.at) + (linea(x) ? '. ' + esc(linea(x)) : '') + '</p>' + (x.f ? FO[x.id] ? '<img class="tkfo" src="' + esc(FO[x.id]) + '" alt="Captura de ' + esc(x.q) + '">' : '<button type="button" data-rtk="ver" data-v="' + x.id + '">Ver captura</button>' : '') + (sep ? '<button type="button" data-rtk="separa" data-v="' + x.id + '">Es otra cosa, separar</button>' : '');
 function pintaT() {
@@ -5963,8 +6006,13 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { 
 
-const VER = '?v=20261229d';
+const VER = '?v=20261229e';
 const NOV = [
+  {id: '2026-12-29-5', f: '29 de diciembre', l: [
+    {t: 'Modo liviano, para que LoL no pierda FPS', x: 'Quinteto deja de usar tu tarjeta gráfica y se la deja a LoL. Se ve y funciona igual. En Windows 10 viene encendido. En Windows 11 se enciende solo si tus partidas van mucho más lentas con Quinteto abierta que con ella cerrada.', d: 'En Cuenta, en los ajustes de la app. Desde la versión 7.0.', ve: '#cuenta', img: ['liviano', 1200, 560, 800, 860, 'Los ajustes de la app con «Modo liviano» encendido y «Pantalla de LoL» en «Sin bordes»']},
+    {t: '¿Juegas en pantalla completa? Un toque y ves las ventanas', x: 'En pantalla completa, LoL no deja ver nada encima. Quinteto te avisa una vez y lo cambia a «Sin bordes», que se ve igual. Puedes volver cuando quieras.', d: 'En Cuenta, en «Pantalla de LoL», con LoL abierto y sin partida en marcha.', ve: '#cuenta'},
+    {t: 'Quinteto descansa mientras juegas', x: 'Si el juego tapa la ventana de Quinteto, deja de redibujarse y se pone al día en cuanto vuelves a ella.', d: 'Sola, en cada partida.'}
+  ]},
   {id: '2026-12-29-4', f: '29 de diciembre', l: [
     {t: 'Arreglado: elegir y banear desde el celular', x: 'Al tocar «Bloquear» salía que LoL no lo dejaba, en cualquier modo. Ya bloquea y banea bien en todos. Y si de verdad no se puede, te dice por qué: ya está baneado, ya lo eligió otra persona o no lo tienes en esa cuenta.', d: 'En tu celular, durante la selección. Desde la versión 6.9 de la app.', ve: '#cuenta/celular'}
   ]},
@@ -6228,7 +6276,8 @@ const {CEL, puesta, pinta, instala, prepara, sinInternet} = $m.celular;
 const {L, ALL, LI, pic, emblema, ROL, BOTH, NONE, PHYS, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} = $m.campeones;
 const {plDe} = $m.pl;
 const {racha, descanso, unaCosa, ids: idsPaso} = $m.practica;
-const {conPartida, llega, pinta: pintaVivo, deja, enJuego} = $m.partida;
+const {conPartida, llega, pinta: pintaVivo, deja, enJuego, tapada} = $m.partida;
+const RIN = $m.rendimiento;
 const {sonido, prepara: traeSon} = $m.sonidos;
 const {sobM, MODOS, desde, SONIDOS, VOLS, CADAS, suenaS, NSON, sonN, sonA, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, CLAROS, VALE, leeS, guardaS, estado, cambia, teclas, ESTILOS, TRANS, estilo: estJ, enPagina, sinCS} = $m.sobreop;
 const {conLineas} = $m.informe;
@@ -7301,7 +7350,7 @@ const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos en
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abre el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
  
  
-const APPU = 6.1,APPV = 6.9,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
+const APPU = 6.1,APPV = 7.0,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
  
 let appN='',acV=false,acT=0;const apnT=(t,b,si)=>{$('apn').hidden=false;$('apn').firstElementChild.innerHTML=t;$('apnr').hidden=!b;$('apnr').textContent=b||'';$('apnr').disabled=!si};
@@ -7314,7 +7363,7 @@ async function reApp(){if(acV)return;acV=true;$('apnx').hidden=true;const sigue=
   if(x?.estado==='jugando')return sigue('<b>La actualización ya está lista.</b> La app se reinicia sola cuando termine la partida.');if(x?.estado!=='ok')throw 0;setTimeout(()=>falla('<b>La app no se cerró sola.</b> Ciérrala y ábrela otra vez para terminar.'),2e4)}
  catch{falla('<b>No se pudo reiniciar.</b> Cierra la app y ábrela otra vez para terminar.')}}
  
-if(PC){const a=load('quinteto-act',null);if(a){keep('quinteto-act',null);if(Date.now()-a.t<3e5&&AV>=+a.v){if(/^#[^<>"]+$/.test(a.h||'')&&/^#?(vivo)?$/.test(location.hash))history.replaceState(null,'',a.h);setTimeout(()=>{const e=$('dice');e.textContent='Listo: ya tienes Quinteto '+a.v+'.';e.hidden=false;setTimeout(()=>e.hidden=true,7e3)},1200)}}}
+if(PC){const a=load('quinteto-act',null);if(a){keep('quinteto-act',null);if(Date.now()-a.t<3e5&&AV>=+a.v){if(/^#[^<>"]+$/.test(a.h||'')&&/^#?(vivo)?$/.test(location.hash))history.replaceState(null,'',a.h);setTimeout(()=>{const e=$('dice');e.textContent=a.m||'Listo: ya tienes Quinteto '+a.v+'.';e.hidden=false;setTimeout(()=>e.hidden=true,7e3)},1200)}}}
  
 if(PC&&AV>=4.3){const m=async()=>{if(document.hidden||appN)return;try{hayApp((await(await fetch('app/entrega/version.json',{cache:'no-store',signal:AbortSignal.timeout(9000)})).json()).v)}catch{}};setTimeout(m,8e3);setInterval(m,6e5)}
 async function buApp(b){b.disabled=true;b.textContent='Buscando…';let r=null;try{r=await actualiza()}catch{}if(r?.nueva)hayApp(r.nueva);const t={'al-dia':'Ya tienes la última versión.',lista:'Quinteto '+esc(appN)+' ya está disponible. Toca «Actualizar» arriba.',espera:'No se busca durante una selección o una partida.'}[r?.estado]||'No se pudo buscar. Revisa tu internet y prueba otra vez.';b.disabled=false;b.textContent='Buscar versión nueva';$('ajv').textContent=t}
@@ -7428,7 +7477,7 @@ function drawResu(){const x=resu&&PX.find(x=>x.id===resu);$('resb').hidden=!x;if
  
  
 let parDe='';conPartida({jugador,av:AV,entra:()=>{$('navp').hidden=false;if(AUT.par&&!$('login').open){parDe=location.hash||'#inicio';location.hash='#partida'}},sale:()=>{$('navp').hidden=location.hash!=='#partida';if(location.hash==='#partida'&&parDe){location.hash=/^#vivo/.test(parDe)?'#inicio':parDe}parDe=''}});
-if(AV>=6)setTimeout(MANDO.arranca,1500);if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='celular'?MANDO.llega(d):ev==='nueva'?hayApp(d):lolGo());ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(quienSoy,2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
+if(AV>=6)setTimeout(MANDO.arranca,1500);if(AV>=7)setTimeout(()=>RIN.avisa(),6000);if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='celular'?MANDO.llega(d):ev==='nueva'?hayApp(d):ev==='tapada'?tapada(d):(lolGo(),RIN.avisa()));ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(quienSoy,2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
 
 function verLol(e){if(!PC||e===lolVe)return;lolVe=e;if(['cliente','seleccion'].includes(e)&&LS.r?.estado!=='ok'&&$('lsA'))lsV('A','ver');const k=$('lolc');k.hidden=false;k.className=['cliente','seleccion'].includes(e)?'si':'';k.firstChild.textContent=e==='seleccion'?'En selección':e==='cliente'?'LoL conectado':e==='error'?'LoL sin leer':'LoL cerrado';if($('ajd').open||$('ajc')?.contains(ajw))drawAj()}
  
@@ -7441,7 +7490,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+estF('arte','Ventana de jugadores','Las dos traen lo mismo: rangos, victorias, KDA y etiquetas. También se cambia desde la propia ventana.',[['','Lista','Cada jugador frente a su rival'],['s','Con arte','Una carta con el dibujo de cada campeón']],q.arte||'')+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
  
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261229d').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261229e').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
@@ -7460,14 +7509,15 @@ const sbH=no=>{const q=sbL(),on=sobM(q.modo).filter(([k])=>estado(q,k)&&!no5(k))
 const sbS=(n,x,k,l,v,ap)=>'<div class="sw"><span><b>'+n+'</b>'+(x?'<small>'+x+'</small>':'')+'</span><div class="seg" role="group" aria-label="'+n+'">'+l.map(([i,t])=>btn('id="sb-'+k+'-'+i+'" data-sbs="'+k+'" data-v="'+i+'"'+(ap?' disabled':''),v===i,t)).join('')+'</div></div>';
 const hkH=()=>[4,11].map(i=>'<div class="sw"><span><b>'+HN[i]+'</b><small>'+(i===4?'En qué tecla lo pone Quinteto en LoL':'En qué tecla va cuando juegas jungla')+'</small></span><div class="seg" role="group" aria-label="Tecla de '+HN[i]+'">'+[['d','D'],['f','F'],['','Como en LoL']].map(([v,t])=>btn('id="hj-'+i+(v||'n')+'" data-hk="'+i+'" data-v="'+v+'"'+(AV<4.1?' disabled':''),(HK[i]||'')===v,t)).join('')+'</div></div>').join('');
 function drawAj(){if(!ajw.isConnected)ajCasa();const e=lolVe||'busca',bien=['cliente','seleccion'].includes(e);$('ajl').className=bien?'si':'';$('ajl').innerHTML='<b>'+(LT[e]||LT.no)[0]+'</b><p>'+(LT[e]||LT.no)[1]+'</p>';
- $('ajo').innerHTML='<section class="lss"><h3>Listas de objetos de LoL</h3><div class="lsb" id="lsA">'+lsH('A')+'</div></section>'+estH()+AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no):'')+(k==='on'?hkH():'')}).join('')
+ $('ajo').innerHTML='<section class="lss"><h3>Listas de objetos de LoL</h3><div class="lsb" id="lsA">'+lsH('A')+'</div></section>'+estH()+AJO.map(([k,n,x])=>{const de=['conLol','encima','sobre'].includes(k),no=AV<(k==='sobre'||k==='par'?4:de?3:2)||de&&!ajA;return'<label class="sw"><span><b>'+n+'</b><small>'+x+'</small></span><input type="checkbox" role="switch" id="aj-'+k+'" data-aj="'+k+'"'+((de?ajA?.[k]:AUT[k])&&!no?' checked':'')+(no?' disabled':'')+'></label>'+(k==='sobre'?sbH(no)+RIN.tarjeta():'')+(k==='on'?hkH():'')}).join('')
   +'<div class="sw"><span><b>Tamaño del texto</b><small>También con Ctrl y las teclas + o −</small></span><div class="seg" role="group" aria-label="Tamaño del texto">'+[90,100,110,125].map(z=>btn('id="az-'+z+'" data-az="'+z+'"'+(ajA?'':' disabled'),ajA?.zoom===z,z+'%')).join('')+'</div></div>';
  if(AV<4.3)$('ajm').innerHTML='Algunas opciones piden la versión nueva de la app. '+APPT;else if(!$('ajm').textContent)$('ajm').textContent='Quinteto para Windows, versión '+(ajA?.version||AV)+'.'+(AV>=4.4?' Busca novedades sola cada diez minutos.':'');if(AV>=4.3){$('ajb').hidden=false;if(ajA?.nueva)hayApp(ajA.nueva)}}
  
 const ajw=$('ajw'),ajCasa=()=>{if(!$('ajd').contains(ajw))$('ajx').before(ajw)};
 PF.ajustes=()=>{ajCasa();const c=$('ajc');if(!c)return;if(PC){c.innerHTML='<h2 class="h0">Ajustes de la app</h2>';c.append(ajw);c.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:20px"><button type="button" data-nov>Novedades</button><button type="button" data-tour>Ver el tutorial</button></div>');drawAj();leeAj();return}
  c.innerHTML=estH()+'<h2 class="h0">Ajustes de la app de Windows</h2><p class="note">Se cambian aquí mismo cuando abres Quinteto desde la app: '+AJO.map(a=>a[1][0].toLowerCase()+a[1].slice(1)).join(', ')+', en qué tecla van Destello y Castigo, qué se ve dentro del juego y tamaño del texto.</p><p class="note"><a href="#partida">Ver cómo se ve una partida en vivo</a></p><div class="row" style="margin-top:16px"><button type="button" class="main" data-baja>Descargar la app</button><button type="button" data-nov>Novedades</button><button type="button" data-tour>Ver el tutorial</button></div>'};
-const leeAj=async()=>{if(AV>2)try{const r=await ajustes({});if(r?.estado==='ok')ajA=r}catch{}LS.msg='';LS.paso='';drawAj();lsV('A','ver')};
+const leeAj=async()=>{if(AV>2)try{const r=await ajustes({});if(r?.estado==='ok')ajA=r}catch{}LS.msg='';LS.paso='';drawAj();lsV('A','ver');RIN.lee()};
+Object.assign(RIN.F,{aj:()=>ajA,ya:()=>{if(ajA)drawAj()},barra:(t,b)=>{apnT(t,b,1);$('apnx').textContent=b?'Ahora no':'Cerrar'},cierra:()=>{$('apn').hidden=true},ocupada:()=>!!appN||acV||enJuego()||!$('apn').hidden&&!RIN.enBarra(),lee:load,guarda:keep,reinicia:async()=>{keep('quinteto-act',{v:0,m:'Listo: el cambio ya está puesto.',h:location.hash,t:Date.now()});try{return(await reinicia())?.estado==='ok'}catch{return false}}});
 async function abreAj(){ajCasa();$('ajm').textContent='';drawAj();$('ajd').showModal();await leeAj()}
 async function camAj(d,id){try{const r=await ajustes(d);if(r?.estado==='ok')ajA=r;else throw 0;$('ajm').textContent='Guardado.'}catch{$('ajm').textContent='No se pudo guardar. Prueba otra vez.'}drawAj();$(id)?.focus({preventScroll:true})}
 function drawLol(){const[t,n]=LT[lolOn?lolSt||'busca':'']||LT.error;$('lol').hidden=PC;$('lolt').textContent=t;$('loln').textContent=n;$('lolb').title=n;$('lol').textContent=lolOn?'Desconectar':'Conectar con LoL';$('lolb').className=(lolOn&&['cliente','seleccion'].includes(lolSt)?'si':lolOn&&lolSt==='no'?'no':'')}
@@ -7643,7 +7693,7 @@ document.addEventListener('click',async e=>{
  if(id==='busb'){abreBus();return}
  if(d.opt){optT=!optT;keep('flex-opciones',optT);if(d.opt==='2')drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
  if(id==='masB'){mas=!mas;keep('flex-mas',mas);drawMas();if(mas)drawEnc();return}
- if(id==='apnr'){reApp();return}if(id==='guix'){cierraGuia($('gui'));return}if(d.abt){abT.has(d.abt)?abT.delete(d.abt):abT.add(d.abt);drawT();$(id)?.focus({preventScroll:true});return}if(id==='ajbu'){buApp($(id));return}if(id==='apnx'){if(appN){if(acT){clearTimeout(acT);acT=0;acV=false;apnT('<b>Quinteto '+esc(appN)+' ya está disponible.</b> Se instala y la app se abre otra vez sola, en la misma pantalla.','Actualizar',1);$('apnx').textContent='Después'}$('apn').hidden=true;return}keep('flex-apn',APPU);$('apn').hidden=true;return}
+ if(id==='apnr'){if(RIN.enBarra()&&!appN)RIN.acepta();else reApp();return}if(d.rn!==undefined){RIN.toca(b);return}if(id==='guix'){cierraGuia($('gui'));return}if(d.abt){abT.has(d.abt)?abT.delete(d.abt):abT.add(d.abt);drawT();$(id)?.focus({preventScroll:true});return}if(id==='ajbu'){buApp($(id));return}if(id==='apnx'){if(RIN.enBarra()&&!appN){RIN.deja();return}if(appN){if(acT){clearTimeout(acT);acT=0;acV=false;apnT('<b>Quinteto '+esc(appN)+' ya está disponible.</b> Se instala y la app se abre otra vez sola, en la misma pantalla.','Actualizar',1);$('apnx').textContent='Después'}$('apn').hidden=true;return}keep('flex-apn',APPU);$('apn').hidden=true;return}
  if(id==='nuevaB'){location.reload();return}
  if(id==='finv'){verFin();return}
  if(id==='finx'){finM('');return}
@@ -7760,7 +7810,7 @@ document.addEventListener('click',async e=>{
  
 $('ajo').addEventListener('keydown',e=>{if(!teE||['Tab','Alt','Shift','Control'].includes(e.key))return;e.preventDefault();e.stopPropagation();const k=teE,fin=x=>{teE='';drawAj();$('ajm').textContent=x;$('sb-tec'+k)?.focus({preventScroll:true})};if(e.key==='Escape')return fin('Se queda como estaba.');const l=e.code[3];if(!VALE.test(e.code)){$('ajm').textContent='Esa ya la usa LoL con Alt. Prueba con otra letra.';return}if(Object.entries(teclas(sbL())).some(([q,y])=>q!==k&&y===l)){$('ajm').textContent='Alt + '+l+' ya se usa en Quinteto.';return}guardaS(cambia(sbL(),'tec'+k,l));fin('Ahora es Alt + '+l+'.')});
 $('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD'&&sbA!==e.target.open){sbA=e.target.open;if(sbA){traeSon();e.target.scrollIntoView({block:'start'})}}},true);
-$('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'||k==='cola'){AUT[k]=v;autG();if(k==='cola'){anC=!v;drawAn()}$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',obj:'auL',frente:'auF',fin:'auR'}[k],v)}});
+$('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre','liviano'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'||k==='cola'){AUT[k]=v;autG();if(k==='cola'){anC=!v;drawAn()}$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',obj:'auL',frente:'auF',fin:'auR'}[k],v)}});
 $('tq').addEventListener('input',e=>{tq=e.target.value;drawT()});
 document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);camT();drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=q===AJENO?-1:s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});
 $('find').addEventListener('input',()=>{drawGrid();$('grid').scrollTop=0});

@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("6.9.0.0")]
-[assembly: AssemblyFileVersion("6.9.0.0")]
+[assembly: AssemblyVersion("7.0.0.0")]
+[assembly: AssemblyFileVersion("7.0.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -75,14 +75,16 @@ namespace CentroDeFlex {
   /* lo que la persona cambia en «Ajustes de la app»; solo la ventana dentro del juego viene encendida */
   class Ajustes {
     public const string Callada = "--con-lol"; const string Clave = @"Software\Microsoft\Windows\CurrentVersion\Run", Nombre = "Quinteto";
-    readonly string nota; public bool Encima, ConLol, Sobre = true; public int Zoom = 100;
+    readonly string nota; public bool Encima, ConLol, Sobre = true, LivSola; public int Zoom = 100, Liv = -1; // Liv: 1 y 0 si lo eligieron, -1 de fábrica
+    /* modo liviano: Quinteto no usa la tarjeta gráfica. De fábrica, encendido en Windows 10 */
+    public bool Liviano { get { return Liv == 1 || Liv < 0 && Rendimiento.Diez; } }
     public Ajustes(string carpeta) {
       nota = Path.Combine(carpeta, "ajustes.txt");
-      try { foreach (var l in File.ReadAllLines(nota)) { var p = l.Split('='); if (p.Length != 2) continue; int z; if (p[0] == "encima") Encima = p[1] == "1"; else if (p[0] == "conlol") ConLol = p[1] == "1"; else if (p[0] == "sobre") Sobre = p[1] == "1"; else if (p[0] == "zoom" && int.TryParse(p[1], out z)) Zoom = Medida(z); } } catch { }
+      try { foreach (var l in File.ReadAllLines(nota)) { var p = l.Split('='); if (p.Length != 2) continue; int z; if (p[0] == "encima") Encima = p[1] == "1"; else if (p[0] == "conlol") ConLol = p[1] == "1"; else if (p[0] == "sobre") Sobre = p[1] == "1"; else if (p[0] == "liviano") Liv = p[1] == "1" ? 1 : 0; else if (p[0] == "livsola") LivSola = p[1] == "1"; else if (p[0] == "zoom" && int.TryParse(p[1], out z)) Zoom = Medida(z); } } catch { }
       if (ConLol) ConWindows(true); // si movieron la carpeta, se corrige la dirección
     }
     public static int Medida(int z) { return Math.Max(70, Math.Min(150, z)); }
-    public void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(nota)); File.WriteAllLines(nota, new[] { "encima=" + (Encima ? 1 : 0), "conlol=" + (ConLol ? 1 : 0), "zoom=" + Zoom, "sobre=" + (Sobre ? 1 : 0) }); } catch { } }
+    public void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(nota)); File.WriteAllLines(nota, new[] { "encima=" + (Encima ? 1 : 0), "conlol=" + (ConLol ? 1 : 0), "zoom=" + Zoom, "sobre=" + (Sobre ? 1 : 0) }.Concat(Liv < 0 ? new string[0] : new[] { "liviano=" + Liv, "livsola=" + (LivSola ? 1 : 0) })); } catch { } }
     // solo toca su propio renglón en los programas que Windows abre al iniciar
     public static bool ConWindows(bool si) {
       if (Programa.Prueba("FLEX_PERFIL") != null) return true;
@@ -185,7 +187,11 @@ namespace CentroDeFlex {
 
     async void Abrir() {
       try {
-        var o = new CoreWebView2EnvironmentOptions(Programa.Prueba("FLEX_ARGS"), "es");
+        if (aj.Liv < 0 && !Rendimiento.Diez && await Task.Run(() => Rendimiento.Conviene())) { aj.Liv = 1; aj.LivSola = true; aj.Guardar(); }
+        enLiviano = aj.Liviano; if (enLiviano) Rendimiento.Anota();
+        // al reiniciarse, lo de la vez anterior puede tardar en soltar su carpeta, y con otras opciones no abriría
+        for (int i = 0; i < 40 && File.Exists(Path.Combine(perfil, "EBWebView", "lockfile")); i++) await Task.Delay(250); if (IsDisposed) return;
+        var o = new CoreWebView2EnvironmentOptions((Programa.Prueba("FLEX_ARGS") + (enLiviano ? " --disable-gpu" : "")).Trim(), "es");
         var amb = await CoreWebView2Environment.CreateAsync(null, perfil, o);
         await web.EnsureCoreWebView2Async(amb); juego.Amb = amb;
       } catch (WebView2RuntimeNotFoundException) { Mal("Falta un componente de Windows", "Se llama «Microsoft Edge WebView2» y es gratis. Instálenlo desde la página de Microsoft y abran Quinteto otra vez.", false, "Ir a la página de Microsoft", () => Fuera("https://developer.microsoft.com/microsoft-edge/webview2/")); return; }
@@ -243,14 +249,20 @@ namespace CentroDeFlex {
         else if ((op as string) == "repeticion") r = await Task.Run(() => Repeticion.Pide(d as Mapa));
         else if ((op as string) == "celular") { var q = d as Mapa; if (Lol.T(q, "que") == "mira") { conCel = Lol.B(q, "si"); vistoC = ""; celular.Enabled = conCel; r = Lol.Est("ok"); } else r = await Task.Run(() => Celular.Pide(q)); }
         else if ((op as string) == "jugador") r = await juego.Jugador(d);
+        else if ((op as string) == "rinde") { var q = await Task.Run(() => Rendimiento.Ver()); q["usa"] = enLiviano; r = q; }
+        else if ((op as string) == "pantalla") r = await Task.Run(() => Rendimiento.Pantalla(d));
         else if ((op as string) == "ajustes") r = Cambiar(d as Mapa);
         else if ((op as string) == "parpadea") { Parpadear(); r = new Mapa { { "v", 1 }, { "estado", "ok" } }; }
         else if ((op as string) == "actualiza") { otraVez = DateTime.MinValue; r = new Mapa { { "v", 1 }, { "estado", await Actualizar() }, { "nueva", nueva } }; }
-        else if ((op as string) == "reinicia") { if (nueva != "" && !Ocupada) BeginInvoke((Action)Reiniciar); r = new Mapa { { "v", 1 }, { "estado", nueva == "" ? "nada" : Ocupada ? "jugando" : "ok" } }; }
+        else if ((op as string) == "reinicia") { bool hay = nueva != "" || aj.Liviano != enLiviano; if (hay && !Ocupada) BeginInvoke((Action)Reiniciar); r = new Mapa { { "v", 1 }, { "estado", !hay ? "nada" : Ocupada ? "jugando" : "ok" } }; }
         else return;
       } catch { r = new Mapa { { "v", 1 }, { "estado", "error" } }; }
       try { if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(new Mapa { { "id", id }, { "r", r } })); } catch { }
     }
+    /* mientras el juego la tapa, la página no se redibuja: nadie la ve y así LoL se queda con todo. Al volver a ella, se pone al día en el momento */
+    bool enLiviano, tapada; protected override void OnActivated(EventArgs e) { base.OnActivated(e); Tapa(false); }
+    void Tapar() { Tapa(juego.Hay && !aj.Encima && ActiveForm != this && juego.Tapa(Bounds)); }
+    void Tapa(bool si) { if (si == tapada) return; tapada = si; try { if (web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson("{\"ev\":\"tapada\",\"d\":" + (si ? "true" : "false") + "}"); } catch { } }
     bool Ocupada { get { return enSeleccion || juego.Hay; } }
     /* busca una versión nueva al abrir y cada diez minutos (sin internet, cada dos), nunca en medio de una partida */
     async Task<string> Actualizar() {
@@ -266,14 +278,15 @@ namespace CentroDeFlex {
       if (d.TryGetValue("encima", out v)) TopMost = aj.Encima = v as bool? == true;
       if (d.TryGetValue("conLol", out v)) { bool si = v as bool? == true; bien = Ajustes.ConWindows(si); if (bien) junto.Visible = aj.ConLol = si; }
       if (d.TryGetValue("sobre", out v)) aj.Sobre = v as bool? == true;
+      if (d.TryGetValue("liviano", out v)) { aj.Liv = v as bool? == true ? 1 : 0; aj.LivSola = false; }
       if (d.TryGetValue("zoom", out v)) { try { aj.Zoom = Ajustes.Medida(Convert.ToInt32(v)); web.ZoomFactor = aj.Zoom / 100.0; } catch { } }
       if (d.Keys.Any(k => k != "frente")) aj.Guardar();
-      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "version", Nueva.Version }, { "nueva", nueva } };
+      return new Mapa { { "v", 1 }, { "estado", bien ? "ok" : "error" }, { "encima", aj.Encima }, { "conLol", aj.ConLol }, { "zoom", aj.Zoom }, { "sobre", aj.Sobre }, { "liviano", aj.Liviano }, { "livUsa", enLiviano }, { "livSola", aj.LivSola }, { "diez", Rendimiento.Diez }, { "version", Nueva.Version }, { "nueva", nueva } };
     }
     /* mira el cliente cada 2 segundos y avisa a la página si algo cambió: así funciona también tapada o minimizada */
     async void Mirar() {
       if (escondida) { bool hay = lol.Abierto; if (hay && !habia) { habia = hay; SinQuitarTeclado(); } else habia = hay; }
-      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); if (nueva != "" && escondida && !salir && !Ocupada && !lol.Abierto) { Reiniciar(); return; } // guardada junto al reloj y con LoL cerrado: entra sola
+      if (IsDisposed || web.CoreWebView2 == null) return; juego.Buscar(); Tapar(); if (nueva != "" && escondida && !salir && !Ocupada && !lol.Abierto) { Reiniciar(); return; } // guardada junto al reloj y con LoL cerrado: entra sola
       if (DateTime.UtcNow >= otraVez) { var sola = Actualizar(); } if (mirando) return; mirando = true;
       try {
         var r = await Task.Run(() => lol.Draft()); if (IsDisposed) return; juego.Seleccion(r); Avisar(r);

@@ -45,6 +45,8 @@ const app = (op, d, espera) => new Promise((ok, no) => {
 const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
  
 const listas = (que, n) => app('listas', {que, n}, 30000);
+ 
+const rinde = () => app('rinde', null, 15000), pantalla = d => app('pantalla', d || null, 12000);
 const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), repeticion = d => app('repeticion', d, 25000), celular = d => app('celular', d, 12000), jugador = (n, t, que) => app('jugador', {n, t, que}, 60000);
 async function pedir(espera) {
   if (W) return app('draft', null, Math.min(espera, 8000));
@@ -82,7 +84,7 @@ function aplicar(s, j, nombre, repartir) {
   s.lolu = {nos, riv, bans, ...(j.fase === 'final' && nos.some(Boolean) ? {fin: 1} : {})};
   return nuevo;
 }
-return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, parpadea, pedir, poner, quien, reinicia, repeticion}; })();
+return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, jugador, linea, listas, paginas, pantalla, parpadea, pedir, poner, quien, reinicia, repeticion, rinde}; })();
 /*» tunel.js */
 $m.tunel = (() => { 
 const aT = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), deT = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());

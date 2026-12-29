@@ -22,6 +22,8 @@ const app = (op, d, espera) => new Promise((ok, no) => {
 export const poner = d => app('poner', d, 20000).then(j => j?.objetos === 'error' && j.listas >= 30 ? {...j, objetos: 'lleno'} : j);
 /* que: 'ver', 'borrar' (con n, las que la persona vio) o 'devolver' */
 export const listas = (que, n) => app('listas', {que, n}, 30000);
+/* rinde: los FPS que anotó LoL; pantalla: su modo de pantalla, o cambiarlo con {v: 0 completa, 2 sin bordes} */
+export const rinde = () => app('rinde', null, 15000), pantalla = d => app('pantalla', d || null, 12000);
 export const paginas = () => app('paginas', null, 9000), ajustes = d => app('ajustes', d, 9000), quien = () => app('quien', null, 9000), actualiza = () => app('actualiza', null, 90000), reinicia = () => app('reinicia', null, 9000), parpadea = () => app('parpadea', null, 9000), repeticion = d => app('repeticion', d, 25000), celular = d => app('celular', d, 12000), jugador = (n, t, que) => app('jugador', {n, t, que}, 60000);
 export async function pedir(espera) {
   if (W) return app('draft', null, Math.min(espera, 8000));

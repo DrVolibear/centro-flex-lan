@@ -1,13 +1,13 @@
 // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
-import {ALL, pic} from './campeones.js?v=20261229d';
-import {NUM} from './lol.js?v=20261229d';
-import {tubo, azar} from './tunel.js?v=20261229d';
-import {SERVIDOR} from './config.js?v=20261229d';
-import {marca as usoP} from './uso.js?v=20261229d';
-import {arte, interno} from './portada.js?v=20261229d';
-import * as TI from './timbre.js?v=20261229d';
-import {reflejo, PUEDE} from './espejo.js?v=20261229d';
-import * as SO from './sonido.js?v=20261229d';
+import {ALL, pic} from './campeones.js?v=20261229e';
+import {NUM} from './lol.js?v=20261229e';
+import {tubo, azar} from './tunel.js?v=20261229e';
+import {SERVIDOR} from './config.js?v=20261229e';
+import {marca as usoP} from './uso.js?v=20261229e';
+import {arte, interno} from './portada.js?v=20261229e';
+import * as TI from './timbre.js?v=20261229e';
+import {reflejo, PUEDE} from './espejo.js?v=20261229e';
+import * as SO from './sonido.js?v=20261229e';
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
 let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;

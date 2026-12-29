@@ -1,4 +1,4 @@
-﻿Quinteto, app para Windows. Versión 6.9
+﻿Quinteto, app para Windows. Versión 7.0
 
 Cómo se usa
 1. Con el instalador («Instalar-Quinteto.exe», en https://quinteto.app) no hay que hacer nada más. Con el zip, extraigan toda la carpeta: los cinco archivos tienen que quedar juntos.
@@ -23,7 +23,8 @@ Al subir de nivel, una estrella señala con una línea el botón de LoL que toca
 Los avisos cortos salen de uno en uno: ya te alcanza un objeto, un rival saca ventaja, vida o maná bajos, qué corregir al volver de una muerte, un buff de Barón o de Anciano por acabar, prepararse 1:20 antes de un objetivo, un objetivo por salir, punto de alma, inhibidor que vuelve, centinelas y volver a base. Cada uno se apaga en «Ajustes». Cada aviso y cada objetivo tiene su sonido; se apagan de uno en uno o todos en «Ajustes de la app».
 Con Tab, el minimapa enseña dónde poner centinelas según su línea, su lado y el objetivo que viene. Estrella dorada: Luxfeérica de LoL, que agranda la visión. Rombo claro: buen punto de control. Son lugares fijos del mapa, no dicen dónde está el otro equipo.
 La misma tecla oculta la ventana. Los tiempos de los objetivos salen siempre sobre el minimapa; si no quedan en su lugar, abran «Ajustes» y toquen «Acomodar minimapa y tarjetas».
-El juego tiene que estar en modo «Sin bordes» (Configuración, Video). En pantalla completa no se ven.
+El juego tiene que estar en modo «Sin bordes». En pantalla completa no se ven; se cambia con un toque en «Cuenta», «Pantalla de LoL», cuando no hay partida.
+Modo liviano, en «Cuenta»: Quinteto deja de usar la tarjeta gráfica y se la deja a LoL. En Windows 10 viene encendido. En los demás se enciende solo si los registros de LoL muestran que con Quinteto abierta bajan mucho los FPS.
 La ventana de la app cambia sola a «En partida», para tenerla en otro monitor.
 El oro es una estimación: lo que cuestan los objetos de cada jugador.
 El Draft es uno solo: reconoce SoloQ, Flex, reclutamiento, personalizadas, ARAM y ARAM: Caos. En ARAM ordena su campeón y la banca.

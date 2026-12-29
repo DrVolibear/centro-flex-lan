@@ -1,7 +1,12 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261229d';
+const VER = '?v=20261229e';
 export const NOV = [
+  {id: '2026-12-29-5', f: '29 de diciembre', l: [
+    {t: 'Modo liviano, para que LoL no pierda FPS', x: 'Quinteto deja de usar tu tarjeta gráfica y se la deja a LoL. Se ve y funciona igual. En Windows 10 viene encendido. En Windows 11 se enciende solo si tus partidas van mucho más lentas con Quinteto abierta que con ella cerrada.', d: 'En Cuenta, en los ajustes de la app. Desde la versión 7.0.', ve: '#cuenta', img: ['liviano', 1200, 560, 800, 860, 'Los ajustes de la app con «Modo liviano» encendido y «Pantalla de LoL» en «Sin bordes»']},
+    {t: '¿Juegas en pantalla completa? Un toque y ves las ventanas', x: 'En pantalla completa, LoL no deja ver nada encima. Quinteto te avisa una vez y lo cambia a «Sin bordes», que se ve igual. Puedes volver cuando quieras.', d: 'En Cuenta, en «Pantalla de LoL», con LoL abierto y sin partida en marcha.', ve: '#cuenta'},
+    {t: 'Quinteto descansa mientras juegas', x: 'Si el juego tapa la ventana de Quinteto, deja de redibujarse y se pone al día en cuanto vuelves a ella.', d: 'Sola, en cada partida.'}
+  ]},
   {id: '2026-12-29-4', f: '29 de diciembre', l: [
     {t: 'Arreglado: elegir y banear desde el celular', x: 'Al tocar «Bloquear» salía que LoL no lo dejaba, en cualquier modo. Ya bloquea y banea bien en todos. Y si de verdad no se puede, te dice por qué: ya está baneado, ya lo eligió otra persona o no lo tienes en esa cuenta.', d: 'En tu celular, durante la selección. Desde la versión 6.9 de la app.', ve: '#cuenta/celular'}
   ]},

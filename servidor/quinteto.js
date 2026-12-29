@@ -325,7 +325,7 @@ export class Quinteto {
       if (!/^(falla|dato|idea)$/.test(d.k) || d.foto && !(typeof d.foto === 'string' && d.foto.length <= REPORTES.foto && FOTO.test(d.foto))) throw new Aviso('datos'); if (x.length < 10) throw new Aviso('corto');
       if (hoy.filter(y => persona(y.u) === persona(c.u)).length >= REPORTES.dia) throw new Aviso('reportes', 429); if (hoy.length >= REPORTES.todos || L.length >= REPORTES.guardados) throw new Aviso('reportesT', 429);
       const id = alAzar(10), igual = L.find(y => y.e !== 'l' && y.k === d.k && mismoCaso(y.x, x));
-      const y = {id, g: igual?.g || id, k: d.k, x, c: campeon(d.c), w: uno(d.w, /^[a-z]{1,12}$/), v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/), f: d.foto ? 1 : 0, u: c.u, at: t, e: igual?.e || 'n', ea: t, r: ''};
+      const y = {id, g: igual?.g || id, k: d.k, x, c: campeon(d.c), w: uno(d.w, /^[a-z]{1,12}$/), v: uno(d.v, /^\w{1,12}$/), a: uno(d.a, /^[\d.]{1,6}$/), nv: uno(d.n, /^[A-Za-z]{2,10} \d{0,4}, [A-Za-z]{2,10}$/), fp: uno(d.fp, /^[a-z\d ,]{1,90}$/), f: d.foto ? 1 : 0, u: c.u, at: t, e: igual?.e || 'n', ea: t, r: ''};
       await this.s.put({['k:' + id]: y, ...(d.foto ? {['K:' + id]: d.foto} : {})}); await this.programar(); return {ok: 1, id};
     });
   }

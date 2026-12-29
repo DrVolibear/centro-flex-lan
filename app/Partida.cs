@@ -181,6 +181,8 @@ namespace CentroDeFlex {
     readonly Partida datos = new Partida(); readonly Action<string> avisa; readonly Func<bool> encima; readonly Func<string, bool> propia; readonly string url; public CoreWebView2Environment Amb;
     readonly System.Windows.Forms.Timer rapido = new System.Windows.Forms.Timer { Interval = 30 }; IntPtr v; Sobre sobre; bool leyendo; DateTime prox; int fallos; string ultima;
     public EnJuego(string pagina, Func<string, bool> esPropia, Action<string> aLaPagina, Func<bool> conVentana) { url = pagina + "overlay.html?app=" + Nueva.Version; propia = esPropia; avisa = aLaPagina; encima = conVentana; rapido.Tick += delegate { Paso(); }; }
+    /* el juego está al frente y cubre esa ventana entera */
+    public bool Tapa(Rectangle r) { Win.Rec c; var p = new Win.Pun(); return v != IntPtr.Zero && (Win.GetForegroundWindow() == v || Programa.Prueba("FLEX_VENTANA") != null) && !Win.IsIconic(v) && Win.GetClientRect(v, out c) && Win.ClientToScreen(v, ref p) && new Rectangle(p.x - 9, p.y - 9, c.a + 18, c.b + 18).Contains(r); }
     public bool Hay { get { return v != IntPtr.Zero; } } public IntPtr Ventana { get { return v; } } public bool Abismo { get; private set; }
     public void Seleccion(Mapa d) { datos.Seleccion(d); }
     public Task<Mapa> Jugador(object d) { return datos.Jugador(Lol.T(d, "n"), Lol.T(d, "t"), Lol.T(d, "que")); }
@@ -259,7 +261,7 @@ namespace CentroDeFlex {
     }
     /* 33 veces por segundo mientras hay partida */
     public void Paso(IntPtr juego) {
-      var f = Win.GetForegroundWindow(); bool mio = f == Handle, al = !Win.IsIconic(juego) && (f == juego || mio || prueba);
+      var f = Win.GetForegroundWindow(); bool mio = f == Handle, al = !Win.IsIconic(juego) && (f == juego || mio || prueba) && !(f == juego && Rendimiento.Completa() || Programa.Prueba("FLEX_COMPLETA") != null); // en pantalla completa no se ve nada encima: no se abre ninguna ventana, y quedan los sonidos
       if (al) { Win.Rec r; var p = new Win.Pun(); if (Win.GetClientRect(juego, out r) && Win.ClientToScreen(juego, ref p) && r.a > 0) { var q = new Rectangle(p.x, p.y, r.a, r.b); if (q != donde) { donde = q; Bounds = q; web.Bounds = new Rectangle(0, 0, q.Width, q.Height); } } }
       if (mio && !Win.Baja(1)) Nativo.SetForegroundWindow(juego); // un clic en un panel no debe dejar al juego sin teclado
       Atajos(al); Tab(al && Win.Baja(9) && !Win.Baja(18));
