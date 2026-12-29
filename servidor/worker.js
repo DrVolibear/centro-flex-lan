@@ -308,7 +308,7 @@ function lineasDe(l, parte) {
   let best = null; const go = (i, a, v) => { if (i === 5) { if (!best || v > best.v) best = {v, a}; return; } for (let r = 0; r < 5; r++) if (!a.includes(r)) go(i + 1, [...a, r], v + Math.log(parte(l[i].c, r) + .01) + (r === 1 ? l[i].h.includes(11) ? 4 : -4 : 0)); };
   go(0, [], 0); return best.a;
 }
-const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash'};
+const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash', 1700: 'Arena', 1710: 'Arena', 1750: 'Arena'};
 const puntos = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n);
 
 return {maestrias, partidaViva, lineasDe, COLAVIVA, puntos};
@@ -748,7 +748,7 @@ async function puertaQ(req, env, h) {
 // Guarda la huella de la llave de la PC, la de cada celular (tres como máximo) y la fecha del último uso. A los 30 días sin usarse se borra todo.
 // El aviso con la pantalla apagada: la PC manda el mensaje ya cifrado para el celular y aquí solo se firma y se entrega a quien lleva las notificaciones de ese teléfono. La dirección no se guarda.
 const TIMBRES = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/, b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), de64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());
-const CEL = {tel: 3, avisos: 12, codigo: 3e5, dias: 30, largo: 65536, ritmo: 80};
+const CEL = {tel: 3, avisos: 12, codigo: 3e5, dias: 30, largo: 262144, ritmo: 80};
 export class Enlace {
   constructor(estado, env) { this.env = env || {}; this.av = [0, 0]; this.e = estado; this.s = estado.storage; this.v = new Map(); try { estado.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'P')); } catch {} }
   vivos(l, menos) { return this.e.getWebSockets(l).filter(w => w !== menos && w.readyState === 1); }
@@ -967,9 +967,9 @@ export default {
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     const cel = u.pathname.match(/^\/cel\/([a-z0-9]{20})$/); if (cel) return puertaCel(req, env, cel[1]);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261228h.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261228i.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
-    const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|tier|tft)\.json)$/);
+    const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|arena|tier|tft)\.json)$/);
     if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); const et = (r.headers.get('etag') || '').replace(/^W\//, ''), c = {...h, 'cache-control': 'public, max-age=300', ...(et && {etag: 'W/' + et})}; if (et && (req.headers.get('if-none-match') || '').includes(et)) { r.body?.cancel(); return new Response(null, {status: 304, headers: c}); } /* si no cambió, no se manda otra vez */ return new Response(r.body, {headers: {...c, 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }
     if (u.pathname !== '/partidas' && u.pathname !== '/vivos') return new Response(null, {status: 404, headers: h});
     try { const r = await env.HISTORIAL.get(env.HISTORIAL.idFromName('equipo')).fetch(req); return new Response(r.body, {status: r.status, headers: {...h, 'content-type': 'application/json; charset=utf-8'}}); }

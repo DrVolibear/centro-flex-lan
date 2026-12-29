@@ -3,7 +3,7 @@
   "name": "centro-flex-lan",
   "main": "worker.js",
   // la página en quinteto.app: los mismos archivos del repositorio, menos lo que dice .assetsignore
-  "assets": {"directory": ".."},
+  "assets": {"directory": "..", "not_found_handling": "404-page"},
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,

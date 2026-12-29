@@ -793,7 +793,7 @@ return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCo
 $m.puesta = (() => { 
  
 let txt = null, ult = {}; 
-const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos ? 'caos' : p.r);
+const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos === 'arena' ? 'arena' : p.caos ? 'caos' : p.r);
 const guarda = g => { try { localStorage.setItem('flex-puesta', JSON.stringify(Object.fromEntries(Object.entries(g).sort((a, b) => b[1].at - a[1].at).slice(0, 10)))); } catch {} };
 const olvida = () => { try { localStorage.removeItem('flex-puesta'); } catch {} };
  
@@ -825,7 +825,7 @@ function lineasDe(l, parte) {
   let best = null; const go = (i, a, v) => { if (i === 5) { if (!best || v > best.v) best = {v, a}; return; } for (let r = 0; r < 5; r++) if (!a.includes(r)) go(i + 1, [...a, r], v + Math.log(parte(l[i].c, r) + .01) + (r === 1 ? l[i].h.includes(11) ? 4 : -4 : 0)); };
   go(0, [], 0); return best.a;
 }
-const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash'};
+const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash', 1700: 'Arena', 1710: 'Arena', 1750: 'Arena'};
 const puntos = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n);
 return {COLAVIVA, lineasDe, maestrias, partidaViva, puntos}; })();
 /*» mesa.js */
@@ -833,7 +833,7 @@ $m.mesa = (() => {
 const {COLAVIVA} = $m.maestria;
 const CAOS = 'ARAM: Caos';
  
-const modoDe = j => !j || !(j.banca || j.mapa === 12) ? '' : COLAVIVA[j.cola] === CAOS ? 'caos' : 'aram';
+const modoDe = j => j && (j.mapa === 30 || COLAVIVA[j.cola] === 'Arena') ? 'arena' : !j || !(j.banca || j.mapa === 12) ? '' : COLAVIVA[j.cola] === CAOS ? 'caos' : 'aram';
  
 function colaDe(j) {
   if (!j) return ''; const q = +j.cola || 0; if (j.propia || !q || q >= 3100 && q < 3200) return 'Personalizada';
@@ -854,12 +854,19 @@ function orden(mano, eq, ch, ma, T) {
   return mano.map(([c, d]) => { const x = ch(c), pro = [], p = ma(c) || 0; if (f.fr && T.FRONT.includes(c)) pro.push('Aguanta al frente: al equipo le falta'); if (f.mag && T.mag(c)) pro.push('Pega mágico: al equipo le falta'); if (f.fis && T.phys(c)) pro.push('Pega físico: al equipo le falta'); if (p >= 2e4) pro.push('Lo conoces: ' + MIL(p) + ' puntos de maestría'); return {c, d, x, pro}; }).sort((a, b) => (a.x?.n || 999) - (b.x?.n || 999));
 }
  
+function paraArena(todos, eq, ch, ma, fuera, T, k = 8) {
+  const tot = todos.length, v = todos.filter(c => ch(c)?.t && !eq.includes(c) && !fuera.has(c)).map(c => {
+    const x = ch(c), p = ma(c) || 0, co = eq.filter(e => x.si.includes(e) || ch(e)?.si.includes(c)), pro = []; let n = 1 - x.n / tot + co.length * .22 + Math.min(.25, p / 4e5);
+    if (co.length) pro.push('Combina con ' + co.join(' y ')); if (eq.length > 1 && T.FRONT.includes(c) && !eq.some(e => T.FRONT.includes(e))) { n += .12; pro.push('Aguanta al frente: al equipo le falta'); } if (p >= 2e4) pro.push('Lo conoces: ' + MIL(p) + ' puntos de maestría'); return {c, x, pro, n}; });
+  return v.sort((a, b) => b.n - a.n).slice(0, k);
+}
+ 
 function frase(l, yo) {
   const a = l.find(x => x.x); if (!a) return '';
   if (!yo) return 'Lo más fuerte a mano: ' + a.c + '.'; if (a.c === yo) return l.length > 1 ? yo + ' es lo más fuerte que tienes a mano.' : 'Vas con ' + yo + '.';
   return 'Lo más fuerte a mano: ' + a.c + '. Tú tienes ' + yo + '.';
 }
-return {colaDe, deLol, falta, frase, modoDe, orden}; })();
+return {colaDe, deLol, falta, frase, modoDe, orden, paraArena}; })();
 /*» recomendar.js */
 $m.recomendar = (() => { 
 const {amenazas} = $m.adaptar;
@@ -1107,7 +1114,8 @@ const {INICIAL} = $m.soporte;
 const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L'}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C'}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R'}];
 const PREMIO = ['600 de experiencia y tu nivel máximo sube a 20', 'tu mascota crece del todo y mejora tu Castigo', 'puedes mejorar tus botas una vez más', '300 de oro y tus botas pasan a su propia casilla', 'tu mejora de soporte es gratis y el centinela de control baja a 40 de oro'];
 const COMO = ['Súbditos, placas y torre de tu línea. Lejos de ella avanza más lento.', 'Cada campamento y cada objetivo suman.', 'Súbditos y bajas. Lejos de tu línea avanza más lento.', 'Súbditos y torre de tu línea. Lejos de ella avanza más lento.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
-const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107], BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
+const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107];
+const BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
 const puntos = (p, r, t, ev) => {
   const q = REG[r], es = n => p.n === n || p.n + '#' + p.t === n, mio = ev.filter(e => es(e.k) || (e.as || []).some(es)), ep = mio.filter(e => EPICO.test(e.n)).length, cs = p.ce ?? p.cs ?? 0;
   
@@ -1129,7 +1137,7 @@ function misiones(M, nos, x, bota = () => false) {
     return o;
   });
 }
-return {COMO, PREMIO, misiones, puntos}; })();
+return {BOTA3, COMO, EPICO, PREMIO, misiones, puntos}; })();
 /*» misaum.js */
 $m.misaum = (() => { 
  
@@ -1158,6 +1166,8 @@ return {MIS, avance, lista}; })();
 $m.aumentos = (() => { 
 
 const NIV = [3, 7, 11, 15];
+ 
+const NIVA = [3, 7, 11, 13, 16, 18];
 const LET = ['S+', 'S', 'A', 'B', 'C', 'D'], CLA = ['SS', 'S', 'A', 'B', 'C', 'D', 'n'];
 const limpio = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
  
@@ -1167,7 +1177,7 @@ function dista(a, b, tope) {
   return f[b.length];
 }
  
-function nombres(au, no = {}) { const M = new Map(), pon = (n, i) => { const k = limpio(n), l = M.get(k) || M.set(k, []).get(k); if (!l.includes(+i)) l.push(+i); }; for (const i in au) if (limpio(au[i][0]).length > 2) pon(au[i][0], i); const ya = new Set(M.keys()); for (const i in no) if (au[i]) for (const n of no[i]) { const k = limpio(n); if (k.length > 2 && !ya.has(k)) pon(n, i); } return M; }
+function nombres(au, no = {}, mas = {}) { const M = new Map(), pon = (n, i) => { const k = limpio(n), l = M.get(k) || M.set(k, []).get(k); if (!l.includes(+i)) l.push(+i); }; for (const i in au) if (limpio(au[i][0]).length > 2) pon(au[i][0], i); const ya = new Set(M.keys()); for (const i in no) if (au[i]) for (const n of no[i]) { const k = limpio(n); if (k.length > 2 && !ya.has(k)) pon(n, i); } const y2 = new Set(M.keys()); for (const i in mas) for (const n of mas[i].slice(1)) { const k = limpio(n); if (k.length > 2 && !y2.has(k)) pon(n, i); } return M; }
 function quien(t, N) {
   const k = limpio(t); if (k.length < 3) return null; if (N.has(k)) return {ids: N.get(k), d: 0};
   const tope = k.length < 6 ? 0 : k.length < 10 ? 1 : Math.floor(k.length * .18); let m = null, igual = false; if (!tope) return null;
@@ -1180,32 +1190,51 @@ function trozos(P) {
   return F.flatMap(f => { const R = []; let r = null; for (const w of f.l.sort((a, b) => a.x - b.x)) { if (r && w.x - r.b < f.h * 1.3) { r.t += ' ' + w.t; r.b = w.x + w.w; } else R.push(r = {t: w.t, a: w.x, b: w.x + w.w, y: f.y, h: f.h}); } return R.map(q => ({t: q.t, x: (q.a + q.b) / 2, y: q.y, h: q.h})); });
 }
  
-function cartas(P, N, ancho) {
+function cartas(P, N, ancho, dos) {
   const T = trozos(P || []), c = []; for (const a of T) { const q = quien(a.t, N); if (q) c.push({...q, x: a.x, y: a.y, h: a.h}); for (const b of T) if (b.y > a.y && b.y - a.y < a.h * 2.1 && Math.abs(b.x - a.x) < a.h * 2) { const z = quien(a.t + ' ' + b.t, N); if (z) c.push({...z, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, h: a.h, dos: 1}); } }
-  let m = []; for (const a of c) { const g = []; for (const b of [...c].sort((p, q) => p.d - q.d)) if (Math.abs(b.y - a.y) < a.h * 1.7 && !g.some(q => Math.abs(q.x - b.x) < a.h * 5)) g.push(b); if (g.length > m.length) m = g; }
+  let m = []; for (const a of c) { const g = []; for (const b of [...c].sort((p, q) => p.d - q.d - (dos ? 3 : .5) * ((p.dos || 0) - (q.dos || 0)))) if (Math.abs(b.y - a.y) < a.h * 1.7 && !g.some(q => Math.abs(q.x - b.x) < a.h * 5)) g.push(b); if (g.length > m.length) m = g; }
   if (m.length < 2 || m.length > 3) return []; m.sort((a, b) => a.x - b.x); const cx = ancho / 2, lejos = m.map(q => Math.abs(q.x - cx)), L = Math.max(...lejos);
    
   const paso = m.length === 3 ? (m[2].x - m[0].x) / 2 : Math.abs(lejos[0] - lejos[1]) < L * .3 ? (m[1].x - m[0].x) / 2 : m[1].x - m[0].x, y = m.reduce((a, q) => a + q.y, 0) / m.length;
   return paso > m[0].h * 5 && m.every(q => { const v = (q.x - cx) / paso; return Math.abs(v - Math.round(v)) < .2 && Math.abs(v) < 1.3; }) ? m.map(q => ({ids: q.ids, x: q.x, y, paso})) : [];
 }
  
+function sueltos(P, ancho) { const T = trozos(P || []), cx = ancho / 2; for (const b of T) { if (Math.abs(b.x - cx) > b.h * 3 || limpio(b.t).length < 3) continue; const l = T.filter(q => q !== b && Math.abs(q.y - b.y) < b.h && Math.abs(q.x - cx) > b.h * 6); for (const a of l) for (const c of l) if (a.x < cx && c.x > cx && Math.abs(a.x + c.x - ancho) < b.h * 3) return [a.t, b.t, c.t]; } return null; }
+ 
+ 
+const general = a => a && a[1] && a[4] >= 0 && a[4] < 6 ? a[4] : 6;
 function letras(C, ta, au) {
   const de = i => ta.findIndex(l => l.includes(i)), V = {}; for (const c of C) if (c.ids.length === 1) V[au[c.ids[0]][2]] = (V[au[c.ids[0]][2]] || 0) + 1; const r = +Object.entries(V).sort((a, b) => b[1] - a[1])[0]?.[0];
-  return C.map(c => { const i = c.ids.find(i => au[i][2] === r && de(i) >= 0) ?? c.ids.find(i => de(i) >= 0) ?? c.ids[0], t = de(i); return {i, t: t < 0 ? 6 : t, x: c.x, y: c.y, paso: c.paso}; });
+  return C.map(c => { const i = c.ids.find(i => au[i][2] === r && de(i) >= 0) ?? c.ids.find(i => de(i) >= 0) ?? c.ids[0], t0 = de(i), sin = t0 < 0 || t0 > 5, t = sin ? general(au[i]) : t0; return {i, t, ...(sin && t < 6 && {g: 1}), x: c.x, y: c.y, paso: c.paso}; });
 }
+ 
+function tocaY(E, x, yo) { const o = x.oro || 0; if (!yo || x.t < (E.ty ?? 0) - 5) { delete E.yo; delete E.yh; } E.ty = x.t; if (E.yo !== undefined && E.yo - o > 600) E.yh = x.t + 12; E.yo = o; return x.t < (E.yh ?? -1); }
  
 function toca(E, x, yo) {
   if (!yo || x.t < (E.t ?? 0) - 5) { for (const k in E) delete E[k]; if (!yo) return false; } E.t = x.t; if (yo.mu) E.mu = x.t;
+  E.nv = NIV.filter(n => n <= yo.nv).length;
+   
+  if (E.van === 0 && !E.vio && x.t > 150) { E.van = 1; E.salto = true; } if (E.salto && x.t > 420) E.salto = false;
   if (E.van === undefined) { E.van = 0; if (x.t > 200) E.van = Math.max(0, NIV.filter(n => n <= yo.nv).length - 1); }
-  const falta = NIV.filter(n => n <= yo.nv).length > E.van; return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || falta && (x.t < 150 || yo.mu || E.mu !== undefined && x.t - E.mu < 25);
+  const falta = E.nv > E.van || !!E.salto; return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || falta && (x.t < 150 || yo.mu || E.mu !== undefined && x.t - E.mu < 25);
 }
+ 
+function tocaA(E, x, yo) {
+  if (!yo || x.t < (E.t ?? 0) - 5) { for (const k in E) delete E[k]; if (!yo) return false; } E.t = x.t; E.are = true; E.van ??= 0;
+  if (E.lv !== yo.nv) { E.de = E.lv === undefined && x.t > 90 ? -999 : x.t; E.lv = yo.nv; }
+  return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || x.t - E.de < (NIVA.includes(yo.nv) ? 60 : 25);
+}
+ 
+const ritmo = (E, x, yo) => E.vio ? 250 : x.t < (E.yh ?? -1) || (E.are ? x.t - E.de < 15 : x.t < 150 || yo?.mu || E.mu !== undefined && x.t - E.mu < 8) ? 130 : 900;
 const pasa = (E, a) => { E.van++; E.ult = a; E.fue = E.t; };
  
 function anota(E, C) {
   const k = C.map(c => c.ids.join()), a = E.vio;
    
   if (C.length && !a && E.ult && E.t - E.fue < 10 && k.filter(i => E.ult.includes(i)).length > 1) { E.van--; E.ult = null; delete E.fue; }
-  if (C.length) { E.nada = 0; if (a && C.length > 2 && a.length > 2 && !k.some(i => a.includes(i))) pasa(E, a); E.vio = C.length > 2 || !a ? k : a; return true; }
+  if (C.length && E.salto) { E.salto = false; if (E.nv <= E.van) E.van--; }
+   
+  if (C.length) { E.nada = 0; if (a && !E.are && C.length > 2 && a.length > 2 && !k.some(i => a.includes(i))) pasa(E, a); E.vio = C.length > 2 || !a ? k : a; return true; }
   if (a && ++E.nada >= 2) { E.vio = null; E.nada = 0; pasa(E, a); } return !!E.vio;
 }
  
@@ -1216,19 +1245,100 @@ function sigue(E, C, L, m, b) {
   else if (E.van > v && ant) { let q = C.length ? -1 : carta(ant, E.pm); if (q < 0) q = carta(ant, E.um); E.el.push({i: q < 0 ? 0 : ant[q].i, de: ant.map(a => a.i), b, t: E.t}); }
   if (C.length) { E.lis = L; E.um = m; } else if (E.nada === 1) E.pm = m; return r;
 }
-return {CLA, LET, NIV, anota, carta, cartas, letras, limpio, nombres, sigue, toca, trozos}; })();
+return {CLA, LET, NIV, NIVA, anota, carta, cartas, general, letras, limpio, nombres, ritmo, sigue, sueltos, toca, tocaA, tocaY, trozos}; })();
+/*» yunques.js */
+$m.yunques = (() => { 
+
+const {miDano} = $m.lectura;
+const YC = 6032, YE = 220000, YP = 220007, LEG = 2250;
+const TIPO = {peleador: [220001, 'Peleador'], tirador: [220002, 'Tirador'], asesino: [220003, 'Asesino'], mago: [220004, 'Mago'], tanque: [220005, 'Tanque'], soporte: [220006, 'Soporte']};
+ 
+const SOLOCAOS = {3039: ['Juicio de Atma', 2900, 'vc', []], 4004: ['Sable Espectral', 2800, 'lf', []], 123430: ['Rito de Ruina', 3000, 'h', []], 124011: ['Espada del Amanecer Floreciente', 2350, 'h', []], 126697: ['Arrogancia', 2950, 'lf', []], 223069: ['Inmolación del Vacío', 6000, 'av', []], 223084: ['Corazón de Acero', 2500, 'v', []], 226668: ['Ultrahidra', 6000, 'f', []], 228002: ['Sombrero de Wooglet', 6000, 'ha', []], 994403: ['Espátula Dorada', 2500, 'fh', []]};
+ 
+const CUIDA = [2065, 3107, 3190, 3222, 3504, 6616, 6617, 6620, 6621];
+ 
+const deBase = i => i > 220999 && i < 230000 ? i - 220000 : i;
+const de = (i, O) => O[i] || O[deBase(i)], esBota = (i, O) => !!de(i, O)?.[2].includes('b');
+const hechoA = (i, O) => i >= 440000 && i < 450000 || i >= 4010 && i <= 4017 || (de(i, O)?.[1] || 0) >= 2000 && !esBota(i, O);
+const llenoA = (l, O) => l.filter(i => hechoA(i, O) || esBota(i, O)).length >= 6;
+ 
+function tipo(l, O, frente) {
+  const q = l.filter(i => O[i]), n = f => q.filter(f).length, t = k => n(i => O[i][2].includes(k)); if (!q.length) return '';
+  if (n(i => CUIDA.includes(deBase(i))) > 1) return 'soporte'; const d = miDano(q, O); if (d === 'h' || t('h') > q.length / 2) return 'mago'; const def = n(i => /[am]/.test(O[i][2])), ata = t('f') + n(i => !O[i][2].includes('f') && /[cs]/.test(O[i][2]));
+  return t('c') > 1 ? frente ? 'peleador' : 'tirador' : def > ata || !ata ? 'tanque' : t('l') > 1 ? 'asesino' : def || t('v') > 1 ? 'peleador' : 'asesino';
+}
+ 
+const busca = d => d === 'f' ? 'Busca la que suba tu daño físico' : d === 'h' ? 'Busca la que suba tu daño mágico' : 'Busca vida o resistencias';
+ 
+const yunDe = (l, O, frente) => TIPO[tipo(l, O, frente)]?.[1] || '';
+ 
+function rutaArena(x, O, k = 0) { const b = x.bo.find(i => O[i]), nuc = (x.co[k] || x.co[0] || []).filter(i => O[i]); return [...new Set([...nuc.slice(0, 1), ...(b ? [b] : []), ...nuc.slice(1), ...x.la.filter(i => O[i])])].slice(0, 6); }
+ 
+const NVR = [3, 5, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18], AU = 'Un aumento', ORO = '2.500 de oro', DA = ['500 de oro y un aumento', 'Un yunque prismático gratis', AU, ORO, AU, ORO, AU, '500 de oro y eliges una mejora', ORO, 'Un aumento o un yunque de estadísticas', ORO, 'Un aumento o un yunque de estadísticas'];
+const ronda = nv => NVR.filter(n => n <= nv).length;
+ 
+const vienen = (nv, k = 3) => { const r = ronda(nv); return r >= 12 ? [] : DA.map((da, i) => ({r: i + 1, da})).slice(r, r + k); };
+ 
+const deCaos = oro => ({i: YC, c: 750, k: Math.floor(oro / 750), falta: Math.max(0, 750 - Math.floor(oro))});
+ 
+function deArena({oro, l, b, O, frente}) {
+  const g = Math.floor(oro), T = TIPO[tipo(b, O, frente)], lle = llenoA(l, O), f = (i, n, c, por) => ({i, n, c, por, falta: Math.max(0, c - g)}), est = f(YE, 'Yunque de estadísticas', 750, lle ? 'es permanente y no ocupa casilla' : 'cuando ya no quepa nada más');
+  if (lle) return {lle, k: Math.floor(g / 750), l: [est]};
+  const leg = T && f(T[0], 'Legendario de ' + T[1], LEG, 'al azar entre los de tu tipo, 250 menos que comprarlo directo'), pri = f(YP, 'Prismático', 4000, 'solo existen en Arena, también al azar'), s = !leg || g >= 4000 ? [pri, leg] : [leg, pri]; return {lle, k: 0, l: [...s.filter(Boolean), est]};
+}
+return {LEG, SOLOCAOS, YC, YE, YP, busca, deArena, deBase, deCaos, llenoA, ronda, rutaArena, tipo, vienen, yunDe}; })();
+/*» fragmentos.js */
+$m.fragmentos = (() => { 
+
+ 
+const FRA = {
+  ad: ['Daño de ataque', 'Fragmento de daño de ataque', 'Attack Damage Shard', 'Fragmento de Dano de Ataque', "Fragment de dégâts d'attaque", 'Angriffsschadensplitter', 'Frammento di attacco fisico'],
+  ap: ['Poder de habilidad', 'Fragmento de poder de habilidad', 'Ability Power Shard', 'Fragmento de Poder de Habilidade', 'Fragment de puissance', 'Fähigkeitsstärkesplitter', 'Frammento di potere magico'],
+  as: ['Velocidad de ataque', 'Fragmento de velocidad de ataque', 'Attack Speed Shard', 'Fragmento de Velocidade de Ataque', "Fragment de vitesse d'attaque", 'Angriffstemposplitter', "Frammento di velocità d'attacco"],
+  ah: ['Aceleración de habilidad', 'Fragmento de aceleración de habilidad', 'Fragmento de velocidad de habilidades', 'Ability Haste Shard', 'Fragmento de Aceleração de Habilidade', "Fragment d'accélération de compétence", 'Fähigkeitstemposplitter', 'Frammento di velocità abilità'],
+  hp: ['Vida', 'Fragmento de Vida', 'Health Shard', 'Fragment de PV', 'Lebenssplitter', 'Frammento di salute', 'Fragmento de vida y tamaño', 'Health and Size Shard', 'Fragmento de Vida e Tamanho', 'Fragment de PV et taille', 'Lebens- und Größesplitter', 'Frammento di salute e dimensioni'],
+  ar: ['Armadura', 'Fragmento de armadura', 'Armor Shard', "Fragment d'armure", 'Rüstungssplitter', 'Frammento di armatura'],
+  mr: ['Resistencia mágica', 'Fragmento de resistencia mágica', 'Magic Resist Shard', 'Fragmento de Resistência Mágica', 'Fragment de résistance magique', 'Magieresistenzsplitter', 'Frammento di resistenza magica', 'Magic Resistance Shard'],
+  cr: ['Golpe crítico', 'Fragmento de golpe crítico', 'Fragmento de impacto crítico', 'Critical Shard', 'Fragmento de Crítico', 'Fragment de chances de coup critique', 'Kritischer Splitter', 'Frammento di critico', 'Critical Strike Shard', 'Fragmento de Acerto Crítico', 'Kritischer Treffer-Splitter', 'Frammento di colpo critico'],
+  le: ['Letalidad', 'Fragmento de letalidad', 'Lethality Shard', 'Fragmento de Letalidade', 'Fragment de létalité', 'Tödlichkeitsfaktorsplitter', 'Frammento di letalità'],
+  mp: ['Penetración de magia', 'Fragmento de penetración de magia', 'Fragmento de penetración mágica', 'Magic Penetration Shard', 'Fragmento de Penetração Mágica', 'Fragment de pénétration magique', 'Magiedurchdringungssplitter', 'Frammento di penetrazione magica'],
+  ms: ['Velocidad de movimiento', 'Fragmento de velocidad de movimiento', 'Move Speed Shard', 'Fragmento de Velocidade de Movimento', 'Fragment de vitesse de déplacement', 'Lauftemposplitter', 'Frammento di velocità di movimento'],
+  om: ['Omnivampirismo', 'Fragmento de omnivampirismo', 'Fragmento de omnisucción', 'Omnivamp Shard', 'Fragmento de Vampirismo Universal', "Fragment d'omnivampirisme", 'Omnivampirsplitter', 'Frammento di rubavita globale'],
+  te: ['Tenacidad', 'Fragmento de tenacidad', 'Tenacity Shard', 'Fragmento de Tenacidade', 'Fragment de ténacité', 'Zähigkeitssplitter', 'Frammento di tenacia'],
+  he: ['Curaciones y escudos', 'Fragmento de poder de curaciones y escudo', 'Fragmento de poder de curaciones y escudos', 'Heal & Shield Power Shard', 'Fragmento de Resistência do Escudo e Cura', "Fragment d'efficacité des soins et boucliers", 'Heil- und Schildkraftsplitter', 'Frammento di guarigione e potere dello scudo'],
+  h1: ['Velocidad', 'Fragmento de velocidad', 'Fragmento de rapidez', 'Swiftness Shard', 'Fragment de célérité', 'Schnelligkeitssplitter', 'Frammento di rapidità'],
+  h2: ['Poder', 'Fragmento de poder', 'Fragmento de fuerza', 'Might Shard', 'Fragment de pouvoir', 'Machtsplitter', 'Frammento di potenza'],
+  h3: ['Inquebrantable', 'Fragmento Inquebrantable', 'Unbreakable Shard', 'Fragmento Inquebrável', 'Éclat incassable', 'Unverwüstlicher Splitter', 'Frammento indistruttibile', 'Fragment incassable'],
+  pa: ['Penetración de armadura', 'Fragmento de penetración de armadura', 'Armor Penetration Shard', 'Fragmento de Penetração de Armadura', "Fragment de pénétration d'armure", 'Rüstungsdurchdringung-Splitter', 'Frammento di penetrazione armatura'],
+  cd: ['Daño crítico', 'Fragmento de daño de golpe crítico', 'Fragmento de daño crítico', 'Critical Damage Shard', 'Fragmento de Dano Crítico', 'Fragment de dégâts critiques', 'Krit.-Schadensplitter', 'Frammento di danni critici'],
+  no: ['', 'Dos fragmentos aleatorios', 'Two Random Shards', 'Dois fragmentos aleatórios', 'Deux fragments aléatoires', 'Zwei zufällige Splitter', 'Due frammenti casuali', 'Fragmento de valor del portafragmento', 'Fragmento de valor para acaparadores', 'Shardholder Value Shard', 'Fragmento de Valor do Usuário do Fragmento', 'Valeur des fragments de stat', 'Splitterwerte', 'Frammento valore accumulato', 'Fragmento de Fortuna', 'Fragmento de la fortuna', 'Fortune Shard', 'Fragmento de Sorte', 'Fragment de fortune', 'Glückssplitter', 'Frammento di fortuna', 'Paquete de Cuidados', 'Provisiones', 'Care Package', 'Pacote de Suprimentos', 'Ravitaillement', 'Hilfspaket', 'Pacchetto di aiuti']
+};
+const KF = Object.keys(FRA).filter(k => k !== 'no');
+ 
+const LISTA = [...KF, 'no'];
+const NOMF = [Object.fromEntries(LISTA.map((k, i) => [i, [FRA[k][1]]])), Object.fromEntries(LISTA.map((k, i) => [i, FRA[k].slice(2)]))];
+ 
+const letrasF = (C, fr) => C.map(c => { const i = c.ids[0], t = +(fr?.[i] ?? 6); return {t: LISTA[i] === 'no' ? 6 : t, x: c.x, y: c.y, paso: c.paso, fr: 1}; });
+ 
+const mejoresF = (fr, k = 6) => fr ? KF.map((q, i) => [q, FRA[q][0], +fr[i]]).filter(q => !/^h\d$/.test(q[0]) && q[2] < 4).sort((a, b) => a[2] - b[2]).slice(0, k) : [];
+return {FRA, KF, NOMF, letrasF, mejoresF}; })();
 /*» aram.js */
 $m.aram = (() => { 
 const {leerVivo} = $m.partidas;
 const LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'], letra = t => LETRA[Math.max(0, Math.min(5, t ?? 5))];
+ 
+const NOMM = {aram: 'ARAM', caos: 'ARAM: Caos', arena: 'Arena'}, conAum = m => m === 'caos' || m === 'arena';
+ 
+const fotoA = f => (/^assets\//.test(f || '') ? 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/' : 'https://opgg-static.akamaized.net/meta/images/lol/latest/' + (/\//.test(f || '') ? '' : 'aram-augment/')) + (f || '');
 const viaje = {}, hecho = {};
 const caos = () => viaje.datos ||= leerVivo('caos.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta).catch(e => { viaje.datos = null; throw e; });
  
 function listaAram(j) {
   return Object.fromEntries(j.data.filter(x => x.average_stats?.play).map(({id, average_stats: a}) => [id, {t: letra(a.tier), n: a.rank, w: a.win_rate * 100, p: a.pick_rate * 100, j: a.play, d: a.tier_data?.rank_prev_patch ? a.tier_data.rank_prev_patch - a.rank : 0}]));
 }
+const arena = () => leerVivo('arena.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta);
 async function leer(m) {
-  if (m === 'caos') { const j = await caos(); return {ch: Object.fromEntries(Object.entries(j.c).map(([i, x]) => [i, {...x, t: letra(x.t)}])), au: j.au, no: j.no || {}, obj: j.obj || {}, at: j.at, p: j.p}; }
+  if (conAum(m)) { const j = await (m === 'arena' ? arena() : caos()); return {ch: Object.fromEntries(Object.entries(j.c).map(([i, x]) => [i, {...x, t: letra(x.t)}])), au: j.au, no: j.no || {}, mas: j.mas || {}, todo: {...Object.fromEntries(Object.entries(j.mas || {}).map(([i, [r, n]]) => [i, [n, '', r, '']])), ...j.au}, obj: j.obj || {}, at: j.at, p: j.p, m}; }
   const [r, k] = await Promise.all([fetch('https://lol-api-champion.op.gg/api/global/champions/aram?tier=all', {signal: AbortSignal.timeout(12000), referrerPolicy: 'no-referrer', credentials: 'omit'}), caos().catch(() => null)]);
   if (!r.ok) throw Error(r.status); const ch = listaAram(await r.json()); if (Object.keys(ch).length < 100) throw Error('incompleto');
   return {ch, au: {}, obj: k?.obj || {}, at: Date.now()};
@@ -1240,7 +1350,7 @@ function modo(m, al) {
 }
 const otraVez = m => { delete hecho[m]; };
 const RAREZA = {1: 'Plata', 4: 'Oro', 8: 'Prismático'};
-return {RAREZA, listaAram, modo, otraVez}; })();
+return {NOMM, RAREZA, conAum, fotoA, listaAram, modo, otraVez}; })();
 /*» envivo.js */
 $m.envivo = (() => { 
 const {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} = $m.campeones;
@@ -1266,6 +1376,7 @@ function quienes(Q, x) {
   const t = x.t || 0; if (Q.t !== undefined && t < Q.t - 5) for (const k in Q) delete Q[k]; Q.t = t; Q.de ??= {};
   return (x.j || []).map(p => { const V = Q.de[p.n ? p.n + '#' + p.t : p.eq + p.pos] ??= {}, v = V[p.raw || p.c] ??= {n: 0, c: p.c, raw: p.raw}; v.n++; const m = Object.values(V).reduce((a, b) => b.n > a.n ? b : a); return m.raw === p.raw && m.c === p.c ? p : {...p, c: m.c, raw: m.raw}; });
 }
+const deArena = x => x?.mapa === 30 || /^CHERRY/i.test(x?.modo || '');
 function ordenar(x, B, share = () => 0) {
   const grieta = x.mapa === 11 || x.modo === 'CLASSIC', j = (x.j || []).map((p, i) => ({...p, i, c: campeon(p.raw, p.c, B?.pas), r: POS[p.pos] ?? -1, id: p.t ? p.n + '#' + p.t : '', yo: !!x.yo && (p.n + '#' + p.t === x.yo || p.n === x.yo), oro: valor(p.it, B?.obj)}));
   const yo = j.find(p => p.yo), mio = yo?.eq || 'ORDER', lado = eq => {
@@ -1274,6 +1385,8 @@ function ordenar(x, B, share = () => 0) {
     if (l.length <= 5 && new Set(l.map(p => p.r)).size !== l.length || l.some(p => p.r < 0)) { let a = ['', '', '', '', '']; for (const p of l.slice(0, 5)) a = repartir(a, p.c, share); l.forEach(p => { p.r = a.indexOf(p.c); }); }
     return l.sort((a, b) => a.r - b.r).map(p => ({...p, lin: true}));
   };
+   
+  if (deArena(x)) { const l = j.map((p, i) => ({...p, r: i, lin: false})), m = l.filter(p => p.eq === mio), nos = !yo ? [] : m.length < 4 ? m : l.filter(p => p.yo), riv = l.filter(p => !nos.includes(p)); return {grieta: false, clasica: false, arena: true, azul: true, nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0}; }
   const nos = lado(mio), riv = lado(mio === 'ORDER' ? 'CHAOS' : 'ORDER');
   return {grieta, clasica: normal(x) && grieta, azul: mio === 'ORDER', nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0};
 }
@@ -1453,7 +1566,7 @@ function equipo(l, du) {
 }
  
 const cruce = q => !q || q[1] < 60 ? null : (w => ({w, n: q[1], t: w >= 51.5 ? 'A favor' : w <= 48.5 ? 'Difícil' : 'Parejo', k: w >= 51.5 ? 'b' : w <= 48.5 ? 'm' : 'n'}))(q[2] / q[1] * 100);
-return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, valor, vuelven}; })();
+return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, deArena, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, valor, vuelven}; })();
 /*» avisos.js */
 $m.avisos = (() => { 
 
@@ -2809,12 +2922,13 @@ const NSON = [['', 'El de tu estilo'], ['x', 'El de siempre']], sonN = (q, gran)
  
 const sonA = (q, k) => estilo(q) === 'R' && q.nson !== 'x' && /^a[a-z]$|^(dr|la|he|ba|an)$/.test(k) ? k + 'R' : k;
  
-const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos']], modoP = x => x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
-const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m ? DCAOS.test(k) : !SOLOC.test(k);
+const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos'], ['arena', 'Arena']], modoP = x => x?.mapa === 30 || /^CHERRY/i.test(x?.modo || '') ? 'arena' : x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
+const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, DARE = /^(v.|orden|build|tus|nivel|mu|fin|ao|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m === 'arena' ? DARE.test(k) : m ? DCAOS.test(k) : !SOLOC.test(k);
 const DICE = {vo: ['Oro y aumentos', ''], mu: ['Al morir', 'Todo lo que te alcanza para comprar y si te toca aumento'], ao: ['Ya te alcanza', 'Tu oro alcanza para lo que sigue: lo compras al morir'], fin: ['Cierre de partida', 'Tu KDA y los aumentos que llevaste']};
+const DICA = {...DICE, vj: ['Jugadores', ''], vo: ['Aumentos', ''], tus: ['Tus aumentos', 'Los que llevas con su letra y en qué nivel suele llegar el próximo'], build: ['Tu build', 'Lo que sigue, qué yunque comprar y qué da la próxima ronda'], mu: ['En la tienda', 'Al empezar cada ronda y al morir: para qué te alcanza'], ao: ['Ya te alcanza', 'Tu oro alcanza para el objeto que sigue']}, dice = m => m === 'arena' ? DICA : DICE;
  
-const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && DICE[y[0]] ? [y[0], ...DICE[y[0]], y[3]] : y);
-const pestM = m => m ? [TABS[0], TABS[1], ['o', DICE.vo[0]]] : TABS;
+const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && dice(m)[y[0]] ? [y[0], ...dice(m)[y[0]], y[3]] : y);
+const pestM = m => m ? [TABS[0], TABS[1], ['o', dice(m).vo[0]]] : TABS;
 let MO = '';
 const ponModo = m => { const c = m !== MO; MO = m; return c; };
 const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -2822,8 +2936,8 @@ const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const NUE = ['aq', 'ay', 'ak'];
 const leeG = () => { let q = lee1('flex-sobre') || {}; q = {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; if (NUE.some(k => !(k in q.no)) && sobM().every(([k]) => NUE.includes(k) || estado(q, k) === (PRE.b[k] || ''))) q.no = {...Object.fromEntries(NUE.map(k => [k, 1])), ...q.no}; return q; };
  
-const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-caos'), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => DCAOS.test(k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
-const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-caos', c); pon1('flex-sobre', t); };
+const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-' + m), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => tiene(m, k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
+const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-' + modo, c); pon1('flex-sobre', t); };
  
 const estado = (q, k) => !tiene(q.modo, k) ? '' : k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|fin|caos|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
  
@@ -2834,7 +2948,8 @@ const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.stringify
 const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
  
 const CUANG = [['b', 'Básico', 'Aviso antes de cada dragón y Barón, y tu build con Tab. Nada fijo en la pantalla.'], ['n', 'Normal', 'Tus CS, qué habilidad subir y los objetivos. Lo que más ayuda, sin tapar el juego.'], ['c', 'Completo', 'Todos los paneles y avisos: oro de cada jugador, misiones, visión y rivales.']], CUANC = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y todo lo que te alcanza al morir.'], ['c', 'Completo', 'Todos los paneles y avisos: también el oro de cada jugador y qué comprar contra los rivales.']];
-const cuantoM = m => m ? CUANC : CUANG;
+const CUANA = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y para qué te alcanza en la tienda.'], ['c', 'Completo', 'Todos los paneles y avisos: también el orden de habilidades.']];
+const cuantoM = m => m === 'arena' ? CUANA : m ? CUANC : CUANG;
 const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's', caos: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's', aq: 's', ay: 's', ak: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
 const pre = (m, k) => k === 'tus' ? 't' : PRE[m][k] || '';
  
@@ -2859,27 +2974,29 @@ const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A', 'Hex
  
 const uno = t => /^[ABCR]$/.test(t) ? t : '';
 const estilo = q => q.temaj === '' ? 'C' : /^[ABCTR]$/.test(q.tema) ? q.tema : 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
-const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']];
-return {ABRE, AVI, CADAS, CLAROS, DE5, ESTILOS, LETRAS, LINEAS, MODOS, NSON, RCS, SOB, SONIDOS, TABS, TAMS, TRANS, VALE, VERM, VERP, VOLS, cambia, cual, cuanto, cuantoM, desde, dijoT, enPagina, estado, estilo, guardaS, guardaT, leeS, modoP, pestM, ponModo, sinCS, sobM, sonA, sonN, suenaS, teclas}; })();
+const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']], vermM = m => m === 'arena' ? [VERM[0], ['t', 'En la tienda'], VERM[2]] : VERM;
+return {ABRE, AVI, CADAS, CLAROS, DE5, ESTILOS, LETRAS, LINEAS, MODOS, NSON, RCS, SOB, SONIDOS, TABS, TAMS, TRANS, VALE, VERM, VERP, VOLS, cambia, cual, cuanto, cuantoM, desde, dijoT, enPagina, estado, estilo, guardaS, guardaT, leeS, modoP, pestM, ponModo, sinCS, sobM, sonA, sonN, suenaS, teclas, vermM}; })();
 /*» tablero.js */
 $m.tablero = (() => { 
 const {ALL, LI, pic, emblema} = $m.campeones;
 const {NUM} = $m.lol;
-const {listo, cargar, armar, niveles, conMedidas} = $m.builds;
+const {listo, cargar, armar, niveles, conMedidas, choca} = $m.builds;
 const {conPocion} = $m.catalogo;
 const {lectura, razones, miDano, real, vende, hechos, lleno, conMios} = $m.lectura;
 const {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} = $m.opciones;
 const {adaptar, adaptarRutas, pide: pideO} = $m.adaptar;
-const {puesta} = $m.puesta;
+const {puesta, ordenP} = $m.puesta;
 const {modoDe} = $m.mesa;
 const {perfil} = $m.recomendar;
 const {deBuild} = $m.opcionales;
 const {mejoras: mejorasS, punto, conCentinelas, inicioS, CUANDO} = $m.soporte;
 const {NOR, RAN} = $m.roles;
-const {misiones, PREMIO, COMO} = $m.mision;
+const {misiones, PREMIO, COMO, BOTA3} = $m.mision;
 const {avance: avanceAu, lista: listaAu} = $m.misaum;
-const {NIV: NAU, LET, CLA} = $m.aumentos;
-const {modo, RAREZA} = $m.aram;
+const {NIV: NAU, NIVA, LET, CLA, general} = $m.aumentos;
+const {deCaos, deArena, busca, YC, SOLOCAOS, deBase, llenoA, rutaArena, vienen} = $m.yunques;
+const {mejoresF} = $m.fragmentos;
+const {modo, RAREZA, fotoA} = $m.aram;
 const {contra, fuerte, amenaza, VA} = $m.avisos;
 const {entra, huella, cambiosDe, guardaC} = $m.cambio;
 const {pulir} = $m.confianza;
@@ -2891,7 +3008,7 @@ const {vaAhora} = $m.avances;
 const {copia} = $m.tier;
 const {traer} = $m.traer;
 const {enVivo, anota: anotaM, guardada, deLinea, texto: metaT, plano} = $m.objetivo;
-const {sobM, pestM, modoP, VERM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} = $m.sobreop;
+const {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} = $m.sobreop;
 const {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe: deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} = $m.envivo;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
@@ -2922,13 +3039,13 @@ function iguala(a, b) {
 }
  
 function crear({jugador, cambio, partes = () => false}) {
-  let QU = {}, MI = {}, ms = [], MM = {}, mt = null, mt0 = '', mtA = 0, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
+  let QU = {}, MI = {}, ms = [], MM = {}, mt = null, mt0 = '', mtA = 0, oroA = null, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
-    x = d; if (!d) { QU = {}; MI = {}; ms = []; E = null; F = {}; CM = {}; MU = {}; MM = {}; mt = null; mt0 = ''; ses = ''; return; }
-    x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; MI = {}; }
-    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); mia(); 
-    for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
+    x = d; if (!d) { QU = {}; MI = {}; ms = []; E = null; F = {}; CM = {}; MU = {}; MM = {}; mt = null; mt0 = ''; ses = ''; oroA = null; return; }
+    x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; MI = {}; oroA = null; }
+    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); miraB(); mia(); 
+    for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id] && !E.arena) {
       const f = F[p.id] = {st: 'va'}; traer(f, p, {jugador, partes: partes(), cambio, vale: () => F[p.id] === f});
     }
   }
@@ -2954,6 +3071,7 @@ function crear({jugador, cambio, partes = () => false}) {
   const med = (p, a, b) => { const q = cruza(a, b); return `<div class="md">${LI[p] || ''}${q ? `<b class="${q.k}">${q.t}</b><span>${Math.round(q.w)}% en esta línea</span>` : `<span>${E.grieta ? 'Pocas partidas entre los dos' : 'Todos juntos'}</span>`}</div>`; };
   const eqs = () => { const du = p => c => datoC(p.find(y => y.c === c))?.du; return [equipo(E.nos, du(E.nos)), equipo(E.riv, du(E.riv))]; };
   function jugadores() {
+    if (E.arena) return jugA();
     const [a, b] = eqs();
     return `<div class="fs">${parejas(E).map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div><div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div><span>Como equipo</span><div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
   }
@@ -2962,14 +3080,34 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const cambiosP = () => cambiosDe(huella(ses), x.t || 0);
    
+   
+  const mis = () => E.yo.it.map(y => y[0] === 1111 ? cambiosP().bo || 3006 : y[0]), botaMia = () => mis().find(i => listo().obj[i]?.[2].includes('b')), venta = i => { const o = listo().obj[i]; return o ? o[4]?.[3] ?? Math.round(o[1] * .7) : 0; };
+   
+  function miraB() {
+    if (!E?.yo || !listo()) return; if (caos()) for (const i in SOLOCAOS) listo().obj[i] ??= SOLOCAOS[i]; if (!E.yo.it.length) return; const g = cambiosP(), b = botaMia(), o = x.oro || 0, pon = (i, v) => { g.bo = i; g.ve = v; g.t = x.t || 0; guardaC(g); };
+    if (b) { if (g.bo !== b || g.ve) pon(b, 0); } else if (g.bo && !g.ve) pon(g.bo, E.grieta && E.yo.r === 3 && (oroA === null || o - oroA < venta(g.bo) * .8) ? 2 : 1); oroA = o;
+  }
+  const vendidas = () => cambiosP().ve === 1, aparte = () => cambiosP().ve === 2;
+   
+  const descalzo = () => { if (botaMia() || aparte()) return false; const n = hechos(mis(), listo().obj).length; return n > 4 || n > 2 && vendidas(); };
+   
+  const cupo = () => punto(E.yo.it) && E.grieta ? 5 : descalzo() || aparte() || cambiosP().c.some(q => q.bv) ? 6 : 5;
+   
+  const sexto = (M, p) => {
+    const O = listo().obj, no = cambiosP().c.map(q => q.sale), l = [...p, ...hechos(mis(), O)], mx = Math.max(1, ...M.la.map(y => y[1])), la = M.la.filter(y => y[1] >= Math.max(30, mx * .015) && y[2] / y[1] >= .47).sort((a, b) => b[1] - a[1]).map(y => y[0]);
+    return [...(M.van || []), ...(M.resto || M.fin.slice(2)), ...la, ...M.opT.map(q => q.i)].find(i => hechos([i], O).length && !no.includes(i) && !choca(i, l)) || 0;
+  };
+   
+  const saca = i => { const q = cambiosP().c.find(q => q.i === i && q.vende !== undefined && tengo(q.sale)); return q ? venta(q.sale) : 0; }, oroP = i => Math.floor(x.oro || 0) + saca(i), sacaDe = i => cambiosP().c.find(q => q.i === i)?.sale;
+   
   function mia() {
-    const M = miaAc(); if (!M || M.esp) return M; const O = listo().obj, van = M.van || [], salen = cambiosP().c.map(q => q.sale), p = [...M.tres, ...M.fin.slice(0, 2)], mas = hechos(E.yo.it.map(y => y[0]), O).filter(i => !p.includes(i) && !salen.includes(i)), bo = E.yo.it.map(y => y[0]).find(i => O[i]?.[2].includes('b') && O[i][1] >= 900), lle = llena(), otra = bo && bo !== (M.z.bota?.[0] || M.z.botas); if (!mas.length && !lle && !otra) return M;
-    const k = [mas, p.filter(tengo), bo, lle].join('/'); if (mia.m === M && mia.k === k) return mia.v; mia.m = M; mia.k = k;
-    const l = conMios(p, mas, tengo, i => van.includes(i)).filter(i => !lle || tengo(i) || van.includes(i)); return mia.v = {...M, ...(otra && {z: {...M.z, botas: bo, bota: null}}), tres: l.slice(0, 3), fin: [...l.slice(3), ...(lle ? [] : M.fin.slice(2).filter(i => !l.includes(i)))], opc: M.opc.filter(q => !l.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0};
+    const M = miaAc(); if (!M || M.esp || M.are) return M; const O = listo().obj, van = M.van || [], salen = cambiosP().c.map(q => q.sale), p = [...M.tres, ...M.fin.slice(0, 2)], s6 = cupo() > 5 ? sexto(M, p) : 0; if (s6) p.push(s6); const cab = p.length, mas = hechos(mis(), O).filter(i => !p.includes(i) && !salen.includes(i)), bo = mis().find(i => O[i]?.[2].includes('b') && O[i][1] >= 900), lle = llena(), otra = bo && bo !== (M.z.bota?.[0] || M.z.botas); if (!mas.length && !lle && !otra && !s6) return M;
+    const k = [mas, p.filter(tengo), bo, lle, s6].join('/'); if (mia.m === M && mia.k === k) return mia.v; mia.m = M; mia.k = k;
+    const l = conMios(p, mas, tengo, i => van.includes(i)).filter(i => !lle || tengo(i) || van.includes(i)); return mia.v = {...M, cab, resto: M.fin.slice(2), ...(otra && {z: {...M.z, botas: bo, bota: null}}), tres: l.slice(0, 3), fin: [...l.slice(3), ...(lle ? [] : M.fin.slice(2).filter(i => !l.includes(i)))], opc: M.opc.filter(q => !l.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0};
   }
   function miaAc() {
-    const M = miaBase(); if (!M || M.esp) return M; const g = cambiosP(), u = g.c.at(-1); if (!u) return M; if (miaAc.m === M && miaAc.k === g.c.length + '/' + u.i) return miaAc.v;
-    const l = u.l, z = {...M.z, por: {...M.z.por}}, van = []; for (const q of g.c) { z.por[q.i] = 'Contra ' + q.q; van.push(q.i); if (q.bota) z.bota = [q.i, 'La cambiaste contra ' + q.q]; }
+    const M = miaBase(); if (!M || M.esp || M.are) return M; const g = cambiosP(), u = g.c.at(-1); if (!u) return M; if (miaAc.m === M && miaAc.k === g.c.length + '/' + u.i) return miaAc.v;
+    const l = u.l, z = {...M.z, por: {...M.z.por}}, van = []; for (const q of g.c) { z.por[q.i] = q.q ? 'Contra ' + q.q : 'En lugar de tus botas'; van.push(q.i); if (q.bota) z.bota = [q.i, 'La cambiaste contra ' + q.q]; }
     const salen = g.c.map(q => q.sale), resto = M.fin.filter(i => !l.includes(i) && !salen.includes(i)); miaAc.m = M; miaAc.k = g.c.length + '/' + u.i;
     return miaAc.v = {...M, z, tres: l.slice(0, 3), fin: [...l.slice(3), ...resto], opc: M.opc.filter(q => !van.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0, van};
   }
@@ -2982,8 +3120,14 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const compran = (o, s) => { const m = new Map(); for (const y of [...(o.lo || o.la || []), ...(s.i4 || []), ...(s.i5 || []), ...(s.i6 || [])]) { if (!y) continue; const i = [y[0]].flat()[0]; if (!(m.get(i)?.[1] >= y[1])) m.set(i, [i, y[1], y[2]]); } return [...m.values()]; };
   const porObj = (a, s) => i => { const w = [...(a.i4 || []), ...(a.i5 || []), ...(s.ult || [])].filter(y => y?.[0][0] === i && y[1] >= 40), n = w.reduce((a, y) => a + y[1], 0); return n ? Math.round(w.reduce((a, y) => a + y[2], 0) / n * 100) : 0; };
+   
+  function baseA(p, B) {
+    const D = modo('arena', cambio); if (!D) return D === false ? null : {esp: true}; const X = D.ch[num(p.c)]; if (!X) return null; const P = puesta({c: p.c, r: 5, caos: 'arena'}), id = 'arena' + p.c + (P?.at || ''); if (miaBase.id === id) return miaBase.v;
+    for (const i in D.obj) B.obj[i] ??= D.obj[i]; if (P?.obj) for (const i in P.obj) B.obj[i] ??= P.obj[i]; const ruta = (P ? ordenP(P.z) : rutaArena(X, B.obj)).filter(i => B.obj[i]), s = {mx: X.mx, sk: [X.sk], st: [], sp: [], ru: null}; if (!ruta.length) return null;
+    miaBase.id = id; return miaBase.v = {are: 1, p, r: 5, s, z: {ruta, por: {}, otras: [], botas: 0, bota: null}, opc: [], opT: [], pf: perfil([], TG), tres: ruta.slice(0, 3), fin: ruta.slice(3), cab: ruta.length, pct: () => 0, nivs: niveles(s), la: [], bos: X.bo, pr: X.pr.filter(i => B.obj[i]), g: 0, n: 0, k: 'all', lol: P ? 1 : 0};
+  }
   function miaBase() {
-    const B = listo(), p = E?.yo; if (!B || !p || !num(p.c)) return null;
+    const B = listo(), p = E?.yo; if (!B || !p || !num(p.c)) return null; if (E.arena) return baseA(p, B);
     const ar = !E.grieta, lin = [0, 1, 2, 3, 4].filter(r => B.b[r][p.c]), r = ar ? 5 : B.b[p.r]?.[p.c] ? p.r : lin[0] ?? p.r, S = ar ? [] : B.b[r]?.[p.c] || [], k0 = lee('flex-rango', ''), k = ar ? 'all' : RN[k0] ? k0 : 'emerald_plus', cola = ar ? 'aram' : lee('flex-cola', '') === 'flex' || k0 === 'flex' ? 'flex' : 'ranked', reg0 = lee('flex-servidor', ''), gana = lee('flex-orden', 'gana') !== 'usada';
     const en = ['', '', '', '', '']; E.riv.slice(0, 5).forEach((z, i) => { en[E.grieta && z.r >= 0 ? z.r : i] = z.c; });
     const caos = ar && modoDe({mapa: 12, cola: x.cola}) === 'caos', P = puesta({c: p.c, r, caos}); if (P?.obj) for (const i in P.obj) B.obj[i] ??= P.obj[i]; if (P && !P.caos && P.o && P.z.ruta.every(i => B.obj[i])) return dePuesta(P, p, B, en);
@@ -2998,7 +3142,7 @@ function crear({jugador, cambio, partes = () => false}) {
     const opc = deBuild(B.obj, o, s, z, pf), tres = z.ruta.slice(0, 3), fin = z.ruta.slice(3), otras = [...new Set(z.otras.flat())].filter(i => !z.ruta.includes(i) && !opc.some(q => q.i === i)).slice(0, Math.max(0, 4 - fin.length));
     miaBase.id = id; return miaBase.v = {p, r, s, z, opc, opT: deBuild(B.obj, o, s, z, pf, 12), pf, tres, fin: [...fin, ...otras], pct: porObj(x0, s), nivs: niveles(s), la: compran(o, s), bos: o.bo || [], g: s.v?.n ? Math.round(s.v.w / s.v.n * 100) : 0, n: P?.caos ? 0 : o.n, k, copia: o.copia, lol: P?.caos};
   }
-  const tengo = i => E.yo.it.some(y => y[0] === i), botasYa = () => E.yo.it.some(([i]) => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
+  const tengo = i => E.yo.it.some(y => y[0] === i || E.arena && deBase(y[0]) === deBase(i)), botasYa = () => aparte() || mis().some(i => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
   const orden = (M, s = 30) => { const n = toca(x, E.yo, M.nivs), H = listo().hab[M.p.c] || []; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q !== k ? '' : (k === 'R' ? 'on r' : 'on') + (n.ya[v] ? ' ya' : '') + (v === n.v ? ' sg' : '')}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
    
   const sube = () => { const M = E?.yo && mia(); if (!M || M.esp || !M.nivs.length) return ''; const n = toca(x, E.yo, M.nivs); return n.hay ? n.q : ''; };
@@ -3010,7 +3154,7 @@ function crear({jugador, cambio, partes = () => false}) {
   const espera = t => `<p class="nt cg gr">${t}</p>`, sinB = M => M?.esp || !listo() ? espera('Buscando tu build…') : espera(E.yo ? 'Todavía no hay builds de este campeón.' : 'Estás de espectador: aquí sale la build de quien juega.');
   const prim = M => { const a = []; for (const q of M.nivs) if (!a.includes(q)) a.push(q); return a.filter(q => q !== 'R').slice(0, 3); };
    
-  const lista = M => [...M.tres, ...M.fin.slice(0, 2)], sigue = M => lista(M).find(i => !tengo(i) && (!llena() || M.van?.includes(i)));
+  const lista = M => [...M.tres, ...M.fin].slice(0, M.cab || 5), sigue = M => M.are ? llenoA(mis(), listo().obj) ? undefined : lista(M).find(i => !tengo(i)) : lista(M).find(i => !tengo(i) && (!llena() || M.van?.includes(i)));
    
   const pagado = i => { const O = listo().obj; return 1 - piezas(i, E.yo.it, O).falta / (O[i]?.[1] || 1); };
   const paraC = (M, c) => { if (!c || c.listo) return null; if (listo().obj[c.i]?.[2].includes('b')) { const b = M.z.bota?.[0] || M.z.botas; return b && b !== c.i && !botasYa() ? {l: lista(M), sale: b, tras: 0, bota: 1} : null; } return entra(lista(M), c.i, {por: M.opT.find(q => q.i === c.i)?.por, tengo, empezado: i => pagado(i) >= .35}); };
@@ -3019,18 +3163,18 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const primera = i => { const O = listo().obj, d = ['a', 'm'].filter(k => O[i]?.[2].includes(k)), l = []; if (!d.length) return 0; (function ve(y) { if (y.ya) return; if (y.i !== i && d.some(k => O[y.i]?.[2].includes(k))) l.push(y.i); y.h.forEach(ve); })(piezas(i, E.yo.it, O)); return l.sort((a, b) => O[a][1] - O[b][1])[0] || 0; };
   function ofrece() {
-    const M = mia(); if (!M || M.esp || termino()) return null; const g = cambiosP(), S = leeS();
+    const M = mia(); if (!M || M.esp || termino() || arena()) return null; const g = cambiosP(), S = leeS();
     if (estado(S, 'ar')) for (const p of E.riv.filter(p => va(p) && !g.no.includes(p.c) && !g.c.some(q => q.q === p.c)).sort((a, b) => (b.k || 0) - (b.d || 0) - (a.k || 0) + (a.d || 0))) { const c = contraE(p), n = paraC(M, c); if (n) return {p, c, n}; }
-    return estado(S, 'ae') ? porCompras(M, g) : null;
+    return estado(S, 'ae') ? porCompras(M, g) || porBotas(M, g) : null;
   }
    
   const compras = M => { if (compras.e === E && compras.m === M) return compras.v; const O = listo().obj; conMedidas(cambio); compras.e = E; compras.m = M; return compras.v = lectura(E.riv, O, M?.pf); };
    
-  const llena = () => lleno(E.yo.it.map(y => y[0]), listo().obj, E.grieta && E.yo.r === 3);
-  const completa = () => { const O = listo().obj, l = E.yo.it.map(y => y[0]).filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return llena() ? l : null; };
+  const llena = () => lleno(mis(), listo().obj, E.grieta && E.yo.r === 3);
+  const completa = () => { const O = listo().obj, l = mis().filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return llena() ? l : null; };
    
   function porCompras(M, g) {
-    if ((x.t || 0) - (g.u ?? -999) < 120) return null;   const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
+    if ((x.t || 0) - (g.u ?? -999) < 120) return null;   const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa() || vendidas(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
     for (const r of R) {
       if (g.no.includes(r.k) || g.c.some(q => q.k === r.k || q.i === r.i)) continue; const c = {i: r.i, por: r.por};
       if (ll) { const v = /^(pen|cur|dan)$/.test(r.k) && vende(r.i, ll, O, LE.dano); if (v) { const q = ll.filter(i => i !== v.j && !O[i][2].includes('b')); q.splice(4, 0, r.i); return {r, c, n: {l: q, sale: v.j, tras: 0, vende: v.cuesta}}; } continue; }
@@ -3040,15 +3184,20 @@ function crear({jugador, cambio, partes = () => false}) {
     return null;
   }
    
+  function porBotas(M, g) {
+    if ((x.t || 0) - (g.u ?? -999) < 120 || g.no.includes('ven') || g.c.some(q => q.k === 'ven') || E.grieta && E.yo.r === 3) return null; const O = listo().obj, ll = completa(M), b = ll?.find(i => O[i][2].includes('b')); if (!b || !tengo(b) || BOTA3.includes(b) || b === 3111 && (M.pf?.control || []).length > 2) return null;
+    const q = ll.filter(i => i !== b), i = sexto(M, q), cuesta = i && O[i][1] - venta(b); return !i || (x.oro || 0) < cuesta ? null : {r: {k: 'ven', q: '', t: 'Build completa y te sobra oro'}, c: {i, por: 'llevas un objeto más, pero caminas más lento'}, n: {l: [...q, i], sale: b, tras: 0, vende: cuesta, bv: 1}};
+  }
+   
   function cambio1(que) {
     if (!E) return; const g = cambiosP(); g.t = g.u = x.t || 0;
-    if (que === 'des') g.no.push(...g.c.splice(-1).map(q => q.k || q.q)); else { const o = ofrece(); if (!o) return; if (que === 'no') g.no.push(o.r?.k || o.p.c); else g.c.push({i: o.c.i, q: o.r?.q || o.p.c, ...(o.r && {k: o.r.k}), ...o.n}); }
+    if (que === 'des') g.no.push(...g.c.splice(-1).map(q => q.k || q.q)); else { const o = ofrece(); if (!o) return; if (que === 'no') g.no.push(o.r?.k || o.p.c); else g.c.push({i: o.c.i, q: o.r ? o.r.q : o.p.c, ...(o.r && {k: o.r.k}), ...o.n}); }
     guardaC(g);
   }
   const boC = (k, t) => `<button type="button" data-cam="${k}">${t}</button>`, flechaC = (a, b) => `<div class="cbi">${a ? it(a, 38, 'fue') + '<i aria-hidden="true"></i>' : ''}${it(b, 46)}</div>`;
   function franjaC() {
     const o = ofrece(); if (o) { const {p, c, n, r} = o; return `<div class="cbo">${flechaC(n.sale, c.i)}<p><b>${r ? esc(r.t) : `${esc(p.c)} ${VA[va(p) || 'f']}, ${[p.k || 0, p.d || 0, p.a || 0].join('/')}`}</b><span>${n.vende !== undefined ? `Vende ${esc(onom(n.sale))} y compra ${esc(onom(c.i))} por ${mil(n.vende)} más` : n.sale ? `Cambia ${esc(onom(n.sale))} por ${esc(onom(c.i))}` : `Adelanta ${esc(onom(c.i))}`}${n.tras ? `, después de ${esc(onom(n.tras))}` : ''}: ${esc(c.por)}. ${!r && va(p) === 'v' && primera(c.i) ? `Empieza por ${esc(onom(primera(c.i)))}. ` : ''}Es opcional.</span></p><div>${boC('si', 'Aceptar')}${boC('no', 'Ahora no')}</div></div>`; }
-    const u = cambiosP().c.at(-1), M = u && mia(); if (!u || !M || M.esp || tengo(u.i)) return ''; return `<div class="cbo ya">${flechaC(u.sale, u.i)}<p><b>Tu build ya cambió</b><span>${u.sale ? `${u.vende !== undefined ? `Vende ${esc(onom(u.sale))} para comprar ${esc(onom(u.i))}` : `${esc(onom(u.i))} en lugar de ${esc(onom(u.sale))}`}` : `Adelantaste ${esc(onom(u.i))}`}, contra ${esc(u.q)}.</span></p><div>${boC('des', 'Deshacer')}</div></div>`;
+    const u = cambiosP().c.at(-1), M = u && mia(); if (!u || !M || M.esp || tengo(u.i)) return ''; return `<div class="cbo ya">${flechaC(u.sale, u.i)}<p><b>Tu build ya cambió</b><span>${u.sale ? `${u.vende !== undefined ? `Vende ${esc(onom(u.sale))} para comprar ${esc(onom(u.i))}` : `${esc(onom(u.i))} en lugar de ${esc(onom(u.sale))}`}` : `Adelantaste ${esc(onom(u.i))}`}${u.q ? `, contra ${esc(u.q)}` : ''}.</span></p><div>${boC('des', 'Deshacer')}</div></div>`;
   }
    
   function sopM() {
@@ -3058,17 +3207,35 @@ function crear({jugador, cambio, partes = () => false}) {
   const franjaS = () => { const s = sopM(); if (s?.f !== 'ya') return ''; const [a, b] = s.l; return `<div class="cbo mso">${flechaC(0, a.i)}<p><b>Mejora tu objeto de soporte, es gratis</b><span>${esc(onom(a.i))}: ${esc(a.por)}.${b ? ` ${CUANDO[b.i]}, ${esc(onom(b.i))}.` : ''}</span></p></div>`; };
   const sopH = (s, t) => `<h4>Mejora del objeto de soporte</h4><div class="ops">${s.l.map((q, n) => `<div>${it(q.i, t)}<span><small>${n ? CUANDO[q.i] : 'La que más conviene'}</small><b>${esc(onom(q.i))}</b><small>${esc(q.por[0].toUpperCase() + q.por.slice(1))}</small></span></div>`).join('')}</div><p class="sv">Sale gratis en la tienda cuando tu objeto llegue a Recompensa Mundial.</p>`;
    
-  const cualE = () => { const O = listo()?.obj, d = O && miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138; return !O?.[i] || (E.yo.nv || 0) < 9 ? null : {i, c: O[i][1] || 500, n: onom(i)}; };
-  const elixir = () => { const e = cualE(), i = e?.i, c = e?.c, g = Math.floor(x.oro || 0); return !e ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
+  const cualE = () => { if (caos()) return (E.yo.nv || 0) < 9 ? null : {i: YC, c: 750, n: 'Yunque de estadísticas', y: deCaos(x.oro || 0)}; const O = listo()?.obj, d = O && miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138; return !O?.[i] || (E.yo.nv || 0) < 9 ? null : {i, c: O[i][1] || 500, n: onom(i)}; };
+  const elixir = () => { const e = cualE(), i = e?.i, c = e?.c, g = Math.floor(x.oro || 0); if (e?.y) return filaY(e, e.y.k > 1 ? 'Te alcanza para ' + e.y.k : e.y.k ? 'Te alcanza' : 'Faltan ' + mil(e.y.falta)) + notaY(); return !e ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
+   
+  const itY = (i, s) => im(dd('item', i + '.png'), s, ''), filaY = (y, t, k = '') => `<div class="pz elx yun${k}">${itY(y.i, 38)}<span><b>${esc(y.n)}</b><small>${t}</small></span></div>`, misF = () => { const D = conA() && modo(modA(), cambio), l = mejoresF(D && D.ch[num(E.yo.c)]?.fr); return l.length ? `<h4>Qué estadística elegir</h4><div class="frs">${l.map(([, n, t]) => `<span><em class="lt t${CLA[t]}">${LET[t]}</em>${n}</span>`).join('')}</div>` : ''; }, notaY = () => { const f = misF(); if (f) return f + '<p class="sv">Letras según lo que compra tu campeón en este modo. Cada una es permanente y no ocupa casilla.</p>'; const M = mia(); return `<p class="sv">Cada uno es permanente y no ocupa casilla. ${busca(miDano(M && !M.esp ? [...mis(), ...lista(M)] : mis(), listo().obj))}. En la tienda se llama «Estadística adicional».</p>`; };
+  const arena = () => !!E?.arena && !!E.yo, deA = () => { const M = mia(); return deArena({oro: x.oro || 0, l: E.yo.it.map(y => y[0]), b: M && !M.esp ? lista(M) : [], O: listo().obj, frente: TG.FRONT.includes(E.yo.c)}); };
+   
+  const sigA = () => { const M = mia(), i = M && !M.esp && sigue(M); return i ? {i, n: onom(i), falta: Math.max(0, (listo().obj[i][1] || 0) - Math.floor(x.oro || 0))} : null; };
+  const filaS = s => `<div class="pz elx${s.falta ? '' : ' sg'}">${it(s.i, 38)}<span><b>${esc(s.n)}</b><small>${s.falta ? 'Faltan ' + mil(s.falta) : 'Te alcanza'}. Lo que sigue en tu build</small></span></div>`;
+  const vieneA = () => { const l = vienen(E.yo.nv || 1); return l.length ? `<section><h3>Lo que da la tienda</h3><ul class="rda">${l.map(q => `<li><b>Ronda ${q.r}</b><span>${q.da}</span></li>`).join('')}</ul><p class="sv">Según la wiki de LoL. La ronda se calcula con tu nivel.</p></section>` : ''; };
+   
+  function buildA() {
+    const M = mia(); if (!M || M.esp) return `<div class="tb"><section><h3>Tu compra en Arena</h3>${sinB(M)}${pArena()}</section></div>`; const s = sigue(M), ob = (i, k) => `<div class="ob">${it(i, 54, k || (tengo(i) ? 'ya' : i === s ? 'sg' : ''))}<span>${esc(onom(i))}</span>${tengo(i) ? '<b class="b">Listo</b>' : ''}</div>`;
+    return `<div class="tb"><section><h3>Tu build en Arena</h3><div class="obs">${lista(M).map(i => ob(i)).join('')}</div><p class="sv">En este orden. ${M.lol ? 'Es la que está en tu LoL.' : 'De OP.GG, la que mejor le sale a ' + esc(E.yo.c) + '.'}</p>${M.nivs.length ? `<h3>Orden de habilidades</h3>${orden(M)}` : ''}</section><section><h3>En la tienda</h3>${pArena()}</section><div class="c2"><section><h3>Prismáticos que le sirven</h3><div class="obs">${M.pr.slice(0, 6).map(i => ob(i)).join('')}</div></section>${vieneA()}</div></div>`;
+  }
+   
+  function jugA() {
+    const D = modo('arena', cambio), f = p => { const t = D && D.ch[num(p.c)]?.t, k = LET.indexOf(t); return `<div class="ja1${p.yo ? ' yo' : ''}">${pic(p.c, 46)}<div><p><b>${esc(p.c)}</b>${k < 0 ? '' : `<em class="lt t${CLA[k]}">${t}</em>`}<span>${p.k || 0}/${p.d || 0}/${p.a || 0}</span></p><div class="its">${(p.it || []).filter(y => listo()?.obj[y[0]]).slice(0, 7).map(y => it(y[0], 24)).join('')}</div></div></div>`; }, va1 = p => (p.k || 0) * 2 + (p.a || 0) - (p.d || 0) * 2;
+    return `<div class="jga"><section><h3>${E.nos.length > 1 ? 'Tu equipo' : 'Tú'}</h3><div class="jg3">${E.nos.map(f).join('')}</div></section><section><h3>Los demás, de quien mejor va a quien peor</h3><div class="jg3">${[...E.riv].sort((a, b) => va1(b) - va1(a)).map(f).join('')}</div></section><p class="sv">La letra dice qué tan fuerte es ese campeón en Arena.</p></div>`;
+  }
+  const pArena = () => { if (!listo()) return espera('Buscando los yunques…'); const Y = deA(); const s = Y.lle ? null : sigA(); return `<div class="yus">${s ? '<h4>Compra directa</h4>' + filaS(s) : ''}<h4>${Y.lle ? 'Ya no te cabe nada: yunques' : 'Qué yunque comprar'}</h4>${Y.l.map((y, n) => filaY(y, `${y.falta ? 'Faltan ' + mil(y.falta) : Y.k > 1 ? 'Te alcanza para ' + Y.k : 'Te alcanza'}: ${y.por}`, n || y.falta || s && !s.falta ? '' : ' sg')).join('')}${Y.lle ? notaY() : misF() + '<p class="sv">Si ya sabes qué objeto quieres, cómpralo directo: el yunque te da a elegir entre opciones al azar.</p>'}</div>`; };
    
   function rivales(M) {
     const LE = compras(M), l = LE.L.filter(r => r.a >= 20 || r.m >= 20 || r.f + r.h >= 1000); if (!l.length) return ''; const fi = (n, k) => { const mx = Math.max(...LE.L.map(r => r[k])); return `<small>${n}</small>${LE.L.map(r => `<b class="${r[k] >= 40 && r[k] === mx ? 'mas' : ''}">${r[k] ? Math.round(r[k]) : '–'}</b>`).join('')}`; }, dan = r => r.f + r.h < 1000 ? '<em>–</em>' : r.f > r.h * 3 ? '<em class="f">Físico</em>' : r.h > r.f * 3 ? '<em class="h">Mágico</em>' : '<em class="x">Mixto</em>', pc = LE.dano === null ? 0 : Math.round(LE.dano * 100);
     return `<section class="riv"><h3>Lo que compran</h3><div class="lrv" style="--n:${LE.L.length}"><small></small>${LE.L.map(r => pic(r.c, 30)).join('')}${fi('Armadura', 'a')}${fi('Res. mágica', 'm')}<small>Daño</small>${LE.L.map(dan).join('')}</div>${LE.dano === null ? '' : `<p class="sv">Su oro de ataque: ${pc}% físico, ${100 - pc}% mágico.</p>`}</section>`;
   }
   function arbol(i, cual) {
-    if (!i) return `<p class="sv">Ya tienes la build completa.</p>${elixir()}`; const O = listo().obj, n = piezas(i, E.yo.it, O), g = Math.floor(x.oro || 0), a = alcanza(n, g);
+    if (!i) return `<p class="sv">Ya tienes la build completa.</p>${elixir()}`; const O = listo().obj, n = piezas(i, E.yo.it, O), sv = saca(i), g = oroP(i), a = sv ? n.falta <= g ? n : null : alcanza(n, g);
     const fi = (y, s) => `<div class="pz${y.ya ? ' ya' : y === a ? ' sg' : ''}">${it(y.i, s)}<span><b>${esc(onom(y.i))}</b><small>${y.ya ? 'Lo tienes' : y.falta <= g ? mil(y.falta) + ', te alcanza' : mil(y.falta)}</small></span></div>`;
-    return `<div class="arb"><p>${n.ya ? `<b>${esc(onom(i))}</b> ya está.` : a === n ? `Ya te alcanza <b>${esc(onom(i))}</b>.` : `${cual ? 'Sigue' : 'Para'} <b>${esc(onom(i))}</b>: te ${n.falta - g === 1 ? 'falta' : 'faltan'} ${mil(n.falta - g)} de oro.${a ? ` Ahora te alcanza <b>${esc(onom(a.i))}</b>.` : ''}`}</p>${n.ya || !n.h.length ? '' : `<div class="pzs">${n.h.map(y => `<div>${fi(y, 38)}${y.h.length ? `<div class="sub">${y.h.map(q => fi(q, 26)).join('')}</div>` : ''}</div>`).join('')}</div>`}</div>`;
+    return `<div class="arb"><p>${n.ya ? `<b>${esc(onom(i))}</b> ya está.` : a === n ? `${sv ? `Vende ${esc(onom(sacaDe(i)))} y te alcanza` : 'Ya te alcanza'} <b>${esc(onom(i))}</b>.` : `${cual ? 'Sigue' : 'Para'} <b>${esc(onom(i))}</b>: te ${n.falta - g === 1 ? 'falta' : 'faltan'} ${mil(n.falta - g)} de oro.${a ? ` Ahora te alcanza <b>${esc(onom(a.i))}</b>.` : ''}`}</p>${n.ya || !n.h.length ? '' : `<div class="pzs">${n.h.map(y => `<div>${fi(y, 38)}${y.h.length ? `<div class="sub">${y.h.map(q => fi(q, 26)).join('')}</div>` : ''}</div>`).join('')}</div>`}</div>`;
   }
    
   const opcs = (M, s) => M.opc.length ? `<div class="ops">${M.opc.map(q => `<div>${it(q.i, s, tengo(q.i) ? 'ya' : '')}<span><small>${esc(q.t)}</small><b>${esc(onom(q.i))}</b>${tengo(q.i) ? '<small>Ya lo tienes</small>' : q.por ? `<small>En lugar de ${esc(onom(q.por))}</small>` : ''}</span></div>`).join('')}</div>` : '';
@@ -3078,13 +3245,14 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const opcM = M => { const s = sopM(), g = s && s.f !== 'ya' ? s.l[0] : null; return M.opc.length || g ? `<div class="ops">${g ? `<div title="${esc(onom(g.i) + ': ' + g.por)}">${it(g.i, 34)}<span><small>Mejora de soporte</small></span></div>` : ''}${M.opc.slice(0, g ? 2 : 3).map(q => `<div title="${esc(onom(q.i) + (q.por ? ', en lugar de ' + onom(q.por) : ''))}">${it(q.i, 34, tengo(q.i) ? 'ya' : '')}<span><small>${tengo(q.i) ? 'Ya lo tienes' : esc(q.t)}</small></span></div>`).join('')}</div>` : ''; };
   function build() {
+    if (arena()) return buildA();
     const M = mia(); if (!M || M.esp) return sinB(M);
     const {s, z, p} = M, R0 = s.ru, riv = E.grieta ? E.riv.find(q => q.r === p.r) : null, q = cruza(p, riv), [a, b] = eqs();
     const pq = i => z.por[i] ? `<small>${esc(z.por[i])}</small>` : '', ob = i => `<div class="ob">${it(i, 54, tengo(i) ? 'ya' : i === sigue(M) ? 'sg' : '')}<span>${esc(onom(i))}</span>${tengo(i) ? '<b class="b">Listo</b>' : pq(i)}</div>`;
     const ci = i => { const v = M.pct(i); return `<div>${it(i, 44, tengo(i) ? 'ya' : i === sigue(M) ? 'sg' : '')}<span><b>${esc(onom(i))}</b>${pq(i)}${tengo(i) ? '<small class="b">Listo</small>' : v ? `<small>Gana el <em class="${cp(v)}">${v}%</em></small>` : ''}</span></div>`; };
     const barra = (n, u, v, t) => u === null || v === null ? '' : `<div class="br"><div><b class="${u >= v ? 'g' : ''}">${t(u)}</b><span>${n}</span><b class="${v >= u ? 'h' : ''}">${t(v)}</b></div><div class="bb"><i style="width:${Math.max(4, u / (u + v) * 100 || 50)}%"></i><u></u></div></div>`, por = v => v.toFixed(1).replace('.', ',') + '%', ent = v => String(v), mg = v => v + '%';
     const bo = z.bota?.[0] || z.botas;
-    return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3>${franjaS()}${franjaC()}<div class="ff"><div><h4>Para empezar</h4><div class="fi">${(inicioS(conPocion(s.st?.[0]), M.r) || []).map(i => it(i, 44)).join('')}</div></div>${bo ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
+    return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3>${franjaS()}${franjaC()}<div class="ff"><div><h4>Para empezar</h4><div class="fi">${(inicioS(conPocion(s.st?.[0]), M.r) || []).map(i => it(i, 44)).join('')}</div></div>${bo && !descalzo() ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota && !descalzo() ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
 <h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}${(z => z && z.f !== 'ya' ? sopH(z, 44) : '')(sopM())}<p class="sv">${fuente(M)}</p></section>
 <div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}${rivales(M)}</div>
 <div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div>${ (tuL()?.l || []).filter(y => y.k !== 'ini').map(y => `<p class="tul"><b>${esc(y.t)}</b>${esc(y.s)}</p>`).join('')}</section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
@@ -3107,20 +3275,22 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const misA = () => { const m = ms.find(q => q.yo), B = listo()?.obj, b = m && E.yo.it.map(q => q[0]).find(i => B?.[i]?.[2]?.includes('b') && (B[i][1] || 0) >= 900); return !m || m.r < 1 || m.r > 3 ? null : {r: m.r, si: m.si, lis: m.lis && !!b, i: m.r === 2 ? b : 0}; };
    
-  let AU = null, AUN = {}, AUV = 0; const ponAu = (l, n, v) => { AU = l; if (n) AUN = n; AUV = v || 0; }, misAu = () => AU ? listaAu(AU, x?.t || 0) : {si: [], dud: []}, conAu = () => { const q = misAu(); return !!E?.yo && q.si.length + q.dud.length > 0; };
+  let AU = null, AUN = {}, AUV = 0; const ponAu = (l, n, v) => { AU = l; if (n) AUN = n; AUV = v || 0; }, misAu = () => AU && !E?.arena ? listaAu(AU, x?.t || 0) : {si: [], dud: []}, conAu = () => { const q = misAu(); return !!E?.yo && q.si.length + q.dud.length > 0; };
    
-  const datC = () => { const c = caos(), M = c && modo('caos', cambio); if (M && M.au) AUN = M.au; return M && M.ch[c] ? M.ch[c].ta : null; };
-  const icA = (i, s) => im('https://opgg-static.akamaized.net/meta/images/lol/latest/aram-augment/' + (AUN[i]?.[1] || ''), s, AUN[i]?.[0] || 'Aumento'), nmA = i => esc(AUN[i]?.[0] || 'Aumento'), leA = (ta, i) => { const t = ta ? ta.findIndex(l => l.includes(i)) : -1; return LET[t] === undefined ? '' : `<em class="lt t${CLA[t]}">${LET[t]}</em>`; };
    
-  const rondas = () => { const nv = E.yo?.nv || 1, f = AU ? AUV - AU.length : 0; return [...Array(Math.max(4, AUV)).keys()].map(r => r < f ? {r, fuera: 1} : AU && r < AUV ? {r, k: r - f, e: AU[r - f]} : {r, nv: NAU[r], toca: AU ? NAU[r] <= nv : false}); };
-  const tocaAu = () => !!E?.yo && !!caos() && !!AU && rondas().find(q => q.toca) || null;
-  const filaA = R => `<div class="aus">${R.map(q => q.e ? q.e.i ? `<div class="au1 r${AUN[q.e.i]?.[2] || 1}">${icA(q.e.i, 52)}${leA(datC(), q.e.i)}</div>` : '<div class="au1 no" title="No se vio cuál elegiste"><b>?</b></div>' : q.fuera ? '<div class="au1 no" title="Fue antes de abrir Quinteto"><b>–</b></div>' : `<div class="au1 ${q.toca ? 'va' : 'no'}"><b>${q.nv}</b><small>nivel</small></div>`).join('')}</div>`;
+  const modA = () => caos() ? 'caos' : arena() ? 'arena' : '', conA = () => modA() ? num(E.yo.c) : 0;
+  const datC = () => { const c = conA(), M = c && modo(modA(), cambio); if (M && M.au) AUN = M.todo || M.au; return M && M.ch[c] ? M.ch[c].ta : null; };
+  const icA = (i, s) => im(fotoA(AUN[i]?.[1]), s, AUN[i]?.[0] || 'Aumento'), nmA = i => esc(AUN[i]?.[0] || 'Aumento'), leA = (ta, i) => { const t0 = ta ? ta.findIndex(l => l.includes(i)) : -1, t = LET[t0] ? t0 : general(AUN[i]); return LET[t] === undefined ? '' : `<em class="lt t${CLA[t]}"${t === t0 ? '' : ' title="Su letra en general: casi nadie lo ha usado con tu campeón"'}>${LET[t]}</em>`; };
+   
+  const rondas = () => { if (E.arena) { const n = (AU || []).length, q = NIVA.find(v => v > (E.yo?.nv || 1)); return [...(AU || []).map((e, r) => ({r, k: r, e})), ...(q && n < 6 ? [{r: n, nv: q, toca: false}] : [])]; } const nv = E.yo?.nv || 1, f = AU ? AUV - AU.length : 0; return [...Array(Math.max(4, AUV)).keys()].map(r => r < f ? {r, fuera: 1} : AU && r < AUV ? {r, k: r - f, e: AU[r - f]} : {r, nv: NAU[r], toca: AU ? NAU[r] <= nv : false}); };
+  const tocaAu = () => !!E?.yo && !!conA() && !!AU && rondas().find(q => q.toca) || null;
+  const filaA = R => `<div class="aus">${R.map(q => q.e ? q.e.i ? `<div class="au1 r${AUN[q.e.i]?.[2] || 1}">${icA(q.e.i, 52)}${leA(datC(), q.e.i)}</div>` : '<div class="au1 no" title="No se vio cuál elegiste"><b>?</b></div>' : q.fuera ? '<div class="au1 no" title="No se vio cuál elegiste"><b>–</b></div>' : `<div class="au1 ${q.toca ? 'va' : 'no'}"><b>${q.nv}</b><small>nivel</small></div>`).join('')}</div>`;
   function pAum(mango = '') {
-    if (!caos()) return ''; const ta = datC(), R = rondas(), t = tocaAu(), s = R.find(q => q.nv > (E.yo.nv || 1)), sin = R.filter(q => q.e && !q.e.i).at(-1);
-    return `<div class="jg ja">${mango}${AU ? filaA(R) : ''}<p class="aup">${t ? '<b>Te toca elegir uno.</b> Las cartas salen en la base, al morir.' : s ? `El próximo llega en el <b>nivel ${s.nv}</b>.` : R.every(q => q.e || q.fuera) || !AU ? 'Ya no quedan aumentos por elegir.' : ''}</p>${sin ? `<div class="qd"><span>¿Cuál elegiste en la ronda ${sin.r + 1}?</span>${sin.e.de.map(i => `<button type="button" data-aum="${sin.k},${i}">${icA(i, 24)}${nmA(i)}${leA(ta, i)}</button>`).join('')}</div>` : ''}${conAu() ? pMisAu('') : ''}</div>`;
+    if (!conA()) return ''; const ta = datC(), R = rondas(), t = tocaAu(), s = R.find(q => q.nv > (E.yo.nv || 1)), sin = R.filter(q => q.e && !q.e.i).at(-1);
+    return `<div class="jg ja">${mango}${AU ? filaA(R) : ''}<p class="aup">${t ? '<b>Te toca elegir uno.</b> Las cartas salen en la base, al morir.' : s ? `El próximo ${E.arena ? 'suele llegar' : 'llega'} en el <b>nivel ${s.nv}</b>.` : R.every(q => q.e || q.fuera) || !AU ? 'Ya no quedan aumentos por elegir.' : ''}</p>${sin ? `<div class="qd"><span>¿Cuál elegiste en la ronda ${sin.r + 1}?</span>${sin.e.de.map(i => `<button type="button" data-aum="${sin.k},${i}">${icA(i, 24)}${nmA(i)}${leA(ta, i)}</button>`).join('')}</div>` : ''}${conAu() ? pMisAu('') : ''}</div>`;
   }
    
-  const mejA = () => { const ta = datC(); if (!ta) return modo('caos', cambio) === false ? '' : espera('Buscando sus aumentos…'); const ya = (AU || []).map(e => e.i), L = ta.flatMap((l, t) => t < 6 ? l : []).filter(i => AUN[i] && !ya.includes(i)); return `<div class="jg"><h3>Los que mejor le van a ${esc(E.yo.c)}</h3>${[8, 4, 1].map(r => [r, L.filter(i => AUN[i][2] === r).slice(0, 4)]).filter(q => q[1].length).map(([r, l]) => `<h4 class="ar${r}">${RAREZA[r]}</h4><div class="aum">${l.map(i => `<div>${icA(i, 34)}<span>${nmA(i)}</span>${leA(ta, i)}</div>`).join('')}</div>`).join('')}</div>`; };
+  const mejA = () => { const ta = datC(); if (!ta) return modo(modA(), cambio) === false ? '' : espera('Buscando sus aumentos…'); const ya = (AU || []).map(e => e.i), L = ta.flatMap((l, t) => t < 6 ? l : []).filter(i => AUN[i] && !ya.includes(i)); return `<div class="jg"><h3>Los que mejor le van a ${esc(E.yo.c)}</h3>${[8, 4, 1].map(r => [r, L.filter(i => AUN[i][2] === r).slice(0, 4)]).filter(q => q[1].length).map(([r, l]) => `<h4 class="ar${r}">${RAREZA[r]}</h4><div class="aum">${l.map(i => `<div>${icA(i, 34)}<span>${nmA(i)}</span>${leA(ta, i)}</div>`).join('')}</div>`).join('')}</div>`; };
   function pMisAu(mango) {
     const {si, dud: d0} = misAu(), dud = d0.filter(q => AU[q.r]?.i), O = listo()?.obj || {}, ic = icA, nm = nmA, A = si.map(e => [e, avanceAu(e, E.yo.it, (E.yo.k || 0) + (E.yo.a || 0))]);
     return `<div class="jg">${mango}${A.map(([e, a]) => `<div class="qa${a.fin ? ' ok' : ''}">${ic(e.i, 38)}<div><b>${nm(e.i)}</b>${a.fin ? '<p>Misión completa.</p>' : `<p>${a.m.p}</p>${a.o.length ? `<ul>${a.o.map(q => { const f = q.ya || !O[q.i] ? 0 : piezas(q.i, E.yo.it, O).falta; return `<li class="${q.ya ? 'ok' : ''}">${im(dd('item', q.i + '.png'), 24, q.n)}<span>${esc(q.n)}</span><em>${q.ya ? 'Listo' : f ? 'Faltan ' + mil(f) : 'Falta'}</em></li>`; }).join('')}</ul>` : ''}${a.m.n ? `<ul>${a.m.n.map(q => `<li><span>${q}</span></li>`).join('')}</ul>` : ''}${a.b === null ? '' : `<p class="qb">Llevas ${a.b} desde que lo elegiste.</p>`}<p class="qg">Ganas: ${a.m.g}.</p>`}</div><button type="button" class="qx" data-aum="${e.r},${e.i}" title="No elegí este" aria-label="No elegí ${nm(e.i)}">×</button></div>`).join('')}${dud.length ? `<div class="qd"><span>¿Elegiste ${dud.length > 1 ? 'alguno de estos' : 'este'}?</span>${dud.map(e => `<button type="button" data-aum="${e.r},${e.i}">${ic(e.i, 24)}${nm(e.i)}</button>`).join('')}</div>` : ''}${A.some(([, a]) => a.m.w && !a.fin) ? '<p class="sv">Los números vienen de la wiki de LoL y pueden cambiar con un parche.</p>' : ''}</div>`;
@@ -3171,45 +3341,48 @@ function crear({jugador, cambio, partes = () => false}) {
 
    
    
-  const falta = i => { const n = piezas(i, E.yo.it, listo().obj).falta - Math.floor(x.oro || 0); return n > 0 ? 'Faltan ' + mil(n) : 'Te alcanza'; };
+  const falta = i => { const n = piezas(i, E.yo.it, listo().obj).falta - oroP(i); return n > 0 ? 'Faltan ' + mil(n) : 'Te alcanza'; };
    
-  const avance = i => { const c = listo().obj[i]?.[1] || 1; return Math.round(Math.max(0, Math.min(1, (c - piezas(i, E.yo.it, listo().obj).falta + Math.floor(x.oro || 0)) / c)) * 100); };
+  const avance = i => { const c = listo().obj[i]?.[1] || 1; return Math.round(Math.max(0, Math.min(1, (c - piezas(i, E.yo.it, listo().obj).falta + oroP(i)) / c)) * 100); };
   function pBuild(mango = '', ab = null) {
-    const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
+    if (arena()) return `<div class="pb1">${mango}${pArena()}</div>`;
+    const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = descalzo() || l.length > 5 ? 0 : M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
     
     const N = [l[0], bo, ...l.slice(1)].filter(Boolean), ya = i => i === bo ? botasYa() : tengo(i), an = 84, X = n => 46 + n * an, Y = n => [64, 38, 70, 34, 66, 42][n % 6];
     const nodo = (i, n) => { const si = ya(i), es = i === sig; return `<button type="button" class="nd${si ? ' si' : es ? ' es' : ''}${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}" style="left:${X(n)}px;top:${Y(n)}px${es ? `;--p:${avance(i)}%` : ''}"><span>${it(i, es ? 52 : 42)}</span><b>${si ? 'Listo' : es ? falta(i) : i === bo ? 'Botas' : M.pct(i) ? M.pct(i) + '%' : ''}</b></button>`; };
-    const ini = (x.t || 0) < 100 && inicioS(conPocion(M.s.st?.[0]), M.r) || []; return `<div class="pb1">${mango}${franjaS()}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length || sopM()?.f === 'va' ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? (sig ? '' : `<div class="fulb"><p>Build completa. Ahora, el elixir:</p>${elixir()}</div>`) + opcM(M) : arbol(v, v === sig)}</div>`;
+    const ini = (x.t || 0) < 100 && inicioS(conPocion(M.s.st?.[0]), M.r) || []; return `<div class="pb1">${mango}${franjaS()}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length || sopM()?.f === 'va' ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? (sig ? '' : `<div class="fulb"><p>Build completa. Ahora, ${caos() ? 'yunques' : 'el elixir'}:</p>${elixir()}</div>`) + opcM(M) : arbol(v, v === sig)}</div>`;
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
    
-  const fila = (ic, a, b) => `<div class="mf">${ic}<span><small>${a}</small><b>${b}</b></span></div>`, muerto = () => !!E?.yo?.mu && !termino();
-  const contraE = p => { const M = mia(); if (!M || M.esp) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
+  const fila = (ic, a, b) => `<div class="mf">${ic}<span><small>${a}</small><b>${b}</b></span></div>`, muerto = () => !termino() && !!E?.yo && (!!E.yo.mu || E.arena && tienda());
+   
+  let nvA = 0, tA = -999; const tienda = () => { const t = x?.t || 0, n = E.yo.nv || 1; if (n !== nvA || t < tA) { tA = nvA || t < 60 ? t : -999; nvA = n; } return t - tA < 40; };
+  const contraE = p => { const M = mia(); if (!M || M.esp || arena()) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
    
   const vasH = () => { if (!E.clasica || (x.t || 0) < 840) return ''; let V = null; try { V = JSON.parse(localStorage.getItem('flex-vas')); } catch {} const ej = E.yo?.id === 'Tú#EJEM'; if (!ej && (!V || V.id !== plano(E.yo?.id))) return ''; const d = oro(E).d, z = vaAhora(ej ? EJV : V, d); return z ? `<div class="mf vs1 ${z.k}"><i aria-hidden="true"></i><span><small>${z.k === 'g' ? 'Van ganando por ' + mil(d) : z.k === 'p' ? 'Van perdiendo por ' + mil(-d) : 'Van parejos'}</small><b>${esc(z.c)}</b></span></div>` : ''; };
   const EJV = {l: [{k: 'g', n: 9, w: 7, c: 'Con ventaja, no entres a solas en su jungla'}, {k: 'i', n: 8, w: 4, c: 'Llega un minuto antes al próximo objetivo'}, {k: 'p', n: 7, w: 2, c: 'No pelees sin ver a los cinco'}]};
    
   const masC = (sig, a, g) => { if (E.grieta || !a || !sig) return ''; const l0 = lista(mia()), c = compra(l0.slice(l0.indexOf(sig)).filter(i => !tengo(i)), E.yo.it, listo().obj, g), l = c.l.slice(1); return l.length ? fila(`<span class="mas2">${l.slice(0, 3).map(i => it(i, l.length > 1 ? 30 : 46)).join('')}</span>`, `También te alcanza, quedan ${mil(c.resta)}`, [...new Set(l)].map(i => { const n = l.filter(x => x === i).length; return (n > 1 ? n + ' × ' : '') + esc(onom(i)); }).join(', ').replace(/, ([^,]*)$/, ' y $1')) : ''; };
   function pMuerte(mango = '') {
-    const M = mia(), g = Math.floor(x.oro || 0), sig = M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), a = n && alcanza(n, g), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => va(p)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
-    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${(s => s?.f === 'ya' ? fila(it(s.l[0].i, 46), 'Mejora gratis en la tienda', esc(onom(s.l[0].i))) : '')(sopM())}${!n ? M && !M.esp && !sig && cualE() ? (e => g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g)} para ${esc(onom(sig))}`)}${masC(sig, a, g)}${(t => t ? fila(`<i class="nva">${t.nv || ''}</i>`, 'Nivel ' + t.nv, 'Te toca elegir aumento') : '')(tocaAu())}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${vasH()}${c ? fila(it(c.i, 46), `${esc(f.c)} ${VA[va(f) || 'f']}. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
+    const M = mia(), g = Math.floor(x.oro || 0), ar = arena() && listo() ? deA() : null, sA = ar && !ar.lle ? sigA() : null, sig = !ar && M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), sv = sig ? saca(sig) : 0, a = n && (sv ? n.falta <= g + sv ? n : null : alcanza(n, g)), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => va(p)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
+    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${(s => s?.f === 'ya' ? fila(it(s.l[0].i, 46), 'Mejora gratis en la tienda', esc(onom(s.l[0].i))) : '')(sopM())}${sA ? fila(it(sA.i, 46), sA.falta ? `Te faltan ${mil(sA.falta)} de oro` : 'Te alcanza', esc(sA.n)) : ''}${ar && (!sA || sA.falta && !ar.l[0].falta || (x.oro || 0) >= 4000) ? (y => fila(itY(y.i, 46), y.falta ? `Te faltan ${mil(y.falta)} de oro` : ar.k > 1 ? `Te alcanza para ${ar.k}` : 'Te alcanza', esc(y.n)))(ar.l[0]) : ar ? '' : !n ? M && !M.esp && !sig && cualE() ? (e => e.y ? fila(itY(e.i, 46), e.y.k ? `Con ${mil(g)} de oro te alcanza` : 'Build completa', e.y.k ? `${e.y.k > 1 ? e.y.k + ' yunques' : '1 yunque'} de estadísticas` : `Te faltan ${mil(e.y.falta)} para un yunque`) : g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), sv ? `Vende ${esc(onom(sacaDe(sig)))} y te alcanza` : `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g - sv)} para ${esc(onom(sig))}`)}${masC(sig, a, g)}${(t => t ? fila(`<i class="nva">${t.nv || ''}</i>`, 'Nivel ' + t.nv, 'Te toca elegir aumento') : '')(tocaAu())}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${vasH()}${c ? fila(it(c.i, 46), `${esc(f.c)} ${VA[va(f) || 'f']}. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
   }
   const termino = () => (x?.ev || []).find(e => e.n === 'GameEnd') || null, FALLOS = /^(mu|tem|sola|obj)$/;
   function pFin(mango = '') {
     const e = termino(), R = ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!e || !R) return ''; const gana = /win/i.test(e.r || ''), ok = mt && (FALLOS.test(mt.g.k) ? mt.s !== 'm' : mt.p >= 1), d = (n, v, k = '') => `<div><b class="${k}">${v}</b><span>${n}</span></div>`;
-    return `<div class="pfi">${mango}<div class="fc">${rombo(R.p.c, 78, 'a')}<p><strong class="${e.r ? gana ? 'b' : 'm' : ''}">${e.r ? gana ? 'Victoria' : 'Derrota' : 'Fin de la partida'}</strong><span>${esc(R.p.c)}, ${reloj(x.t)}</span></p></div><div class="rx">${d('KDA', [R.p.k || 0, R.p.d || 0, R.p.a || 0].join('/'))}${R.m === null || esSop(R.p) || !E.grieta ? '' : d(csDe(R.p) + ' CS', uno(R.m) + '/min', nota(R.m, R.me?.v))}${R.kp === null ? '' : d('Participación', R.kp + '%')}${R.vi && E.grieta ? d('Visión', Math.round(R.vi)) : ''}</div>${caos() && AU?.some(e => e.i) ? filaA(rondas().filter(q => q.e?.i)) : ''}${mt ? `<p class="fm ${mt.v ? ok ? 'b' : 'm' : ''}"><b>${mt.v ? ok ? 'Meta cumplida' : 'Esta vez no salió' : 'Meta'}</b><span>${esc(metaT(mt.g))}.${mt.v ? ` Quedó en ${mt.v}.` : ' Se revisa en tu perfil.'}</span></p>` : ''}</div>`;
+    return `<div class="pfi">${mango}<div class="fc">${rombo(R.p.c, 78, 'a')}<p><strong class="${e.r && !E.arena ? gana ? 'b' : 'm' : ''}">${e.r && !E.arena ? gana ? 'Victoria' : 'Derrota' : 'Fin de la partida'}</strong><span>${esc(R.p.c)}, ${reloj(x.t)}</span></p></div><div class="rx">${d('KDA', [R.p.k || 0, R.p.d || 0, R.p.a || 0].join('/'))}${R.m === null || esSop(R.p) || !E.grieta ? '' : d(csDe(R.p) + ' CS', uno(R.m) + '/min', nota(R.m, R.me?.v))}${R.kp === null ? '' : d('Participación', R.kp + '%')}${R.vi && E.grieta ? d('Visión', Math.round(R.vi)) : ''}</div>${conA() && AU?.some(e => e.i) ? filaA(rondas().filter(q => q.e?.i)) : ''}${mt ? `<p class="fm ${mt.v ? ok ? 'b' : 'm' : ''}"><b>${mt.v ? ok ? 'Meta cumplida' : 'Esta vez no salió' : 'Meta'}</b><span>${esc(metaT(mt.g))}.${mt.v ? ` Quedó en ${mt.v}.` : ' Se revisa en tu perfil.'}</span></p>` : ''}</div>`;
   }
    
   let pl0 = '', pl1 = null; const planV = () => { if (!E.clasica || E.nos.length !== 5 || !E.nos.every(p => p.lin)) return null; const k = [...E.nos, ...E.riv].map(p => p.c).join(); if (k !== pl0) { pl0 = k; const ch = E.nos.map(p => p.c), p = planear({ch, en: E.riv.map(q => q.c)}); pl1 = p && corto(p, ch); } return pl1; };
    
-  const aviE = S => { const o = ofrece(); if (!o?.r) return null; const {r, c, n} = o; return {k: r.k, i: c.i, t: r.t, s: 'Opcional: ' + onom(c.i) + ', ' + r.por + '. ' + (estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b)}; };
+  const aviE = S => { const o = ofrece(); if (!o?.r) return null; const {r, c, n} = o; return {k: r.k, i: c.i, t: r.t, s: (r.k === 'ven' ? 'Opcional: vende tus botas y compra ' + onom(c.i) : 'Opcional: ' + onom(c.i) + ', ' + r.por) + '. ' + (estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b)}; };
    
   const tomo = q => (x.ev || []).filter(e => /^(Dragon|Baron|Herald)Kill$/.test(e.n) && deEquipo(x, e) === q).map(e => ({t: e.t, n: e.n === 'BaronKill' ? 'Barón' : e.n === 'HeraldKill' ? 'Heraldo' : /elder/i.test(e.dr || '') ? 'Dragón Anciano' : 'Dragón'}));
    
   const paraAvisos = () => {
-    if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
-    return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, elx: M && !M.esp && !i ? cualE() : null, sop: (s => s?.f === 'ya' ? {i: s.l[0].i, n: onom(s.l[0].i), por: s.l[0].por} : null)(sopM()), mi: misA(), obs: conCentinelas(E.yo.it), ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], va, contra: p => { const c0 = contraE(p), c = c0 && {...c0, pri: primera(c0.i)}; return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, mej: mejoras(x, MU).filter(b => b.eq).map(b => ({n: b.n, en: b.en, mio: b.eq === mio, van: b.van})), vida: x.vd >= 0 ? x.vd : null, mana: x.mn >= 0 ? x.mn : null, alc: i ? (a => a && a.i !== i ? {i: a.i, n: onom(a.i)} : a && {i, n: onom(i)})(alcanza(piezas(i, E.yo.it, O), Math.floor(x.oro || 0))) || null : null,
+    if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = !arena() && M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
+    const cam = M && !M.esp && !M.are ? aviE(S) : null; return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta - saca(i)} : arena() && O ? sigA() : null, elx: M && !M.esp && !i && cam?.k !== 'ven' && !caos() && !arena() ? cualE() : null, sop: (s => s?.f === 'ya' ? {i: s.l[0].i, n: onom(s.l[0].i), por: s.l[0].por} : null)(sopM()), mi: vendidas() && E.yo.r === 3 ? null : misA(), obs: conCentinelas(E.yo.it), ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], va, contra: p => { const c0 = contraE(p), c = c0 && {...c0, pri: primera(c0.i)}; return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: cam, nom: onom, mej: mejoras(x, MU).filter(b => b.eq).map(b => ({n: b.n, en: b.en, mio: b.eq === mio, van: b.van})), vida: x.vd >= 0 ? x.vd : null, mana: x.mn >= 0 ? x.mn : null, alc: i && !saca(i) ? (a => a && a.i !== i ? {i: a.i, n: onom(a.i)} : a && {i, n: onom(i)})(alcanza(piezas(i, E.yo.it, O), Math.floor(x.oro || 0))) || null : null,
       mue: (x.ev || []).filter(e => e.n === 'ChampionKill' && (e.v === E.yo.n || e.v === E.yo.n + '#' + E.yo.t)).map(e => ({t: e.t, c: E.riv.find(p => p.n && (p.n === e.k || p.n + '#' + p.t === e.k))?.c || ''})), per: tomo(su), viv: [E.nos, E.riv].map(l => l.filter(p => !p.mu).length), vue: Math.max(0, ...E.nos.filter(p => p.mu).map(p => p.rt || 0)), vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null, lin: E.clasica && E.yo.lin && (x.t || 0) < 130 ? (y => y && breve(y.l, y.riv))(tuL()) : null};
   };
   const imagen = a => a.hab ? {u: a.hab.h && nomH(a.hab.c, a.hab.h) ? dd(a.hab.h === 'P' ? 'passive' : 'spell', a.hab.h === 'P' ? listo().pas[a.hab.c][1] : listo().hab[a.hab.c]['QWER'.indexOf(a.hab.h)][1]) : 'img/icono-192.png'} : a.ob ? {u: 'img/objetivos.webp', x: Math.max(0, OBJ.findIndex(k => a.ob.startsWith(k) && (k !== 'Dragón' || a.ob !== 'Dragón Anciano')))} : {u: a.i ? dd('item', a.i + '.png') : 'img/icono-192.png'};
@@ -3219,17 +3392,17 @@ function crear({jugador, cambio, partes = () => false}) {
    
   function ajustes(av = 9) {
     const S = leeS(), no5 = k => av < desde(k), seg = (k, l, v, n) => `<div class="sgm" role="group" aria-label="${n}">${l.map(([i, y]) => `<button type="button" data-op="${k}" data-v="${i}" aria-pressed="${String(v) === String(i)}">${y}</button>`).join('')}</div>`, f = (n, d, c) => `<div class="fa"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${c}</div>`, K = teclas(S), si = (k, v) => seg(k, [['', 'No'], ['s', 'Sí']], v, k);
-    return `<div class="ajg"><section>${S.modo ? '<p class="sv">Estos son los ajustes de ARAM. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>' : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
+    return `<div class="ajg"><section>${S.modo ? `<p class="sv">Estos son los ajustes de ${S.modo === 'arena' ? 'Arena' : 'ARAM'}. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>` : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
 <h3>Meta de CS por minuto</h3><div class="rks" role="group" aria-label="Rango de la meta">${[['', 'La de mi rango'], ...Object.entries(RCS)].map(([k, n]) => `<button type="button" data-op="meta" data-v="${k}" aria-pressed="${(S.meta || '') === k}" style="--c:${CR[k] || '#f6f3ea'}">${emblema(k, 26)}${n}</button>`).join('')}</div>${f('Líneas con tarjeta', sinCS(S) ? 'No sale en ' + sinCS(S) : 'En soporte enseña tu visión', `<div class="sgm" role="group" aria-label="Líneas">${LINEAS.map((n, i) => `<button type="button" data-op="lin${i}" data-v="${S.lin[i] ? 's' : ''}" aria-pressed="${!S.lin[i]}" aria-label="${n}" title="${n}">${LI[i]}</button>`).join('')}</div>`)}`}</section>
-<section><h3>Qué se ve</h3>${f('Cuánto ver', (cuantoM(S.modo).find(y => y[0] === cuanto(S)) || [, , 'Como lo dejaste, pieza por pieza'])[2], seg('cuanto', [...cuantoM(S.modo).map(y => [y[0], y[1]]), ...(S.mio || !cuanto(S) ? [['', 'A tu manera']] : [])], cuanto(S), 'Cuánto ver'))}${sobM(S.modo).filter(y => y[3] === 'panel' && !no5(y[0])).map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${(n => f(n, '', seg('mu', VERM, estado(S, 'mu'), n)))(S.modo ? 'Al morir' : 'Mientras vuelves')}${sobM(S.modo).filter(y => y[3] === 'si' && /^(mapa|nivel|fin|caos)$/.test(y[0]) && !no5(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">${S.modo ? 'Acomodar avisos y botones' : 'Acomodar minimapa y tarjetas'}</button><button type="button" id="aLugar">Todo a su lugar</button></div></section>
+<section><h3>Qué se ve</h3>${f('Cuánto ver', (cuantoM(S.modo).find(y => y[0] === cuanto(S)) || [, , 'Como lo dejaste, pieza por pieza'])[2], seg('cuanto', [...cuantoM(S.modo).map(y => [y[0], y[1]]), ...(S.mio || !cuanto(S) ? [['', 'A tu manera']] : [])], cuanto(S), 'Cuánto ver'))}${sobM(S.modo).filter(y => y[3] === 'panel' && !no5(y[0])).map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${(n => f(n, '', seg('mu', vermM(S.modo), estado(S, 'mu'), n)))(S.modo === 'arena' ? 'En la tienda' : S.modo ? 'Al morir' : 'Mientras vuelves')}${sobM(S.modo).filter(y => y[3] === 'si' && /^(mapa|nivel|fin|caos)$/.test(y[0]) && !no5(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">${S.modo ? 'Acomodar avisos y botones' : 'Acomodar minimapa y tarjetas'}</button><button type="button" id="aLugar">Todo a su lugar</button></div></section>
 <section><h3>Avisos</h3>${av < 5 ? '<p class="sv">Llegan con la versión 5.0 de la app. Se instala sola al reiniciarla.</p>' : `<p class="sv">Salen unos segundos, dos a la vez como mucho.</p>${sobM(S.modo).filter(y => AVI.test(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${S.modo ? '' : f('Repetir el de centinelas', '', seg('cada', CADAS, S.cada, 'Repetir el de centinelas'))}${f('Sonidos', 'Uno por aviso', si('son', S.son ?? 's'))}${f('Volumen', '', seg('vol', VOLS, S.vol, 'Volumen'))}${f('Al subir de nivel', estilo(S) === 'R' ? 'En Arcade, también los avisos' : '', seg('nson', NSON, S.nson || '', 'Sonido al subir de nivel'))}${f('Modo mínimo', `Alt + ${K.m} esconde todo menos los avisos`, si('vm', estado(S, 'vm')))}`}${f('Animaciones', 'Cortas, al abrir y al avisar', seg('anim', [['x', 'No'], ['', 'Sí']], S.anim || '', 'Animaciones'))}</section></div>`;
   }
 
-  const cuerpo = (t, av) => !E ? '' : t === 'a' ? ajustes(av) : t === 'j' ? jugadores() : t === 'b' ? build() : !E.grieta && E.yo ? `<div class="dos">${escalera()}<div class="col">${caos() ? pAum('<h3>Tus aumentos</h3>') : pRitmo('<h3>Tu partida</h3>')}</div>${caos() ? `<div class="col">${mejA()}</div>` : ''}</div>` : `<div class="dos">${escalera()}${E.yo ? `<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${pRitmo('<h3>Tu partida</h3>')}</div>` : ''}<div class="col">${objs('<h3>Objetivos</h3>')}${pMision('<h3>Misión de cada línea</h3>')}</div></div>`;
+  const cuerpo = (t, av) => !E ? '' : t === 'a' ? ajustes(av) : t === 'j' ? jugadores() : t === 'b' ? build() : E.arena && E.yo ? `<div class="dos"><div class="col">${pAum('<h3>Tus aumentos</h3>')}</div><div class="col">${mejA()}</div></div>` : !E.grieta && E.yo ? `<div class="dos">${escalera()}<div class="col">${caos() ? pAum('<h3>Tus aumentos</h3>') : pRitmo('<h3>Tu partida</h3>')}</div>${caos() ? `<div class="col">${mejA()}</div>` : ''}</div>` : `<div class="dos">${escalera()}${E.yo ? `<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${pRitmo('<h3>Tu partida</h3>')}</div>` : ''}<div class="col">${objs('<h3>Objetivos</h3>')}${pMision('<h3>Misión de cada línea</h3>')}</div></div>`;
   const cabeza = (t, cierra) => { const S = leeS(), K = teclas(S); return `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${pestM(modoP(x)).filter(([k]) => !cierra || !S.no['v' + k]).map(([k, n]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>Alt + ${K[k]}</kbd></button>`).join('')}<span class="hu"></span>${cierra ? `<button type="button" data-pest="a" aria-pressed="${t === 'a'}">Ajustes</button><button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>` : ''}</div>`; };
    
   const caos = () => E?.yo && !E.grieta && (modoDe({mapa: 12, cola: x.cola}) === 'caos' || /kiwi/i.test(x.modo || '')) ? num(E.yo.c) : 0;
-  return {ponAu, pAum, caos, cambio1, ofrece, pMuerte, pFin, muerto, termino, paraAvisos, imagen, habil, pon, cuerpo, cabeza, escalera, objs, pMision, conMis, chapas, vision, pRitmo, pMeta, meta: () => mt, avisa, contador, sube, granR, proxima, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
+  return {ponAu, pAum, caos, conA, modA, cambio1, ofrece, pMuerte, pFin, muerto, termino, paraAvisos, imagen, habil, pon, cuerpo, cabeza, escalera, objs, pMision, conMis, chapas, vision, pRitmo, pMeta, meta: () => mt, avisa, contador, sube, granR, proxima, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
 }
 return {crear, pintaEn}; })();
 /*» lienzo.js */
@@ -3760,7 +3933,8 @@ const {leeS, guardaS, modoP, ponModo, estado, cambia, teclas, cual, suenaS, sonN
 const {revisa} = $m.avisos;
 const {pic} = $m.campeones;
 const {modo} = $m.aram;
-const {nombres, cartas, letras, toca, sigue, LET, CLA} = $m.aumentos;
+const {NOMF, letrasF} = $m.fragmentos;
+const {nombres, cartas, letras, toca, tocaA, tocaY, ritmo, sigue, sueltos, LET, CLA} = $m.aumentos;
 const {empezo} = $m.envivo;
 const {nivel, aviso, tarjeta, vision, sonido, prepara} = $m.laminas;
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
@@ -3776,7 +3950,7 @@ const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
 const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, cambio: () => pinta()});
 let pz = null; 
-const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], mis: ['Misiones', m => T.pMision(m)], tus: ['Tus aumentos', m => T.pAum(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: [() => S.modo ? 'Al morir' : 'Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
+const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], mis: ['Misiones', m => T.pMision(m)], tus: ['Tus aumentos', m => T.pAum(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: [() => S.modo === 'arena' ? 'En la tienda' : S.modo ? 'Al morir' : 'Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && !(S.modo === 'arena' && AUL.length && !S.fijo.mu) && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
  
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) agranda(e, mide(e.id.replace('p-', ''))); };
 let AJ = 1, sinO = false, cl0 = ''; 
@@ -3808,7 +3982,7 @@ function acomoda(sale) {
 }
 const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el tamaño"></i>`;
 function pinta() {
-  if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (k !== 'mis' || T.conMis()) && (k !== 'tus' || !!T.caos()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
+  if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (k !== 'mis' || T.conMis()) && (k !== 'tus' || !!T.conA()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta; if (v.hidden || ver !== 'a') cierraM();
   if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z);   for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
   for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0].call ? PAN[k][0]() : PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
@@ -3819,16 +3993,18 @@ function pinta() {
 }
  
  
-let NM = null, NMde = null, MC = {}, AUL = [], auR = 0, auY = false;
+const NF = nombres(...NOMF); let NM = null, NMde = null, MC = {}, AUL = [], auR = 0, auY = false;
 function pintaAu() {
-  const ch = T.hay() && T.caos(), p = devicePixelRatio || 1, hay = AUL.length && ch && !ver && !ajusta && !tab && estado(S, 'caos');
-  for (let i = 0; i < 3; i++) { const e = $('au' + i), a = hay && AUL[i]; e.hidden = !a; if (!a) continue; const s = a.paso / p, h = Math.max(30, s * .135), t = LET[a.t]; e.className = 'v au t' + CLA[a.t]; e.style.cssText = `--h:${h}px;left:${a.x / p}px;top:${a.y / p + s * .752}px`; e.setAttribute('aria-label', t ? 'Aumento de letra ' + t : 'Aumento sin datos'); const c = T.E().yo.c, k = c + (t || '?'); if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = `${pic(c, 40)}<b>${t || 'Sin datos'}</b>`; } }
+  const ch = T.hay() && T.conA(), p = devicePixelRatio || 1, hay = AUL.length && ch && !ver && !ajusta && !tab && estado(S, 'caos');
+  for (let i = 0; i < 3; i++) { const e = $('au' + i), a = hay && AUL[i]; e.hidden = !a; if (!a) continue; const s = a.paso / p, h = Math.max(30, s * .135), t = LET[a.t]; e.className = 'v au t' + CLA[a.t] + (a.g ? ' ge' : ''); e.style.cssText = `--h:${h}px;left:${a.x / p}px;top:${a.y / p + s * .752}px`; e.setAttribute('aria-label', a.fr ? 'Estadística ' + (t ? 'de letra ' + t : 'que no depende del campeón') : t ? 'Aumento de letra ' + t + (a.g ? ' en general' : '') : 'Aumento sin datos'); const c = T.E().yo.c, k = c + (t || '?') + (a.g ? 'g' : '') + (a.fr ? 'f' : ''); if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = a.g ? `<b>${t}</b><small>en general</small>` : `${pic(c, 40)}<b>${t || (a.fr ? 'Depende' : 'Sin datos')}</b>`; } }
 }
+ 
+let nAu = ''; function notaAu(C, l, w) { if (C.length > 1) return; const s = sueltos(l, w), k = s?.join('|'); if (!s || k === nAu) return; nAu = k; try { const v = JSON.parse(localStorage.getItem('flex-au-dudas')) || []; localStorage.setItem('flex-au-dudas', JSON.stringify([...v, {t: Math.round(T.x()?.t || 0), s: s.map(q => q.slice(0, 40))}].slice(-9))); } catch {} }
 async function miraAu() {
-  auR = 0; const ch = T.hay() && !T.termino() && (estado(S, 'caos') || estado(S, 'tus')) && T.caos(), x = T.x(), yo = T.E()?.yo, va = ch && toca(MC, x, yo); if (ch) T.ponAu(MC.el ||= [], null, MC.van); if (!va) { if (AUL.length) { AUL = []; pintaAu(); zonas(); } if (!T.hay()) { MC = {}; T.ponAu(null); } return; }
+  auR = 0; const ch = T.hay() && !T.termino() && (estado(S, 'caos') || estado(S, 'tus')) && T.conA(), x = T.x(), yo = T.E()?.yo, va = ch && [(T.modA() === 'arena' ? tocaA : toca)(MC, x, yo), tocaY(MC, x, yo)].some(Boolean); if (ch) { T.ponAu(MC.el ||= [], null, MC.van); modo(T.modA(), () => {}); } if (!va) { if (AUL.length) { AUL = []; pintaAu(); zonas(); } if (!T.hay()) { MC = {}; T.ponAu(null); } return; }
   if (tab || ver || ajusta) { auR = setTimeout(miraAu, 500); return; } 
-  const M = modo('caos', () => {}), m = M && M.ch[ch]; if (m && !auY) { auY = true; try { if (NMde !== M) { NM = nombres(M.au, M.no); NMde = M; } const r = await app('lee', null, 4000), l = Array.isArray(r?.l) ? r.l : null; if (l) { const C = cartas(l, NM, r.w), Z = letras(C, m.ta, M.au), n = MC.el?.length; sigue(MC, C, Z, r.m, (yo.k || 0) + (yo.a || 0)); if (n !== MC.el.length) T.ponAu(MC.el, M.au, MC.van); if (n !== MC.el.length) pinta(); if (C.length || !MC.vio) { AUL = Z; pintaAu(); zonas(); } } } catch {} auY = false; }
-  if (!auR) auR = setTimeout(miraAu, MC.vio ? 450 : 1000);
+  const M = modo(T.modA(), () => {}), m = M && M.ch[ch]; if (m && !auY) { auY = true; try { if (NMde !== M) { NM = nombres(M.au, M.no, M.mas); NMde = M; } const r = await app('lee', null, 4000), l = Array.isArray(r?.l) ? r.l : null; if (l) { const C = cartas(l, NM, r.w), Z = letras(C, m.ta, M.todo), n = MC.el?.length, Y = C.length ? [] : letrasF(cartas(l, NF, r.w, 1), m.fr); if (Y.length) MC.yh = Math.max(MC.yh ?? 0, (x.t || 0) + 8); else notaAu(C, l, r.w); sigue(MC, C, Z, r.m, (yo.k || 0) + (yo.a || 0)); if (n !== MC.el.length) T.ponAu(MC.el, M.todo, MC.van); if (n !== MC.el.length) pinta(); if (C.length || Y.length || !MC.vio) { AUL = Y.length ? Y : Z; pintaAu(); zonas(); } } } catch {} auY = false; }
+  if (!auR) auR = setTimeout(miraAu, ritmo(MC, x, yo));
 }
  
 function zonas() {
@@ -3845,7 +4021,7 @@ function cuadro() {
 const ponCuadro = r => { const g = T.x()?.cfg || {}, w = innerWidth, h = innerHeight; S.mapa = {k: [w, h, g.mm, g.flip].join(), r: [r[0] / w, r[1] / h, r[2] / h]}; };
  
 const sitio = () => { const q = S.cs || [1 - 110 * K / innerWidth, .095]; return [q[0] * innerWidth, q[1] * innerHeight]; }, sitioS = () => { const q = S.sub || [.5, .83]; return [q[0] * innerWidth, q[1] * innerHeight]; };
-const yaVa = empezo(); let corre = false; 
+const yaVa = empezo(); let corre = false, abreYa = false; 
 const manda0 = {}, manda = (op, d) => { const t = JSON.stringify(d); if (t !== manda0[op]) { manda0[op] = t; W.postMessage({op, d}); } };
  
 let TJ = ''; const porQ = () => { const y = T.E()?.yo; return y?.lin ? y.r > 3 ? 'p' : S.lin[y.r] ? 'l' + y.r : '' : ''; };
@@ -3891,7 +4067,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./j-partida-muestra.js?v=20261228h').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./j-partida-muestra.js?v=20261228i').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
  
@@ -3935,7 +4111,8 @@ const pasa = () => { if (ver && ver !== 'a') try { localStorage.setItem('flex-pe
 addEventListener('keydown', e => { const k = cual(S, e); if (k) { e.preventDefault(); tecla(k); } });
 W?.addEventListener('message', e => {
   const {id, r, ev, d} = e.data || {}; if (id) { const f = esperan.get(id); if (f) { esperan.delete(id); f(r); } return; }
-  if (ev === 'partida') { const nueva = d && !T.hay(); corre = yaVa(d); if (d && ponModo(modoP(d))) relee(); T.pon(d); if (AV >= 6 && !auR && !auY) miraAu(); if (nueva) { pz = null; mini = false; MA = {}; cola = []; TJ = ''; if (S.abre && d.t < 90 && !S.no['v' + S.abre]) ver = S.abre; } if (!d) { ver = ''; tab = ajusta = false; mueve = null; } pinta(); }
+  if (ev === 'partida') { const nueva = d && !T.hay(); corre = yaVa(d); if (d && ponModo(modoP(d))) relee(); T.pon(d); if (AV >= 6 && !auR && !auY) miraAu(); if (nueva) { pz = null; mini = false; MA = {}; cola = []; TJ = ''; abreYa = S.abre && d.t < 90 && !S.no['v' + S.abre]; if (abreYa && !S.modo) { ver = S.abre; abreYa = false; } }  
+    if (abreYa && d) { if (MC.van || !T.conA() && d.t > 15) { if (d.t < 150 && !ver && !ajusta) ver = S.abre; abreYa = false; } else if (d.t > 150) abreYa = false; } if (!d) { ver = ''; tab = ajusta = false; mueve = null; } pinta(); }
   else if (ev === 'tab') { relee(); tab = !!d; if (!tab && (mueve?.k || mueve?.tam && mueve.tam !== 'ven')) suelta(); pinta(); }
   else if (ev === 'tecla') tecla(d);
 });

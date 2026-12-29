@@ -180,7 +180,7 @@ namespace CentroDeFlex {
         var m = await Task.Run(() => datos.Leer()); if (v != de) return;
         // el juego deja de contestar al terminar; un fallo suelto no cierra nada
         if (m == null) { if (ultima != null && ++fallos >= 6) { ultima = null; Manda("null"); datos.Olvidar(); } return; }
-        fallos = 0; Abismo = Lol.N(m["mapa"]) == 12; ultima = Lol.Js().Serialize(m); Manda(ultima);
+        fallos = 0; Abismo = Lol.N(m["mapa"]) == 12 || Lol.N(m["mapa"]) == 30; ultima = Lol.Js().Serialize(m); Manda(ultima);
       } catch { } finally { leyendo = false; }
     }
     void Manda(string d) { var t = "{\"ev\":\"partida\",\"d\":" + d + "}"; avisa(t); if (sobre != null) sobre.Manda(t); }
@@ -226,7 +226,7 @@ namespace CentroDeFlex {
         else if (op == "lamina") { Lamina l; if (laminas.TryGetValue(Lol.T(d, "id"), out l)) l.Pon(d as Mapa); }
         else if (op == "suena") Suena(Convert.ToString(d));
         else if (op == "chapas") chapas.Pon((int)Lol.N(Lol.V(d, "f")), Lol.L(Lol.V(d, "l")).Select(x => Lol.L(x).ToArray()).Where(x => x.Length == 5).ToList());
-        else if (op == "lee") { // los nombres de los aumentos de ARAM: Caos. Solo en el Abismo y con el juego al frente: así nunca se mira otra ventana
+        else if (op == "lee") { // los nombres de los aumentos de ARAM: Caos y Arena. Solo en esos dos mapas y con el juego al frente: así nunca se mira otra ventana
           object[] l = null; var q = donde; if (dueno.Abismo && Win.GetForegroundWindow() == dueno.Ventana && !Win.IsIconic(dueno.Ventana)) l = await Lector.Leer(q, null);
           if (!IsDisposed) Manda(Lol.Js().Serialize(new Mapa { { "id", Lol.V(m, "id") }, { "r", new Mapa { { "w", q.Width }, { "l", l }, { "m", l == null ? null : new object[] { Cursor.Position.X - q.X, Cursor.Position.Y - q.Y } } } } }));
         }

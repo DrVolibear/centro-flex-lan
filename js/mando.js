@@ -1,12 +1,13 @@
 // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
-import {ALL, pic} from './campeones.js?v=20261228h';
-import {NUM} from './lol.js?v=20261228h';
-import {tubo, azar} from './tunel.js?v=20261228h';
-import {SERVIDOR} from './config.js?v=20261228h';
-import {marca as usoP} from './uso.js?v=20261228h';
-import {arte, interno} from './portada.js?v=20261228h';
-import * as TI from './timbre.js?v=20261228h';
-import {reflejo, PUEDE} from './espejo.js?v=20261228h';
+import {ALL, pic} from './campeones.js?v=20261228i';
+import {NUM} from './lol.js?v=20261228i';
+import {tubo, azar} from './tunel.js?v=20261228i';
+import {SERVIDOR} from './config.js?v=20261228i';
+import {marca as usoP} from './uso.js?v=20261228i';
+import {arte, interno} from './portada.js?v=20261228i';
+import * as TI from './timbre.js?v=20261228i';
+import {reflejo, PUEDE} from './espejo.js?v=20261228i';
+import * as SO from './sonido.js?v=20261228i';
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
 let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
@@ -25,13 +26,14 @@ else try { g = JSON.parse(localStorage.getItem(G)); } catch {}
 function abre() {
   if (!g?.s || !g.K || !(g.t || g.c)) { g = null; return pinta(); }
   T = tubo({base: SERVIDOR, sala: g.s, ficha: () => g.t ? 'tel.' + g.t : 'cod.' + g.c, K: g.K, yo: 'tel', recibe: async m => {
-    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; pF = E.pena?.queda > 0 ? Date.now() + E.pena.queda : 0; if (ocup !== 'lineas') LP = null; if (E.f !== 'Lobby') eli = invi = false; if (tab === 'c' && (!E.ch || E.sel && E.sel.id !== s)) { tab = 'p'; $('v').dataset.s = ''; } leido(); if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.fijo || E.sel?.aram && !E.sel.cartas?.length ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
+    if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; pF = E.pena?.queda > 0 ? Date.now() + E.pena.queda : 0; if (ocup !== 'lineas') LP = null; if (E.f !== 'Lobby') eli = invi = false; if (tab === 'c' && (!E.ch || E.sel && E.sel.id !== s)) { tab = 'p'; $('v').dataset.s = ''; } leido(); if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.aram ? 'e' : E.sel?.fijo ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && E.sel.aram) { if (ver === 'e') scrollTo(0, 0); } /* en ARAM, al bloquear es cuando se puede cambiar por los de la banca: la pantalla se queda ahí */
+    else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); nota(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
     else if (m.k === 'esp') { if (!await RF.recibe(m) && m.i === m.de - 1 && Date.now() - holaT > 1500) hola(); }
     else if (m.k === 'resp' && m.p === P) { const f = esperan.get(m.id); esperan.delete(m.id); f?.(m.r); }
-  }, aviso: j => { if (j.ev === 'timbre') { avK?.(j.k); avK = null; } if (j.ev === 'llave') { g = {s: g.s, K: g.K, t: j.k}; guarda(g); } if (j.ev === 'pc') { pc = j.on; if (pc) { hola(); cuenta(); } else { E = X = null; suena(); } pinta(); } },
-  cambio: e => { red = e; if (e === 'fuera') { TI.apaga(); avS = null; } if (e !== 'si') { pc = false; E = X = null; suena(); } if (e === 'fuera') { guarda(null); g = null; } pinta(); }});
+  }, aviso: j => { if (j.ev === 'timbre') { avK?.(j.k); avK = null; } if (j.ev === 'llave') { g = {s: g.s, K: g.K, t: j.k}; guarda(g); } if (j.ev === 'pc') { pc = j.on; if (pc) { hola(); cuenta(); } else { E = X = null; suena(); nota(); } pinta(); } },
+  cambio: e => { red = e; if (e === 'fuera') { TI.apaga(); avS = null; } if (e !== 'si') { pc = false; E = X = null; suena(); nota(); } if (e === 'fuera') { guarda(null); g = null; } pinta(); }});
 }
-const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos', 'modo', 'modos', 'buscar', 'otra', 'invita'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
+const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.set(i, ok); setTimeout(() => { if (esperan.delete(i)) no(Error('tarde')); }, ['poner', 'escribe', 'chat', 'amigos', 'modo', 'modos', 'buscar', 'otra', 'invita', 'sonido'].includes(op) ? 14e3 : 6e3); T.manda({k: 'orden', p: P, r: R, n: ++num, id: i, op, d}).then(x => { if (!x) { esperan.delete(i); no(Error('red')); } }); });
 /* si la PC se queda callada en plena selección, la conexión está muerta aunque parezca viva: se abre otra. La app manda algo cada tres segundos desde la 6.1 */
 setInterval(() => { if (E?.sel?.eq && pc && !document.hidden && Date.now() - eT > 1e4) { eT = Date.now(); T?.renueva(); } }, 2e3);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !pc || red !== 'si') return; const de = eT; hola(); setTimeout(() => { if (eT === de && !document.hidden && red === 'si' && pc) T?.renueva(); }, 2500); });
@@ -53,12 +55,20 @@ async function haz(op, d, MAL, bien) { if (ocup) return null; ocup = op; pinta()
 let ac = null, tono = 0, luz = null; const pita = () => { if (ac?.state !== 'running') return; const t = ac.currentTime; [[660, 0], [880, .16], [1175, .32]].forEach(([f, d]) => { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t + d); v.gain.linearRampToValueAtTime(.5, t + d + .02); v.gain.exponentialRampToValueAtTime(.001, t + d + .3); o.connect(v).connect(ac.destination); o.start(t + d); o.stop(t + d + .32); }); };
 const vibra = l => { try { navigator.vibrate?.(l); } catch {} };
 const hayPartida = () => E?.f === 'ReadyCheck' && E.va === 'InProgress' && E.yo === 'None';
-function suena() { const si = hayPartida(); if (si && !tono) { const f = () => { pita(); vibra([350, 150, 350]); }; f(); tono = setInterval(f, 1500); } else if (!si && tono) { clearInterval(tono); tono = 0; vibra(0); } pantalla(); }
+/* vibra hasta que se conteste. Suena como en LoL si sus sonidos ya están en este celular; si no, el aviso de Quinteto. Con los avisos en silencio, solo vibra */
+function suena() { const si = hayPartida(); if (si && !tono) { let i = 0, lol = false; const f = async () => { vibra([350, 150, 350]); if (!SO.A.e) return; if (i++ % 4 === 0) lol = await SO.golpe('hay'); if (!lol && tono) pita(); }; tono = setInterval(f, 1500); f(); } else if (!si && tono) { clearInterval(tono); tono = 0; vibra(0); SO.calla(); } pantalla(); }
+let qU = 0; function nota() { if (E?.sala?.q) qU = E.sala.q; for (const n of SO.mira(E, qU)) if (n !== 'hay') SO.golpe(n); }
+/* el panel de sonido: se abre desde arriba, en cualquier pantalla */
+let sonO = false; const sonI = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/>' + (SO.A.e || SO.A.m ? '<path class="on" d="M15.5 8.5a5 5 0 010 7M18 5.5a9 9 0 010 13"/>' : '<path class="on" d="M16 9l6 6M22 9l-6 6"/>') + '</svg>';
+const sonT = () => { const p = SO.P; return p.mal === 'ogg' ? 'Este navegador no puede tocar los sonidos de LoL. Al encontrar partida suena el aviso de Quinteto.' : !pc || !E ? 'Llegan de tu LoL cuando la PC está conectada.' : p.mal === 'vieja' ? 'Para oír los sonidos de LoL, actualiza Quinteto en tu PC a la 6.4. Mientras, suena el aviso de Quinteto.' : !(SO.A.e || SO.A.m) ? 'En silencio. Al encontrar partida, solo vibra.' : p.van < p.de ? 'Trayendo los sonidos de tu LoL: van ' + p.van + ' de ' + p.de + '. Es una sola vez, y conviene hacerlo con wifi.' : 'Son los de tu propio LoL. Ya están guardados en este celular.'; };
+function pintaSon() { const b = $('son'), e = $('sonp'); b.hidden = !g; pon(b, sonI()); b.setAttribute('aria-expanded', sonO); e.hidden = !sonO || !g; if (e.hidden) return; const sw = (k, t, x) => '<button type="button" class="sw" role="switch" data-son="' + k + '" aria-checked="' + !!SO.A[k] + '"><span><b>' + t + '</b><small>' + x + '</small></span><i aria-hidden="true"></i></button>'; if (!$('sonv')) e.innerHTML = '<div id="sons"></div><label id="sonl">Volumen<input id="sonv" type="range" min="0" max="100" value="' + Math.round(SO.A.v * 100) + '"></label><p id="sonx" role="status"></p><button type="button" data-h="prueba">Probar</button>'; pon($('sons'), sw('m', 'Música', 'En la cola y en la selección') + sw('e', 'Avisos', 'Partida encontrada, tu turno y al bloquear')); $('sonx').textContent = sonT(); }
+SO.arranca({pide: d => orden('sonido', d), avisa: () => pintaSon()}); document.addEventListener('input', e => { if (e.target.id === 'sonv') SO.ajusta('v', e.target.value / 100); });
+document.addEventListener('click', e => { const s = e.target.closest?.('[data-son]'); if (s) { SO.ajusta(s.dataset.son, SO.A[s.dataset.son] ? 0 : 1); if (!SO.A.e) SO.calla(); return pintaSon(); } if (e.target.closest?.('#son')) { sonO = !sonO; return pintaSon(); } if (sonO && !e.target.closest?.('#sonp')) { sonO = false; pintaSon(); } });
 /* la pantalla no se apaga mientras busca partida o elige: si se apaga, el celular corta la conexión */
 async function pantalla() { const si = !document.hidden && (avS ? ['ReadyCheck', 'ChampSelect'] : ['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect']).includes(E?.f); try { if (si && !luz) { luz = await navigator.wakeLock?.request('screen') || null; luz?.addEventListener('release', () => luz = null); } else if (!si && luz) { await luz.release(); luz = null; } } catch {} }
 document.addEventListener('visibilitychange', () => { pantalla(); cuenta(); if (!document.hidden) { mira(); leido(); pinta(); } });
 const mira = async () => { siT = await TI.tocado() || siT; if (siT && hayPartida()) { siT = 0; haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } }; navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'toco') mira(); });
- addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} });
+ for (const t of ['pointerdown', 'pointerup']) addEventListener(t, () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} SO.despierta(); });
 
 /* los colores del tema que tiene Quinteto en la PC también visten el celular; se guardan para la próxima vez */
 const TONO = ['--bg', '--card', '--line', '--ink', '--soft', '--gold', '--gold2', '--vio', '--blue', '--red', '--x1a2450', '--x141c44', '--x56639c'], TK = 'quinteto-mando-tono'; let tonoS = '';
@@ -68,7 +78,8 @@ try { viste(JSON.parse(localStorage.getItem(TK))); } catch {}
 /* ---------- dibujo ---------- */
 const pon = (e, h) => { if (e.__h !== h) { e.__h = h; e.innerHTML = h; } }, img = (u, s, n = '') => '<img src="' + esc(u) + '" width="' + s + '" height="' + s + '" alt="' + esc(n) + '">';
 const LIN = {S: 's', A: 'a', B: 'b'}, letra = t => t ? '<i class="le ' + (t === 'S+' ? 'sp' : LIN[t] || '') + '">' + esc(t) + '</i>' : '';
-const carta = (c, t) => { const n = nom(c); return n ? '<button type="button" class="ca" data-c="' + c + '" aria-pressed="' + (+marca === +c) + '">' + pic(n, 72) + letra(t) + '<span>' + esc(n) + '</span></button>' : ''; };
+const ORL = ['S+', 'S', 'A', 'B', 'C', 'D'], porLe = l => [...l].sort((a, b) => ORL.indexOf(X?.le?.[a] || 'D') - ORL.indexOf(X?.le?.[b] || 'D'));
+const carta = (c, t, m = marca) => { const n = nom(c); return n ? '<button type="button" class="ca" data-c="' + c + '" aria-pressed="' + (+m === +c) + '">' + pic(n, 72) + letra(t) + '<span>' + esc(n) + '</span></button>' : ''; };
 /* las cinco estrellas de Quinteto, una por jugador. va: se encienden de a una mientras busca */
 const ESTR = [[100, 22], [176, 78], [148, 168], [52, 168], [24, 78]], cielo = (va = '') => '<svg class="cie ' + va + '" viewBox="0 0 200 200" aria-hidden="true"><path class="li" d="M100 22L148 168 24 78H176L52 168Z"/><path class="bo" d="M100 22L176 78 148 168H52L24 78Z"/>' + ESTR.map(([x, y], i) => '<path class="es" style="--i:' + i + '" d="M' + x + ' ' + (y - 13) + 'L' + (x + 13) + ' ' + y + ' ' + x + ' ' + (y + 13) + ' ' + (x - 13) + ' ' + y + 'Z"/>').join('') + '</svg>';
 /* ---------- la espera: tus campeones detrás y la insignia de cinco gemas delante ---------- */
@@ -94,7 +105,7 @@ function pinta() {
   $('red').textContent = !g ? 'Sin conectar' : red === 'otra' ? 'Abierto en otra pestaña' : red !== 'si' ? 'Conectando…' : !pc ? 'Tu PC no está conectada' : E?.sel ? faseT(E.sel) : 'Conectado a tu PC'; document.body.classList.toggle('sel', !!(pc && E?.sel && tab === 'p')); $('red').className = pc && red === 'si' ? 'si' : '';
   const v = $('v'), lol = pc && E && E.estado === 'ok'; $('tabs').hidden = !lol; for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab); $('tabs').children[1].hidden = !E?.ch; $('tcT').textContent = E?.sel ? 'Equipo' : 'Sala'; const nu = nuevos(); $('tcN').hidden = !nu; $('tcN').textContent = nu > 9 ? '9+' : nu; $('tcN').title = nu + (nu === 1 ? ' mensaje nuevo' : ' mensajes nuevos');
   if (!hayPartida()) $('lis').hidden = true; else pintaLis();
-  fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p' && !enModos() && !invi));
+  pintaSon(); fondo(!!(pc && E?.estado === 'ok' && !E.sel && tab === 'p' && !enModos() && !invi));
   if (!g) return pon(v, nada('Conecta este celular', 'En tu PC abre Quinteto, entra a Cuenta y toca «LoL desde tu celular». Sale un código: léelo con la cámara de este teléfono.') + '<p class="pie">El código sirve una sola vez. Si ya lo usaste o venció, pide otro en la PC.</p>');
   if (red === 'otra') return pon(v, nada('El control está abierto en otra pestaña', 'Usa esa, o sigue en esta.', '<button type="button" class="main" data-h="aqui">Usar esta</button>'));
   if (red !== 'si') return pon(v, nada('Conectando…', 'Si tarda, revisa el internet de este celular.')); if (!pc) return pon(v, nada('Abre Quinteto en tu PC', 'Tiene que estar abierta para que esto funcione. Se conecta sola.', '<button type="button" data-h="olvida">Desconectar este celular</button>'));
@@ -187,13 +198,16 @@ const equipoH = s => '<ol class="eq">' + s.eq.map((x, i) => { const c = x.c || x
 /* un toque en la copia del Draft. Tocar un campeón de tu línea lo marca en LoL; lo demás se toca en la PC */
 function tocaD(z, b, v) {
   const d = b.dataset, s = E?.sel; if (!s || ocup && ocup !== 'marcar') return;
-  if (d.pk || d.vb) { const c = NUM[ALL.indexOf(d.c || d.vb)], ban = s.turno === 'ban'; if (d.vb ? !ban : ban) return di(ban ? 'Ahora te toca banear.' : 'Se banea en tu turno.'); if (s.fijo) return di('Ya bloqueaste campeón.'); if (d.pk && s.r && NR[+d.pk] !== s.r) return di('Ese es para otra línea. Toca la tuya para ver tus opciones.'); if (c) marcaC(c); return; }
+  if (d.arc && s.aram) { const c = NUM[ALL.indexOf(d.arc)]; if (c && c !== s.c && (s.cartas?.includes(c) || s.banca.includes(c))) return tomaC(c); }
+  if (d.pk || d.vb) { const c = NUM[ALL.indexOf(d.c || d.vb)], ban = s.turno === 'ban'; if (d.vb ? !ban : ban) return di(ban ? 'Ahora te toca banear.' : 'Se banea en tu turno.'); if (s.fijo) return di('Ya bloqueaste campeón. Para cambiarlo, pídeselo a un compañero en «Equipo».'); if (d.pk && s.r && NR[+d.pk] !== s.r) return di('Ese es para otra línea. Toca la tuya para ver tus opciones.'); if (c) marcaC(c); return; }
   b.style.opacity = '.5'; const f = () => { b.style.opacity = ''; }; haz('toca', v === undefined ? {z} : {z, v}, {viejo: 'El Draft cambió. Toca otra vez.', tarde: 'La selección ya terminó.'}).then(f, f);
 }
 /* se puede tocar otro campeón sin esperar la respuesta del anterior: vale el último. Si LoL no lo acepta, vuelve a lo que tiene LoL */
 let sigueM = 0; const marcaL = () => E?.sel ? E.sel.turno ? E.sel.marca : E.sel.quiere || 0 : 0;
 async function marcaC(c) { marca = c; vibra(15); if (ocup === 'marcar') { sigueM = c; return pinta(); } const r = await haz('marcar', {t: E.sel.turno || 'pick', c}, {tarde: 'Tu turno ya pasó.', no: 'LoL no lo dejó: puede que ya esté elegido o baneado.'}), s = sigueM; sigueM = 0; if (s && s !== c && E?.sel && !E.sel.fijo) return marcaC(s); if (r?.estado !== 'ok') { marca = marcaL(); pinta(); } }
-const faseT = s => s.turno === 'ban' ? 'Te toca banear' : s.turno === 'pick' ? 'Te toca elegir' : s.fijo ? 'Campeón listo' : 'Espera tu turno';
+/* ARAM: antes de bloquear se marca una de las cartas; después se cambia por uno de la banca, las veces que se quiera mientras quede tiempo */
+function tomaC(c) { const s = E.sel; if (s.cartas?.length && !s.fijo) { if (s.cartas.includes(c)) marcaC(c); else di('Primero elige una de tus cartas. Después puedes cambiarla por uno de la banca.'); return; } vibra(15); toma = c; haz('cambiar', {c}, {error: 'No se pudo: puede que ya lo tomara otra persona.'}, () => di('Ahora llevas a ' + nom(c) + '.')).finally(() => { toma = 0; pinta(); }); }
+let toma = 0; const faseT = s => s.turno === 'ban' ? 'Te toca banear' : s.turno === 'pick' ? 'Te toca elegir' : s.fijo ? 'Campeón listo' : 'Espera tu turno';
 /* arriba, el campeón a lo grande, con el aspecto puesto, y los diez de la partida en rombos */
 function portadaH(s, ya, ban, me) {
   const c = ya ? s.c : marca || s.c, n = nom(c), sk = ya && s.sk && Math.floor(s.sk / 1000) === c ? SK?.l?.find(x => x.id === s.sk || x.ch.some(y => y.id === s.sk))?.id ?? (SK?.l ? c * 1000 : s.sk) : c * 1000, u = n && 'https://ddragon.leagueoflegends.com/cdn/img/champion/centered/' + interno(n) + '_' + sk % 1000 + '.jpg';
@@ -205,7 +219,7 @@ function pintaSel(v) {
   const s = E.sel, ban = s.turno === 'ban', B = X?.b, c = s.c, n = nom(c), ca = s.cartas || [], ya = s.fijo || s.aram && !ca.length, me = s.eq?.find(x => x.yo); if (ya) traeSK(c);
   if (v.dataset.s !== 'sel' || !$('sel')) { v.__h = ''; pon(v, '<div id="sel"><div class="cab" id="sc"></div><div id="sr"></div><div id="st" role="group" aria-label="Partes del Draft"></div><div id="sm"></div><div id="sg"></div><div id="se" hidden></div><div id="sb"></div></div>'); v.dataset.s = 'sel'; }
   pon($('sc'), portadaH(s, ya, ban, me)); reloj(); pon($('sr'), pideH(s));
-  const L = [['d', 'Draft'], ...ya && !s.aram ? [] : [['e', s.aram && ya ? 'Banca' : 'Elegir']], ...c ? [['b', 'Build']] : [], ...me ? [['q', 'Equipo']] : [], ...c && ya ? [['k', 'Aspecto']] : []]; if (!L.some(x => x[0] === ver)) ver = ya && c ? 'b' : 'd';
+  const L = [['d', 'Draft'], ...ya && !s.aram ? [] : [['e', s.aram && ya ? 'Cambiar' : 'Elegir']], ...c ? [['b', 'Build']] : [], ...me ? [['q', 'Equipo']] : [], ...c && ya ? [['k', 'Aspecto']] : []]; if (!L.some(x => x[0] === ver)) ver = ya && c ? 'b' : 'd';
   pon($('st'), L.map(([k, t]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (ver === k) + '">' + t + '</button>').join(''));
   /* la copia del Draft y de la build */
   const esp = (ver === 'd' || ver === 'b') && RF.hay(); if (esp) RF.en($('se'), ver); const vac = esp && ver === 'b' && RF.trae('#vbox')?.hidden !== false && !RF.trae('#arb')?.childElementCount; $('se').hidden = !esp || vac;
@@ -214,8 +228,8 @@ function pintaSel(v) {
     const l = ca.length ? ca : quien(), sg = ca.length ? [] : (ban ? X?.ban : X?.sug)?.filter(x => !l.length || l.includes(x[0])) || [];
     if (ca.length) pon($('sm'), ''); else if (!$('bus')) pon($('sm'), '<input id="bus" type="search" placeholder="Buscar campeón" aria-label="Buscar campeón" autocomplete="off" value="' + esc(q) + '">');
     const f = ca.length ? '' : plano(q), t = l.filter(x => !f || plano(nom(x)).includes(f)).sort((a, b) => nom(a).localeCompare(nom(b)));
-    pon($('sg'), (ca.length ? '<h2>Los que te salieron</h2>' : sg.length && !f ? '<h2>' + (ban ? 'Los más fuertes de ' + esc(X.lin || 'tu línea') : 'Recomendados para ' + esc(X.lin || 'tu línea')) + '</h2><div class="gr">' + sg.map(x => carta(...x)).join('') + '</div><h2>Todos</h2>' : '') + (l.length ? t.length ? '<div class="gr">' + t.map(x => carta(x)).join('') + '</div>' : '<p>Ninguno disponible se llama así.</p>' : '<p>Leyendo los campeones…</p>'));
-  } else if (ver === 'e') pon($('sg'), (s.banca.length ? '<h2>Cambiar por uno de la banca</h2><div class="gr">' + s.banca.map(x => carta(x)).join('') + '</div>' : '<p>La banca está vacía por ahora.</p>') + (s.dados > 0 ? '<button type="button" class="dado" data-h="dado"' + (ocup ? ' disabled' : '') + '>Relanzar (te ' + (s.dados === 1 ? 'queda 1' : 'quedan ' + s.dados) + ')</button>' : ''));
+    pon($('sg'), (ca.length ? '<h2>Los que te salieron</h2>' : sg.length && !f ? '<h2>' + (ban ? 'Los más fuertes de ' + esc(X.lin || 'tu línea') : 'Recomendados para ' + esc(X.lin || 'tu línea')) + '</h2><div class="gr">' + sg.map(x => carta(...x)).join('') + '</div><h2>Todos</h2>' : '') + (l.length ? t.length ? '<div class="gr">' + t.map(x => carta(x, s.aram && X?.le?.[x])).join('') + '</div>' : '<p>Ninguno disponible se llama así.</p>' : '<p>Leyendo los campeones…</p>'));
+  } else if (ver === 'e') pon($('sg'), (!c ? '<p>LoL todavía no da los campeones. Salen aquí solos.</p>' : s.banca.length ? '<h2>Cambia a ' + esc(n) + ' por otro</h2><p>Toca uno de la banca y es tuyo. Puedes cambiar otra vez mientras quede tiempo.</p><div class="gr">' + porLe(s.banca).map(x => carta(x, X?.le?.[x], toma)).join('') + '</div>' : '<p>Ya tienes a ' + esc(n) + '. Cuando alguien deje un campeón en la banca, sale aquí para que lo tomes.</p>') + (s.dados > 0 ? '<button type="button" class="dado" data-h="dado"' + (ocup ? ' disabled' : '') + '>Relanzar (te ' + (s.dados === 1 ? 'queda 1' : 'quedan ' + s.dados) + ')</button>' : ''));
   else if (ver === 'q') pon($('sg'), equipoH(s));
   else if (ver === 'k') pintaAsp(s, c);
   else if (ver === 'd') pon($('sg'), esp ? '' : '<p>' + (PUEDE ? 'Trayendo el Draft de tu PC…' : 'Este navegador es muy viejo para enseñar el Draft. Actualízalo, o usa «Elegir» y «Build».') + '</p>');
@@ -250,7 +264,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, s = E?.sel;
   if (d.tab) { tab = d.tab; leido(); chat = ''; $('v').dataset.s = ''; if (tab === 'a') traeAm(); pinta(); scrollTo(0, 0); }
   else if (d.h === 'acepta') haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); else if (d.h === 'rechaza') haz('rechazar', {}, {tarde: 'Esa partida ya no está.'});
-  else if (d.h === 'prueba') { pita(); vibra([350, 150, 350]); di(ac?.state === 'running' ? 'Así va a sonar.' : 'Este navegador no deja sonar. Mira la pantalla.'); }
+  else if (d.h === 'prueba') { SO.calla(); const l = SO.A.e && await SO.golpe('hay'); if (!l && SO.A.e) pita(); vibra([350, 150, 350]); di(!SO.A.e ? 'Los avisos están en silencio: solo vibra.' : ac?.state === 'running' ? 'Así va a sonar.' : 'Este navegador no deja sonar. Mira la pantalla.'); }
   else if (d.v) { ver = d.v; pinta(); const y = $('st').getBoundingClientRect().top; if (y < 60) scrollBy(0, y - 60); }
   else if (d.ct && s) haz('cambio', {t: d.ct, c: +d.ci, h: d.ch}, {tarde: 'Ese cambio ya no está disponible.', no: 'LoL no dejó hacer el cambio.'}, () => di({pedir: 'Pedido. Falta que acepte.', aceptar: 'Listo, cambiaron.', rechazar: 'Rechazado.', cancelar: 'Cancelado.'}[d.ch]));
   else if (d.q) { queM = +d.q; if (E?.sala?.q === queM) { eli = false; return pinta(); } haz('modo', {c: queM}, {lider: 'Solo quien creó la sala cambia el modo.', muchos: 'Son demasiados para ese modo.', cerrado: 'Ese modo acaba de cerrar.', tarde: 'Ahora no se puede cambiar de modo.', no: 'LoL no dejó abrir ese modo. Puede que falte nivel o rango.'}, () => { eli = false; scrollTo(0, 0); }); }
@@ -263,10 +277,10 @@ document.addEventListener('click', async e => {
   else if (d.h === 'aqui') { T?.fin(); red = 'no'; abre(); pinta(); } else if (d.h === 'avsi') prende();
   else if (d.h === 'avprueba') { const r = await haz('timbre', {e: avS.e}, {error: 'La PC no tiene este celular. Quita el aviso y ponlo otra vez.'}); if (r?.estado === 'ok') di('Apaga la pantalla ahora. Te llega en unos segundos.'); }
   else if (d.h === 'avno') { const s = avS; avS = null; T?.manda({k: 'av', s, quita: 1}); TI.apaga(); pantalla(); pinta(); }
-  else if (d.h === 'olvida') { TI.apaga(); avS = null; T?.fin(); T = null; guarda(null); g = null; pinta(); }
+  else if (d.h === 'olvida') { TI.apaga(); SO.olvida(); avS = null; T?.fin(); T = null; guarda(null); g = null; pinta(); }
   else if (d.h === 'atras') { chat = ''; CH = null; $('v').dataset.s = ''; traeAm(); pinta(); }
   else if (d.h === 'fija' && s) haz('fijar', {t: s.turno, c: marca}, {tarde: 'Tu turno ya pasó.', no: 'LoL no lo dejó: puede que ya esté elegido o baneado.'}, () => { q = ''; if ($('bus')) $('bus').value = ''; });
-  else if (d.c && s) { if (s.aram && !s.cartas?.length) return haz('cambiar', {c: +d.c}, {error: 'Ya lo tomó otra persona.'}); marcaC(+d.c); }
+  else if (d.c && s) s.aram ? tomaC(+d.c) : marcaC(+d.c);
   else if (d.p) { const r = await haz('poner', {que: d.p}, {}, () => {}); if (r?.estado === 'ok') { const m = ['runas', 'hechizos', 'objetos'].filter(k => r[k] && r[k] !== 'ok'); di(m.length ? LLENO[r.runas] || 'LoL no aceptó: ' + m.join(' y ') + '.' : d.p === 'todo' ? 'Build puesta en LoL.' : 'Listo en LoL.'); } }
   else if (d.k) haz('aspecto', {c: +d.k}, {no: 'LoL no dejó cambiar el aspecto.'}); else if (d.a) { chat = d.a; CH = null; traeCh(); pinta(); }
 });

@@ -33,8 +33,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Quinteto")]
 [assembly: AssemblyCompany("DrVolibear")]
 [assembly: AssemblyCopyright("© 2026 DrVolibear. Todos los derechos reservados.")]
-[assembly: AssemblyVersion("6.3.0.0")]
-[assembly: AssemblyFileVersion("6.3.0.0")]
+[assembly: AssemblyVersion("6.4.0.0")]
+[assembly: AssemblyFileVersion("6.4.0.0")]
 
 namespace CentroDeFlex {
   using Mapa = Dictionary<string, object>;
@@ -348,6 +348,15 @@ namespace CentroDeFlex {
         }
       } catch { return new Resp(); }
     }
+    /* un archivo que el cliente de LoL entrega tal cual */
+    internal static byte[] Bajar(string[] c, string ruta, int tope) {
+      try {
+        using (var q = new HttpRequestMessage(HttpMethod.Get, "https://127.0.0.1:" + c[0] + ruta)) {
+          q.Headers.TryAddWithoutValidation("Authorization", "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("riot:" + c[1])));
+          using (var r = http.SendAsync(q).GetAwaiter().GetResult()) { if (!r.IsSuccessStatusCode || (r.Content.Headers.ContentLength ?? 0) > tope) return null; var b = r.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult(); return b.Length > tope ? null : b; }
+        }
+      } catch { return null; }
+    }
     internal static JavaScriptSerializer Js() { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 200 }; }
     internal static object V(object m, string k) { var d = m as Mapa; object v; return d != null && d.TryGetValue(k, out v) ? v : null; }
     internal static string T(object m, string k) { return Convert.ToString(V(m, k) ?? ""); }
@@ -510,7 +519,7 @@ namespace CentroDeFlex {
       var l = L(V(todo, "itemSets")).Where(x => !(Suya(x) && L(V(x, "associatedChampions")).Select(N).Contains(campeon))).ToList(); int antes = l.Count;
       var bloques = bl.Select(b => (object)new Mapa { { "type", T(b, "t") }, { "hideIfSummonerSpell", "" }, { "showIfSummonerSpell", "" }, { "items", L(V(b, "i")).Select(N).GroupBy(n => n).Select(g => (object)new Mapa { { "id", g.Key.ToString() }, { "count", g.Count() } }).ToArray() } }).ToArray();
       var uid = Guid.NewGuid().ToString(); var reloj = System.Diagnostics.Stopwatch.StartNew(); int quitadas = 0;
-      l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", uid } });
+      l.Insert(0, new Mapa { { "title", titulo }, { "type", "custom" }, { "map", "any" }, { "mode", "any" }, { "associatedChampions", new[] { campeon } }, { "associatedMaps", new[] { 11, 12, 30 } }, { "blocks", bloques }, { "preferredItemSlots", new object[0] }, { "sortrank", 0 }, { "startedFrom", "blank" }, { "uid", uid } });
       if (!todo.ContainsKey("accountId")) todo["accountId"] = aid; hay = antes;
       // LoL guarda todas las listas juntas y tiene un tope de espacio: si no cabe, se van quitando las más viejas de la app; las de la persona nunca
       for (;;) {

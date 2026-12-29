@@ -1,9 +1,9 @@
 // «Tu camino»: un error a la vez, por línea. Elige el que más cuesta, lo sigue partida por partida y pasa al siguiente al cumplirlo en 7 de 10. Lógica pura, salvo guardar en este dispositivo.
-import {TIPO, ok, plano, grandes, primera, media2, donde} from './objetivo.js?v=20261228h';
-import {val, vale, suLinea, MIDE} from './progreso.js?v=20261228h';
-import {muertes, temprana, sola, antesObj, girar, LINEA} from './mejorar.js?v=20261228h';
-import {de, mil} from './analisis.js?v=20261228h';
-import {NOR} from './roles.js?v=20261228h';
+import {TIPO, ok, plano, grandes, primera, media2, donde} from './objetivo.js?v=20261228i';
+import {val, vale, suLinea, MIDE} from './progreso.js?v=20261228i';
+import {muertes, temprana, sola, antesObj, girar, LINEA} from './mejorar.js?v=20261228i';
+import {de, mil} from './analisis.js?v=20261228i';
+import {NOR} from './roles.js?v=20261228i';
 
 export const META = 7, DE = 10, MINC = 5;
 const media = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, cu = (n, a, b) => n + ' ' + (n === 1 ? a : b), reloj = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), may = t => t[0].toUpperCase() + t.slice(1);

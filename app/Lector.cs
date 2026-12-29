@@ -1,6 +1,6 @@
 // Quinteto: lee en pantalla los nombres de los tres aumentos de ARAM: Caos. (c) 2026 DrVolibear. Todos los derechos reservados.
 //  - LoL no dice cuáles aumentos ofrece. Aquí se mira el centro de la ventana del juego, igual que una captura de pantalla, y el lector de texto de Windows saca las palabras.
-//  - Solo en el Abismo, con el juego al frente y cuando toca elegir. La imagen vive en memoria un instante: no se guarda ni sale de esta PC. No lee la memoria del juego ni manda teclas ni clics.
+//  - Solo en el Abismo y en Arena, con el juego al frente y cuando toca elegir. La imagen vive en memoria un instante: no se guarda ni sale de esta PC. No lee la memoria del juego ni manda teclas ni clics.
 using System;
 using System.Collections.Generic;
 using System.Drawing;

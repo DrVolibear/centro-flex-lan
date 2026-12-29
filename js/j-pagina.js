@@ -1126,7 +1126,7 @@ return {RANGOS, REG, RN, afin, clase, clave, conFavorita, conRuna, copiaDe, deCo
 $m.puesta = (() => { 
  
 let txt = null, ult = {}; 
-const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos ? 'caos' : p.r);
+const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos === 'arena' ? 'arena' : p.caos ? 'caos' : p.r);
 const guarda = g => { try { localStorage.setItem('flex-puesta', JSON.stringify(Object.fromEntries(Object.entries(g).sort((a, b) => b[1].at - a[1].at).slice(0, 10)))); } catch {} };
 const olvida = () => { try { localStorage.removeItem('flex-puesta'); } catch {} };
  
@@ -1337,6 +1337,7 @@ function quienes(Q, x) {
   const t = x.t || 0; if (Q.t !== undefined && t < Q.t - 5) for (const k in Q) delete Q[k]; Q.t = t; Q.de ??= {};
   return (x.j || []).map(p => { const V = Q.de[p.n ? p.n + '#' + p.t : p.eq + p.pos] ??= {}, v = V[p.raw || p.c] ??= {n: 0, c: p.c, raw: p.raw}; v.n++; const m = Object.values(V).reduce((a, b) => b.n > a.n ? b : a); return m.raw === p.raw && m.c === p.c ? p : {...p, c: m.c, raw: m.raw}; });
 }
+const deArena = x => x?.mapa === 30 || /^CHERRY/i.test(x?.modo || '');
 function ordenar(x, B, share = () => 0) {
   const grieta = x.mapa === 11 || x.modo === 'CLASSIC', j = (x.j || []).map((p, i) => ({...p, i, c: campeon(p.raw, p.c, B?.pas), r: POS[p.pos] ?? -1, id: p.t ? p.n + '#' + p.t : '', yo: !!x.yo && (p.n + '#' + p.t === x.yo || p.n === x.yo), oro: valor(p.it, B?.obj)}));
   const yo = j.find(p => p.yo), mio = yo?.eq || 'ORDER', lado = eq => {
@@ -1345,6 +1346,8 @@ function ordenar(x, B, share = () => 0) {
     if (l.length <= 5 && new Set(l.map(p => p.r)).size !== l.length || l.some(p => p.r < 0)) { let a = ['', '', '', '', '']; for (const p of l.slice(0, 5)) a = repartir(a, p.c, share); l.forEach(p => { p.r = a.indexOf(p.c); }); }
     return l.sort((a, b) => a.r - b.r).map(p => ({...p, lin: true}));
   };
+   
+  if (deArena(x)) { const l = j.map((p, i) => ({...p, r: i, lin: false})), m = l.filter(p => p.eq === mio), nos = !yo ? [] : m.length < 4 ? m : l.filter(p => p.yo), riv = l.filter(p => !nos.includes(p)); return {grieta: false, clasica: false, arena: true, azul: true, nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0}; }
   const nos = lado(mio), riv = lado(mio === 'ORDER' ? 'CHAOS' : 'ORDER');
   return {grieta, clasica: normal(x) && grieta, azul: mio === 'ORDER', nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0};
 }
@@ -1524,7 +1527,7 @@ function equipo(l, du) {
 }
  
 const cruce = q => !q || q[1] < 60 ? null : (w => ({w, n: q[1], t: w >= 51.5 ? 'A favor' : w <= 48.5 ? 'Difícil' : 'Parejo', k: w >= 51.5 ? 'b' : w <= 48.5 ? 'm' : 'n'}))(q[2] / q[1] * 100);
-return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, valor, vuelven}; })();
+return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, deArena, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, valor, vuelven}; })();
 /*» objetivo.js */
 $m.objetivo = (() => { 
 const {de, mil} = $m.analisis;
@@ -1840,14 +1843,19 @@ return {AV, NUM, PC, actualiza, ajustes, alAvisar, aplicar, celular, completa, j
 $m.aram = (() => { 
 const {leerVivo} = $m.partidas;
 const LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'], letra = t => LETRA[Math.max(0, Math.min(5, t ?? 5))];
+ 
+const NOMM = {aram: 'ARAM', caos: 'ARAM: Caos', arena: 'Arena'}, conAum = m => m === 'caos' || m === 'arena';
+ 
+const fotoA = f => (/^assets\//.test(f || '') ? 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/' : 'https://opgg-static.akamaized.net/meta/images/lol/latest/' + (/\//.test(f || '') ? '' : 'aram-augment/')) + (f || '');
 const viaje = {}, hecho = {};
 const caos = () => viaje.datos ||= leerVivo('caos.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta).catch(e => { viaje.datos = null; throw e; });
  
 function listaAram(j) {
   return Object.fromEntries(j.data.filter(x => x.average_stats?.play).map(({id, average_stats: a}) => [id, {t: letra(a.tier), n: a.rank, w: a.win_rate * 100, p: a.pick_rate * 100, j: a.play, d: a.tier_data?.rank_prev_patch ? a.tier_data.rank_prev_patch - a.rank : 0}]));
 }
+const arena = () => leerVivo('arena.json', j => Object.keys(j?.c || {}).length > 100 && !!j.au && !!j.c['14']?.ta);
 async function leer(m) {
-  if (m === 'caos') { const j = await caos(); return {ch: Object.fromEntries(Object.entries(j.c).map(([i, x]) => [i, {...x, t: letra(x.t)}])), au: j.au, no: j.no || {}, obj: j.obj || {}, at: j.at, p: j.p}; }
+  if (conAum(m)) { const j = await (m === 'arena' ? arena() : caos()); return {ch: Object.fromEntries(Object.entries(j.c).map(([i, x]) => [i, {...x, t: letra(x.t)}])), au: j.au, no: j.no || {}, mas: j.mas || {}, todo: {...Object.fromEntries(Object.entries(j.mas || {}).map(([i, [r, n]]) => [i, [n, '', r, '']])), ...j.au}, obj: j.obj || {}, at: j.at, p: j.p, m}; }
   const [r, k] = await Promise.all([fetch('https://lol-api-champion.op.gg/api/global/champions/aram?tier=all', {signal: AbortSignal.timeout(12000), referrerPolicy: 'no-referrer', credentials: 'omit'}), caos().catch(() => null)]);
   if (!r.ok) throw Error(r.status); const ch = listaAram(await r.json()); if (Object.keys(ch).length < 100) throw Error('incompleto');
   return {ch, au: {}, obj: k?.obj || {}, at: Date.now()};
@@ -1859,7 +1867,166 @@ function modo(m, al) {
 }
 const otraVez = m => { delete hecho[m]; };
 const RAREZA = {1: 'Plata', 4: 'Oro', 8: 'Prismático'};
-return {RAREZA, listaAram, modo, otraVez}; })();
+return {NOMM, RAREZA, conAum, fotoA, listaAram, modo, otraVez}; })();
+/*» fragmentos.js */
+$m.fragmentos = (() => { 
+
+ 
+const FRA = {
+  ad: ['Daño de ataque', 'Fragmento de daño de ataque', 'Attack Damage Shard', 'Fragmento de Dano de Ataque', "Fragment de dégâts d'attaque", 'Angriffsschadensplitter', 'Frammento di attacco fisico'],
+  ap: ['Poder de habilidad', 'Fragmento de poder de habilidad', 'Ability Power Shard', 'Fragmento de Poder de Habilidade', 'Fragment de puissance', 'Fähigkeitsstärkesplitter', 'Frammento di potere magico'],
+  as: ['Velocidad de ataque', 'Fragmento de velocidad de ataque', 'Attack Speed Shard', 'Fragmento de Velocidade de Ataque', "Fragment de vitesse d'attaque", 'Angriffstemposplitter', "Frammento di velocità d'attacco"],
+  ah: ['Aceleración de habilidad', 'Fragmento de aceleración de habilidad', 'Fragmento de velocidad de habilidades', 'Ability Haste Shard', 'Fragmento de Aceleração de Habilidade', "Fragment d'accélération de compétence", 'Fähigkeitstemposplitter', 'Frammento di velocità abilità'],
+  hp: ['Vida', 'Fragmento de Vida', 'Health Shard', 'Fragment de PV', 'Lebenssplitter', 'Frammento di salute', 'Fragmento de vida y tamaño', 'Health and Size Shard', 'Fragmento de Vida e Tamanho', 'Fragment de PV et taille', 'Lebens- und Größesplitter', 'Frammento di salute e dimensioni'],
+  ar: ['Armadura', 'Fragmento de armadura', 'Armor Shard', "Fragment d'armure", 'Rüstungssplitter', 'Frammento di armatura'],
+  mr: ['Resistencia mágica', 'Fragmento de resistencia mágica', 'Magic Resist Shard', 'Fragmento de Resistência Mágica', 'Fragment de résistance magique', 'Magieresistenzsplitter', 'Frammento di resistenza magica', 'Magic Resistance Shard'],
+  cr: ['Golpe crítico', 'Fragmento de golpe crítico', 'Fragmento de impacto crítico', 'Critical Shard', 'Fragmento de Crítico', 'Fragment de chances de coup critique', 'Kritischer Splitter', 'Frammento di critico', 'Critical Strike Shard', 'Fragmento de Acerto Crítico', 'Kritischer Treffer-Splitter', 'Frammento di colpo critico'],
+  le: ['Letalidad', 'Fragmento de letalidad', 'Lethality Shard', 'Fragmento de Letalidade', 'Fragment de létalité', 'Tödlichkeitsfaktorsplitter', 'Frammento di letalità'],
+  mp: ['Penetración de magia', 'Fragmento de penetración de magia', 'Fragmento de penetración mágica', 'Magic Penetration Shard', 'Fragmento de Penetração Mágica', 'Fragment de pénétration magique', 'Magiedurchdringungssplitter', 'Frammento di penetrazione magica'],
+  ms: ['Velocidad de movimiento', 'Fragmento de velocidad de movimiento', 'Move Speed Shard', 'Fragmento de Velocidade de Movimento', 'Fragment de vitesse de déplacement', 'Lauftemposplitter', 'Frammento di velocità di movimento'],
+  om: ['Omnivampirismo', 'Fragmento de omnivampirismo', 'Fragmento de omnisucción', 'Omnivamp Shard', 'Fragmento de Vampirismo Universal', "Fragment d'omnivampirisme", 'Omnivampirsplitter', 'Frammento di rubavita globale'],
+  te: ['Tenacidad', 'Fragmento de tenacidad', 'Tenacity Shard', 'Fragmento de Tenacidade', 'Fragment de ténacité', 'Zähigkeitssplitter', 'Frammento di tenacia'],
+  he: ['Curaciones y escudos', 'Fragmento de poder de curaciones y escudo', 'Fragmento de poder de curaciones y escudos', 'Heal & Shield Power Shard', 'Fragmento de Resistência do Escudo e Cura', "Fragment d'efficacité des soins et boucliers", 'Heil- und Schildkraftsplitter', 'Frammento di guarigione e potere dello scudo'],
+  h1: ['Velocidad', 'Fragmento de velocidad', 'Fragmento de rapidez', 'Swiftness Shard', 'Fragment de célérité', 'Schnelligkeitssplitter', 'Frammento di rapidità'],
+  h2: ['Poder', 'Fragmento de poder', 'Fragmento de fuerza', 'Might Shard', 'Fragment de pouvoir', 'Machtsplitter', 'Frammento di potenza'],
+  h3: ['Inquebrantable', 'Fragmento Inquebrantable', 'Unbreakable Shard', 'Fragmento Inquebrável', 'Éclat incassable', 'Unverwüstlicher Splitter', 'Frammento indistruttibile', 'Fragment incassable'],
+  pa: ['Penetración de armadura', 'Fragmento de penetración de armadura', 'Armor Penetration Shard', 'Fragmento de Penetração de Armadura', "Fragment de pénétration d'armure", 'Rüstungsdurchdringung-Splitter', 'Frammento di penetrazione armatura'],
+  cd: ['Daño crítico', 'Fragmento de daño de golpe crítico', 'Fragmento de daño crítico', 'Critical Damage Shard', 'Fragmento de Dano Crítico', 'Fragment de dégâts critiques', 'Krit.-Schadensplitter', 'Frammento di danni critici'],
+  no: ['', 'Dos fragmentos aleatorios', 'Two Random Shards', 'Dois fragmentos aleatórios', 'Deux fragments aléatoires', 'Zwei zufällige Splitter', 'Due frammenti casuali', 'Fragmento de valor del portafragmento', 'Fragmento de valor para acaparadores', 'Shardholder Value Shard', 'Fragmento de Valor do Usuário do Fragmento', 'Valeur des fragments de stat', 'Splitterwerte', 'Frammento valore accumulato', 'Fragmento de Fortuna', 'Fragmento de la fortuna', 'Fortune Shard', 'Fragmento de Sorte', 'Fragment de fortune', 'Glückssplitter', 'Frammento di fortuna', 'Paquete de Cuidados', 'Provisiones', 'Care Package', 'Pacote de Suprimentos', 'Ravitaillement', 'Hilfspaket', 'Pacchetto di aiuti']
+};
+const KF = Object.keys(FRA).filter(k => k !== 'no');
+ 
+const LISTA = [...KF, 'no'];
+const NOMF = [Object.fromEntries(LISTA.map((k, i) => [i, [FRA[k][1]]])), Object.fromEntries(LISTA.map((k, i) => [i, FRA[k].slice(2)]))];
+ 
+const letrasF = (C, fr) => C.map(c => { const i = c.ids[0], t = +(fr?.[i] ?? 6); return {t: LISTA[i] === 'no' ? 6 : t, x: c.x, y: c.y, paso: c.paso, fr: 1}; });
+ 
+const mejoresF = (fr, k = 6) => fr ? KF.map((q, i) => [q, FRA[q][0], +fr[i]]).filter(q => !/^h\d$/.test(q[0]) && q[2] < 4).sort((a, b) => a[2] - b[2]).slice(0, k) : [];
+return {FRA, KF, NOMF, letrasF, mejoresF}; })();
+/*» lectura.js */
+$m.lectura = (() => { 
+
+const {choca} = $m.builds;
+ 
+const CURAN = [3072, 3074, 3153, 2517, 3146, 4633, 6610], PORVIDA = [3153, 6653, 3302], PENF = [3071], PENM = [3135, 3137];
+const une = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', mil = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '.');
+const tag = (O, i, t) => !!O[i]?.[2].includes(t), oro = (O, i) => O[i]?.[1] || 0;
+ 
+const hecho = (O, i) => oro(O, i) >= 2000 && !tag(O, i, 'b');
+
+ 
+function deRival(p, O) {
+  const r = {c: p.c, p, a: 0, m: 0, v: 0, f: 0, h: 0, cura: 0, crit: 0, vel: 0};
+  for (const [i, n = 1] of p.it || []) {
+    const o = O[i]; if (!o) continue; const e = o[4] || [0, 0, 0]; r.a += e[0] * n; r.m += e[1] * n; r.v += e[2] * n;
+    if (oro(O, i) < 350 || tag(O, i, 'b')) continue; const h = tag(O, i, 'h'), f = /[fclp]/.test(o[2]) || tag(O, i, 's') && !h; if (f) r.f += o[1] * n / (h ? 2 : 1); if (h) r.h += o[1] * n / (f ? 2 : 1);
+    if (CURAN.includes(+i)) r.cura = +i; if (tag(O, i, 'c') && hecho(O, i)) r.crit++; if (tag(O, i, 's') && hecho(O, i)) r.vel++;
+  }
+  return r;
+}
+ 
+function real(pf, L) {
+  if (!pf) return pf; const ad = L.filter(r => r.f >= 2500 && r.f > r.h * 3).map(r => r.c), ap = L.filter(r => r.h >= 2500 && r.h > r.f * 3).map(r => r.c); if (!ad.length && !ap.length) return pf;
+  const pone = (l, si, no) => [...new Set([...l.filter(c => !no.includes(c)), ...si])]; return {...pf, fis: pone(pf.fis, ad, ap), mag: pone(pf.mag, ap, ad)};
+}
+ 
+function lectura(riv, O, pf) {
+  const L = riv.map(p => deRival(p, O)), f = L.reduce((a, r) => a + r.f, 0), h = L.reduce((a, r) => a + r.h, 0);
+  const giro = L.filter(r => pf && (r.f >= 2500 && r.f > r.h * 3 && pf.mag.includes(r.c) && !pf.fis.includes(r.c) || r.h >= 2500 && r.h > r.f * 3 && pf.fis.includes(r.c) && !pf.mag.includes(r.c))).map(r => [r.c, r.f > r.h ? 'f' : 'h']);
+  return {L, f, h, dano: f + h >= 4000 ? f / (f + h) : null, giro};
+}
+ 
+const hechos = (l, O) => [...new Set(l.filter(i => hecho(O, i)))];
+ 
+function lleno(l, O, adc) { const n = l.filter(i => hecho(O, i) || tag(O, i, 'b') && oro(O, i) >= 900 || SOPORTE.includes(+i)).length; return n >= 7 || n >= 6 && (!adc || hechos(l, O).length >= 6); }
+const SOPORTE = [3869, 3870, 3871, 3876, 3877];
+ 
+function conMios(p, mas, tengo, fija = () => false) {
+  const l = [...p]; for (const i of mas) { const f = l.findLastIndex(y => !tengo(y) && !fija(y)); if (f < 0) { l.push(i); continue; } l.splice(f, 1); l.splice(l.findLastIndex(y => tengo(y)) + 1, 0, i); } return l;
+}
+ 
+function miDano(l, O) {
+  const s = t => l.reduce((a, i) => a + (hecho(O, i) && tag(O, i, t) ? 1 : 0), 0), f = l.filter(i => hecho(O, i) && !tag(O, i, 'h') && /[fcs]/.test(O[i][2]) && !/[am]/.test(O[i][2])).length, h = s('h');
+  return Math.max(f, h) < 2 ? '' : f >= h ? 'f' : 'h';
+}
+ 
+
+function razones(d) {
+  const {LE, O, l, la, bos = [], tengo, t} = d, {L, dano} = LE, S = [], mio = miDano(l, O), puestos = l.filter(tengo), falta = l.filter(i => !tengo(i));
+  if (t < 480) return S; const top = (k, min) => L.filter(r => r[k] >= min).sort((a, b) => b[k] - a[k]), nom = r => une(r.slice(0, 2).map(y => y.c));
+  const max = Math.max(...la.map(y => y[1]), 1), listos = puestos.filter(i => hecho(O, i)).length, nota = ([, n, w]) => ((w + 40) / (n + 80) - .5) * 5 + Math.log10(n / max) * .35, lleva = q => l.some(i => tag(O, i, q)) || la.some(y => y[1] >= max * .3 && tag(O, y[0], q)), magia = lleva('h'), ataque = lleva('f') || lleva('c');
+   
+  const sirve = y => hecho(O, y[0]) && y[1] >= Math.max(30, max * .015) && y[2] / y[1] >= .47 && !tengo(y[0]) && !choca(y[0], puestos) && !(tag(O, y[0], 'h') && !magia) && !(!tag(O, y[0], 'h') && /[fc]/.test(O[y[0]][2]) && !ataque);
+   
+  const elige = f => falta.find(i => hecho(O, i) && f(i)) || la.filter(y => f(y[0]) && sirve(y)).sort((a, b) => nota(b) - nota(a))[0]?.[0];
+   
+  const sobra = i => dano !== null && (dano >= .75 && tag(O, i, 'm') && !tag(O, i, 'a') || dano <= .25 && tag(O, i, 'a') && !tag(O, i, 'm'));
+  const di = (k, peso, q, t, por, f, ya = f) => { if (puestos.some(ya)) return; const i = elige(f); if (i) S.push({k, peso, q, t, por, i, sale: falta.find(j => j !== i && sobra(j)) || 0}); };
+  if (mio) {
+    const [k, nk, F] = mio === 'f' ? ['a', 'armadura', i => tag(O, i, 'p') || PENF.includes(i)] : ['m', 'resistencia mágica', i => PENM.includes(i)], r = top(k, 40), s = Math.round(r.slice(0, 2).reduce((a, y) => a + y[k], 0));
+    if (r.length > 1 || r[0]?.[k] >= 100) di('pen', r.length + r[0][k] / 100, nom(r), nom(r) + (r.length > 1 ? ' compraron ' : ' compró ') + s + ' de ' + nk, 'atraviesa la ' + nk, F);
+    const v = top('v', 800); if (v.length > 1 || v[0]?.v >= 1500) di('vid', v.length + .4, nom(v), nom(v) + (v.length > 1 ? ' llevan ' : ' lleva ') + mil(v.slice(0, 2).reduce((a, y) => a + y.v, 0)) + ' de vida en objetos', 'pega más a quien tiene mucha vida', i => PORVIDA.includes(i));
+  }
+  
+  const c = L.filter(r => r.cura && (r.p.k || 0) >= 3).sort((a, b) => (b.p.k || 0) - (a.p.k || 0)); if ((c.length > 1 || (c[0]?.p.k || 0) >= 4 && c[0].p.k >= (c[0].p.d || 0)) && d.aliados < 2 && !d.corto) di('cur', 1.6 + c.length * .5 + (c[0].p.k >= 6 ? .8 : 0), nom(c), nom(c) + (c.length > 1 ? ' se curan' : ' se cura') + ' con sus objetos', 'baja sus curaciones', i => tag(O, i, 'g'));
+  
+  if (dano !== null && (dano >= .72 || dano <= .28)) {
+    const f = dano >= .72, k = f ? 'a' : 'm', pc = Math.round((f ? dano : 1 - dano) * 100), r = [...L].sort((a, b) => f ? b.f - a.f : b.h - a.h), giro = LE.giro.filter(g => (g[1] === 'f') === f).map(g => g[0]), tit = giro.length ? une(giro) + (giro.length > 1 ? ' van' : ' va') + (f ? ' de ataque' : ' de magia') + ': ' + pc + '% ' + (f ? 'físico' : 'mágico') : 'Su daño es ' + pc + '% ' + (f ? 'físico' : 'mágico');
+    if (!mio || listos > 1 && t >= 900 || falta.some(sobra)) di('dan', 1.5 + (pc - 70) / 15 + giro.length * .5, nom(r), tit, f ? 'da armadura' : 'da resistencia mágica', i => tag(O, i, k), i => hecho(O, i) && tag(O, i, k));
+    const b = f ? 3047 : 3111; if (!d.botasYa && t < 1200 && !l.includes(b) && pc >= 80 && bos.some(y => y[0][0] === b && y[1] >= 20)) S.push({k: 'bot', peso: 2.4, q: nom(r), t: tit, por: f ? 'dan armadura' : 'dan resistencia mágica', i: b, sale: 0});
+  }
+  if (mio) return S.sort((a, b) => b.peso - a.peso); 
+  const cr = L.filter(r => r.crit).sort((a, b) => b.crit - a.crit); if (cr.length && cr.reduce((a, r) => a + r.crit, 0) > 2) di('cri', 1.7, nom(cr), nom(cr) + (cr.length > 1 ? ' van' : ' va') + ' a críticos', 'reduce los críticos', i => i === 3143);
+  const ve = L.filter(r => r.vel).sort((a, b) => b.vel - a.vel); if (ve.length > 1 && ve.reduce((a, r) => a + r.vel, 0) > 2) di('vel', 1.5, nom(ve), nom(ve) + ' pegan muy rápido', 'frena sus ataques', i => i === 3110);
+  return S.sort((a, b) => b.peso - a.peso);
+}
+ 
+function vende(i, l, O, dano) {
+  const v = l.filter(j => hecho(O, j)), jun = v.find(j => choca(i, [j])), nada = j => dano !== null && (dano >= .75 && tag(O, j, 'm') && !tag(O, j, 'a') || dano <= .25 && tag(O, j, 'a') && !tag(O, j, 'm'));
+  const j = jun || v.find(nada) || (v.length > 3 ? v.at(-1) : 0); if (!j || j === i) return null; const da = O[j][4]?.[3] ?? Math.round(O[j][1] * .7); return {j, cuesta: Math.max(0, O[i][1] - da), nada: nada(j)};
+}
+return {conMios, deRival, hechos, lectura, lleno, miDano, razones, real, vende}; })();
+/*» yunques.js */
+$m.yunques = (() => { 
+
+const {miDano} = $m.lectura;
+const YC = 6032, YE = 220000, YP = 220007, LEG = 2250;
+const TIPO = {peleador: [220001, 'Peleador'], tirador: [220002, 'Tirador'], asesino: [220003, 'Asesino'], mago: [220004, 'Mago'], tanque: [220005, 'Tanque'], soporte: [220006, 'Soporte']};
+ 
+const SOLOCAOS = {3039: ['Juicio de Atma', 2900, 'vc', []], 4004: ['Sable Espectral', 2800, 'lf', []], 123430: ['Rito de Ruina', 3000, 'h', []], 124011: ['Espada del Amanecer Floreciente', 2350, 'h', []], 126697: ['Arrogancia', 2950, 'lf', []], 223069: ['Inmolación del Vacío', 6000, 'av', []], 223084: ['Corazón de Acero', 2500, 'v', []], 226668: ['Ultrahidra', 6000, 'f', []], 228002: ['Sombrero de Wooglet', 6000, 'ha', []], 994403: ['Espátula Dorada', 2500, 'fh', []]};
+ 
+const CUIDA = [2065, 3107, 3190, 3222, 3504, 6616, 6617, 6620, 6621];
+ 
+const deBase = i => i > 220999 && i < 230000 ? i - 220000 : i;
+const de = (i, O) => O[i] || O[deBase(i)], esBota = (i, O) => !!de(i, O)?.[2].includes('b');
+const hechoA = (i, O) => i >= 440000 && i < 450000 || i >= 4010 && i <= 4017 || (de(i, O)?.[1] || 0) >= 2000 && !esBota(i, O);
+const llenoA = (l, O) => l.filter(i => hechoA(i, O) || esBota(i, O)).length >= 6;
+ 
+function tipo(l, O, frente) {
+  const q = l.filter(i => O[i]), n = f => q.filter(f).length, t = k => n(i => O[i][2].includes(k)); if (!q.length) return '';
+  if (n(i => CUIDA.includes(deBase(i))) > 1) return 'soporte'; const d = miDano(q, O); if (d === 'h' || t('h') > q.length / 2) return 'mago'; const def = n(i => /[am]/.test(O[i][2])), ata = t('f') + n(i => !O[i][2].includes('f') && /[cs]/.test(O[i][2]));
+  return t('c') > 1 ? frente ? 'peleador' : 'tirador' : def > ata || !ata ? 'tanque' : t('l') > 1 ? 'asesino' : def || t('v') > 1 ? 'peleador' : 'asesino';
+}
+ 
+const busca = d => d === 'f' ? 'Busca la que suba tu daño físico' : d === 'h' ? 'Busca la que suba tu daño mágico' : 'Busca vida o resistencias';
+ 
+const yunDe = (l, O, frente) => TIPO[tipo(l, O, frente)]?.[1] || '';
+ 
+function rutaArena(x, O, k = 0) { const b = x.bo.find(i => O[i]), nuc = (x.co[k] || x.co[0] || []).filter(i => O[i]); return [...new Set([...nuc.slice(0, 1), ...(b ? [b] : []), ...nuc.slice(1), ...x.la.filter(i => O[i])])].slice(0, 6); }
+ 
+const NVR = [3, 5, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18], AU = 'Un aumento', ORO = '2.500 de oro', DA = ['500 de oro y un aumento', 'Un yunque prismático gratis', AU, ORO, AU, ORO, AU, '500 de oro y eliges una mejora', ORO, 'Un aumento o un yunque de estadísticas', ORO, 'Un aumento o un yunque de estadísticas'];
+const ronda = nv => NVR.filter(n => n <= nv).length;
+ 
+const vienen = (nv, k = 3) => { const r = ronda(nv); return r >= 12 ? [] : DA.map((da, i) => ({r: i + 1, da})).slice(r, r + k); };
+ 
+const deCaos = oro => ({i: YC, c: 750, k: Math.floor(oro / 750), falta: Math.max(0, 750 - Math.floor(oro))});
+ 
+function deArena({oro, l, b, O, frente}) {
+  const g = Math.floor(oro), T = TIPO[tipo(b, O, frente)], lle = llenoA(l, O), f = (i, n, c, por) => ({i, n, c, por, falta: Math.max(0, c - g)}), est = f(YE, 'Yunque de estadísticas', 750, lle ? 'es permanente y no ocupa casilla' : 'cuando ya no quepa nada más');
+  if (lle) return {lle, k: Math.floor(g / 750), l: [est]};
+  const leg = T && f(T[0], 'Legendario de ' + T[1], LEG, 'al azar entre los de tu tipo, 250 menos que comprarlo directo'), pri = f(YP, 'Prismático', 4000, 'solo existen en Arena, también al azar'), s = !leg || g >= 4000 ? [pri, leg] : [leg, pri]; return {lle, k: 0, l: [...s.filter(Boolean), est]};
+}
+return {LEG, SOLOCAOS, YC, YE, YP, busca, deArena, deBase, deCaos, llenoA, ronda, rutaArena, tipo, vienen, yunDe}; })();
 /*» maestria.js */
 $m.maestria = (() => { 
  
@@ -1876,7 +2043,7 @@ function lineasDe(l, parte) {
   let best = null; const go = (i, a, v) => { if (i === 5) { if (!best || v > best.v) best = {v, a}; return; } for (let r = 0; r < 5; r++) if (!a.includes(r)) go(i + 1, [...a, r], v + Math.log(parte(l[i].c, r) + .01) + (r === 1 ? l[i].h.includes(11) ? 4 : -4 : 0)); };
   go(0, [], 0); return best.a;
 }
-const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash'};
+const COLAVIVA = {420: 'SoloQ', 440: 'Flex', 400: 'Reclutamiento', 490: 'Normal', 710: '5 contra 5', 450: 'ARAM', 2400: 'ARAM: Caos', 2401: 'ARAM: Caos', 2403: 'ARAM: Caos', 2405: 'ARAM: Caos', 2410: 'ARAM: Caos', 2450: 'ARAM: Caos', 3240: 'ARAM: Caos', 3270: 'ARAM: Caos', 3280: 'ARAM: Caos', 700: 'Clash', 1700: 'Arena', 1710: 'Arena', 1750: 'Arena'};
 const puntos = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' millones' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n);
 return {COLAVIVA, lineasDe, maestrias, partidaViva, puntos}; })();
 /*» mesa.js */
@@ -1884,7 +2051,7 @@ $m.mesa = (() => {
 const {COLAVIVA} = $m.maestria;
 const CAOS = 'ARAM: Caos';
  
-const modoDe = j => !j || !(j.banca || j.mapa === 12) ? '' : COLAVIVA[j.cola] === CAOS ? 'caos' : 'aram';
+const modoDe = j => j && (j.mapa === 30 || COLAVIVA[j.cola] === 'Arena') ? 'arena' : !j || !(j.banca || j.mapa === 12) ? '' : COLAVIVA[j.cola] === CAOS ? 'caos' : 'aram';
  
 function colaDe(j) {
   if (!j) return ''; const q = +j.cola || 0; if (j.propia || !q || q >= 3100 && q < 3200) return 'Personalizada';
@@ -1905,12 +2072,19 @@ function orden(mano, eq, ch, ma, T) {
   return mano.map(([c, d]) => { const x = ch(c), pro = [], p = ma(c) || 0; if (f.fr && T.FRONT.includes(c)) pro.push('Aguanta al frente: al equipo le falta'); if (f.mag && T.mag(c)) pro.push('Pega mágico: al equipo le falta'); if (f.fis && T.phys(c)) pro.push('Pega físico: al equipo le falta'); if (p >= 2e4) pro.push('Lo conoces: ' + MIL(p) + ' puntos de maestría'); return {c, d, x, pro}; }).sort((a, b) => (a.x?.n || 999) - (b.x?.n || 999));
 }
  
+function paraArena(todos, eq, ch, ma, fuera, T, k = 8) {
+  const tot = todos.length, v = todos.filter(c => ch(c)?.t && !eq.includes(c) && !fuera.has(c)).map(c => {
+    const x = ch(c), p = ma(c) || 0, co = eq.filter(e => x.si.includes(e) || ch(e)?.si.includes(c)), pro = []; let n = 1 - x.n / tot + co.length * .22 + Math.min(.25, p / 4e5);
+    if (co.length) pro.push('Combina con ' + co.join(' y ')); if (eq.length > 1 && T.FRONT.includes(c) && !eq.some(e => T.FRONT.includes(e))) { n += .12; pro.push('Aguanta al frente: al equipo le falta'); } if (p >= 2e4) pro.push('Lo conoces: ' + MIL(p) + ' puntos de maestría'); return {c, x, pro, n}; });
+  return v.sort((a, b) => b.n - a.n).slice(0, k);
+}
+ 
 function frase(l, yo) {
   const a = l.find(x => x.x); if (!a) return '';
   if (!yo) return 'Lo más fuerte a mano: ' + a.c + '.'; if (a.c === yo) return l.length > 1 ? yo + ' es lo más fuerte que tienes a mano.' : 'Vas con ' + yo + '.';
   return 'Lo más fuerte a mano: ' + a.c + '. Tú tienes ' + yo + '.';
 }
-return {colaDe, deLol, falta, frase, modoDe, orden}; })();
+return {colaDe, deLol, falta, frase, modoDe, orden, paraArena}; })();
 /*» portada.js */
 $m.portada = (() => { 
 const LK = ['top', 'jungla', 'mid', 'adc', 'soporte'], R = ['Top', 'Jungla', 'Mid', 'ADC', 'Soporte'], esc = t => String(t).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
@@ -2284,89 +2458,6 @@ function unaCosa(ahora, ult) {
 }
 const ids = pasos => pasos.filter(x => x.peso).map(x => x.id);
 return {deDiario, descanso, ids, pausa, racha, unaCosa}; })();
-/*» lectura.js */
-$m.lectura = (() => { 
-
-const {choca} = $m.builds;
- 
-const CURAN = [3072, 3074, 3153, 2517, 3146, 4633, 6610], PORVIDA = [3153, 6653, 3302], PENF = [3071], PENM = [3135, 3137];
-const une = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '', mil = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '.');
-const tag = (O, i, t) => !!O[i]?.[2].includes(t), oro = (O, i) => O[i]?.[1] || 0;
- 
-const hecho = (O, i) => oro(O, i) >= 2000 && !tag(O, i, 'b');
-
- 
-function deRival(p, O) {
-  const r = {c: p.c, p, a: 0, m: 0, v: 0, f: 0, h: 0, cura: 0, crit: 0, vel: 0};
-  for (const [i, n = 1] of p.it || []) {
-    const o = O[i]; if (!o) continue; const e = o[4] || [0, 0, 0]; r.a += e[0] * n; r.m += e[1] * n; r.v += e[2] * n;
-    if (oro(O, i) < 350 || tag(O, i, 'b')) continue; const h = tag(O, i, 'h'), f = /[fclp]/.test(o[2]) || tag(O, i, 's') && !h; if (f) r.f += o[1] * n / (h ? 2 : 1); if (h) r.h += o[1] * n / (f ? 2 : 1);
-    if (CURAN.includes(+i)) r.cura = +i; if (tag(O, i, 'c') && hecho(O, i)) r.crit++; if (tag(O, i, 's') && hecho(O, i)) r.vel++;
-  }
-  return r;
-}
- 
-function real(pf, L) {
-  if (!pf) return pf; const ad = L.filter(r => r.f >= 2500 && r.f > r.h * 3).map(r => r.c), ap = L.filter(r => r.h >= 2500 && r.h > r.f * 3).map(r => r.c); if (!ad.length && !ap.length) return pf;
-  const pone = (l, si, no) => [...new Set([...l.filter(c => !no.includes(c)), ...si])]; return {...pf, fis: pone(pf.fis, ad, ap), mag: pone(pf.mag, ap, ad)};
-}
- 
-function lectura(riv, O, pf) {
-  const L = riv.map(p => deRival(p, O)), f = L.reduce((a, r) => a + r.f, 0), h = L.reduce((a, r) => a + r.h, 0);
-  const giro = L.filter(r => pf && (r.f >= 2500 && r.f > r.h * 3 && pf.mag.includes(r.c) && !pf.fis.includes(r.c) || r.h >= 2500 && r.h > r.f * 3 && pf.fis.includes(r.c) && !pf.mag.includes(r.c))).map(r => [r.c, r.f > r.h ? 'f' : 'h']);
-  return {L, f, h, dano: f + h >= 4000 ? f / (f + h) : null, giro};
-}
- 
-const hechos = (l, O) => [...new Set(l.filter(i => hecho(O, i)))];
- 
-function lleno(l, O, adc) { const n = l.filter(i => hecho(O, i) || tag(O, i, 'b') && oro(O, i) >= 900 || SOPORTE.includes(+i)).length; return n >= 7 || n >= 6 && (!adc || hechos(l, O).length >= 6); }
-const SOPORTE = [3869, 3870, 3871, 3876, 3877];
- 
-function conMios(p, mas, tengo, fija = () => false) {
-  const l = [...p]; for (const i of mas) { const f = l.findLastIndex(y => !tengo(y) && !fija(y)); if (f < 0) { l.push(i); continue; } l.splice(f, 1); l.splice(l.findLastIndex(y => tengo(y)) + 1, 0, i); } return l;
-}
- 
-function miDano(l, O) {
-  const s = t => l.reduce((a, i) => a + (hecho(O, i) && tag(O, i, t) ? 1 : 0), 0), f = l.filter(i => hecho(O, i) && !tag(O, i, 'h') && /[fcs]/.test(O[i][2]) && !/[am]/.test(O[i][2])).length, h = s('h');
-  return Math.max(f, h) < 2 ? '' : f >= h ? 'f' : 'h';
-}
- 
-
-function razones(d) {
-  const {LE, O, l, la, bos = [], tengo, t} = d, {L, dano} = LE, S = [], mio = miDano(l, O), puestos = l.filter(tengo), falta = l.filter(i => !tengo(i));
-  if (t < 480) return S; const top = (k, min) => L.filter(r => r[k] >= min).sort((a, b) => b[k] - a[k]), nom = r => une(r.slice(0, 2).map(y => y.c));
-  const max = Math.max(...la.map(y => y[1]), 1), listos = puestos.filter(i => hecho(O, i)).length, nota = ([, n, w]) => ((w + 40) / (n + 80) - .5) * 5 + Math.log10(n / max) * .35, lleva = q => l.some(i => tag(O, i, q)) || la.some(y => y[1] >= max * .3 && tag(O, y[0], q)), magia = lleva('h'), ataque = lleva('f') || lleva('c');
-   
-  const sirve = y => hecho(O, y[0]) && y[1] >= Math.max(30, max * .015) && y[2] / y[1] >= .47 && !tengo(y[0]) && !choca(y[0], puestos) && !(tag(O, y[0], 'h') && !magia) && !(!tag(O, y[0], 'h') && /[fc]/.test(O[y[0]][2]) && !ataque);
-   
-  const elige = f => falta.find(i => hecho(O, i) && f(i)) || la.filter(y => f(y[0]) && sirve(y)).sort((a, b) => nota(b) - nota(a))[0]?.[0];
-   
-  const sobra = i => dano !== null && (dano >= .75 && tag(O, i, 'm') && !tag(O, i, 'a') || dano <= .25 && tag(O, i, 'a') && !tag(O, i, 'm'));
-  const di = (k, peso, q, t, por, f, ya = f) => { if (puestos.some(ya)) return; const i = elige(f); if (i) S.push({k, peso, q, t, por, i, sale: falta.find(j => j !== i && sobra(j)) || 0}); };
-  if (mio) {
-    const [k, nk, F] = mio === 'f' ? ['a', 'armadura', i => tag(O, i, 'p') || PENF.includes(i)] : ['m', 'resistencia mágica', i => PENM.includes(i)], r = top(k, 40), s = Math.round(r.slice(0, 2).reduce((a, y) => a + y[k], 0));
-    if (r.length > 1 || r[0]?.[k] >= 100) di('pen', r.length + r[0][k] / 100, nom(r), nom(r) + (r.length > 1 ? ' compraron ' : ' compró ') + s + ' de ' + nk, 'atraviesa la ' + nk, F);
-    const v = top('v', 800); if (v.length > 1 || v[0]?.v >= 1500) di('vid', v.length + .4, nom(v), nom(v) + (v.length > 1 ? ' llevan ' : ' lleva ') + mil(v.slice(0, 2).reduce((a, y) => a + y.v, 0)) + ' de vida en objetos', 'pega más a quien tiene mucha vida', i => PORVIDA.includes(i));
-  }
-  
-  const c = L.filter(r => r.cura && (r.p.k || 0) >= 3).sort((a, b) => (b.p.k || 0) - (a.p.k || 0)); if ((c.length > 1 || (c[0]?.p.k || 0) >= 4 && c[0].p.k >= (c[0].p.d || 0)) && d.aliados < 2 && !d.corto) di('cur', 1.6 + c.length * .5 + (c[0].p.k >= 6 ? .8 : 0), nom(c), nom(c) + (c.length > 1 ? ' se curan' : ' se cura') + ' con sus objetos', 'baja sus curaciones', i => tag(O, i, 'g'));
-  
-  if (dano !== null && (dano >= .72 || dano <= .28)) {
-    const f = dano >= .72, k = f ? 'a' : 'm', pc = Math.round((f ? dano : 1 - dano) * 100), r = [...L].sort((a, b) => f ? b.f - a.f : b.h - a.h), giro = LE.giro.filter(g => (g[1] === 'f') === f).map(g => g[0]), tit = giro.length ? une(giro) + (giro.length > 1 ? ' van' : ' va') + (f ? ' de ataque' : ' de magia') + ': ' + pc + '% ' + (f ? 'físico' : 'mágico') : 'Su daño es ' + pc + '% ' + (f ? 'físico' : 'mágico');
-    if (!mio || listos > 1 && t >= 900 || falta.some(sobra)) di('dan', 1.5 + (pc - 70) / 15 + giro.length * .5, nom(r), tit, f ? 'da armadura' : 'da resistencia mágica', i => tag(O, i, k), i => hecho(O, i) && tag(O, i, k));
-    const b = f ? 3047 : 3111; if (!d.botasYa && t < 1200 && !l.includes(b) && pc >= 80 && bos.some(y => y[0][0] === b && y[1] >= 20)) S.push({k: 'bot', peso: 2.4, q: nom(r), t: tit, por: f ? 'dan armadura' : 'dan resistencia mágica', i: b, sale: 0});
-  }
-  if (mio) return S.sort((a, b) => b.peso - a.peso); 
-  const cr = L.filter(r => r.crit).sort((a, b) => b.crit - a.crit); if (cr.length && cr.reduce((a, r) => a + r.crit, 0) > 2) di('cri', 1.7, nom(cr), nom(cr) + (cr.length > 1 ? ' van' : ' va') + ' a críticos', 'reduce los críticos', i => i === 3143);
-  const ve = L.filter(r => r.vel).sort((a, b) => b.vel - a.vel); if (ve.length > 1 && ve.reduce((a, r) => a + r.vel, 0) > 2) di('vel', 1.5, nom(ve), nom(ve) + ' pegan muy rápido', 'frena sus ataques', i => i === 3110);
-  return S.sort((a, b) => b.peso - a.peso);
-}
- 
-function vende(i, l, O, dano) {
-  const v = l.filter(j => hecho(O, j)), jun = v.find(j => choca(i, [j])), nada = j => dano !== null && (dano >= .75 && tag(O, j, 'm') && !tag(O, j, 'a') || dano <= .25 && tag(O, j, 'a') && !tag(O, j, 'm'));
-  const j = jun || v.find(nada) || (v.length > 3 ? v.at(-1) : 0); if (!j || j === i) return null; const da = O[j][4]?.[3] ?? Math.round(O[j][1] * .7); return {j, cuesta: Math.max(0, O[i][1] - da), nada: nada(j)};
-}
-return {conMios, deRival, hechos, lectura, lleno, miDano, razones, real, vende}; })();
 /*» roles.js */
 $m.roles = (() => { 
 
@@ -2422,7 +2513,8 @@ const {INICIAL} = $m.soporte;
 const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L'}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C'}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R'}];
 const PREMIO = ['600 de experiencia y tu nivel máximo sube a 20', 'tu mascota crece del todo y mejora tu Castigo', 'puedes mejorar tus botas una vez más', '300 de oro y tus botas pasan a su propia casilla', 'tu mejora de soporte es gratis y el centinela de control baja a 40 de oro'];
 const COMO = ['Súbditos, placas y torre de tu línea. Lejos de ella avanza más lento.', 'Cada campamento y cada objetivo suman.', 'Súbditos y bajas. Lejos de tu línea avanza más lento.', 'Súbditos y torre de tu línea. Lejos de ella avanza más lento.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
-const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107], BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
+const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107];
+const BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
 const puntos = (p, r, t, ev) => {
   const q = REG[r], es = n => p.n === n || p.n + '#' + p.t === n, mio = ev.filter(e => es(e.k) || (e.as || []).some(es)), ep = mio.filter(e => EPICO.test(e.n)).length, cs = p.ce ?? p.cs ?? 0;
   
@@ -2444,7 +2536,7 @@ function misiones(M, nos, x, bota = () => false) {
     return o;
   });
 }
-return {COMO, PREMIO, misiones, puntos}; })();
+return {BOTA3, COMO, EPICO, PREMIO, misiones, puntos}; })();
 /*» misaum.js */
 $m.misaum = (() => { 
  
@@ -2473,6 +2565,8 @@ return {MIS, avance, lista}; })();
 $m.aumentos = (() => { 
 
 const NIV = [3, 7, 11, 15];
+ 
+const NIVA = [3, 7, 11, 13, 16, 18];
 const LET = ['S+', 'S', 'A', 'B', 'C', 'D'], CLA = ['SS', 'S', 'A', 'B', 'C', 'D', 'n'];
 const limpio = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
  
@@ -2482,7 +2576,7 @@ function dista(a, b, tope) {
   return f[b.length];
 }
  
-function nombres(au, no = {}) { const M = new Map(), pon = (n, i) => { const k = limpio(n), l = M.get(k) || M.set(k, []).get(k); if (!l.includes(+i)) l.push(+i); }; for (const i in au) if (limpio(au[i][0]).length > 2) pon(au[i][0], i); const ya = new Set(M.keys()); for (const i in no) if (au[i]) for (const n of no[i]) { const k = limpio(n); if (k.length > 2 && !ya.has(k)) pon(n, i); } return M; }
+function nombres(au, no = {}, mas = {}) { const M = new Map(), pon = (n, i) => { const k = limpio(n), l = M.get(k) || M.set(k, []).get(k); if (!l.includes(+i)) l.push(+i); }; for (const i in au) if (limpio(au[i][0]).length > 2) pon(au[i][0], i); const ya = new Set(M.keys()); for (const i in no) if (au[i]) for (const n of no[i]) { const k = limpio(n); if (k.length > 2 && !ya.has(k)) pon(n, i); } const y2 = new Set(M.keys()); for (const i in mas) for (const n of mas[i].slice(1)) { const k = limpio(n); if (k.length > 2 && !y2.has(k)) pon(n, i); } return M; }
 function quien(t, N) {
   const k = limpio(t); if (k.length < 3) return null; if (N.has(k)) return {ids: N.get(k), d: 0};
   const tope = k.length < 6 ? 0 : k.length < 10 ? 1 : Math.floor(k.length * .18); let m = null, igual = false; if (!tope) return null;
@@ -2495,32 +2589,51 @@ function trozos(P) {
   return F.flatMap(f => { const R = []; let r = null; for (const w of f.l.sort((a, b) => a.x - b.x)) { if (r && w.x - r.b < f.h * 1.3) { r.t += ' ' + w.t; r.b = w.x + w.w; } else R.push(r = {t: w.t, a: w.x, b: w.x + w.w, y: f.y, h: f.h}); } return R.map(q => ({t: q.t, x: (q.a + q.b) / 2, y: q.y, h: q.h})); });
 }
  
-function cartas(P, N, ancho) {
+function cartas(P, N, ancho, dos) {
   const T = trozos(P || []), c = []; for (const a of T) { const q = quien(a.t, N); if (q) c.push({...q, x: a.x, y: a.y, h: a.h}); for (const b of T) if (b.y > a.y && b.y - a.y < a.h * 2.1 && Math.abs(b.x - a.x) < a.h * 2) { const z = quien(a.t + ' ' + b.t, N); if (z) c.push({...z, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, h: a.h, dos: 1}); } }
-  let m = []; for (const a of c) { const g = []; for (const b of [...c].sort((p, q) => p.d - q.d)) if (Math.abs(b.y - a.y) < a.h * 1.7 && !g.some(q => Math.abs(q.x - b.x) < a.h * 5)) g.push(b); if (g.length > m.length) m = g; }
+  let m = []; for (const a of c) { const g = []; for (const b of [...c].sort((p, q) => p.d - q.d - (dos ? 3 : .5) * ((p.dos || 0) - (q.dos || 0)))) if (Math.abs(b.y - a.y) < a.h * 1.7 && !g.some(q => Math.abs(q.x - b.x) < a.h * 5)) g.push(b); if (g.length > m.length) m = g; }
   if (m.length < 2 || m.length > 3) return []; m.sort((a, b) => a.x - b.x); const cx = ancho / 2, lejos = m.map(q => Math.abs(q.x - cx)), L = Math.max(...lejos);
    
   const paso = m.length === 3 ? (m[2].x - m[0].x) / 2 : Math.abs(lejos[0] - lejos[1]) < L * .3 ? (m[1].x - m[0].x) / 2 : m[1].x - m[0].x, y = m.reduce((a, q) => a + q.y, 0) / m.length;
   return paso > m[0].h * 5 && m.every(q => { const v = (q.x - cx) / paso; return Math.abs(v - Math.round(v)) < .2 && Math.abs(v) < 1.3; }) ? m.map(q => ({ids: q.ids, x: q.x, y, paso})) : [];
 }
  
+function sueltos(P, ancho) { const T = trozos(P || []), cx = ancho / 2; for (const b of T) { if (Math.abs(b.x - cx) > b.h * 3 || limpio(b.t).length < 3) continue; const l = T.filter(q => q !== b && Math.abs(q.y - b.y) < b.h && Math.abs(q.x - cx) > b.h * 6); for (const a of l) for (const c of l) if (a.x < cx && c.x > cx && Math.abs(a.x + c.x - ancho) < b.h * 3) return [a.t, b.t, c.t]; } return null; }
+ 
+ 
+const general = a => a && a[1] && a[4] >= 0 && a[4] < 6 ? a[4] : 6;
 function letras(C, ta, au) {
   const de = i => ta.findIndex(l => l.includes(i)), V = {}; for (const c of C) if (c.ids.length === 1) V[au[c.ids[0]][2]] = (V[au[c.ids[0]][2]] || 0) + 1; const r = +Object.entries(V).sort((a, b) => b[1] - a[1])[0]?.[0];
-  return C.map(c => { const i = c.ids.find(i => au[i][2] === r && de(i) >= 0) ?? c.ids.find(i => de(i) >= 0) ?? c.ids[0], t = de(i); return {i, t: t < 0 ? 6 : t, x: c.x, y: c.y, paso: c.paso}; });
+  return C.map(c => { const i = c.ids.find(i => au[i][2] === r && de(i) >= 0) ?? c.ids.find(i => de(i) >= 0) ?? c.ids[0], t0 = de(i), sin = t0 < 0 || t0 > 5, t = sin ? general(au[i]) : t0; return {i, t, ...(sin && t < 6 && {g: 1}), x: c.x, y: c.y, paso: c.paso}; });
 }
+ 
+function tocaY(E, x, yo) { const o = x.oro || 0; if (!yo || x.t < (E.ty ?? 0) - 5) { delete E.yo; delete E.yh; } E.ty = x.t; if (E.yo !== undefined && E.yo - o > 600) E.yh = x.t + 12; E.yo = o; return x.t < (E.yh ?? -1); }
  
 function toca(E, x, yo) {
   if (!yo || x.t < (E.t ?? 0) - 5) { for (const k in E) delete E[k]; if (!yo) return false; } E.t = x.t; if (yo.mu) E.mu = x.t;
+  E.nv = NIV.filter(n => n <= yo.nv).length;
+   
+  if (E.van === 0 && !E.vio && x.t > 150) { E.van = 1; E.salto = true; } if (E.salto && x.t > 420) E.salto = false;
   if (E.van === undefined) { E.van = 0; if (x.t > 200) E.van = Math.max(0, NIV.filter(n => n <= yo.nv).length - 1); }
-  const falta = NIV.filter(n => n <= yo.nv).length > E.van; return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || falta && (x.t < 150 || yo.mu || E.mu !== undefined && x.t - E.mu < 25);
+  const falta = E.nv > E.van || !!E.salto; return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || falta && (x.t < 150 || yo.mu || E.mu !== undefined && x.t - E.mu < 25);
 }
+ 
+function tocaA(E, x, yo) {
+  if (!yo || x.t < (E.t ?? 0) - 5) { for (const k in E) delete E[k]; if (!yo) return false; } E.t = x.t; E.are = true; E.van ??= 0;
+  if (E.lv !== yo.nv) { E.de = E.lv === undefined && x.t > 90 ? -999 : x.t; E.lv = yo.nv; }
+  return !!E.vio || E.fue !== undefined && x.t - E.fue < 10 || x.t - E.de < (NIVA.includes(yo.nv) ? 60 : 25);
+}
+ 
+const ritmo = (E, x, yo) => E.vio ? 250 : x.t < (E.yh ?? -1) || (E.are ? x.t - E.de < 15 : x.t < 150 || yo?.mu || E.mu !== undefined && x.t - E.mu < 8) ? 130 : 900;
 const pasa = (E, a) => { E.van++; E.ult = a; E.fue = E.t; };
  
 function anota(E, C) {
   const k = C.map(c => c.ids.join()), a = E.vio;
    
   if (C.length && !a && E.ult && E.t - E.fue < 10 && k.filter(i => E.ult.includes(i)).length > 1) { E.van--; E.ult = null; delete E.fue; }
-  if (C.length) { E.nada = 0; if (a && C.length > 2 && a.length > 2 && !k.some(i => a.includes(i))) pasa(E, a); E.vio = C.length > 2 || !a ? k : a; return true; }
+  if (C.length && E.salto) { E.salto = false; if (E.nv <= E.van) E.van--; }
+   
+  if (C.length) { E.nada = 0; if (a && !E.are && C.length > 2 && a.length > 2 && !k.some(i => a.includes(i))) pasa(E, a); E.vio = C.length > 2 || !a ? k : a; return true; }
   if (a && ++E.nada >= 2) { E.vio = null; E.nada = 0; pasa(E, a); } return !!E.vio;
 }
  
@@ -2531,7 +2644,7 @@ function sigue(E, C, L, m, b) {
   else if (E.van > v && ant) { let q = C.length ? -1 : carta(ant, E.pm); if (q < 0) q = carta(ant, E.um); E.el.push({i: q < 0 ? 0 : ant[q].i, de: ant.map(a => a.i), b, t: E.t}); }
   if (C.length) { E.lis = L; E.um = m; } else if (E.nada === 1) E.pm = m; return r;
 }
-return {CLA, LET, NIV, anota, carta, cartas, letras, limpio, nombres, sigue, toca, trozos}; })();
+return {CLA, LET, NIV, NIVA, anota, carta, cartas, general, letras, limpio, nombres, ritmo, sigue, sueltos, toca, tocaA, tocaY, trozos}; })();
 /*» avisos.js */
 $m.avisos = (() => { 
 
@@ -3229,12 +3342,13 @@ const NSON = [['', 'El de tu estilo'], ['x', 'El de siempre']], sonN = (q, gran)
  
 const sonA = (q, k) => estilo(q) === 'R' && q.nson !== 'x' && /^a[a-z]$|^(dr|la|he|ba|an)$/.test(k) ? k + 'R' : k;
  
-const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos']], modoP = x => x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
-const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m ? DCAOS.test(k) : !SOLOC.test(k);
+const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos'], ['arena', 'Arena']], modoP = x => x?.mapa === 30 || /^CHERRY/i.test(x?.modo || '') ? 'arena' : x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
+const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, DARE = /^(v.|orden|build|tus|nivel|mu|fin|ao|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m === 'arena' ? DARE.test(k) : m ? DCAOS.test(k) : !SOLOC.test(k);
 const DICE = {vo: ['Oro y aumentos', ''], mu: ['Al morir', 'Todo lo que te alcanza para comprar y si te toca aumento'], ao: ['Ya te alcanza', 'Tu oro alcanza para lo que sigue: lo compras al morir'], fin: ['Cierre de partida', 'Tu KDA y los aumentos que llevaste']};
+const DICA = {...DICE, vj: ['Jugadores', ''], vo: ['Aumentos', ''], tus: ['Tus aumentos', 'Los que llevas con su letra y en qué nivel suele llegar el próximo'], build: ['Tu build', 'Lo que sigue, qué yunque comprar y qué da la próxima ronda'], mu: ['En la tienda', 'Al empezar cada ronda y al morir: para qué te alcanza'], ao: ['Ya te alcanza', 'Tu oro alcanza para el objeto que sigue']}, dice = m => m === 'arena' ? DICA : DICE;
  
-const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && DICE[y[0]] ? [y[0], ...DICE[y[0]], y[3]] : y);
-const pestM = m => m ? [TABS[0], TABS[1], ['o', DICE.vo[0]]] : TABS;
+const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && dice(m)[y[0]] ? [y[0], ...dice(m)[y[0]], y[3]] : y);
+const pestM = m => m ? [TABS[0], TABS[1], ['o', dice(m).vo[0]]] : TABS;
 let MO = '';
 const ponModo = m => { const c = m !== MO; MO = m; return c; };
 const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -3242,8 +3356,8 @@ const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const NUE = ['aq', 'ay', 'ak'];
 const leeG = () => { let q = lee1('flex-sobre') || {}; q = {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; if (NUE.some(k => !(k in q.no)) && sobM().every(([k]) => NUE.includes(k) || estado(q, k) === (PRE.b[k] || ''))) q.no = {...Object.fromEntries(NUE.map(k => [k, 1])), ...q.no}; return q; };
  
-const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-caos'), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => DCAOS.test(k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
-const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-caos', c); pon1('flex-sobre', t); };
+const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-' + m), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => tiene(m, k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
+const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-' + modo, c); pon1('flex-sobre', t); };
  
 const estado = (q, k) => !tiene(q.modo, k) ? '' : k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|fin|caos|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
  
@@ -3254,7 +3368,8 @@ const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.stringify
 const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
  
 const CUANG = [['b', 'Básico', 'Aviso antes de cada dragón y Barón, y tu build con Tab. Nada fijo en la pantalla.'], ['n', 'Normal', 'Tus CS, qué habilidad subir y los objetivos. Lo que más ayuda, sin tapar el juego.'], ['c', 'Completo', 'Todos los paneles y avisos: oro de cada jugador, misiones, visión y rivales.']], CUANC = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y todo lo que te alcanza al morir.'], ['c', 'Completo', 'Todos los paneles y avisos: también el oro de cada jugador y qué comprar contra los rivales.']];
-const cuantoM = m => m ? CUANC : CUANG;
+const CUANA = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y para qué te alcanza en la tienda.'], ['c', 'Completo', 'Todos los paneles y avisos: también el orden de habilidades.']];
+const cuantoM = m => m === 'arena' ? CUANA : m ? CUANC : CUANG;
 const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's', caos: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's', aq: 's', ay: 's', ak: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
 const pre = (m, k) => k === 'tus' ? 't' : PRE[m][k] || '';
  
@@ -3279,27 +3394,29 @@ const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A', 'Hex
  
 const uno = t => /^[ABCR]$/.test(t) ? t : '';
 const estilo = q => q.temaj === '' ? 'C' : /^[ABCTR]$/.test(q.tema) ? q.tema : 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
-const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']];
-return {ABRE, AVI, CADAS, CLAROS, DE5, ESTILOS, LETRAS, LINEAS, MODOS, NSON, RCS, SOB, SONIDOS, TABS, TAMS, TRANS, VALE, VERM, VERP, VOLS, cambia, cual, cuanto, cuantoM, desde, dijoT, enPagina, estado, estilo, guardaS, guardaT, leeS, modoP, pestM, ponModo, sinCS, sobM, sonA, sonN, suenaS, teclas}; })();
+const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']], vermM = m => m === 'arena' ? [VERM[0], ['t', 'En la tienda'], VERM[2]] : VERM;
+return {ABRE, AVI, CADAS, CLAROS, DE5, ESTILOS, LETRAS, LINEAS, MODOS, NSON, RCS, SOB, SONIDOS, TABS, TAMS, TRANS, VALE, VERM, VERP, VOLS, cambia, cual, cuanto, cuantoM, desde, dijoT, enPagina, estado, estilo, guardaS, guardaT, leeS, modoP, pestM, ponModo, sinCS, sobM, sonA, sonN, suenaS, teclas, vermM}; })();
 /*» tablero.js */
 $m.tablero = (() => { 
 const {ALL, LI, pic, emblema} = $m.campeones;
 const {NUM} = $m.lol;
-const {listo, cargar, armar, niveles, conMedidas} = $m.builds;
+const {listo, cargar, armar, niveles, conMedidas, choca} = $m.builds;
 const {conPocion} = $m.catalogo;
 const {lectura, razones, miDano, real, vende, hechos, lleno, conMios} = $m.lectura;
 const {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} = $m.opciones;
 const {adaptar, adaptarRutas, pide: pideO} = $m.adaptar;
-const {puesta} = $m.puesta;
+const {puesta, ordenP} = $m.puesta;
 const {modoDe} = $m.mesa;
 const {perfil} = $m.recomendar;
 const {deBuild} = $m.opcionales;
 const {mejoras: mejorasS, punto, conCentinelas, inicioS, CUANDO} = $m.soporte;
 const {NOR, RAN} = $m.roles;
-const {misiones, PREMIO, COMO} = $m.mision;
+const {misiones, PREMIO, COMO, BOTA3} = $m.mision;
 const {avance: avanceAu, lista: listaAu} = $m.misaum;
-const {NIV: NAU, LET, CLA} = $m.aumentos;
-const {modo, RAREZA} = $m.aram;
+const {NIV: NAU, NIVA, LET, CLA, general} = $m.aumentos;
+const {deCaos, deArena, busca, YC, SOLOCAOS, deBase, llenoA, rutaArena, vienen} = $m.yunques;
+const {mejoresF} = $m.fragmentos;
+const {modo, RAREZA, fotoA} = $m.aram;
 const {contra, fuerte, amenaza, VA} = $m.avisos;
 const {entra, huella, cambiosDe, guardaC} = $m.cambio;
 const {pulir} = $m.confianza;
@@ -3311,7 +3428,7 @@ const {vaAhora} = $m.avances;
 const {copia} = $m.tier;
 const {traer} = $m.traer;
 const {enVivo, anota: anotaM, guardada, deLinea, texto: metaT, plano} = $m.objetivo;
-const {sobM, pestM, modoP, VERM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} = $m.sobreop;
+const {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} = $m.sobreop;
 const {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe: deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} = $m.envivo;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
@@ -3342,13 +3459,13 @@ function iguala(a, b) {
 }
  
 function crear({jugador, cambio, partes = () => false}) {
-  let QU = {}, MI = {}, ms = [], MM = {}, mt = null, mt0 = '', mtA = 0, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
+  let QU = {}, MI = {}, ms = [], MM = {}, mt = null, mt0 = '', mtA = 0, oroA = null, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
-    x = d; if (!d) { QU = {}; MI = {}; ms = []; E = null; F = {}; CM = {}; MU = {}; MM = {}; mt = null; mt0 = ''; ses = ''; return; }
-    x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; MI = {}; }
-    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); mia(); 
-    for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id]) {
+    x = d; if (!d) { QU = {}; MI = {}; ms = []; E = null; F = {}; CM = {}; MU = {}; MM = {}; mt = null; mt0 = ''; ses = ''; oroA = null; return; }
+    x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; MI = {}; oroA = null; }
+    E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); miraB(); mia(); 
+    for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id] && !E.arena) {
       const f = F[p.id] = {st: 'va'}; traer(f, p, {jugador, partes: partes(), cambio, vale: () => F[p.id] === f});
     }
   }
@@ -3374,6 +3491,7 @@ function crear({jugador, cambio, partes = () => false}) {
   const med = (p, a, b) => { const q = cruza(a, b); return `<div class="md">${LI[p] || ''}${q ? `<b class="${q.k}">${q.t}</b><span>${Math.round(q.w)}% en esta línea</span>` : `<span>${E.grieta ? 'Pocas partidas entre los dos' : 'Todos juntos'}</span>`}</div>`; };
   const eqs = () => { const du = p => c => datoC(p.find(y => y.c === c))?.du; return [equipo(E.nos, du(E.nos)), equipo(E.riv, du(E.riv))]; };
   function jugadores() {
+    if (E.arena) return jugA();
     const [a, b] = eqs();
     return `<div class="fs">${parejas(E).map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div><div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div><span>Como equipo</span><div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
   }
@@ -3382,14 +3500,34 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const cambiosP = () => cambiosDe(huella(ses), x.t || 0);
    
+   
+  const mis = () => E.yo.it.map(y => y[0] === 1111 ? cambiosP().bo || 3006 : y[0]), botaMia = () => mis().find(i => listo().obj[i]?.[2].includes('b')), venta = i => { const o = listo().obj[i]; return o ? o[4]?.[3] ?? Math.round(o[1] * .7) : 0; };
+   
+  function miraB() {
+    if (!E?.yo || !listo()) return; if (caos()) for (const i in SOLOCAOS) listo().obj[i] ??= SOLOCAOS[i]; if (!E.yo.it.length) return; const g = cambiosP(), b = botaMia(), o = x.oro || 0, pon = (i, v) => { g.bo = i; g.ve = v; g.t = x.t || 0; guardaC(g); };
+    if (b) { if (g.bo !== b || g.ve) pon(b, 0); } else if (g.bo && !g.ve) pon(g.bo, E.grieta && E.yo.r === 3 && (oroA === null || o - oroA < venta(g.bo) * .8) ? 2 : 1); oroA = o;
+  }
+  const vendidas = () => cambiosP().ve === 1, aparte = () => cambiosP().ve === 2;
+   
+  const descalzo = () => { if (botaMia() || aparte()) return false; const n = hechos(mis(), listo().obj).length; return n > 4 || n > 2 && vendidas(); };
+   
+  const cupo = () => punto(E.yo.it) && E.grieta ? 5 : descalzo() || aparte() || cambiosP().c.some(q => q.bv) ? 6 : 5;
+   
+  const sexto = (M, p) => {
+    const O = listo().obj, no = cambiosP().c.map(q => q.sale), l = [...p, ...hechos(mis(), O)], mx = Math.max(1, ...M.la.map(y => y[1])), la = M.la.filter(y => y[1] >= Math.max(30, mx * .015) && y[2] / y[1] >= .47).sort((a, b) => b[1] - a[1]).map(y => y[0]);
+    return [...(M.van || []), ...(M.resto || M.fin.slice(2)), ...la, ...M.opT.map(q => q.i)].find(i => hechos([i], O).length && !no.includes(i) && !choca(i, l)) || 0;
+  };
+   
+  const saca = i => { const q = cambiosP().c.find(q => q.i === i && q.vende !== undefined && tengo(q.sale)); return q ? venta(q.sale) : 0; }, oroP = i => Math.floor(x.oro || 0) + saca(i), sacaDe = i => cambiosP().c.find(q => q.i === i)?.sale;
+   
   function mia() {
-    const M = miaAc(); if (!M || M.esp) return M; const O = listo().obj, van = M.van || [], salen = cambiosP().c.map(q => q.sale), p = [...M.tres, ...M.fin.slice(0, 2)], mas = hechos(E.yo.it.map(y => y[0]), O).filter(i => !p.includes(i) && !salen.includes(i)), bo = E.yo.it.map(y => y[0]).find(i => O[i]?.[2].includes('b') && O[i][1] >= 900), lle = llena(), otra = bo && bo !== (M.z.bota?.[0] || M.z.botas); if (!mas.length && !lle && !otra) return M;
-    const k = [mas, p.filter(tengo), bo, lle].join('/'); if (mia.m === M && mia.k === k) return mia.v; mia.m = M; mia.k = k;
-    const l = conMios(p, mas, tengo, i => van.includes(i)).filter(i => !lle || tengo(i) || van.includes(i)); return mia.v = {...M, ...(otra && {z: {...M.z, botas: bo, bota: null}}), tres: l.slice(0, 3), fin: [...l.slice(3), ...(lle ? [] : M.fin.slice(2).filter(i => !l.includes(i)))], opc: M.opc.filter(q => !l.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0};
+    const M = miaAc(); if (!M || M.esp || M.are) return M; const O = listo().obj, van = M.van || [], salen = cambiosP().c.map(q => q.sale), p = [...M.tres, ...M.fin.slice(0, 2)], s6 = cupo() > 5 ? sexto(M, p) : 0; if (s6) p.push(s6); const cab = p.length, mas = hechos(mis(), O).filter(i => !p.includes(i) && !salen.includes(i)), bo = mis().find(i => O[i]?.[2].includes('b') && O[i][1] >= 900), lle = llena(), otra = bo && bo !== (M.z.bota?.[0] || M.z.botas); if (!mas.length && !lle && !otra && !s6) return M;
+    const k = [mas, p.filter(tengo), bo, lle, s6].join('/'); if (mia.m === M && mia.k === k) return mia.v; mia.m = M; mia.k = k;
+    const l = conMios(p, mas, tengo, i => van.includes(i)).filter(i => !lle || tengo(i) || van.includes(i)); return mia.v = {...M, cab, resto: M.fin.slice(2), ...(otra && {z: {...M.z, botas: bo, bota: null}}), tres: l.slice(0, 3), fin: [...l.slice(3), ...(lle ? [] : M.fin.slice(2).filter(i => !l.includes(i)))], opc: M.opc.filter(q => !l.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0};
   }
   function miaAc() {
-    const M = miaBase(); if (!M || M.esp) return M; const g = cambiosP(), u = g.c.at(-1); if (!u) return M; if (miaAc.m === M && miaAc.k === g.c.length + '/' + u.i) return miaAc.v;
-    const l = u.l, z = {...M.z, por: {...M.z.por}}, van = []; for (const q of g.c) { z.por[q.i] = 'Contra ' + q.q; van.push(q.i); if (q.bota) z.bota = [q.i, 'La cambiaste contra ' + q.q]; }
+    const M = miaBase(); if (!M || M.esp || M.are) return M; const g = cambiosP(), u = g.c.at(-1); if (!u) return M; if (miaAc.m === M && miaAc.k === g.c.length + '/' + u.i) return miaAc.v;
+    const l = u.l, z = {...M.z, por: {...M.z.por}}, van = []; for (const q of g.c) { z.por[q.i] = q.q ? 'Contra ' + q.q : 'En lugar de tus botas'; van.push(q.i); if (q.bota) z.bota = [q.i, 'La cambiaste contra ' + q.q]; }
     const salen = g.c.map(q => q.sale), resto = M.fin.filter(i => !l.includes(i) && !salen.includes(i)); miaAc.m = M; miaAc.k = g.c.length + '/' + u.i;
     return miaAc.v = {...M, z, tres: l.slice(0, 3), fin: [...l.slice(3), ...resto], opc: M.opc.filter(q => !van.includes(q.i)), g: l.slice(0, 3).join() === M.tres.join() ? M.g : 0, van};
   }
@@ -3402,8 +3540,14 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const compran = (o, s) => { const m = new Map(); for (const y of [...(o.lo || o.la || []), ...(s.i4 || []), ...(s.i5 || []), ...(s.i6 || [])]) { if (!y) continue; const i = [y[0]].flat()[0]; if (!(m.get(i)?.[1] >= y[1])) m.set(i, [i, y[1], y[2]]); } return [...m.values()]; };
   const porObj = (a, s) => i => { const w = [...(a.i4 || []), ...(a.i5 || []), ...(s.ult || [])].filter(y => y?.[0][0] === i && y[1] >= 40), n = w.reduce((a, y) => a + y[1], 0); return n ? Math.round(w.reduce((a, y) => a + y[2], 0) / n * 100) : 0; };
+   
+  function baseA(p, B) {
+    const D = modo('arena', cambio); if (!D) return D === false ? null : {esp: true}; const X = D.ch[num(p.c)]; if (!X) return null; const P = puesta({c: p.c, r: 5, caos: 'arena'}), id = 'arena' + p.c + (P?.at || ''); if (miaBase.id === id) return miaBase.v;
+    for (const i in D.obj) B.obj[i] ??= D.obj[i]; if (P?.obj) for (const i in P.obj) B.obj[i] ??= P.obj[i]; const ruta = (P ? ordenP(P.z) : rutaArena(X, B.obj)).filter(i => B.obj[i]), s = {mx: X.mx, sk: [X.sk], st: [], sp: [], ru: null}; if (!ruta.length) return null;
+    miaBase.id = id; return miaBase.v = {are: 1, p, r: 5, s, z: {ruta, por: {}, otras: [], botas: 0, bota: null}, opc: [], opT: [], pf: perfil([], TG), tres: ruta.slice(0, 3), fin: ruta.slice(3), cab: ruta.length, pct: () => 0, nivs: niveles(s), la: [], bos: X.bo, pr: X.pr.filter(i => B.obj[i]), g: 0, n: 0, k: 'all', lol: P ? 1 : 0};
+  }
   function miaBase() {
-    const B = listo(), p = E?.yo; if (!B || !p || !num(p.c)) return null;
+    const B = listo(), p = E?.yo; if (!B || !p || !num(p.c)) return null; if (E.arena) return baseA(p, B);
     const ar = !E.grieta, lin = [0, 1, 2, 3, 4].filter(r => B.b[r][p.c]), r = ar ? 5 : B.b[p.r]?.[p.c] ? p.r : lin[0] ?? p.r, S = ar ? [] : B.b[r]?.[p.c] || [], k0 = lee('flex-rango', ''), k = ar ? 'all' : RN[k0] ? k0 : 'emerald_plus', cola = ar ? 'aram' : lee('flex-cola', '') === 'flex' || k0 === 'flex' ? 'flex' : 'ranked', reg0 = lee('flex-servidor', ''), gana = lee('flex-orden', 'gana') !== 'usada';
     const en = ['', '', '', '', '']; E.riv.slice(0, 5).forEach((z, i) => { en[E.grieta && z.r >= 0 ? z.r : i] = z.c; });
     const caos = ar && modoDe({mapa: 12, cola: x.cola}) === 'caos', P = puesta({c: p.c, r, caos}); if (P?.obj) for (const i in P.obj) B.obj[i] ??= P.obj[i]; if (P && !P.caos && P.o && P.z.ruta.every(i => B.obj[i])) return dePuesta(P, p, B, en);
@@ -3418,7 +3562,7 @@ function crear({jugador, cambio, partes = () => false}) {
     const opc = deBuild(B.obj, o, s, z, pf), tres = z.ruta.slice(0, 3), fin = z.ruta.slice(3), otras = [...new Set(z.otras.flat())].filter(i => !z.ruta.includes(i) && !opc.some(q => q.i === i)).slice(0, Math.max(0, 4 - fin.length));
     miaBase.id = id; return miaBase.v = {p, r, s, z, opc, opT: deBuild(B.obj, o, s, z, pf, 12), pf, tres, fin: [...fin, ...otras], pct: porObj(x0, s), nivs: niveles(s), la: compran(o, s), bos: o.bo || [], g: s.v?.n ? Math.round(s.v.w / s.v.n * 100) : 0, n: P?.caos ? 0 : o.n, k, copia: o.copia, lol: P?.caos};
   }
-  const tengo = i => E.yo.it.some(y => y[0] === i), botasYa = () => E.yo.it.some(([i]) => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
+  const tengo = i => E.yo.it.some(y => y[0] === i || E.arena && deBase(y[0]) === deBase(i)), botasYa = () => aparte() || mis().some(i => listo().obj[i]?.[2].includes('b') && listo().obj[i][1] >= 900);
   const orden = (M, s = 30) => { const n = toca(x, E.yo, M.nivs), H = listo().hab[M.p.c] || []; return `<div class="od" role="img" aria-label="Orden de habilidades: ${M.nivs.join(', ')}">${['Q', 'W', 'E', 'R'].map((k, i) => `<div>${H[i] ? im(dd('spell', H[i][1]), s, k + ', ' + H[i][0]) : vacia(s)}<b class="kq">${k}</b>${M.nivs.map((q, v) => `<i class="${q !== k ? '' : (k === 'R' ? 'on r' : 'on') + (n.ya[v] ? ' ya' : '') + (v === n.v ? ' sg' : '')}">${q === k ? v + 1 : ''}</i>`).join('')}</div>`).join('')}</div>`; };
    
   const sube = () => { const M = E?.yo && mia(); if (!M || M.esp || !M.nivs.length) return ''; const n = toca(x, E.yo, M.nivs); return n.hay ? n.q : ''; };
@@ -3430,7 +3574,7 @@ function crear({jugador, cambio, partes = () => false}) {
   const espera = t => `<p class="nt cg gr">${t}</p>`, sinB = M => M?.esp || !listo() ? espera('Buscando tu build…') : espera(E.yo ? 'Todavía no hay builds de este campeón.' : 'Estás de espectador: aquí sale la build de quien juega.');
   const prim = M => { const a = []; for (const q of M.nivs) if (!a.includes(q)) a.push(q); return a.filter(q => q !== 'R').slice(0, 3); };
    
-  const lista = M => [...M.tres, ...M.fin.slice(0, 2)], sigue = M => lista(M).find(i => !tengo(i) && (!llena() || M.van?.includes(i)));
+  const lista = M => [...M.tres, ...M.fin].slice(0, M.cab || 5), sigue = M => M.are ? llenoA(mis(), listo().obj) ? undefined : lista(M).find(i => !tengo(i)) : lista(M).find(i => !tengo(i) && (!llena() || M.van?.includes(i)));
    
   const pagado = i => { const O = listo().obj; return 1 - piezas(i, E.yo.it, O).falta / (O[i]?.[1] || 1); };
   const paraC = (M, c) => { if (!c || c.listo) return null; if (listo().obj[c.i]?.[2].includes('b')) { const b = M.z.bota?.[0] || M.z.botas; return b && b !== c.i && !botasYa() ? {l: lista(M), sale: b, tras: 0, bota: 1} : null; } return entra(lista(M), c.i, {por: M.opT.find(q => q.i === c.i)?.por, tengo, empezado: i => pagado(i) >= .35}); };
@@ -3439,18 +3583,18 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const primera = i => { const O = listo().obj, d = ['a', 'm'].filter(k => O[i]?.[2].includes(k)), l = []; if (!d.length) return 0; (function ve(y) { if (y.ya) return; if (y.i !== i && d.some(k => O[y.i]?.[2].includes(k))) l.push(y.i); y.h.forEach(ve); })(piezas(i, E.yo.it, O)); return l.sort((a, b) => O[a][1] - O[b][1])[0] || 0; };
   function ofrece() {
-    const M = mia(); if (!M || M.esp || termino()) return null; const g = cambiosP(), S = leeS();
+    const M = mia(); if (!M || M.esp || termino() || arena()) return null; const g = cambiosP(), S = leeS();
     if (estado(S, 'ar')) for (const p of E.riv.filter(p => va(p) && !g.no.includes(p.c) && !g.c.some(q => q.q === p.c)).sort((a, b) => (b.k || 0) - (b.d || 0) - (a.k || 0) + (a.d || 0))) { const c = contraE(p), n = paraC(M, c); if (n) return {p, c, n}; }
-    return estado(S, 'ae') ? porCompras(M, g) : null;
+    return estado(S, 'ae') ? porCompras(M, g) || porBotas(M, g) : null;
   }
    
   const compras = M => { if (compras.e === E && compras.m === M) return compras.v; const O = listo().obj; conMedidas(cambio); compras.e = E; compras.m = M; return compras.v = lectura(E.riv, O, M?.pf); };
    
-  const llena = () => lleno(E.yo.it.map(y => y[0]), listo().obj, E.grieta && E.yo.r === 3);
-  const completa = () => { const O = listo().obj, l = E.yo.it.map(y => y[0]).filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return llena() ? l : null; };
+  const llena = () => lleno(mis(), listo().obj, E.grieta && E.yo.r === 3);
+  const completa = () => { const O = listo().obj, l = mis().filter(i => (O[i]?.[1] || 0) >= 2000 || O[i]?.[2].includes('b') && O[i][1] >= 900); return llena() ? l : null; };
    
   function porCompras(M, g) {
-    if ((x.t || 0) - (g.u ?? -999) < 120) return null;   const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
+    if ((x.t || 0) - (g.u ?? -999) < 120) return null;   const O = listo().obj, l = lista(M), LE = compras(M), ll = completa(M), R = razones({LE, O, l: ll ? [...new Set([...ll, ...l])] : l, la: M.la || [], bos: M.bos, tengo, corto: E.yo.it.some(([i]) => O[i]?.[2].includes('g')), botasYa: botasYa() || vendidas(), t: x.t || 0, aliados: E.nos.filter(p => !p.yo && p.it.some(([i]) => O[i]?.[2].includes('g'))).length});
     for (const r of R) {
       if (g.no.includes(r.k) || g.c.some(q => q.k === r.k || q.i === r.i)) continue; const c = {i: r.i, por: r.por};
       if (ll) { const v = /^(pen|cur|dan)$/.test(r.k) && vende(r.i, ll, O, LE.dano); if (v) { const q = ll.filter(i => i !== v.j && !O[i][2].includes('b')); q.splice(4, 0, r.i); return {r, c, n: {l: q, sale: v.j, tras: 0, vende: v.cuesta}}; } continue; }
@@ -3460,15 +3604,20 @@ function crear({jugador, cambio, partes = () => false}) {
     return null;
   }
    
+  function porBotas(M, g) {
+    if ((x.t || 0) - (g.u ?? -999) < 120 || g.no.includes('ven') || g.c.some(q => q.k === 'ven') || E.grieta && E.yo.r === 3) return null; const O = listo().obj, ll = completa(M), b = ll?.find(i => O[i][2].includes('b')); if (!b || !tengo(b) || BOTA3.includes(b) || b === 3111 && (M.pf?.control || []).length > 2) return null;
+    const q = ll.filter(i => i !== b), i = sexto(M, q), cuesta = i && O[i][1] - venta(b); return !i || (x.oro || 0) < cuesta ? null : {r: {k: 'ven', q: '', t: 'Build completa y te sobra oro'}, c: {i, por: 'llevas un objeto más, pero caminas más lento'}, n: {l: [...q, i], sale: b, tras: 0, vende: cuesta, bv: 1}};
+  }
+   
   function cambio1(que) {
     if (!E) return; const g = cambiosP(); g.t = g.u = x.t || 0;
-    if (que === 'des') g.no.push(...g.c.splice(-1).map(q => q.k || q.q)); else { const o = ofrece(); if (!o) return; if (que === 'no') g.no.push(o.r?.k || o.p.c); else g.c.push({i: o.c.i, q: o.r?.q || o.p.c, ...(o.r && {k: o.r.k}), ...o.n}); }
+    if (que === 'des') g.no.push(...g.c.splice(-1).map(q => q.k || q.q)); else { const o = ofrece(); if (!o) return; if (que === 'no') g.no.push(o.r?.k || o.p.c); else g.c.push({i: o.c.i, q: o.r ? o.r.q : o.p.c, ...(o.r && {k: o.r.k}), ...o.n}); }
     guardaC(g);
   }
   const boC = (k, t) => `<button type="button" data-cam="${k}">${t}</button>`, flechaC = (a, b) => `<div class="cbi">${a ? it(a, 38, 'fue') + '<i aria-hidden="true"></i>' : ''}${it(b, 46)}</div>`;
   function franjaC() {
     const o = ofrece(); if (o) { const {p, c, n, r} = o; return `<div class="cbo">${flechaC(n.sale, c.i)}<p><b>${r ? esc(r.t) : `${esc(p.c)} ${VA[va(p) || 'f']}, ${[p.k || 0, p.d || 0, p.a || 0].join('/')}`}</b><span>${n.vende !== undefined ? `Vende ${esc(onom(n.sale))} y compra ${esc(onom(c.i))} por ${mil(n.vende)} más` : n.sale ? `Cambia ${esc(onom(n.sale))} por ${esc(onom(c.i))}` : `Adelanta ${esc(onom(c.i))}`}${n.tras ? `, después de ${esc(onom(n.tras))}` : ''}: ${esc(c.por)}. ${!r && va(p) === 'v' && primera(c.i) ? `Empieza por ${esc(onom(primera(c.i)))}. ` : ''}Es opcional.</span></p><div>${boC('si', 'Aceptar')}${boC('no', 'Ahora no')}</div></div>`; }
-    const u = cambiosP().c.at(-1), M = u && mia(); if (!u || !M || M.esp || tengo(u.i)) return ''; return `<div class="cbo ya">${flechaC(u.sale, u.i)}<p><b>Tu build ya cambió</b><span>${u.sale ? `${u.vende !== undefined ? `Vende ${esc(onom(u.sale))} para comprar ${esc(onom(u.i))}` : `${esc(onom(u.i))} en lugar de ${esc(onom(u.sale))}`}` : `Adelantaste ${esc(onom(u.i))}`}, contra ${esc(u.q)}.</span></p><div>${boC('des', 'Deshacer')}</div></div>`;
+    const u = cambiosP().c.at(-1), M = u && mia(); if (!u || !M || M.esp || tengo(u.i)) return ''; return `<div class="cbo ya">${flechaC(u.sale, u.i)}<p><b>Tu build ya cambió</b><span>${u.sale ? `${u.vende !== undefined ? `Vende ${esc(onom(u.sale))} para comprar ${esc(onom(u.i))}` : `${esc(onom(u.i))} en lugar de ${esc(onom(u.sale))}`}` : `Adelantaste ${esc(onom(u.i))}`}${u.q ? `, contra ${esc(u.q)}` : ''}.</span></p><div>${boC('des', 'Deshacer')}</div></div>`;
   }
    
   function sopM() {
@@ -3478,17 +3627,35 @@ function crear({jugador, cambio, partes = () => false}) {
   const franjaS = () => { const s = sopM(); if (s?.f !== 'ya') return ''; const [a, b] = s.l; return `<div class="cbo mso">${flechaC(0, a.i)}<p><b>Mejora tu objeto de soporte, es gratis</b><span>${esc(onom(a.i))}: ${esc(a.por)}.${b ? ` ${CUANDO[b.i]}, ${esc(onom(b.i))}.` : ''}</span></p></div>`; };
   const sopH = (s, t) => `<h4>Mejora del objeto de soporte</h4><div class="ops">${s.l.map((q, n) => `<div>${it(q.i, t)}<span><small>${n ? CUANDO[q.i] : 'La que más conviene'}</small><b>${esc(onom(q.i))}</b><small>${esc(q.por[0].toUpperCase() + q.por.slice(1))}</small></span></div>`).join('')}</div><p class="sv">Sale gratis en la tienda cuando tu objeto llegue a Recompensa Mundial.</p>`;
    
-  const cualE = () => { const O = listo()?.obj, d = O && miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138; return !O?.[i] || (E.yo.nv || 0) < 9 ? null : {i, c: O[i][1] || 500, n: onom(i)}; };
-  const elixir = () => { const e = cualE(), i = e?.i, c = e?.c, g = Math.floor(x.oro || 0); return !e ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
+  const cualE = () => { if (caos()) return (E.yo.nv || 0) < 9 ? null : {i: YC, c: 750, n: 'Yunque de estadísticas', y: deCaos(x.oro || 0)}; const O = listo()?.obj, d = O && miDano(E.yo.it.map(y => y[0]), O), i = d === 'h' ? 2139 : d === 'f' ? 2140 : 2138; return !O?.[i] || (E.yo.nv || 0) < 9 ? null : {i, c: O[i][1] || 500, n: onom(i)}; };
+  const elixir = () => { const e = cualE(), i = e?.i, c = e?.c, g = Math.floor(x.oro || 0); if (e?.y) return filaY(e, e.y.k > 1 ? 'Te alcanza para ' + e.y.k : e.y.k ? 'Te alcanza' : 'Faltan ' + mil(e.y.falta)) + notaY(); return !e ? '' : `<div class="pz elx">${it(i, 38)}<span><b>${esc(onom(i))}</b><small>${tengo(i) ? 'Lo tienes' : g >= c ? mil(c) + ', te alcanza' : 'Faltan ' + mil(c - g)}</small></span></div>`; };
+   
+  const itY = (i, s) => im(dd('item', i + '.png'), s, ''), filaY = (y, t, k = '') => `<div class="pz elx yun${k}">${itY(y.i, 38)}<span><b>${esc(y.n)}</b><small>${t}</small></span></div>`, misF = () => { const D = conA() && modo(modA(), cambio), l = mejoresF(D && D.ch[num(E.yo.c)]?.fr); return l.length ? `<h4>Qué estadística elegir</h4><div class="frs">${l.map(([, n, t]) => `<span><em class="lt t${CLA[t]}">${LET[t]}</em>${n}</span>`).join('')}</div>` : ''; }, notaY = () => { const f = misF(); if (f) return f + '<p class="sv">Letras según lo que compra tu campeón en este modo. Cada una es permanente y no ocupa casilla.</p>'; const M = mia(); return `<p class="sv">Cada uno es permanente y no ocupa casilla. ${busca(miDano(M && !M.esp ? [...mis(), ...lista(M)] : mis(), listo().obj))}. En la tienda se llama «Estadística adicional».</p>`; };
+  const arena = () => !!E?.arena && !!E.yo, deA = () => { const M = mia(); return deArena({oro: x.oro || 0, l: E.yo.it.map(y => y[0]), b: M && !M.esp ? lista(M) : [], O: listo().obj, frente: TG.FRONT.includes(E.yo.c)}); };
+   
+  const sigA = () => { const M = mia(), i = M && !M.esp && sigue(M); return i ? {i, n: onom(i), falta: Math.max(0, (listo().obj[i][1] || 0) - Math.floor(x.oro || 0))} : null; };
+  const filaS = s => `<div class="pz elx${s.falta ? '' : ' sg'}">${it(s.i, 38)}<span><b>${esc(s.n)}</b><small>${s.falta ? 'Faltan ' + mil(s.falta) : 'Te alcanza'}. Lo que sigue en tu build</small></span></div>`;
+  const vieneA = () => { const l = vienen(E.yo.nv || 1); return l.length ? `<section><h3>Lo que da la tienda</h3><ul class="rda">${l.map(q => `<li><b>Ronda ${q.r}</b><span>${q.da}</span></li>`).join('')}</ul><p class="sv">Según la wiki de LoL. La ronda se calcula con tu nivel.</p></section>` : ''; };
+   
+  function buildA() {
+    const M = mia(); if (!M || M.esp) return `<div class="tb"><section><h3>Tu compra en Arena</h3>${sinB(M)}${pArena()}</section></div>`; const s = sigue(M), ob = (i, k) => `<div class="ob">${it(i, 54, k || (tengo(i) ? 'ya' : i === s ? 'sg' : ''))}<span>${esc(onom(i))}</span>${tengo(i) ? '<b class="b">Listo</b>' : ''}</div>`;
+    return `<div class="tb"><section><h3>Tu build en Arena</h3><div class="obs">${lista(M).map(i => ob(i)).join('')}</div><p class="sv">En este orden. ${M.lol ? 'Es la que está en tu LoL.' : 'De OP.GG, la que mejor le sale a ' + esc(E.yo.c) + '.'}</p>${M.nivs.length ? `<h3>Orden de habilidades</h3>${orden(M)}` : ''}</section><section><h3>En la tienda</h3>${pArena()}</section><div class="c2"><section><h3>Prismáticos que le sirven</h3><div class="obs">${M.pr.slice(0, 6).map(i => ob(i)).join('')}</div></section>${vieneA()}</div></div>`;
+  }
+   
+  function jugA() {
+    const D = modo('arena', cambio), f = p => { const t = D && D.ch[num(p.c)]?.t, k = LET.indexOf(t); return `<div class="ja1${p.yo ? ' yo' : ''}">${pic(p.c, 46)}<div><p><b>${esc(p.c)}</b>${k < 0 ? '' : `<em class="lt t${CLA[k]}">${t}</em>`}<span>${p.k || 0}/${p.d || 0}/${p.a || 0}</span></p><div class="its">${(p.it || []).filter(y => listo()?.obj[y[0]]).slice(0, 7).map(y => it(y[0], 24)).join('')}</div></div></div>`; }, va1 = p => (p.k || 0) * 2 + (p.a || 0) - (p.d || 0) * 2;
+    return `<div class="jga"><section><h3>${E.nos.length > 1 ? 'Tu equipo' : 'Tú'}</h3><div class="jg3">${E.nos.map(f).join('')}</div></section><section><h3>Los demás, de quien mejor va a quien peor</h3><div class="jg3">${[...E.riv].sort((a, b) => va1(b) - va1(a)).map(f).join('')}</div></section><p class="sv">La letra dice qué tan fuerte es ese campeón en Arena.</p></div>`;
+  }
+  const pArena = () => { if (!listo()) return espera('Buscando los yunques…'); const Y = deA(); const s = Y.lle ? null : sigA(); return `<div class="yus">${s ? '<h4>Compra directa</h4>' + filaS(s) : ''}<h4>${Y.lle ? 'Ya no te cabe nada: yunques' : 'Qué yunque comprar'}</h4>${Y.l.map((y, n) => filaY(y, `${y.falta ? 'Faltan ' + mil(y.falta) : Y.k > 1 ? 'Te alcanza para ' + Y.k : 'Te alcanza'}: ${y.por}`, n || y.falta || s && !s.falta ? '' : ' sg')).join('')}${Y.lle ? notaY() : misF() + '<p class="sv">Si ya sabes qué objeto quieres, cómpralo directo: el yunque te da a elegir entre opciones al azar.</p>'}</div>`; };
    
   function rivales(M) {
     const LE = compras(M), l = LE.L.filter(r => r.a >= 20 || r.m >= 20 || r.f + r.h >= 1000); if (!l.length) return ''; const fi = (n, k) => { const mx = Math.max(...LE.L.map(r => r[k])); return `<small>${n}</small>${LE.L.map(r => `<b class="${r[k] >= 40 && r[k] === mx ? 'mas' : ''}">${r[k] ? Math.round(r[k]) : '–'}</b>`).join('')}`; }, dan = r => r.f + r.h < 1000 ? '<em>–</em>' : r.f > r.h * 3 ? '<em class="f">Físico</em>' : r.h > r.f * 3 ? '<em class="h">Mágico</em>' : '<em class="x">Mixto</em>', pc = LE.dano === null ? 0 : Math.round(LE.dano * 100);
     return `<section class="riv"><h3>Lo que compran</h3><div class="lrv" style="--n:${LE.L.length}"><small></small>${LE.L.map(r => pic(r.c, 30)).join('')}${fi('Armadura', 'a')}${fi('Res. mágica', 'm')}<small>Daño</small>${LE.L.map(dan).join('')}</div>${LE.dano === null ? '' : `<p class="sv">Su oro de ataque: ${pc}% físico, ${100 - pc}% mágico.</p>`}</section>`;
   }
   function arbol(i, cual) {
-    if (!i) return `<p class="sv">Ya tienes la build completa.</p>${elixir()}`; const O = listo().obj, n = piezas(i, E.yo.it, O), g = Math.floor(x.oro || 0), a = alcanza(n, g);
+    if (!i) return `<p class="sv">Ya tienes la build completa.</p>${elixir()}`; const O = listo().obj, n = piezas(i, E.yo.it, O), sv = saca(i), g = oroP(i), a = sv ? n.falta <= g ? n : null : alcanza(n, g);
     const fi = (y, s) => `<div class="pz${y.ya ? ' ya' : y === a ? ' sg' : ''}">${it(y.i, s)}<span><b>${esc(onom(y.i))}</b><small>${y.ya ? 'Lo tienes' : y.falta <= g ? mil(y.falta) + ', te alcanza' : mil(y.falta)}</small></span></div>`;
-    return `<div class="arb"><p>${n.ya ? `<b>${esc(onom(i))}</b> ya está.` : a === n ? `Ya te alcanza <b>${esc(onom(i))}</b>.` : `${cual ? 'Sigue' : 'Para'} <b>${esc(onom(i))}</b>: te ${n.falta - g === 1 ? 'falta' : 'faltan'} ${mil(n.falta - g)} de oro.${a ? ` Ahora te alcanza <b>${esc(onom(a.i))}</b>.` : ''}`}</p>${n.ya || !n.h.length ? '' : `<div class="pzs">${n.h.map(y => `<div>${fi(y, 38)}${y.h.length ? `<div class="sub">${y.h.map(q => fi(q, 26)).join('')}</div>` : ''}</div>`).join('')}</div>`}</div>`;
+    return `<div class="arb"><p>${n.ya ? `<b>${esc(onom(i))}</b> ya está.` : a === n ? `${sv ? `Vende ${esc(onom(sacaDe(i)))} y te alcanza` : 'Ya te alcanza'} <b>${esc(onom(i))}</b>.` : `${cual ? 'Sigue' : 'Para'} <b>${esc(onom(i))}</b>: te ${n.falta - g === 1 ? 'falta' : 'faltan'} ${mil(n.falta - g)} de oro.${a ? ` Ahora te alcanza <b>${esc(onom(a.i))}</b>.` : ''}`}</p>${n.ya || !n.h.length ? '' : `<div class="pzs">${n.h.map(y => `<div>${fi(y, 38)}${y.h.length ? `<div class="sub">${y.h.map(q => fi(q, 26)).join('')}</div>` : ''}</div>`).join('')}</div>`}</div>`;
   }
    
   const opcs = (M, s) => M.opc.length ? `<div class="ops">${M.opc.map(q => `<div>${it(q.i, s, tengo(q.i) ? 'ya' : '')}<span><small>${esc(q.t)}</small><b>${esc(onom(q.i))}</b>${tengo(q.i) ? '<small>Ya lo tienes</small>' : q.por ? `<small>En lugar de ${esc(onom(q.por))}</small>` : ''}</span></div>`).join('')}</div>` : '';
@@ -3498,13 +3665,14 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const opcM = M => { const s = sopM(), g = s && s.f !== 'ya' ? s.l[0] : null; return M.opc.length || g ? `<div class="ops">${g ? `<div title="${esc(onom(g.i) + ': ' + g.por)}">${it(g.i, 34)}<span><small>Mejora de soporte</small></span></div>` : ''}${M.opc.slice(0, g ? 2 : 3).map(q => `<div title="${esc(onom(q.i) + (q.por ? ', en lugar de ' + onom(q.por) : ''))}">${it(q.i, 34, tengo(q.i) ? 'ya' : '')}<span><small>${tengo(q.i) ? 'Ya lo tienes' : esc(q.t)}</small></span></div>`).join('')}</div>` : ''; };
   function build() {
+    if (arena()) return buildA();
     const M = mia(); if (!M || M.esp) return sinB(M);
     const {s, z, p} = M, R0 = s.ru, riv = E.grieta ? E.riv.find(q => q.r === p.r) : null, q = cruza(p, riv), [a, b] = eqs();
     const pq = i => z.por[i] ? `<small>${esc(z.por[i])}</small>` : '', ob = i => `<div class="ob">${it(i, 54, tengo(i) ? 'ya' : i === sigue(M) ? 'sg' : '')}<span>${esc(onom(i))}</span>${tengo(i) ? '<b class="b">Listo</b>' : pq(i)}</div>`;
     const ci = i => { const v = M.pct(i); return `<div>${it(i, 44, tengo(i) ? 'ya' : i === sigue(M) ? 'sg' : '')}<span><b>${esc(onom(i))}</b>${pq(i)}${tengo(i) ? '<small class="b">Listo</small>' : v ? `<small>Gana el <em class="${cp(v)}">${v}%</em></small>` : ''}</span></div>`; };
     const barra = (n, u, v, t) => u === null || v === null ? '' : `<div class="br"><div><b class="${u >= v ? 'g' : ''}">${t(u)}</b><span>${n}</span><b class="${v >= u ? 'h' : ''}">${t(v)}</b></div><div class="bb"><i style="width:${Math.max(4, u / (u + v) * 100 || 50)}%"></i><u></u></div></div>`, por = v => v.toFixed(1).replace('.', ',') + '%', ent = v => String(v), mg = v => v + '%';
     const bo = z.bota?.[0] || z.botas;
-    return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3>${franjaS()}${franjaC()}<div class="ff"><div><h4>Para empezar</h4><div class="fi">${(inicioS(conPocion(s.st?.[0]), M.r) || []).map(i => it(i, 44)).join('')}</div></div>${bo ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
+    return `<div class="tb"><section><h3>Tu build de ${esc(p.c)}</h3>${franjaS()}${franjaC()}<div class="ff"><div><h4>Para empezar</h4><div class="fi">${(inicioS(conPocion(s.st?.[0]), M.r) || []).map(i => it(i, 44)).join('')}</div></div>${bo && !descalzo() ? `<div><h4>Botas</h4><div class="fi">${it(bo, 44, botasYa() ? 'ya' : '')}</div></div>` : ''}<div><h4>Hechizos</h4><div class="fi">${(s.sp?.[0] || []).map(i => hzn(i, 44)).join('')}</div></div></div>${z.bota && !descalzo() ? `<p class="sv">${esc(z.bota[1])}.</p>` : ''}
 <h4>Los tres primeros${M.g ? ', ' + M.g + '% de victorias' : ''}</h4><div class="ru">${M.tres.map(i => ob(i)).join(FL)}</div><h4>Qué comprar ahora</h4>${arbol(sigue(M), 1)}${(z => z && z.f !== 'ya' ? sopH(z, 44) : '')(sopM())}<p class="sv">${fuente(M)}</p></section>
 <div class="c2"><section><h3>Habilidades</h3><p class="sv">Empieza con ${prim(M).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Después sube al máximo ${[...(s.mx || 'QWE')].join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>${M.nivs.length ? orden(M) : ''}</section>${R0 ? `<section><h3>Runas</h3><div class="rs">${[...R0[1], ...R0[3]].map((i, n) => `<div>${ru(i, n ? 32 : 42)}<span>${esc(listo().run[i]?.[0] || '')}</span></div>`).join('')}</div></section>` : ''}${rivales(M)}</div>
 <div class="c2">${riv ? `<section><h3>${esc(p.c)} contra ${esc(riv.c)}</h3><div class="vs">${rombo(p.c, 84, 'a')}<div>${q ? `<b class="${q.k}">${q.t}</b><span>${por(q.w)} en ${mil(q.n)} partidas</span>` : '<span>Pocas partidas entre los dos</span>'}</div>${rombo(riv.c, 84, 'r')}</div>${ (tuL()?.l || []).filter(y => y.k !== 'ini').map(y => `<p class="tul"><b>${esc(y.t)}</b>${esc(y.s)}</p>`).join('')}</section>` : ''}<section><h3>Los dos equipos</h3>${barra('Hasta 25 minutos', a.ini, b.ini, por)}${barra('De 25 a 35', a.med, b.med, por)}${barra('Más de 35', a.fin, b.fin, por)}${barra('Al frente', a.frente, b.frente, ent)}${barra('Con control', a.control, b.control, ent)}${barra('Daño mágico', a.magia, b.magia, mg)}<p class="sv">Las tres primeras son victorias de sus campeones según cuánto dura la partida, en OP.GG.</p></section></div>${M.opc.length ? `<section class="sop"><h3>Opcionales para esta partida</h3>${opcs(M, 44)}</section>` : ''}${M.fin.length ? `<section class="scie"><h3>Para cerrar</h3><div class="ops">${M.fin.slice(0, 4).map(ci).join('')}</div></section>` : ''}</div>`;
@@ -3527,20 +3695,22 @@ function crear({jugador, cambio, partes = () => false}) {
    
   const misA = () => { const m = ms.find(q => q.yo), B = listo()?.obj, b = m && E.yo.it.map(q => q[0]).find(i => B?.[i]?.[2]?.includes('b') && (B[i][1] || 0) >= 900); return !m || m.r < 1 || m.r > 3 ? null : {r: m.r, si: m.si, lis: m.lis && !!b, i: m.r === 2 ? b : 0}; };
    
-  let AU = null, AUN = {}, AUV = 0; const ponAu = (l, n, v) => { AU = l; if (n) AUN = n; AUV = v || 0; }, misAu = () => AU ? listaAu(AU, x?.t || 0) : {si: [], dud: []}, conAu = () => { const q = misAu(); return !!E?.yo && q.si.length + q.dud.length > 0; };
+  let AU = null, AUN = {}, AUV = 0; const ponAu = (l, n, v) => { AU = l; if (n) AUN = n; AUV = v || 0; }, misAu = () => AU && !E?.arena ? listaAu(AU, x?.t || 0) : {si: [], dud: []}, conAu = () => { const q = misAu(); return !!E?.yo && q.si.length + q.dud.length > 0; };
    
-  const datC = () => { const c = caos(), M = c && modo('caos', cambio); if (M && M.au) AUN = M.au; return M && M.ch[c] ? M.ch[c].ta : null; };
-  const icA = (i, s) => im('https://opgg-static.akamaized.net/meta/images/lol/latest/aram-augment/' + (AUN[i]?.[1] || ''), s, AUN[i]?.[0] || 'Aumento'), nmA = i => esc(AUN[i]?.[0] || 'Aumento'), leA = (ta, i) => { const t = ta ? ta.findIndex(l => l.includes(i)) : -1; return LET[t] === undefined ? '' : `<em class="lt t${CLA[t]}">${LET[t]}</em>`; };
    
-  const rondas = () => { const nv = E.yo?.nv || 1, f = AU ? AUV - AU.length : 0; return [...Array(Math.max(4, AUV)).keys()].map(r => r < f ? {r, fuera: 1} : AU && r < AUV ? {r, k: r - f, e: AU[r - f]} : {r, nv: NAU[r], toca: AU ? NAU[r] <= nv : false}); };
-  const tocaAu = () => !!E?.yo && !!caos() && !!AU && rondas().find(q => q.toca) || null;
-  const filaA = R => `<div class="aus">${R.map(q => q.e ? q.e.i ? `<div class="au1 r${AUN[q.e.i]?.[2] || 1}">${icA(q.e.i, 52)}${leA(datC(), q.e.i)}</div>` : '<div class="au1 no" title="No se vio cuál elegiste"><b>?</b></div>' : q.fuera ? '<div class="au1 no" title="Fue antes de abrir Quinteto"><b>–</b></div>' : `<div class="au1 ${q.toca ? 'va' : 'no'}"><b>${q.nv}</b><small>nivel</small></div>`).join('')}</div>`;
+  const modA = () => caos() ? 'caos' : arena() ? 'arena' : '', conA = () => modA() ? num(E.yo.c) : 0;
+  const datC = () => { const c = conA(), M = c && modo(modA(), cambio); if (M && M.au) AUN = M.todo || M.au; return M && M.ch[c] ? M.ch[c].ta : null; };
+  const icA = (i, s) => im(fotoA(AUN[i]?.[1]), s, AUN[i]?.[0] || 'Aumento'), nmA = i => esc(AUN[i]?.[0] || 'Aumento'), leA = (ta, i) => { const t0 = ta ? ta.findIndex(l => l.includes(i)) : -1, t = LET[t0] ? t0 : general(AUN[i]); return LET[t] === undefined ? '' : `<em class="lt t${CLA[t]}"${t === t0 ? '' : ' title="Su letra en general: casi nadie lo ha usado con tu campeón"'}>${LET[t]}</em>`; };
+   
+  const rondas = () => { if (E.arena) { const n = (AU || []).length, q = NIVA.find(v => v > (E.yo?.nv || 1)); return [...(AU || []).map((e, r) => ({r, k: r, e})), ...(q && n < 6 ? [{r: n, nv: q, toca: false}] : [])]; } const nv = E.yo?.nv || 1, f = AU ? AUV - AU.length : 0; return [...Array(Math.max(4, AUV)).keys()].map(r => r < f ? {r, fuera: 1} : AU && r < AUV ? {r, k: r - f, e: AU[r - f]} : {r, nv: NAU[r], toca: AU ? NAU[r] <= nv : false}); };
+  const tocaAu = () => !!E?.yo && !!conA() && !!AU && rondas().find(q => q.toca) || null;
+  const filaA = R => `<div class="aus">${R.map(q => q.e ? q.e.i ? `<div class="au1 r${AUN[q.e.i]?.[2] || 1}">${icA(q.e.i, 52)}${leA(datC(), q.e.i)}</div>` : '<div class="au1 no" title="No se vio cuál elegiste"><b>?</b></div>' : q.fuera ? '<div class="au1 no" title="No se vio cuál elegiste"><b>–</b></div>' : `<div class="au1 ${q.toca ? 'va' : 'no'}"><b>${q.nv}</b><small>nivel</small></div>`).join('')}</div>`;
   function pAum(mango = '') {
-    if (!caos()) return ''; const ta = datC(), R = rondas(), t = tocaAu(), s = R.find(q => q.nv > (E.yo.nv || 1)), sin = R.filter(q => q.e && !q.e.i).at(-1);
-    return `<div class="jg ja">${mango}${AU ? filaA(R) : ''}<p class="aup">${t ? '<b>Te toca elegir uno.</b> Las cartas salen en la base, al morir.' : s ? `El próximo llega en el <b>nivel ${s.nv}</b>.` : R.every(q => q.e || q.fuera) || !AU ? 'Ya no quedan aumentos por elegir.' : ''}</p>${sin ? `<div class="qd"><span>¿Cuál elegiste en la ronda ${sin.r + 1}?</span>${sin.e.de.map(i => `<button type="button" data-aum="${sin.k},${i}">${icA(i, 24)}${nmA(i)}${leA(ta, i)}</button>`).join('')}</div>` : ''}${conAu() ? pMisAu('') : ''}</div>`;
+    if (!conA()) return ''; const ta = datC(), R = rondas(), t = tocaAu(), s = R.find(q => q.nv > (E.yo.nv || 1)), sin = R.filter(q => q.e && !q.e.i).at(-1);
+    return `<div class="jg ja">${mango}${AU ? filaA(R) : ''}<p class="aup">${t ? '<b>Te toca elegir uno.</b> Las cartas salen en la base, al morir.' : s ? `El próximo ${E.arena ? 'suele llegar' : 'llega'} en el <b>nivel ${s.nv}</b>.` : R.every(q => q.e || q.fuera) || !AU ? 'Ya no quedan aumentos por elegir.' : ''}</p>${sin ? `<div class="qd"><span>¿Cuál elegiste en la ronda ${sin.r + 1}?</span>${sin.e.de.map(i => `<button type="button" data-aum="${sin.k},${i}">${icA(i, 24)}${nmA(i)}${leA(ta, i)}</button>`).join('')}</div>` : ''}${conAu() ? pMisAu('') : ''}</div>`;
   }
    
-  const mejA = () => { const ta = datC(); if (!ta) return modo('caos', cambio) === false ? '' : espera('Buscando sus aumentos…'); const ya = (AU || []).map(e => e.i), L = ta.flatMap((l, t) => t < 6 ? l : []).filter(i => AUN[i] && !ya.includes(i)); return `<div class="jg"><h3>Los que mejor le van a ${esc(E.yo.c)}</h3>${[8, 4, 1].map(r => [r, L.filter(i => AUN[i][2] === r).slice(0, 4)]).filter(q => q[1].length).map(([r, l]) => `<h4 class="ar${r}">${RAREZA[r]}</h4><div class="aum">${l.map(i => `<div>${icA(i, 34)}<span>${nmA(i)}</span>${leA(ta, i)}</div>`).join('')}</div>`).join('')}</div>`; };
+  const mejA = () => { const ta = datC(); if (!ta) return modo(modA(), cambio) === false ? '' : espera('Buscando sus aumentos…'); const ya = (AU || []).map(e => e.i), L = ta.flatMap((l, t) => t < 6 ? l : []).filter(i => AUN[i] && !ya.includes(i)); return `<div class="jg"><h3>Los que mejor le van a ${esc(E.yo.c)}</h3>${[8, 4, 1].map(r => [r, L.filter(i => AUN[i][2] === r).slice(0, 4)]).filter(q => q[1].length).map(([r, l]) => `<h4 class="ar${r}">${RAREZA[r]}</h4><div class="aum">${l.map(i => `<div>${icA(i, 34)}<span>${nmA(i)}</span>${leA(ta, i)}</div>`).join('')}</div>`).join('')}</div>`; };
   function pMisAu(mango) {
     const {si, dud: d0} = misAu(), dud = d0.filter(q => AU[q.r]?.i), O = listo()?.obj || {}, ic = icA, nm = nmA, A = si.map(e => [e, avanceAu(e, E.yo.it, (E.yo.k || 0) + (E.yo.a || 0))]);
     return `<div class="jg">${mango}${A.map(([e, a]) => `<div class="qa${a.fin ? ' ok' : ''}">${ic(e.i, 38)}<div><b>${nm(e.i)}</b>${a.fin ? '<p>Misión completa.</p>' : `<p>${a.m.p}</p>${a.o.length ? `<ul>${a.o.map(q => { const f = q.ya || !O[q.i] ? 0 : piezas(q.i, E.yo.it, O).falta; return `<li class="${q.ya ? 'ok' : ''}">${im(dd('item', q.i + '.png'), 24, q.n)}<span>${esc(q.n)}</span><em>${q.ya ? 'Listo' : f ? 'Faltan ' + mil(f) : 'Falta'}</em></li>`; }).join('')}</ul>` : ''}${a.m.n ? `<ul>${a.m.n.map(q => `<li><span>${q}</span></li>`).join('')}</ul>` : ''}${a.b === null ? '' : `<p class="qb">Llevas ${a.b} desde que lo elegiste.</p>`}<p class="qg">Ganas: ${a.m.g}.</p>`}</div><button type="button" class="qx" data-aum="${e.r},${e.i}" title="No elegí este" aria-label="No elegí ${nm(e.i)}">×</button></div>`).join('')}${dud.length ? `<div class="qd"><span>¿Elegiste ${dud.length > 1 ? 'alguno de estos' : 'este'}?</span>${dud.map(e => `<button type="button" data-aum="${e.r},${e.i}">${ic(e.i, 24)}${nm(e.i)}</button>`).join('')}</div>` : ''}${A.some(([, a]) => a.m.w && !a.fin) ? '<p class="sv">Los números vienen de la wiki de LoL y pueden cambiar con un parche.</p>' : ''}</div>`;
@@ -3591,45 +3761,48 @@ function crear({jugador, cambio, partes = () => false}) {
 
    
    
-  const falta = i => { const n = piezas(i, E.yo.it, listo().obj).falta - Math.floor(x.oro || 0); return n > 0 ? 'Faltan ' + mil(n) : 'Te alcanza'; };
+  const falta = i => { const n = piezas(i, E.yo.it, listo().obj).falta - oroP(i); return n > 0 ? 'Faltan ' + mil(n) : 'Te alcanza'; };
    
-  const avance = i => { const c = listo().obj[i]?.[1] || 1; return Math.round(Math.max(0, Math.min(1, (c - piezas(i, E.yo.it, listo().obj).falta + Math.floor(x.oro || 0)) / c)) * 100); };
+  const avance = i => { const c = listo().obj[i]?.[1] || 1; return Math.round(Math.max(0, Math.min(1, (c - piezas(i, E.yo.it, listo().obj).falta + oroP(i)) / c)) * 100); };
   function pBuild(mango = '', ab = null) {
-    const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
+    if (arena()) return `<div class="pb1">${mango}${pArena()}</div>`;
+    const M = mia(); if (!M || M.esp) return `<div class="pb1">${mango}${sinB(M)}</div>`; const l = lista(M), sig = sigue(M), bo = descalzo() || l.length > 5 ? 0 : M.z.bota?.[0] || M.z.botas, v = ab && l.concat(bo || []).includes(ab) ? ab : sig;
     
     const N = [l[0], bo, ...l.slice(1)].filter(Boolean), ya = i => i === bo ? botasYa() : tengo(i), an = 84, X = n => 46 + n * an, Y = n => [64, 38, 70, 34, 66, 42][n % 6];
     const nodo = (i, n) => { const si = ya(i), es = i === sig; return `<button type="button" class="nd${si ? ' si' : es ? ' es' : ''}${ab !== null && i === v ? ' ve' : ''}" data-pieza="${i}" aria-label="Ver las piezas de ${esc(onom(i))}" style="left:${X(n)}px;top:${Y(n)}px${es ? `;--p:${avance(i)}%` : ''}"><span>${it(i, es ? 52 : 42)}</span><b>${si ? 'Listo' : es ? falta(i) : i === bo ? 'Botas' : M.pct(i) ? M.pct(i) + '%' : ''}</b></button>`; };
-    const ini = (x.t || 0) < 100 && inicioS(conPocion(M.s.st?.[0]), M.r) || []; return `<div class="pb1">${mango}${franjaS()}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length || sopM()?.f === 'va' ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? (sig ? '' : `<div class="fulb"><p>Build completa. Ahora, el elixir:</p>${elixir()}</div>`) + opcM(M) : arbol(v, v === sig)}</div>`;
+    const ini = (x.t || 0) < 100 && inicioS(conPocion(M.s.st?.[0]), M.r) || []; return `<div class="pb1">${mango}${franjaS()}${franjaC()}${ini.length ? `<div class="ini1"><h4>Para empezar</h4>${ini.map(i => it(i, 34)).join('')}</div>` : ''}<div class="cons" style="width:${N.length * an + 8}px"><svg viewBox="0 0 ${N.length * an + 8} 136" aria-hidden="true">${N.slice(1).map((i, n) => `<path class="${ya(i) ? 'si' : i === sig ? 'es' : ''}" pathLength="100" d="M${X(n)} ${Y(n)}L${X(n + 1)} ${Y(n + 1)}"/>`).join('')}</svg>${N.map(nodo).join('')}</div><div class="oph"><h4>${ab === null ? M.opc.length || sopM()?.f === 'va' ? 'Opcionales' : '' : 'Piezas'}</h4><button type="button" class="abr" data-pieza="${ab === null ? 0 : ''}" aria-expanded="${ab !== null}">${ab === null ? 'Ver piezas' : 'Cerrar piezas'}</button></div>${ab === null ? (sig ? '' : `<div class="fulb"><p>Build completa. Ahora, ${caos() ? 'yunques' : 'el elixir'}:</p>${elixir()}</div>`) + opcM(M) : arbol(v, v === sig)}</div>`;
   }
   const pOrden = (mango = '') => { const M = mia(); return `<div class="po1">${mango}${M && !M.esp && M.nivs.length ? orden(M) : sinB(M)}</div>`; };
 
    
-  const fila = (ic, a, b) => `<div class="mf">${ic}<span><small>${a}</small><b>${b}</b></span></div>`, muerto = () => !!E?.yo?.mu && !termino();
-  const contraE = p => { const M = mia(); if (!M || M.esp) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
+  const fila = (ic, a, b) => `<div class="mf">${ic}<span><small>${a}</small><b>${b}</b></span></div>`, muerto = () => !termino() && !!E?.yo && (!!E.yo.mu || E.arena && tienda());
+   
+  let nvA = 0, tA = -999; const tienda = () => { const t = x?.t || 0, n = E.yo.nv || 1; if (n !== nvA || t < tA) { tA = nvA || t < 60 ? t : -999; nvA = n; } return t - tA < 40; };
+  const contraE = p => { const M = mia(); if (!M || M.esp || arena()) return null; const c = contra(p, {O: listo().obj, fin: [...M.tres, ...M.fin], opc: M.opT, pf: real(M.pf, compras(M).L), tengo}); return c && (c.i === sigue(M) || M.van?.includes(c.i)) ? {...c, listo: true} : c; };
    
   const vasH = () => { if (!E.clasica || (x.t || 0) < 840) return ''; let V = null; try { V = JSON.parse(localStorage.getItem('flex-vas')); } catch {} const ej = E.yo?.id === 'Tú#EJEM'; if (!ej && (!V || V.id !== plano(E.yo?.id))) return ''; const d = oro(E).d, z = vaAhora(ej ? EJV : V, d); return z ? `<div class="mf vs1 ${z.k}"><i aria-hidden="true"></i><span><small>${z.k === 'g' ? 'Van ganando por ' + mil(d) : z.k === 'p' ? 'Van perdiendo por ' + mil(-d) : 'Van parejos'}</small><b>${esc(z.c)}</b></span></div>` : ''; };
   const EJV = {l: [{k: 'g', n: 9, w: 7, c: 'Con ventaja, no entres a solas en su jungla'}, {k: 'i', n: 8, w: 4, c: 'Llega un minuto antes al próximo objetivo'}, {k: 'p', n: 7, w: 2, c: 'No pelees sin ver a los cinco'}]};
    
   const masC = (sig, a, g) => { if (E.grieta || !a || !sig) return ''; const l0 = lista(mia()), c = compra(l0.slice(l0.indexOf(sig)).filter(i => !tengo(i)), E.yo.it, listo().obj, g), l = c.l.slice(1); return l.length ? fila(`<span class="mas2">${l.slice(0, 3).map(i => it(i, l.length > 1 ? 30 : 46)).join('')}</span>`, `También te alcanza, quedan ${mil(c.resta)}`, [...new Set(l)].map(i => { const n = l.filter(x => x === i).length; return (n > 1 ? n + ' × ' : '') + esc(onom(i)); }).join(', ').replace(/, ([^,]*)$/, ' y $1')) : ''; };
   function pMuerte(mango = '') {
-    const M = mia(), g = Math.floor(x.oro || 0), sig = M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), a = n && alcanza(n, g), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => va(p)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
-    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${(s => s?.f === 'ya' ? fila(it(s.l[0].i, 46), 'Mejora gratis en la tienda', esc(onom(s.l[0].i))) : '')(sopM())}${!n ? M && !M.esp && !sig && cualE() ? (e => g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g)} para ${esc(onom(sig))}`)}${masC(sig, a, g)}${(t => t ? fila(`<i class="nva">${t.nv || ''}</i>`, 'Nivel ' + t.nv, 'Te toca elegir aumento') : '')(tocaAu())}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${vasH()}${c ? fila(it(c.i, 46), `${esc(f.c)} ${VA[va(f) || 'f']}. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
+    const M = mia(), g = Math.floor(x.oro || 0), ar = arena() && listo() ? deA() : null, sA = ar && !ar.lle ? sigA() : null, sig = !ar && M && !M.esp && sigue(M), n = sig && piezas(sig, E.yo.it, listo().obj), sv = sig ? saca(sig) : 0, a = n && (sv ? n.falta <= g + sv ? n : null : alcanza(n, g)), o = objetivos(x), q = o && [o.dragon, arriba(o)].filter(y => y.en !== null).sort((y, z) => y.en - z.en)[0], f = E.riv.filter(p => va(p)).sort((y, z) => z.k - z.d - y.k + y.d)[0], c = f && contraE(f), rt = E.yo.rt;
+    return `<div class="pm">${mango}${rt > 0 ? `<p class="rt0"><b>${reloj(rt)}</b><span>para volver</span></p>` : ''}${(s => s?.f === 'ya' ? fila(it(s.l[0].i, 46), 'Mejora gratis en la tienda', esc(onom(s.l[0].i))) : '')(sopM())}${sA ? fila(it(sA.i, 46), sA.falta ? `Te faltan ${mil(sA.falta)} de oro` : 'Te alcanza', esc(sA.n)) : ''}${ar && (!sA || sA.falta && !ar.l[0].falta || (x.oro || 0) >= 4000) ? (y => fila(itY(y.i, 46), y.falta ? `Te faltan ${mil(y.falta)} de oro` : ar.k > 1 ? `Te alcanza para ${ar.k}` : 'Te alcanza', esc(y.n)))(ar.l[0]) : ar ? '' : !n ? M && !M.esp && !sig && cualE() ? (e => e.y ? fila(itY(e.i, 46), e.y.k ? `Con ${mil(g)} de oro te alcanza` : 'Build completa', e.y.k ? `${e.y.k > 1 ? e.y.k + ' yunques' : '1 yunque'} de estadísticas` : `Te faltan ${mil(e.y.falta)} para un yunque`) : g >= e.c ? fila(it(e.i, 46), `Con ${mil(g)} de oro te alcanza`, esc(e.n)) : fila(it(e.i, 46), 'Build completa', `Te faltan ${mil(e.c - g)} para ${esc(e.n)}`))(cualE()) : '' : a ? fila(it(a.i, 46), sv ? `Vende ${esc(onom(sacaDe(sig)))} y te alcanza` : `Con ${mil(g)} de oro te alcanza`, esc(onom(a.i))) : fila(it(sig, 46), `Tienes ${mil(g)} de oro`, `Te faltan ${mil(n.falta - g - sv)} para ${esc(onom(sig))}`)}${masC(sig, a, g)}${(t => t ? fila(`<i class="nva">${t.nv || ''}</i>`, 'Nivel ' + t.nv, 'Te toca elegir aumento') : '')(tocaAu())}${q ? fila(iob(q.n, 44), 'Lo que sigue', q.en > 0 ? `${q.n} en ${reloj(q.en)}` : /s$/.test(q.n) ? `${q.n}: ya están` : `${q.n}: ya está`) : ''}${vasH()}${c ? fila(it(c.i, 46), `${esc(f.c)} ${VA[va(f) || 'f']}. ${c.listo ? 'Ya va en tu build' : 'Opcional'}`, esc(onom(c.i))) : ''}</div>`;
   }
   const termino = () => (x?.ev || []).find(e => e.n === 'GameEnd') || null, FALLOS = /^(mu|tem|sola|obj)$/;
   function pFin(mango = '') {
     const e = termino(), R = ritmo(E, F[E.yo?.id], x.cola, leeS().meta); if (!e || !R) return ''; const gana = /win/i.test(e.r || ''), ok = mt && (FALLOS.test(mt.g.k) ? mt.s !== 'm' : mt.p >= 1), d = (n, v, k = '') => `<div><b class="${k}">${v}</b><span>${n}</span></div>`;
-    return `<div class="pfi">${mango}<div class="fc">${rombo(R.p.c, 78, 'a')}<p><strong class="${e.r ? gana ? 'b' : 'm' : ''}">${e.r ? gana ? 'Victoria' : 'Derrota' : 'Fin de la partida'}</strong><span>${esc(R.p.c)}, ${reloj(x.t)}</span></p></div><div class="rx">${d('KDA', [R.p.k || 0, R.p.d || 0, R.p.a || 0].join('/'))}${R.m === null || esSop(R.p) || !E.grieta ? '' : d(csDe(R.p) + ' CS', uno(R.m) + '/min', nota(R.m, R.me?.v))}${R.kp === null ? '' : d('Participación', R.kp + '%')}${R.vi && E.grieta ? d('Visión', Math.round(R.vi)) : ''}</div>${caos() && AU?.some(e => e.i) ? filaA(rondas().filter(q => q.e?.i)) : ''}${mt ? `<p class="fm ${mt.v ? ok ? 'b' : 'm' : ''}"><b>${mt.v ? ok ? 'Meta cumplida' : 'Esta vez no salió' : 'Meta'}</b><span>${esc(metaT(mt.g))}.${mt.v ? ` Quedó en ${mt.v}.` : ' Se revisa en tu perfil.'}</span></p>` : ''}</div>`;
+    return `<div class="pfi">${mango}<div class="fc">${rombo(R.p.c, 78, 'a')}<p><strong class="${e.r && !E.arena ? gana ? 'b' : 'm' : ''}">${e.r && !E.arena ? gana ? 'Victoria' : 'Derrota' : 'Fin de la partida'}</strong><span>${esc(R.p.c)}, ${reloj(x.t)}</span></p></div><div class="rx">${d('KDA', [R.p.k || 0, R.p.d || 0, R.p.a || 0].join('/'))}${R.m === null || esSop(R.p) || !E.grieta ? '' : d(csDe(R.p) + ' CS', uno(R.m) + '/min', nota(R.m, R.me?.v))}${R.kp === null ? '' : d('Participación', R.kp + '%')}${R.vi && E.grieta ? d('Visión', Math.round(R.vi)) : ''}</div>${conA() && AU?.some(e => e.i) ? filaA(rondas().filter(q => q.e?.i)) : ''}${mt ? `<p class="fm ${mt.v ? ok ? 'b' : 'm' : ''}"><b>${mt.v ? ok ? 'Meta cumplida' : 'Esta vez no salió' : 'Meta'}</b><span>${esc(metaT(mt.g))}.${mt.v ? ` Quedó en ${mt.v}.` : ' Se revisa en tu perfil.'}</span></p>` : ''}</div>`;
   }
    
   let pl0 = '', pl1 = null; const planV = () => { if (!E.clasica || E.nos.length !== 5 || !E.nos.every(p => p.lin)) return null; const k = [...E.nos, ...E.riv].map(p => p.c).join(); if (k !== pl0) { pl0 = k; const ch = E.nos.map(p => p.c), p = planear({ch, en: E.riv.map(q => q.c)}); pl1 = p && corto(p, ch); } return pl1; };
    
-  const aviE = S => { const o = ofrece(); if (!o?.r) return null; const {r, c, n} = o; return {k: r.k, i: c.i, t: r.t, s: 'Opcional: ' + onom(c.i) + ', ' + r.por + '. ' + (estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b)}; };
+  const aviE = S => { const o = ofrece(); if (!o?.r) return null; const {r, c, n} = o; return {k: r.k, i: c.i, t: r.t, s: (r.k === 'ven' ? 'Opcional: vende tus botas y compra ' + onom(c.i) : 'Opcional: ' + onom(c.i) + ', ' + r.por) + '. ' + (estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b)}; };
    
   const tomo = q => (x.ev || []).filter(e => /^(Dragon|Baron|Herald)Kill$/.test(e.n) && deEquipo(x, e) === q).map(e => ({t: e.t, n: e.n === 'BaronKill' ? 'Barón' : e.n === 'HeraldKill' ? 'Heraldo' : /elder/i.test(e.dr || '') ? 'Dragón Anciano' : 'Dragón'}));
    
   const paraAvisos = () => {
-    if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
-    return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta} : null, elx: M && !M.esp && !i ? cualE() : null, sop: (s => s?.f === 'ya' ? {i: s.l[0].i, n: onom(s.l[0].i), por: s.l[0].por} : null)(sopM()), mi: misA(), obs: conCentinelas(E.yo.it), ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], va, contra: p => { const c0 = contraE(p), c = c0 && {...c0, pri: primera(c0.i)}; return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: M && !M.esp ? aviE(S) : null, nom: onom, mej: mejoras(x, MU).filter(b => b.eq).map(b => ({n: b.n, en: b.en, mio: b.eq === mio, van: b.van})), vida: x.vd >= 0 ? x.vd : null, mana: x.mn >= 0 ? x.mn : null, alc: i ? (a => a && a.i !== i ? {i: a.i, n: onom(a.i)} : a && {i, n: onom(i)})(alcanza(piezas(i, E.yo.it, O), Math.floor(x.oro || 0))) || null : null,
+    if (!E?.yo || termino()) return null; const M = mia(), O = listo()?.obj, i = !arena() && M && !M.esp && sigue(M), o = objetivos(x), mio = E.azul ? 'ORDER' : 'CHAOS', su = E.azul ? 'CHAOS' : 'ORDER', S = leeS(), c = E.clasica && !(E.yo.lin && E.yo.r > 3) ? metaCS(E.yo, F[E.yo.id], x.cola, S.meta, x.t || 0) : null;
+    const cam = M && !M.esp && !M.are ? aviE(S) : null; return {t: x.t || 0, oro: Math.floor(x.oro || 0), sig: i ? {i, n: onom(i), falta: piezas(i, E.yo.it, O).falta - saca(i)} : arena() && O ? sigA() : null, elx: M && !M.esp && !i && cam?.k !== 'ven' && !caos() && !arena() ? cualE() : null, sop: (s => s?.f === 'ya' ? {i: s.l[0].i, n: onom(s.l[0].i), por: s.l[0].por} : null)(sopM()), mi: vendidas() && E.yo.r === 3 ? null : misA(), obs: conCentinelas(E.yo.it), ob: o ? [o.dragon, o.larvas, o.heraldo, o.baron].filter(q => q.en > 0) : [], drag: o && [o.drag[mio], o.drag[su]], inh: vuelven(x).map(q => ({n: q.n, en: q.en, mio: q.eq === mio})), cs: c && {y: E.yo.ce ?? E.yo.cs, m: c.v * (x.t || 0) / 60}, riv: M && !M.esp ? E.riv : [], va, contra: p => { const c0 = contraE(p), c = c0 && {...c0, pri: primera(c0.i)}; return c && paraC(M, c) ? {...c, ac: estado(S, 'build') ? 'Acéptalo con Tab' : S.no.vb ? '' : 'Acéptalo con Alt + ' + teclas(S).b} : c; }, cambia: cam, nom: onom, mej: mejoras(x, MU).filter(b => b.eq).map(b => ({n: b.n, en: b.en, mio: b.eq === mio, van: b.van})), vida: x.vd >= 0 ? x.vd : null, mana: x.mn >= 0 ? x.mn : null, alc: i && !saca(i) ? (a => a && a.i !== i ? {i: a.i, n: onom(a.i)} : a && {i, n: onom(i)})(alcanza(piezas(i, E.yo.it, O), Math.floor(x.oro || 0))) || null : null,
       mue: (x.ev || []).filter(e => e.n === 'ChampionKill' && (e.v === E.yo.n || e.v === E.yo.n + '#' + E.yo.t)).map(e => ({t: e.t, c: E.riv.find(p => p.n && (p.n === e.k || p.n + '#' + p.t === e.k))?.c || ''})), per: tomo(su), viv: [E.nos, E.riv].map(l => l.filter(p => !p.mu).length), vue: Math.max(0, ...E.nos.filter(p => p.mu).map(p => p.rt || 0)), vi: E.yo.vi || 0, ctl: E.yo.it.reduce((a, y) => a + (y[0] === 2055 ? y[1] || 1 : 0), 0), lente: E.yo.it.some(y => y[0] === 3364), cada: S.cada * 60, muerto: !!E.yo.mu, clasica: E.clasica, plan: (x.t || 0) < 90 ? planV() : null, lin: E.clasica && E.yo.lin && (x.t || 0) < 130 ? (y => y && breve(y.l, y.riv))(tuL()) : null};
   };
   const imagen = a => a.hab ? {u: a.hab.h && nomH(a.hab.c, a.hab.h) ? dd(a.hab.h === 'P' ? 'passive' : 'spell', a.hab.h === 'P' ? listo().pas[a.hab.c][1] : listo().hab[a.hab.c]['QWER'.indexOf(a.hab.h)][1]) : 'img/icono-192.png'} : a.ob ? {u: 'img/objetivos.webp', x: Math.max(0, OBJ.findIndex(k => a.ob.startsWith(k) && (k !== 'Dragón' || a.ob !== 'Dragón Anciano')))} : {u: a.i ? dd('item', a.i + '.png') : 'img/icono-192.png'};
@@ -3639,17 +3812,17 @@ function crear({jugador, cambio, partes = () => false}) {
    
   function ajustes(av = 9) {
     const S = leeS(), no5 = k => av < desde(k), seg = (k, l, v, n) => `<div class="sgm" role="group" aria-label="${n}">${l.map(([i, y]) => `<button type="button" data-op="${k}" data-v="${i}" aria-pressed="${String(v) === String(i)}">${y}</button>`).join('')}</div>`, f = (n, d, c) => `<div class="fa"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${c}</div>`, K = teclas(S), si = (k, v) => seg(k, [['', 'No'], ['s', 'Sí']], v, k);
-    return `<div class="ajg"><section>${S.modo ? '<p class="sv">Estos son los ajustes de ARAM. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>' : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
+    return `<div class="ajg"><section>${S.modo ? `<p class="sv">Estos son los ajustes de ${S.modo === 'arena' ? 'Arena' : 'ARAM'}. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>` : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
 <h3>Meta de CS por minuto</h3><div class="rks" role="group" aria-label="Rango de la meta">${[['', 'La de mi rango'], ...Object.entries(RCS)].map(([k, n]) => `<button type="button" data-op="meta" data-v="${k}" aria-pressed="${(S.meta || '') === k}" style="--c:${CR[k] || '#f6f3ea'}">${emblema(k, 26)}${n}</button>`).join('')}</div>${f('Líneas con tarjeta', sinCS(S) ? 'No sale en ' + sinCS(S) : 'En soporte enseña tu visión', `<div class="sgm" role="group" aria-label="Líneas">${LINEAS.map((n, i) => `<button type="button" data-op="lin${i}" data-v="${S.lin[i] ? 's' : ''}" aria-pressed="${!S.lin[i]}" aria-label="${n}" title="${n}">${LI[i]}</button>`).join('')}</div>`)}`}</section>
-<section><h3>Qué se ve</h3>${f('Cuánto ver', (cuantoM(S.modo).find(y => y[0] === cuanto(S)) || [, , 'Como lo dejaste, pieza por pieza'])[2], seg('cuanto', [...cuantoM(S.modo).map(y => [y[0], y[1]]), ...(S.mio || !cuanto(S) ? [['', 'A tu manera']] : [])], cuanto(S), 'Cuánto ver'))}${sobM(S.modo).filter(y => y[3] === 'panel' && !no5(y[0])).map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${(n => f(n, '', seg('mu', VERM, estado(S, 'mu'), n)))(S.modo ? 'Al morir' : 'Mientras vuelves')}${sobM(S.modo).filter(y => y[3] === 'si' && /^(mapa|nivel|fin|caos)$/.test(y[0]) && !no5(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">${S.modo ? 'Acomodar avisos y botones' : 'Acomodar minimapa y tarjetas'}</button><button type="button" id="aLugar">Todo a su lugar</button></div></section>
+<section><h3>Qué se ve</h3>${f('Cuánto ver', (cuantoM(S.modo).find(y => y[0] === cuanto(S)) || [, , 'Como lo dejaste, pieza por pieza'])[2], seg('cuanto', [...cuantoM(S.modo).map(y => [y[0], y[1]]), ...(S.mio || !cuanto(S) ? [['', 'A tu manera']] : [])], cuanto(S), 'Cuánto ver'))}${sobM(S.modo).filter(y => y[3] === 'panel' && !no5(y[0])).map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${(n => f(n, '', seg('mu', vermM(S.modo), estado(S, 'mu'), n)))(S.modo === 'arena' ? 'En la tienda' : S.modo ? 'Al morir' : 'Mientras vuelves')}${sobM(S.modo).filter(y => y[3] === 'si' && /^(mapa|nivel|fin|caos)$/.test(y[0]) && !no5(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">${S.modo ? 'Acomodar avisos y botones' : 'Acomodar minimapa y tarjetas'}</button><button type="button" id="aLugar">Todo a su lugar</button></div></section>
 <section><h3>Avisos</h3>${av < 5 ? '<p class="sv">Llegan con la versión 5.0 de la app. Se instala sola al reiniciarla.</p>' : `<p class="sv">Salen unos segundos, dos a la vez como mucho.</p>${sobM(S.modo).filter(y => AVI.test(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${S.modo ? '' : f('Repetir el de centinelas', '', seg('cada', CADAS, S.cada, 'Repetir el de centinelas'))}${f('Sonidos', 'Uno por aviso', si('son', S.son ?? 's'))}${f('Volumen', '', seg('vol', VOLS, S.vol, 'Volumen'))}${f('Al subir de nivel', estilo(S) === 'R' ? 'En Arcade, también los avisos' : '', seg('nson', NSON, S.nson || '', 'Sonido al subir de nivel'))}${f('Modo mínimo', `Alt + ${K.m} esconde todo menos los avisos`, si('vm', estado(S, 'vm')))}`}${f('Animaciones', 'Cortas, al abrir y al avisar', seg('anim', [['x', 'No'], ['', 'Sí']], S.anim || '', 'Animaciones'))}</section></div>`;
   }
 
-  const cuerpo = (t, av) => !E ? '' : t === 'a' ? ajustes(av) : t === 'j' ? jugadores() : t === 'b' ? build() : !E.grieta && E.yo ? `<div class="dos">${escalera()}<div class="col">${caos() ? pAum('<h3>Tus aumentos</h3>') : pRitmo('<h3>Tu partida</h3>')}</div>${caos() ? `<div class="col">${mejA()}</div>` : ''}</div>` : `<div class="dos">${escalera()}${E.yo ? `<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${pRitmo('<h3>Tu partida</h3>')}</div>` : ''}<div class="col">${objs('<h3>Objetivos</h3>')}${pMision('<h3>Misión de cada línea</h3>')}</div></div>`;
+  const cuerpo = (t, av) => !E ? '' : t === 'a' ? ajustes(av) : t === 'j' ? jugadores() : t === 'b' ? build() : E.arena && E.yo ? `<div class="dos"><div class="col">${pAum('<h3>Tus aumentos</h3>')}</div><div class="col">${mejA()}</div></div>` : !E.grieta && E.yo ? `<div class="dos">${escalera()}<div class="col">${caos() ? pAum('<h3>Tus aumentos</h3>') : pRitmo('<h3>Tu partida</h3>')}</div>${caos() ? `<div class="col">${mejA()}</div>` : ''}</div>` : `<div class="dos">${escalera()}${E.yo ? `<div class="col">${pMeta('<h3>Meta de la partida</h3>')}${pRitmo('<h3>Tu partida</h3>')}</div>` : ''}<div class="col">${objs('<h3>Objetivos</h3>')}${pMision('<h3>Misión de cada línea</h3>')}</div></div>`;
   const cabeza = (t, cierra) => { const S = leeS(), K = teclas(S); return `<div class="cab">${LOGO}<b class="qn">Quinteto</b>${pestM(modoP(x)).filter(([k]) => !cierra || !S.no['v' + k]).map(([k, n]) => `<button type="button" data-pest="${k}" aria-pressed="${k === t}">${n}<kbd>Alt + ${K[k]}</kbd></button>`).join('')}<span class="hu"></span>${cierra ? `<button type="button" data-pest="a" aria-pressed="${t === 'a'}">Ajustes</button><button type="button" class="cx" data-pest="" aria-label="Ocultar">×</button>` : ''}</div>`; };
    
   const caos = () => E?.yo && !E.grieta && (modoDe({mapa: 12, cola: x.cola}) === 'caos' || /kiwi/i.test(x.modo || '')) ? num(E.yo.c) : 0;
-  return {ponAu, pAum, caos, cambio1, ofrece, pMuerte, pFin, muerto, termino, paraAvisos, imagen, habil, pon, cuerpo, cabeza, escalera, objs, pMision, conMis, chapas, vision, pRitmo, pMeta, meta: () => mt, avisa, contador, sube, granR, proxima, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
+  return {ponAu, pAum, caos, conA, modA, cambio1, ofrece, pMuerte, pFin, muerto, termino, paraAvisos, imagen, habil, pon, cuerpo, cabeza, escalera, objs, pMision, conMis, chapas, vision, pRitmo, pMeta, meta: () => mt, avisa, contador, sube, granR, proxima, pBuild, pOrden, hay: () => !!E, E: () => E, x: () => x};
 }
 return {crear, pintaEn}; })();
 /*» partida.js */
@@ -3658,12 +3831,12 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228h').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228i').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
  
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228h"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228i"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
  
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228h">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228i">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
  
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -3679,7 +3852,7 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261228h'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261228i'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -4524,7 +4697,7 @@ function limpia(h) {
   return d.body.innerHTML;
 }
 const AJUSTE = 'html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important;padding:0!important;background:none!important}html{background:transparent!important}main{display:block!important}#v-vivo .band{padding:0!important;border:0!important;background:none!important}#v-vivo .in{width:auto!important;max-width:none!important;padding:0 14px 8px!important;margin:0!important}'
-  + 'body[data-ver=d] :is(#vbox,#autb),body[data-ver=d] #arb{display:none!important}body[data-ver=b] :is(.sel>:not(#vbox,#autb,#arv),#encb,.arp){display:none!important}body[data-ver=b] .sel{display:block!important;padding:0!important;border:0!important;background:none!important}body[data-ver=b] #arv{border:0;margin:0;padding:0}body[data-ver] #autb{margin-top:20px}button,select,summary{touch-action:manipulation}#v-vivo .pe{font-size:0}#v-vivo .pe::after{content:"Tocar para marcarlo en LoL";font-size:13px}#v-vivo [aria-pressed=true]>.pe::after{content:"Marcado"}img{max-width:100%}';
+  + 'body[data-ver=d] :is(#vbox,#autb),body[data-ver=d] #arb{display:none!important}body[data-ver=b] :is(.sel>:not(#vbox,#autb,#arv),#encb,.arp){display:none!important}body[data-ver=b] .sel{display:block!important;padding:0!important;border:0!important;background:none!important}body[data-ver=b] #arv{border:0;margin:0;padding:0}body[data-ver] #autb{margin-top:20px}button,select,summary{touch-action:manipulation}#v-vivo .pe{font-size:0}#v-vivo .pe::after{content:"Tocar para marcarlo en LoL";font-size:13px}#v-vivo [aria-pressed=true]>.pe::after{content:"Marcado"}img{max-width:100%}#v-vivo.esar #arn:not(:empty){font-size:0;max-width:none}#v-vivo.esar #arn:not(:empty)::after{content:"Toca uno para ponerlo en tu LoL. Su build sale abajo.";font-size:14px}';
  
 function reflejo({toca, listo}) {
   let P = {}, W = null, nu = 0, part = [], f = null, alto = null, ver = 'd', vivo = true; const doc = () => f?.contentDocument, ab = new Set();
@@ -4621,7 +4794,7 @@ async function manda(fuerza) {
   if (!n || !T) return; let x = null; try { x = H.extra(E); } catch (e) { console.error('celular', e); } const {queda = 0, ...e} = E, c = JSON.stringify([e, x]), ya = Date.now(), pena = e.pena?.fin ? {...e.pena, queda: Math.max(0, e.pena.fin - ya)} : e.pena, de = e.cola?.de || bus; if (!fuerza && c === ult) return; ult = c;
   await fila(() => T?.manda({k: 'estado', r: R, z: ES.van(), e: {...e, pena, queda: Math.max(0, queda - (ya - eT)), lleva: de ? ya - de : -1}, x}));
 }
-const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x'], modos: [], modo: ['c'], lineas: ['t', 'h'], invita: ['id'], buscar: [], cancelar: [], salir: [], otra: []}, MUEVE = ['modo', 'lineas', 'invita', 'buscar', 'cancelar', 'salir', 'otra', 'escribe', 'aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
+const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], cambiar: ['c'], cambio: ['t', 'c', 'h'], relanzar: [], lista: ['t'], aspectos: [], aspecto: ['c'], amigos: [], chat: ['id'], escribe: ['id', 'x'], modos: [], modo: ['c'], lineas: ['t', 'h'], invita: ['id'], sonido: ['id', 'c'], buscar: [], cancelar: [], salir: [], otra: []}, MUEVE = ['modo', 'lineas', 'invita', 'buscar', 'cancelar', 'salir', 'otra', 'escribe', 'aceptar', 'rechazar', 'marcar', 'fijar', 'cambiar', 'cambio', 'relanzar', 'aspecto'];
  
 async function recibe(m) {
   if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
@@ -5167,7 +5340,7 @@ async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitac
  if(eq?.pase||/^#beta/.test(location.hash)&&yo){if(yo){$('v').innerHTML='<h1 class="t">Ya estás en la beta</h1><p class="lead">Entraste como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. No hace falta otra cuenta.</p><p style="margin-top:18px"><a class="btn main" href="#yo">Ver mi perfil</a></p>';return}
   $('v').innerHTML='<div class="ini"><div><p class="lead" style="margin:0 0 10px">'+esc(eq.nom)+'</p><h1 class="t">Te invitaron a la beta de Quinteto</h1><p class="lead">Tu rango, tus partidas y qué mejorar, más draft, builds y equipos. Es una prueba cerrada'+(eq.lleno?', y este enlace ya no tiene lugares. Si ya habías entrado, escribe el mismo Riot ID y entras otra vez.':': tu lugar ya está apartado.')+'</p></div>'+forma(inv,eq)+'</div>';return}
  if(yo&&eq){$('v').innerHTML='<h1 class="t">Únete a '+esc(eq.nom)+'</h1><p class="lead">Entras como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. El equipo verá tu perfil, tus campeones y las partidas que jueguen juntos.</p><div class="row" style="margin-top:22px"><button type="button" class="main" data-une="'+esc(inv)+'">Unirme al equipo</button><a class="btn" href="#equipos">Ahora no</a></div>';return}
- if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'&&C.grupo()?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM y ARAM: Caos</small></a>'+(C.grupo()?'<a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de tu equipo</small></a>':'<a href="#vivo"><b>Draft</b><small>Qué elegir contra ese rival, con su build</small></a>')+'</div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>'+(location.hash==='#cuenta'?'<div id="ajc" style="margin-top:34px"></div>':'');C.ajustes();if(mal)$('enE').textContent=mal;return}
+ if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'&&C.grupo()?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM, ARAM: Caos y Arena</small></a>'+(C.grupo()?'<a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de tu equipo</small></a>':'<a href="#vivo"><b>Draft</b><small>Qué elegir contra ese rival, con su build</small></a>')+'</div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>'+(location.hash==='#cuenta'?'<div id="ajc" style="margin-top:34px"></div>':'');C.ajustes();if(mal)$('enE').textContent=mal;return}
  $('v').innerHTML='<div class="ini"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Mira tu perfil y el de cualquier jugador, arma el draft con lo que cada uno rinde y revisen juntos qué pasó en cada partida.</p>'+cincoG+'</div>'+forma(eq?inv:'',eq)+'</div>';if(mal)$('enE').textContent=mal}
  
 const PROS=[['Faker','kr','Hide on bush','KR1'],['Keria','kr','Keria','zxcv'],['Rekkles','euw1','Rekkles','1996'],['TitaN','br1','TitaN','lsy'],['Blaber','na1','blaberfish2','NA1'],['Pobelter','na1','Pobelter','NA1']];
@@ -5479,7 +5652,7 @@ function preparaPlantel() {
 return {abrirPlantel, preparaPlantel}; })();
 /*» sobrevista.js */
 $m.sobrevista = (() => { 
-const {sobM, VERP, VERM, AVI, estado, estilo, sinCS, dijoT} = $m.sobreop;
+const {sobM, VERP, vermM, AVI, estado, estilo, sinCS, dijoT} = $m.sobreop;
 const W = 1920, H = 1080, img = (k, e, cero) => 'img/sobre/' + (cero ? (k === 'mapa' ? 'C' : e) + '0/' : e !== 'C' && k !== 'mapa' ? e + '/' : '') + k + '.webp', deM = (q, k) => q.modo && /^(vo|mu|fin)$/.test(k) ? k + 'c' : k;
  
 const TAMP = {tus: [349, 359], voc: [1363, 759], muc: [356, 298], finc: [410, 322], oro: [398, 548], obj: [398, 260], orden: [548, 209], build: [554, 451], ritmo: [349, 371], mis: [349, 225], una: [339, 132], vj: [1534, 908], vb: [1517, 1040], vo: [1363, 602], cs: [210, 74], nivel: [475, 251], mapa: [148, 108], pv: [205, 205], mu: [356, 312], fin: [410, 325], ao: [299, 106], ar: [585, 106], ae: [587, 106], ad: [395, 106], av: [435, 106], ap: [432, 106], al: [555, 106], ah: [457, 106], as: [472, 106], ai: [527, 106], ab: [524, 106], ak: [529, 106], aq: [500, 106], ay: [514, 106], ac: [344, 106], vm: [488, 106], caos: [1100, 76]};
@@ -5500,7 +5673,7 @@ function lugares(q) {
  
 const mini = q => { const es = estilo(q), P = lugares(q), pc = (v, t) => (v / t * 100).toFixed(2) + '%'; return '<span class="sbp' + (q.modo ? ' kao' : '') + '" aria-hidden="true"><i class="hud"></i><i class="mm"></i>' + sobM(q.modo).filter(([k]) => k === (q.modo ? 'ao' : 'ad') || !RATO.test(k) && estado(q, k)).map(([k]) => { const [x, y, w] = P[k]; return '<span class="' + (estado(q, k) === 't' ? 'tab' : 'si') + '" style="left:' + pc(x, W) + ';top:' + pc(y, H) + ';width:' + pc(w, W) + '"><img src="' + img(deM(q, k), es) + '" alt="" loading="lazy"></span>'; }).join('') + '</span>'; };
  
-const RATO = /^(v.|mu|fin|caos|a[a-z])$/, CUANDO = {caos: 'sale en cada carta mientras eliges, solo en ARAM: Caos', mu: 'sale al morir y se quita al volver', fin: 'sale al terminar la partida', ao: 'sale unos segundos, una vez por objeto', ar: 'sale unos segundos, una vez por rival', ae: 'sale unos segundos, una vez por cada cosa que cambia', al: 'sale una vez, al empezar', ah: 'sale una vez, al empezar', ap: 'sale 1:20 antes de cada objetivo', ad: 'sale 30 segundos antes de cada objetivo', as: 'sale una vez, cuando alguien junta tres dragones', ai: 'sale 30 segundos antes de que vuelva', av: 'sale otra vez mientras sigas sin visión', ab: 'sale una vez cada que juntas mucho oro', ac: 'sale en los minutos 5, 10 y 15', aq: 'sale una vez por cada bajón, ya fuera de la pelea', ay: 'sale al volver de una muerte, si hay algo que corregir', ak: 'sale 30 segundos antes de que acabe', vm: 'se enciende y se apaga con su tecla'};
+const RATO = /^(v.|mu|fin|caos|a[a-z])$/, CUANDO = {caos: 'sale en cada carta mientras eliges, solo en ARAM: Caos y en Arena', mu: 'sale al morir y se quita al volver', fin: 'sale al terminar la partida', ao: 'sale unos segundos, una vez por objeto', ar: 'sale unos segundos, una vez por rival', ae: 'sale unos segundos, una vez por cada cosa que cambia', al: 'sale una vez, al empezar', ah: 'sale una vez, al empezar', ap: 'sale 1:20 antes de cada objetivo', ad: 'sale 30 segundos antes de cada objetivo', as: 'sale una vez, cuando alguien junta tres dragones', ai: 'sale 30 segundos antes de que vuelva', av: 'sale otra vez mientras sigas sin visión', ab: 'sale una vez cada que juntas mucho oro', ac: 'sale en los minutos 5, 10 y 15', aq: 'sale una vez por cada bajón, ya fuera de la pelea', ay: 'sale al volver de una muerte, si hay algo que corregir', ak: 'sale 30 segundos antes de que acabe', vm: 'se enciende y se apaga con su tecla'};
 const nom = (q, k) => sobM(q.modo).find(x => x[0] === k)?.[1] || '';
  
  
@@ -5509,10 +5682,10 @@ function pantalla(q, ap, ve) {
   return '<div class="sbp' + (q.modo ? ' kao' : '') + (ve ? ' ve' : '') + '" id="sbP" role="img" aria-label="Cómo queda la pantalla: ' + (ap ? 'todo apagado' : sobM(q.modo).filter(([k]) => estado(q, k)).map(x => x[1]).join(', ') || 'nada encendido') + '"><i class="hud"></i><i class="mm"></i>'
     + sobM(q.modo).map(([k, , , t]) => { const e = ap ? '' : estado(q, k), [x, y, w, h] = P[k]; return '<span data-p="' + k + '" class="' + (e ? e === 't' ? 'tab' : 'si' : 'no') + (RATO.test(k) && !(k === 'mu' && e === 's') ? ' ven' : '') + (ve === k ? ' aqui' : '') + '" style="left:' + pc(x, W) + ';top:' + pc(y, H) + ';width:' + pc(w, W) + '">' + (cl < 1 && k !== 'pv' ? '<img src="' + img(deM(q, k), es, 1) + '" alt="">' : '') + '<img src="' + img(deM(q, k), es) + '" alt="" style="opacity:' + (k === 'pv' ? 1 : cl) + '"></span>'; }).join('') + '</div>';
 }
-const pieP = (q, ap, ve) => { if (!ve) return ap ? 'Las ventanas dentro del juego están apagadas.' : 'Así queda la pantalla. Lo más tenue sale solo mientras aprietan Tab.'; const e = ap ? '' : estado(q, ve); return nom(q, ve) + ': ' + (!e ? 'apagado' : CUANDO[ve] && !(ve === 'mu' && e === 's') ? CUANDO[ve] : ve[0] === 'v' ? 'se abre y se cierra con su tecla' : e === 't' ? 'sale mientras aprietan Tab' : ve === 'nivel' ? 'sale al subir de nivel' : 'siempre a la vista') + (ve === 'cs' && e && sinCS(q) ? ', menos en ' + sinCS(q) : '') + '.'; };
+const pieP = (q, ap, ve) => { if (!ve) return ap ? 'Las ventanas dentro del juego están apagadas.' : 'Así queda la pantalla. Lo más tenue sale solo mientras aprietas Tab.' + (q.modo === 'arena' ? ' Los datos de las fotos son de ejemplo.' : ''); const e = ap ? '' : estado(q, ve); return nom(q, ve) + ': ' + (!e ? 'apagado' : CUANDO[ve] && !(ve === 'mu' && e === 's') ? CUANDO[ve] : ve[0] === 'v' ? 'se abre y se cierra con su tecla' : e === 't' ? 'sale mientras aprietas Tab' : ve === 'nivel' ? 'sale al subir de nivel' : 'siempre a la vista') + (ve === 'cs' && e && sinCS(q) ? ', menos en ' + sinCS(q) : '') + '.'; };
 const GRU = [['Ventanas', 'Se abren con su tecla', y => y[3] === 'tecla'], ['Paneles', 'Con Tab o siempre a la vista', y => y[3] === 'panel'], ['Dentro de la partida', 'Salen solos cuando toca', y => y[3] === 'mu' || y[3] === 'si' && !AVI.test(y[0])], ['Avisos', 'Unos segundos, dos a la vez como mucho', y => AVI.test(y[0])]];
  
-const tarjetas = (q, ap, {tecla, panel, llave}) => GRU.map(([g, x, si]) => '<h4 class="sbt">' + g + '<small>' + x + '</small></h4><div class="sbg">' + sobM(q.modo).filter(si).map(([k, n, x, t]) => { const e = estado(q, k); return '<article class="' + (e && !ap ? '' : 'no') + '" data-pz="' + k + '"><div class="pzi pz-' + k + '"><img src="' + img(k === 'caos' ? 'caost' : deM(q, k), estilo(q)) + '" alt="" loading="lazy"></div><h4>' + n + '</h4><p>' + (t === 'tecla' && !x ? 'Se abre y se cierra con su tecla' : k === 'cs' && q.cs ? 'Donde la pusiste, con tu meta. En soporte, tu visión' : x || {oro: 'Quién va ganando en cada línea', orden: 'Cuál subir en cada nivel'}[k] || '') + '</p>' + (k === 'cs' && dijoT() ? '<p class="pzn">' + dijoT() + '</p>' : '') + (k === 'cs' && e && !ap && sinCS(q) ? '<p class="pzl"><b>Apagada en ' + sinCS(q) + '</b><button type="button" id="sb-lint-s" data-sbs="lint" data-v="s">Que salga en todas</button></p>' : '') + (t === 'panel' || t === 'mu' ? panel(k, n, e, t === 'mu' ? VERM : VERP) : '<div class="pzc">' + (t === 'tecla' ? tecla(k) : '<span>' + (e ? 'Encendido' : 'Apagado') + '</span>') + llave(k, n, e) + '</div>') + '</article>'; }).join('') + '</div>').join('');
+const tarjetas = (q, ap, {tecla, panel, llave}) => GRU.map(([g, x, si]) => '<h4 class="sbt">' + g + '<small>' + x + '</small></h4><div class="sbg">' + sobM(q.modo).filter(si).map(([k, n, x, t]) => { const e = estado(q, k); return '<article class="' + (e && !ap ? '' : 'no') + '" data-pz="' + k + '"><div class="pzi pz-' + k + '"><img src="' + img(k === 'caos' ? 'caost' : deM(q, k), estilo(q)) + '" alt="" loading="lazy"></div><h4>' + n + '</h4><p>' + (t === 'tecla' && !x ? 'Se abre y se cierra con su tecla' : k === 'cs' && q.cs ? 'Donde la pusiste, con tu meta. En soporte, tu visión' : x || {oro: 'Quién va ganando en cada línea', orden: 'Cuál subir en cada nivel'}[k] || '') + '</p>' + (k === 'cs' && dijoT() ? '<p class="pzn">' + dijoT() + '</p>' : '') + (k === 'cs' && e && !ap && sinCS(q) ? '<p class="pzl"><b>Apagada en ' + sinCS(q) + '</b><button type="button" id="sb-lint-s" data-sbs="lint" data-v="s">Que salga en todas</button></p>' : '') + (t === 'panel' || t === 'mu' ? panel(k, n, e, t === 'mu' ? vermM(q.modo) : VERP) : '<div class="pzc">' + (t === 'tecla' ? tecla(k) : '<span>' + (e ? 'Encendido' : 'Apagado') + '</span>') + llave(k, n, e) + '</div>') + '</article>'; }).join('') + '</div>').join('');
 return {TAMP, lugares, mini, pantalla, pieP, tarjetas}; })();
 /*» turnos.js */
 $m.turnos = (() => { 
@@ -5654,7 +5827,7 @@ const PARADAS = [
   ['inicio', 'Equipos', 'Crea tu equipo y copia la invitación para tus amigos: draft, baneos y el review de lo que jueguen juntos. Solo lo ven sus miembros, y es opcional.', 'Equipos (Teams)', 'Create your team and copy the invite for your friends: drafts, bans and a review of the matches you play together. Only its members see it, and it is optional.'],
   ['buscar', 'Buscar', 'El perfil de cualquier jugador, de cualquier región, con su Riot ID.', 'Buscar (Search)', 'Any player’s profile, from any region, by Riot ID.', '#busb'],
   ['builds', 'Builds', 'Elige campeón y línea: runas, hechizos, objetos en orden y habilidades. Con la app se ponen en LoL con un botón.', 'Builds', 'Pick a champion and a lane: runes, spells, items in order and skills. With the app you send them to LoL with one button.'],
-  ['tier', 'Tier list', 'Qué campeones están más fuertes en este parche, por línea y por cola. También ARAM y ARAM: Caos.', 'Tier list', 'The strongest champions this patch, by lane and queue. ARAM and ARAM: Mayhem too.'],
+  ['tier', 'Tier list', 'Qué campeones están más fuertes en este parche, por línea y por cola. También ARAM, ARAM: Caos y Arena.', 'Tier list', 'The strongest champions this patch, by lane and queue. ARAM, ARAM: Mayhem and Arena too.'],
   ['cuenta', 'Cuenta', 'Cambia el tema y los ajustes. Con tu enlace privado entras en otro dispositivo sin crear otra cuenta. Aquí también puedes repetir este tutorial.', 'Cuenta (Account)', 'Change the theme and settings. Your private link signs you in on another device without a new account. You can also replay this tour here.'],
   ['', ...APP, '#bajb']
 ];
@@ -5696,8 +5869,16 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { 
 
-const VER = '?v=20261228h';
+const VER = '?v=20261228i';
 const NOV = [
+  {id: '2026-12-28-9', f: '28 de diciembre', l: [
+    {t: 'Arena, completo', x: 'Tier list de campeones y de aumentos, builds con los yunques que le sirven a cada uno y un Draft que te dice quién combina con tus compañeros. Dentro de la partida, cada aumento lleva su letra con tu campeón y el panel cambia solo.', d: 'En Tier list, Builds y Draft. Dentro de la partida, desde la versión 6.4 de la app.', ve: '#tier/arena', img: ['arena', 1200, 620, 800, 860, 'La tier list de Arena, con los campeones del mejor al peor']},
+    {t: 'Los yunques también llevan su letra', x: 'Al comprar un yunque de estadísticas, cada opción sale con una letra según lo que le sirve a tu campeón. Y cuando ya no te cabe nada, te dice cuántos yunques te alcanzan. En Arena también te enseña el legendario y el prismático que te convienen.', d: 'Dentro de la partida, en ARAM: Caos y en Arena.', ve: '#builds/caos', img: ['yunques', 1200, 540, 0, 0, 'Tres opciones de un yunque con Aatrox: daño de ataque S+, vida A y poder de habilidad D']},
+    {t: 'Tu celular suena como LoL', x: 'La música de la cola, el sonido de partida encontrada, el aviso de tu turno y la música de la selección. Salen de tu propio LoL y suenan solo en el celular. Con el botón del parlante quitas la música, los avisos o cambias el volumen.', d: 'En tu celular, arriba a la derecha. Desde la versión 6.4 de la app.', ve: '#cuenta/celular', img: ['sonidos', 1400, 736, 686, 728, 'Dos pantallas del celular: el panel de sonido, con música, avisos y volumen, y la selección con el botón del parlante arriba']},
+    {t: 'Si vendes las botas, te dice qué comprar', x: 'Quinteto ya nota cuando vendes las botas y te da otro objeto para esa casilla, sin decir «build completa» antes de tiempo. Y si ya tienes todo y te sobra oro, te ofrece venderlas para comprar un objeto más. Tú decides.', d: 'Dentro de la partida, en todos los modos.', ve: '#cuenta', img: ['botas', 1200, 620, 800, 860, 'El panel de tu build: con las botas vendidas sigue otro objeto, y con todo lleno ofrece venderlas']},
+    {t: 'Cambia de campeón en ARAM desde tu celular', x: 'Después de bloquear, los campeones de la banca se quedan a la vista. Toca uno y es tuyo, y puedes volver a cambiar mientras quede tiempo.', d: 'En tu celular, en ARAM y ARAM: Caos.', ve: '#cuenta/celular', img: ['cambiar', 1400, 736, 686, 728, 'Tres pantallas del celular: tus cartas, los campeones de la banca y el cambio hecho']},
+    {t: 'Las letras de los aumentos salen más rápido', x: 'Antes podían tardar más de un segundo; ahora salen casi al instante. Además, Quinteto ya conoce 70 aumentos que le faltaban, y la ventana que se abre al empezar espera a que elijas el primero para no tapar las cartas.', d: 'Al elegir aumento, dentro de la partida.', ve: '#builds/caos'}
+  ]},
   {id: '2026-12-28-8', f: '28 de diciembre', l: [
     {t: 'Invita a tus amigos desde el celular', x: 'En la sala, toca «Invitar amigos». Salen los que tienen LoL abierto en la PC, con lo que hacen ahora. Ves a quién invitaste, quién ya entró y quién dijo que no.', d: 'En tu celular, en la sala. Desde la versión 6.3 de la app.', ve: '#cuenta/celular', img: ['invitar', 1046, 736, 686, 728, 'Tres pantallas del celular: el botón para invitar en la sala, la lista de amigos y la sala con una invitación enviada']},
     {t: 'Arreglado: las cartas de campeón en ARAM', x: 'Los campeones que te ofrece LoL al empezar un ARAM ahora sí le llegan a Quinteto, en la PC y en el celular.', d: 'En Draft y en tu celular. Desde la versión 6.3 de la app.', ve: '#vivo'}
@@ -5914,8 +6095,10 @@ const {suyas: misP} = $m.resumen;
 const {AJENO, esSolo, okVivo, deUno, deGrupo} = $m.modo;
 const {NUM, pedir, aplicar, completa, linea, PC, AV, poner, listas, alAvisar, paginas, ajustes, quien, parpadea, jugador, actualiza, reinicia} = $m.lol;
 const {adaptar, adaptarRutas, motivoRuta, pideRuta, conserva} = $m.adaptar;
-const {modo, otraVez, RAREZA} = $m.aram;
-const {modoDe, colaDe, deLol, orden, frase, falta} = $m.mesa;
+const {NOMM, conAum, fotoA, modo, otraVez, RAREZA} = $m.aram;
+const {mejoresF} = $m.fragmentos;
+const {rutaArena, yunDe} = $m.yunques;
+const {paraArena, modoDe, colaDe, deLol, orden, frase, falta} = $m.mesa;
 const {dia, pieDia, arte, cinco} = $m.portada;
 const {marcador: marcR, duelos, cronica, deQuien} = $m.cronica;
 const {oroPromedio, alQuince, oroJugadores, leeMinuto} = $m.graficas;
@@ -6316,7 +6499,7 @@ const ORD={k:[1,'Puesto'],c:[1,'Campeón'],w:[-1,'Victorias'],p:[-1,'Uso'],b:[-1
 const opR=()=>RANGOS.map(([g,o])=>'<optgroup label="'+g+'">'+Object.entries(o).map(([k,n])=>'<option value="'+k+'"'+(k===rgo?' selected':'')+'>'+n+'</option>').join('')+'</optgroup>').join('');
  
 let mt=load('flex-tiermodo',''),ta='camp';
-function filT(){$('tcol').innerHTML=MODB.map(([k,n])=>btn('id="tk-'+k+'" data-tk="'+k+'"',k===(mt||colB),n)).join('');['tl','trk','trg'].forEach(k=>(k==='tl'?$(k):$(k).parentNode).hidden=!!mt);$('tvi').hidden=mt==='caos';$('tca').hidden=mt!=='caos';$('tca').innerHTML=[['camp','Campeones'],['aum','Aumentos']].map(([k,n])=>btn('id="ta-'+k+'" data-tav="'+k+'"',k===ta,n)).join('');$('tq').placeholder=mt==='caos'&&ta==='aum'?'Buscar aumento':'Buscar campeón';$('tit').textContent=mt==='caos'?(ta==='aum'?'Los mejores aumentos de ARAM: Caos':'Los mejores de ARAM: Caos'):mt?'Los mejores de ARAM':'Los mejores campeones de hoy';$('trk').innerHTML=opR();$('trg').innerHTML=Object.entries(REG).map(([k,n])=>'<option value="'+k+'"'+(k===regB?' selected':'')+'>'+n+'</option>').join('');
+function filT(){$('tcol').innerHTML=MODB.map(([k,n])=>btn('id="tk-'+k+'" data-tk="'+k+'"',k===(mt||colB),n)).join('');['tl','trk','trg'].forEach(k=>(k==='tl'?$(k):$(k).parentNode).hidden=!!mt);$('tvi').hidden=conAum(mt);$('tca').hidden=!conAum(mt);$('tca').setAttribute('aria-label','Qué ver de '+NOMM[mt]);$('tca').innerHTML=[['camp','Campeones'],['aum','Aumentos']].map(([k,n])=>btn('id="ta-'+k+'" data-tav="'+k+'"',k===ta,n)).join('');$('tq').placeholder=conAum(mt)&&ta==='aum'?'Buscar aumento':'Buscar campeón';$('tit').textContent=mt?(conAum(mt)&&ta==='aum'?'Los mejores aumentos de ':'Los mejores de ')+NOMM[mt]:'Los mejores campeones de hoy';$('trk').innerHTML=opR();$('trg').innerHTML=Object.entries(REG).map(([k,n])=>'<option value="'+k+'"'+(k===regB?' selected':'')+'>'+n+'</option>').join('');
  $('tl').innerHTML=R.map((n,r)=>btn('id="tl-'+r+'" data-l="'+r+'"',r===tl,LI[r]+'<span>'+n+'</span>')).join('');$('tvi').innerHTML=[['fichas','Por tier'],['tabla','Tabla']].map(([k,n])=>btn('id="tw-'+k+'" data-tw="'+k+'"',k===tv,n)).join('')}
 const hora=at=>{const m=Math.round((Date.now()-at)/6e4);return m<2?'ahora mismo':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(at)};
 function drawT(){
@@ -6341,7 +6524,7 @@ function drawT(){
  
 const cambiosT=l=>{const g=l.filter(y=>y.d&&(y.p===undefined||y.p>=1)),f=(t,a,c)=>a.length?'<div class="'+c+'"><h3>'+t+'</h3><div>'+a.map(y=>'<button type="button" data-tc="'+esc(y.c)+'">'+pic(y.c,36)+'<span>'+esc(y.c)+'</span>'+fle(y.d)+'</button>').join('')+'</div></div>':'';const up=g.filter(y=>y.d>0).sort((a,b)=>b.d-a.d).slice(0,4),dn=g.filter(y=>y.d<0).sort((a,b)=>a.d-b.d).slice(0,4);return up.length||dn.length?'<section class="cpa" aria-label="Cambios del parche">'+f('Suben este parche',up,'s')+f('Bajan este parche',dn,'b')+'</section>':''};
  
-const auSrc=f=>'https://opgg-static.akamaized.net/meta/images/lol/latest/aram-augment/'+esc(f),auCl=t=>['SS','S','A','B','C','D','n'][t],auN=t=>TT[t]||'–';
+const auSrc=f=>esc(fotoA(f)),auCl=t=>['SS','S','A','B','C','D','n'][t],auN=t=>TT[t]||'–';
 let auR=0,auQ='',auS=0,auT=load('flex-aumentos',false);
  
 const auDe=(M,x)=>x?(x.ta||[]).flatMap((l,t)=>l.filter(i=>M.au[i]).map(i=>[i,t])):Object.entries(M.au).filter(([,a])=>RAREZA[a[2]]).map(([i,a])=>[+i,Math.max(0,Math.min(5,a[4]??5))]).sort((a,b)=>a[1]-b[1]);
@@ -6351,15 +6534,15 @@ const auBar=z=>'<div class="filt aub"><div class="seg" role="group" aria-label="
 const auRows=(M,L,z,q0)=>{const q=norm(q0),l=L.filter(([i])=>(!auR||M.au[i][2]===auR)&&(!q||norm(M.au[i][0]).includes(q)));return[0,1,2,3,4,5,6].map(t=>[t,l.filter(x=>x[1]===t)]).filter(g=>g[1].length).map(([t,g])=>{const[k,b]=cerr('a'+z+t,t,g.length,auR||q);return'<div class="tr'+k+'"><div class="tk t'+auCl(t)+'">'+auN(t)+'</div>'+b+'<div class="tc tau">'+(t===6?'<p class="note">Casi nadie los ha usado con este campeón: todavía no se sabe qué tan buenos son.</p>':'')+g.map(([i])=>'<button type="button" id="ai'+z+i+'" data-ai="'+i+'" class="r'+M.au[i][2]+'" aria-pressed="'+(i===auS)+'"><img src="'+auSrc(M.au[i][1])+'" width="52" height="52" alt="" loading="lazy"><span>'+esc(M.au[i][0])+'</span></button>').join('')+'</div></div>'}).join('')||'<p class="lead">Ningún aumento coincide.</p>'};
 const auDet=(M,i,t)=>{const a=M.au[i];return'<div class="th r'+a[2]+'"><img src="'+auSrc(a[1])+'" width="72" height="72" alt=""><div><h3>'+esc(a[0])+' '+(t===6?'':tb(auN(t)))+'</h3><small>'+RAREZA[a[2]]+'</small></div></div>'+(a[3]?'<p class="aud">'+esc(a[3])+'</p>':'')};
 function drawTM(){
- const M=modo(mt,redT),caos=mt==='caos',nom=caos?'ARAM: Caos':'ARAM';
+ const M=modo(mt,redT),caos=conAum(mt),nom=NOMM[mt];
  if(!M){$('tdet').hidden=true;$('tmeta').textContent=M===false?'OP.GG no respondió':'Leyendo las partidas de hoy…';$('trows').innerHTML=M===false?'<p class="lead">No se pudo cargar el tier list de '+nom+'.</p><div class="row"><button type="button" class="main" data-bre="'+mt+'">Intentar otra vez</button></div>':'<div class="esq" role="status"><span class="vh">Cargando el tier list</span>'+'<i></i>'.repeat(6)+'</div>';return}
  const de0=[M.p&&'Parche '+parche(M.p),'OP.GG, leído '+hora(M.at)].filter(Boolean).join('. ')+'.';
  if(caos&&ta==='aum'){
   const L=auDe(M),x=L.find(y=>y[0]===auS)||L.find(y=>!auR||M.au[y[0]][2]===auR);auS=x[0];
-  $('tmeta').textContent='Los '+L.length+' aumentos de ARAM: Caos, del mejor al peor. '+de0;
+  $('tmeta').textContent='Los '+L.length+' aumentos de '+nom+', del mejor al peor. '+de0;
   $('trows').innerHTML=auBar('t')+auRows(M,L,'t',tq);
   const bu=Object.entries(M.ch).flatMap(([n,c])=>(c.ta||[]).slice(0,2).flatMap((l,t)=>{const k=l.indexOf(auS);return k<0?[]:[{c:ALL[NUM.indexOf(+n)],o:t*100+k}]})).filter(y=>y.c).sort((a,b)=>a.o-b.o).slice(0,8);
-  $('tdet').hidden=false;$('tdet').innerHTML=auDet(M,auS,x[1])+'<div><small>A quién le va mejor</small><div class="mini5">'+(bu.map(y=>'<a href="#builds/caos/'+norm(y.c)+'">'+pic(y.c,38)+'<small>'+esc(y.c)+'</small></a>').join('')||'<small>Nadie claro</small>')+'</div></div><p class="note" style="margin:0">El tier es el general. Con cada campeón cambia: se ve en su build.</p>';return}
+  $('tdet').hidden=false;$('tdet').innerHTML=auDet(M,auS,x[1])+'<div><small>A quién le va mejor</small><div class="mini5">'+(bu.map(y=>'<a href="#builds/'+mt+'/'+norm(y.c)+'">'+pic(y.c,38)+'<small>'+esc(y.c)+'</small></a>').join('')||'<small>Nadie claro</small>')+'</div></div><p class="note" style="margin:0">El tier es el general. Con cada campeón cambia: se ve en su build.'+(mt==='arena'?' La letra la calcula Quinteto con el puesto en que terminan las partidas; Riot no permite enseñar los porcentajes.':'')+'</p>';return}
  const q=norm(tq),T=ALL.map((c,i)=>({c,...M.ch[NUM[i]]})).filter(y=>y.t).sort((a,b)=>a.n-b.n),l=T.filter(y=>!q||norm(y.c).includes(q)||(ALIAS[y.c]||'').includes(q)),tot=T.reduce((a,y)=>a+(y.j||0),0)/10;
  $('tmeta').textContent=T.length+' campeones, del mejor al peor. '+(tot?mil(Math.round(tot))+' partidas de todos los rangos, en todo el mundo. ':'')+de0;
  if(!l.length){$('tdet').hidden=true;$('trows').innerHTML='<p class="lead">Ningún campeón coincide con «'+esc(tq)+'».</p>';return}
@@ -6738,7 +6921,7 @@ const setsOf=(r,c)=>listo()?.b[r]?.[c]||null,lanesB=c=>[0,1,2,3,4].filter(r=>set
  
 const enB=()=>bs.m?[]:bs.en||(enVivo?s:sV).en.filter(Boolean),rivB=()=>bs.m?P0:bs.en?{...perfil(bs.en,TG),sop:''}:perfil((enVivo?s:sV).en,TG);
 const urlB=()=>'#builds/'+(bs.m||LK[bs.r])+(bs.c?'/'+norm(bs.c):'');
-function goB(h){const r=LK.indexOf(h[1]);if(h[2])bs.ver=1;if(h[1]==='aram'||h[1]==='caos')bs.m=h[1];else if(r>=0){bs.m='';bs.r=r}const c=ALL.find(x=>norm(x)===h[2]);if(c){if(c!==bs.c)bs.s=null;bs.c=c}else if(h.length>1&&!h[2])bs.c='';drawB();if(!listo())cargar().then(drawB,()=>{$('blist').ya='',$('blist').innerHTML='<p class="lead">No se pudieron cargar las builds. Revisa tu internet y recarga la página.</p>'})}
+function goB(h){const r=LK.indexOf(h[1]);if(h[2])bs.ver=1;if(NOMM[h[1]])bs.m=h[1];else if(r>=0){bs.m='';bs.r=r}const c=ALL.find(x=>norm(x)===h[2]);if(c){if(c!==bs.c)bs.s=null;bs.c=c}else if(h.length>1&&!h[2])bs.c='';drawB();if(!listo())cargar().then(drawB,()=>{$('blist').ya='',$('blist').innerHTML='<p class="lead">No se pudieron cargar las builds. Revisa tu internet y recarga la página.</p>'})}
 const listaB=()=>{const r=bs.r,q=norm(bs.q),t=Object.fromEntries((vistaT(r)||TL(r)).map(x=>[x.c,x])),l=Object.keys(listo().b[r]).filter(c=>(!q||norm(c).includes(q)||(ALIAS[c]||'').includes(q)));return l.map(c=>({c,t:t[c]})).sort((a,b)=>(PTS[b.t?.t]??-2)-(PTS[a.t?.t]??-2)||(b.t?.w||0)-(a.t?.w||0))};
  
 
@@ -6764,7 +6947,7 @@ function modosB(x,o){const base=armar(x,o,P0),pf=rivB(),B0=[...base.ruta,base.bo
  
 function dueloB(c,r,v,o){const y=o?.cu.find(q=>q[0]===NUM[ALL.indexOf(v)]);if(y?.[1]>=30)return{w:Math.round(y[2]/y[1]*100),n:y[1]};let m=null;const ve=(S,q,al)=>{for(const y of S||[])for(const[k,w,n]of[...(y.si||[]),...(y.no||[])])if(k===q&&(!m||n>m.n))m={w:al?100-w:w,n,k:y.k}};ve(setsOf(r,c),v);ve(setsOf(r,v),c,1);return m}
  
-const MODB=[['ranked','SoloQ'],['flex','Flex'],['aram','ARAM'],['caos','ARAM: Caos']];
+const MODB=[['ranked','SoloQ'],['flex','Flex'],['aram','ARAM'],['caos','ARAM: Caos'],['arena','Arena']];
  
  
 const primB=l=>{const q=norm(bs.q);return(l.find(x=>norm(x.c).startsWith(q)||(ALIAS[x.c]||'').startsWith(q))||l[0])?.c};
@@ -6822,10 +7005,10 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  if(bs.m){Mo=modo(bs.m,redB);if(!Mo){$('blist').ya='',$('blist').innerHTML='<p class="note">'+(Mo===false?'No se pudo cargar la lista.':'Cargando campeones…')+'</p>';$('bdet').innerHTML='<div class="zw" role="status"><div>'+(Mo===false?'<p>OP.GG no respondió.</p><button type="button" class="main" data-bre="1">Intentar otra vez</button>':'Cargando…')+'</div></div>';lolQ[1]=null;return}
   for(const i in Mo.obj)B.obj[i]??=Mo.obj[i];l=listaM(Mo);if(!Mo.ch[NUM[ALL.indexOf(bs.c)]])bs.c=(l[0]||listaM({ch:Mo.ch})[0]).c}
  else{l=listaB().map(({c,t})=>({c,d:t?.d,t:t&&PTS[t.t]>=.75?t.t:''}));if(!setsOf(bs.r,bs.c)){const o=bs.c&&lanesB(bs.c);if(o?.length){bs.r=o[0];return drawB()}bs.c=l[0]?.c||Object.keys(B.b[bs.r])[0]}}
- {const h=fichasB(l)||'<p class="note">'+'Ningún campeón coincide'+(bs.m?'':' en '+low(bs.r))+'.'+'</p>',e=$('blist');if(e.ya!==h){e.innerHTML=h;e.ya=h}}$('bnota').hidden=bs.m==='caos';
+ {const h=fichasB(l)||'<p class="note">'+'Ningún campeón coincide'+(bs.m?'':' en '+low(bs.r))+'.'+'</p>',e=$('blist');if(e.ya!==h){e.innerHTML=h;e.ya=h}}$('bnota').hidden=conAum(bs.m);
   
  if(bs.ver){bs.ver=0;const L=$('blist'),q=L.querySelector('[aria-pressed=true]');if(q)L.scrollTop=q.offsetTop-L.clientHeight/2+q.offsetHeight/2}
- if(bs.m==='caos')return drawC(Mo);
+ if(conAum(bs.m))return drawC(Mo);
  $('bmeta').textContent='Runas, hechizos y objetos: OP.GG, leídos al momento'+(B.p?', parche '+B.p:'')+'. Tier: '+(A?'OP.GG':vistaV()?.de==='ugg'?'U.GG':'cálculo nuestro, a la manera de U.GG')+'.';
  const c=bs.c,ma=A&&Mo.ch[NUM[ALL.indexOf(c)]],S=A?[]:setsOf(r,c),en=enB(),vs=rivL(r,en),pq=pedB(bs,c,r,vs,redB,A||!en.length?undefined:en.reduce((a,k)=>reparte(a,k),['','','','',''])),{esp,o,x,e,otro,mal,poco}=pq,L=A?[]:vistaT(r)||TL(r),t=A?null:L.find(k=>k.c===c),{H,ab}=habB(c),lan=A?[]:lanesB(c);
   
@@ -6847,20 +7030,25 @@ function drawB(){const A=bs.m==='aram',r=A?5:bs.r;
  favQ[1]={c,r,x};h+=cuerpoB(1,r,pq,z,rivB())+'</div></div>'+contraB(c,r,o,1)+'</div>';
  lolQ[1]=esp?null:()=>paraLol(c,r,x,M,md,otro,o,rivB(),bs.m?[]:enB());$('bdet').innerHTML=h;puV(1)}
  
-function caosLol(c,x,e={}){const O=listo().obj,ok=l=>l.filter(q=>(Array.isArray(q)?q:[q]).every(i=>O[i])),co=ok(x.co),st=ok(x.st),bo=ok(x.bo),nuc=co[Math.min(e.co||0,co.length-1)]||[],ini=st[e.st||0]||st[0]||[],bota=bo[e.bo||0]||bo[0],ruta=[...nuc];if(bota&&!nuc.some(i=>O[i][2].includes('b')))ruta.splice(1,0,bota);
- return{mia:{c,r:5,caos:1,en:[],x:{st:[ini],sp:x.sp[0]?[x.sp[e.sp||0]||x.sp[0]]:null},z:{ruta:ruta.filter(i=>!O[i][2].includes('b')),botas:ruta.find(i=>O[i][2].includes('b'))||0,pronto:[],por:{},otras:[]},obj:Object.fromEntries([...ini,...ruta].map(i=>[i,O[i]]))},linea:5,campeon:NUM[ALL.indexOf(c)],nombre:c+' Caos',runas:null,hechizos:x.sp[e.sp||0]||x.sp[0]||null,bloques:[['Para empezar',ini],['Build completa, en orden',ruta],['Otros objetos',[...new Set([...co.flat(),...bo])].filter(i=>!ruta.includes(i)).slice(0,10)]].filter(b=>b[1].length).map(([t,i])=>({t,i}))}}
+function caosLol(c,x,e={},m='caos'){const are=m==='arena';const O=listo().obj,ok=l=>l.filter(q=>(Array.isArray(q)?q:[q]).every(i=>O[i])),co=ok(x.co),st=ok(x.st),bo=ok(x.bo),nuc=co[Math.min(e.co||0,co.length-1)]||[],ini=st[e.st||0]||st[0]||[],bota=bo[e.bo||0]||bo[0],ruta=are?rutaArena({...x,bo:[bota,...bo].filter(Boolean)},O,e.co||0):[...nuc];if(!are&&bota&&!nuc.some(i=>O[i][2].includes('b')))ruta.splice(1,0,bota);
+ return{mia:{c,r:5,caos:are?'arena':1,en:[],x:{st:[ini],sp:x.sp[0]?[x.sp[e.sp||0]||x.sp[0]]:null},z:{ruta:ruta.filter(i=>!O[i][2].includes('b')),botas:ruta.find(i=>O[i][2].includes('b'))||0,pronto:[],por:{},otras:[]},obj:Object.fromEntries([...ini,...ruta].map(i=>[i,O[i]]))},linea:5,campeon:NUM[ALL.indexOf(c)],nombre:c+(are?' Arena':' Caos'),runas:null,hechizos:x.sp[e.sp||0]||x.sp[0]||null,bloques:[['Para empezar',ini],['Build completa, en orden',ruta],...(are?[['Prismáticos que le sirven',ok(x.pr)]]:[]),['Otros objetos',[...new Set([...co.flat(),...(are?ok(x.la):[]),...bo])].filter(i=>!ruta.includes(i)).slice(0,10)]].filter(b=>b[1].length).map(([t,i])=>({t,i}))}}
  
-function drawC(M){const B=listo(),c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]||[],H=B.pas?.[c],hi=k=>hb['QWER'.indexOf(k)],ab=(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''},id='caos/'+c;
+const fraSec=(x,c)=>{const l=mejoresF(x.fr,8);return l.length?'<section class="zc fra"><div class="zq"><h3>Yunques de estadísticas: qué elegir</h3></div><div class="frl">'+l.map(([,n,t])=>'<span>'+tb('S+,S,A,B,C,D'.split(',')[t])+esc(n)+'</span>').join('')+'</div><p class="note">Letras calculadas con lo que '+esc(c)+' compra en este modo. En la partida salen encima de cada opción del yunque.</p></section>':''};
+ 
+function arSec(M,c,x){const O=listo().obj,si=x.si.map(i=>ALL[NUM.indexOf(i)]).filter(Boolean).slice(0,8),pr=x.pr.filter(i=>O[i]),y=yunDe([...new Set([...x.co.flat(),...x.la])],O,TG.FRONT.includes(c));
+ return'<div class="z2 zar"><section><h3>Con quién combina</h3>'+(si.length?'<div class="mini5">'+si.map(k=>'<a href="#builds/arena/'+norm(k)+'">'+pic(k,44)+'<small>'+esc(k)+'</small></a>').join('')+'</div><p class="note">Juntos terminan mejor de lo que se espera de cada uno por separado.</p>':'<p class="note">Todavía no hay partidas suficientes.</p>')+'</section><section><h3>Prismáticos que le sirven</h3><div class="oc">'+pr.map(i=>'<span class="oi">'+obj(i,40)+'<em>'+onom(i)+'</em></span>').join('')+'</div>'+(y?'<p class="note">Su yunque legendario es el de '+y+': 2.250 de oro, 250 menos que comprar el objeto directo, pero te da a elegir entre opciones al azar.</p>':'')+'</section></div>'}
+ 
+function drawC(M){const B=listo(),are=bs.m==='arena',nomo=NOMM[bs.m],c=bs.c,x=M.ch[NUM[ALL.indexOf(c)]],hb=B.hab[c]||[],H=B.pas?.[c],hi=k=>hb['QWER'.indexOf(k)],ab=(k,s)=>{const h=k==='P'?H:hi(k);return h?'<span class="ab">'+im(dd(k==='P'?'passive':'spell',h[1]),s,h[0])+'<kbd class="k'+k+'">'+k+'</kbd></span>':''},id=bs.m+'/'+c;
  if(bs.id!==id){bs.id=id;bs.e={};bs.o=null;bs.u=''}const e=bs.e,O=B.obj,ok=l=>l.filter(q=>(Array.isArray(q)?q:[q]).every(i=>O[i])),co=ok(x.co),st=ok(x.st),bo=ok(x.bo),k=Math.min(e.co||0,co.length-1),nuc=co[k]||[],sp=x.sp[e.sp||0]||x.sp[0],ini=st[e.st||0]||st[0]||[],bota=bo[e.bo||0]||bo[0];
  const op=(q,i,ic,nom,cl='')=>'<button type="button" class="'+cl+'" id="oe-1'+q+i+'" data-oe="'+q+':'+i+'" data-n="1" aria-pressed="'+(i===(e[q]||0))+'" title="'+esc(nom)+'">'+ic+'</button>',vis=new Set(),noms=co.map(l=>{const s=estilo(l,O),n=vis.has(s)?s+' con '+(O[l.find(i=>!vis.has(i))]||O[l[2]]||O[l[0]])[0]:s;vis.add(s);l.forEach(i=>vis.add(i));return n});
- let h=cabB(c,H,x.t,'Aumentos y objetos de ARAM: Caos'+(M.p?'. Parche '+esc(B.p||M.p):''),ab)+'<div class="zs">'+D3('Tier',x.t,'go')+D3('Puesto en Caos',x.n+' de '+Object.keys(M.ch).length)+(x.mx?D3('Subir primero',x.mx[0]):'')+D3('Hechizos',sp?esc(parH(sp)):'')+'</div>';
- h+=auSec(M,c,x);
- h+='<div class="zg"><aside><div class="zq"><h3>Builds</h3></div><div class="gb" role="group" aria-label="Builds">'+co.map((l,i)=>op('co',i,'<span class="lus">'+etB(i?'Opcional':LUG[0])+'</span><b>'+esc(noms[i])+'</b><span>'+l.map(q=>obj(q,30)).join('')+'</span>',l.map(q=>O[q][0]).join(', '))).join('')+'</div>'+(co.length?'':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>')+'</aside><div class="zb">'+lolB(1,1);
- h+='<div class="z2"><section><h3>Hechizos</h3><div class="oc hz" role="group" aria-label="Parejas de hechizos">'+x.sp.map((l,i)=>op('sp',i,'<span class="oi">'+l.map(q=>hz1(q,36)).join('')+'<em>'+esc(parH(l))+'</em></span>',parH(l))).join('')+'</div><p class="note">OP.GG no publica runas para este modo.</p></section><section><h3>Habilidades</h3>'+(x.mx?ordenB({mx:x.mx,sk:[x.sk]},hi,ab):'<p class="note">Todavía no hay datos suficientes.</p>')+'</section></div>';
- let g=0;const ruta=[...nuc];if(bota&&!nuc.some(i=>O[i][2].includes('b')))ruta.splice(1,0,bota);const fila=(q,n,l)=>l.length>1?'<div class="fi"><h4>'+n+'</h4><div class="oc" role="group" aria-label="'+n+'">'+l.map((y,i)=>{const z=[y].flat();return op(q,i,'<span class="oi">'+z.map(k=>obj(k,34)).join('')+'</span>',z.map(k=>O[k][0]).join(', '),'solo')}).join('')+'</div></div>':'';
+ let h=cabB(c,H,x.t,'Aumentos y objetos de '+nomo+(M.p?'. Parche '+esc(B.p||M.p):''),ab)+'<div class="zs">'+D3('Tier',x.t,'go')+D3('Puesto en '+(are?'Arena':'Caos'),x.n+' de '+Object.keys(M.ch).length)+(x.mx?D3('Subir primero',x.mx[0]):'')+(sp?D3('Hechizos',esc(parH(sp))):'')+'</div>';
+ h+=auSec(M,c,x)+(are?arSec(M,c,x):'')+fraSec(x,c);
+ h+='<div class="zg"><aside><div class="zq"><h3>Builds</h3></div><div class="gb" role="group" aria-label="Builds">'+co.map((l,i)=>op('co',i,'<span class="lus">'+etB(i?'Opcional':LUG[0])+'</span><b>'+esc(noms[i])+'</b><span>'+l.map(q=>obj(q,30)).join('')+'</span>',l.map(q=>O[q][0]).join(', '))).join('')+'</div>'+(co.length?'':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>')+'</aside><div class="zb">'+lolB(1,1,'',are);
+ h+='<div class="z2">'+(are?'':'<section><h3>Hechizos</h3><div class="oc hz" role="group" aria-label="Parejas de hechizos">'+x.sp.map((l,i)=>op('sp',i,'<span class="oi">'+l.map(q=>hz1(q,36)).join('')+'<em>'+esc(parH(l))+'</em></span>',parH(l))).join('')+'</div><p class="note">OP.GG no publica runas para este modo.</p></section>')+'<section><h3>Habilidades</h3>'+(x.mx?ordenB({mx:x.mx,sk:[x.sk]},hi,ab):'<p class="note">Todavía no hay datos suficientes.</p>')+'</section></div>';
+ let g=0;const ruta=are?rutaArena({...x,bo:[bota,...bo].filter(Boolean)},O,k):[...nuc];if(!are&&bota&&!nuc.some(i=>O[i][2].includes('b')))ruta.splice(1,0,bota);const fila=(q,n,l)=>l.length>1?'<div class="fi"><h4>'+n+'</h4><div class="oc" role="group" aria-label="'+n+'">'+l.map((y,i)=>{const z=[y].flat();return op(q,i,'<span class="oi">'+z.map(k=>obj(k,34)).join('')+'</span>',z.map(k=>O[k][0]).join(', '),'solo')}).join('')+'</div></div>':'';
  h+='<section class="zc"><div class="zq"><h3>La compra, en orden</h3></div><ol class="rt">'+(ini.length?pzB('ini',ini.map(i=>obj(i,tamI(ini))).join(''),'Al empezar',[...new Set(ini)].map(onom).join(' y ')):'')+ruta.map(i=>{g+=oro(i);return pzB('',obj(i,52),onom(i),mil(oro(i))+' de oro','<i class="gs">'+mil(g)+'</i>')}).join('')+'</ol>'+fila('st','Al empezar',st)+fila('bo','Botas',bo)+'</section></div></div>';
- $('bmeta').textContent='Aumentos, hechizos y objetos de ARAM: Caos: OP.GG, leídos el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(M.at)+'. OP.GG no publica porcentajes de victorias de este modo. Fotos: OP.GG y Data Dragon de Riot Games.';
- lolQ[1]=()=>caosLol(c,x,e);$('bdet').innerHTML=h;puV(1)}
+ $('bmeta').textContent=(are?'Aumentos y objetos de Arena: OP.GG, leídos el ':'Aumentos, hechizos y objetos de ARAM: Caos: OP.GG, leídos el ')+new Intl.DateTimeFormat('es',{day:'numeric',month:'long'}).format(M.at)+(are?'. Las letras de los aumentos las calcula Quinteto con el puesto en que terminan las partidas. Riot no permite enseñar porcentajes de Arena. Fotos: OP.GG, CommunityDragon y Data Dragon de Riot Games.':'. OP.GG no publica porcentajes de victorias de este modo. Fotos: OP.GG y Data Dragon de Riot Games.');
+ lolQ[1]=()=>caosLol(c,x,e,bs.m);$('bdet').innerHTML=h;puV(1)}
  
 function redB(){if($('v-builds').hidden&&!(enVivo&&vm))return;const a=document.activeElement,i=$('bdet').contains(a)?a.id:'',v=a?.value,ab=document.querySelector(':is(#bdet,#vbox) details.mn[open]')?.id;drawB();if(ab&&$(ab))$(ab).open=true;const q=i&&$(i);if(q){if(i==='bvq')q.value=v;q.focus({preventScroll:true})}}
  
@@ -6941,7 +7129,7 @@ const ordenH=l=>{if(l?.length!==2)return null;const i=[4,11].find(i=>l.includes(
 const conTecla=d=>{const h=ordenH(d.hechizos);return h?{...d,hechizos:h,fijo:true}:d};
 function ponHK(i,v,l){i=+i;if(HN[i]){if(v)HK[i]=v;else delete HK[i];const o=i===4?11:4;if(v&&HK[o]===v)HK[o]=v==='d'?'f':'d'}else if(l)(HK.p??={})[parK(l)]=v==='d'?i:l.find(k=>k!==i);keep('flex-teclas',HK)}
 const teclaB=(n,l)=>{if(!PC||l?.length!==2)return'';const i=eje(l),h=ordenH(l),v=h?(h[0]===i?'d':'f'):'';return'<div class="hkt"><span>'+esc(hzn(i))+' en</span><div class="seg" role="group" aria-label="Tecla de '+esc(hzn(i))+'">'+['d','f'].map(k=>btn('id="hk-'+n+k+'" data-hk="'+i+'" data-v="'+k+'" data-n="'+n+'" data-l="'+l.join()+'"',v===k,k.toUpperCase())).join('')+'</div>'+(h?'<span class="hkh">'+h.map((k,j)=>'<kbd>'+'DF'[j]+'</kbd>'+hz1(k,28)).join('')+'</span>':'<small>Sin elegir: se queda donde lo tengas en LoL.</small>')+'</div>'};
-const lolB=(n,sin,par)=>'<div class="lb">'+teclaB(n,par)+'<div class="row"><button type="button" class="main" id="lb-t'+n+'" data-ln="'+n+'" data-lol="todo">Poner en LoL</button>'+[['runas','Solo runas'],['hechizos','Solo hechizos'],['objetos','Solo objetos']].slice(sin?1:0).map(([k,t])=>'<button type="button" id="lb-'+k+n+'" data-ln="'+n+'" data-lol="'+k+'">'+t+'</button>').join('')+(sin?'':favB(n))+'</div><div class="lpu" id="lpu'+n+'"></div><div class="lm" id="lolm'+n+'" role="status"></div></div>';
+const lolB=(n,sin,par,nohz)=>'<div class="lb">'+teclaB(n,par)+'<div class="row"><button type="button" class="main" id="lb-t'+n+'" data-ln="'+n+'" data-lol="todo">Poner en LoL</button>'+[['runas','Solo runas'],['hechizos','Solo hechizos'],['objetos','Solo objetos']].slice(sin?1:0).filter(q=>!nohz||q[0]!=='hechizos').map(([k,t])=>'<button type="button" id="lb-'+k+n+'" data-ln="'+n+'" data-lol="'+k+'">'+t+'</button>').join('')+(sin?'':favB(n))+'</div><div class="lpu" id="lpu'+n+'"></div><div class="lm" id="lolm'+n+'" role="status"></div></div>';
  
 function paraLol(c,r,x,M,md,otro,o,pf,en=[]){const O=listo().obj,fin=finB(md.z),u=l=>[...new Set(l)].filter(i=>i&&!fin.includes(i)),tg=t=>fin.filter(i=>O[i]?.[2].includes(t)).length;
  const mas=[...(x.i4||[]),...(x.i5||[]),...(x.i6||[]),...(x.ult||[])].filter(y=>y?.[1]>=20&&(O[y[0][0]]?.[1]||0)>=1500&&!O[y[0][0]][2].includes('b')).sort((a,b)=>b[1]-a[1]).map(y=>y[0][0]),alt=u([...(x.bo||[]).slice(1,3).filter(y=>y[1]>=20).map(y=>y[0][0]),...md.z.otras.flat(),...mas]).slice(0,8);
@@ -6987,7 +7175,8 @@ let lolOn=APP||load('flex-lol',false),lolSt='',lolT=0,lolRun=false,lolYa=false,t
 const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos entran solos y la build se pone desde aquí. Sin ella, agréguenlos a mano.'],busca:['Buscando el programa…','Si el navegador pregunta si la página puede acceder a la red local o a apps de este dispositivo, toquen «Permitir».'],no:['No se encuentra el programa','Abran «Conectar LoL» en esta PC y dejen su ventana abierta. Se conecta solo. Mientras tanto, pueden agregar los campeones a mano.'],'sin-cliente':['Programa conectado; falta LoL','Abre el cliente de League of Legends.'],cliente:['Conectado a LoL','Cuando empiece la selección de campeones, todo entra solo.'],seleccion:['En selección de campeones','Los picks y baneos están entrando solos.'],error:['Conectado, pero no se pudo leer la selección','Se vuelve a intentar cada segundo.']};
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abre el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
  
-const APPU = 6.1,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
+ 
+const APPU = 6.1,APPV = 6.4,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
  
 let appN='',acV=false,acT=0;const apnT=(t,b,si)=>{$('apn').hidden=false;$('apn').firstElementChild.innerHTML=t;$('apnr').hidden=!b;$('apnr').textContent=b||'';$('apnr').disabled=!si};
@@ -7031,7 +7220,7 @@ function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=
  
  const suO=au.manoO===j.id+'/'+m.c;if(suO&&!AUT.on){di('Ya pusieron a mano los objetos de '+esc(c)+': el automático no los cambia.');return}
 
- if(am==='caos'){const M=modo('caos',autoPasa),x=M&&M.ch[NUM[ALL.indexOf(c)]];if(M===false){di('No se pudieron leer las builds de ARAM: Caos.');return}if(!x){di('Buscando la mejor build de '+esc(c)+'…');return}for(const i in M.obj)listo().obj[i]??=M.obj[i];if(au.f===k||au.mal>2)return;const{mia,...d}=caosLol(c,x);manda({...conTecla(d),runas:null,hechizos:AUT.on?d.hechizos:null},k,()=>'<b>'+esc(c)+':</b> objetos de ARAM: Caos puestos en LoL.',mia);return}
+ if(conAum(am)){const M=modo(am,autoPasa),x=M&&M.ch[NUM[ALL.indexOf(c)]];if(M===false){di('No se pudieron leer las builds de '+NOMM[am]+'.');return}if(!x){di('Buscando la mejor build de '+esc(c)+'…');return}for(const i in M.obj)listo().obj[i]??=M.obj[i];if(au.f===k||au.mal>2)return;const{mia,...d}=caosLol(c,x,{},am);manda({...conTecla(d),runas:null,hechizos:AUT.on?d.hechizos:null},k,()=>'<b>'+esc(c)+':</b> objetos de '+NOMM[am]+' puestos en LoL.',mia);return}
  const en=am?[]:enVivo?s.en:(j.riv||[]).map(x=>ALL[NUM.indexOf(x.c)]).filter(Boolean),vs=am?'':enVivo?s.en[r]||'':rivL(r,en),e5=am?['','','','','']:enVivo?s.en:en.reduce((a,x)=>reparte(a,x),['','','','','']),cla=[k,vs,...e5,j.fase==='final'].join();if(au.cla===cla||au.mal>2)return;
  let q=pedB(au.b,c,r,vs,autoPasa,am?undefined:e5);if(q.mal){di('No se pudo leer la build de ARAM.');return}if(!am&&!q.esp&&bs.vb.id===au.b.id&&Object.keys(bs.vb.e).length){au.b.e={...bs.vb.e};q=pedB(au.b,c,r,vs,autoPasa,e5)}if(q.esp||!q.o){di('Buscando la mejor build de '+esc(c)+'…');return}
  const z=armar(q.x,q.otro,perfil(e5,TG)),{linea:_l,mia,...d0}=paraLol(c,r,q.x,[{k:'',z,d:[]}],{k:'',z},q.otro,q.o,perfil(e5,TG),e5),d={...conTecla(d0),...(AUT.on?{}:{runas:null,hechizos:null}),...(suO?{bloques:null}:{})},f=JSON.stringify(d);const cuR=()=>{const n=e5.filter(Boolean).length;return n>1?', ajustada a los '+n+' rivales que ya se ven':''};if(au.f===f){au.cla=cla;if(au.txt)di(au.txt.replace('§',cuR()));return}
@@ -7047,15 +7236,17 @@ let celB={e:{}},celP={k:'',e:{}};const celK=c=>(ultJ?.id||'')+'/'+c;
 function anotaC(mia,l){anotaP(mia,l);if(!mia?.c)return;const k=celK(mia.c);if(celP.k!==k)celP={k,e:{}};for(const x of l)celP.e[x]='ok';MANDO.repasa()}
  
 function celBuild(j,c){const am=modoDe(j);if(!c||!am&&j.mapa&&j.mapa!==11)return null;if(!listo()){cargar().then(MANDO.repasa,()=>{});return null}const r=am?5:lineaB(j,c);if(!am&&(r<0||!algunaB(r,c)))return null;
- if(am==='caos'){const M=modo('caos',MANDO.repasa),x=M&&M.ch[NUM[ALL.indexOf(c)]];if(!x)return null;for(const i in M.obj)listo().obj[i]??=M.obj[i];const{mia,...d}=caosLol(c,x);return{d:{...conTecla(d),runas:null},mia}}
+ if(conAum(am)){const M=modo(am,MANDO.repasa),x=M&&M.ch[NUM[ALL.indexOf(c)]];if(!x)return null;for(const i in M.obj)listo().obj[i]??=M.obj[i];const{mia,...d}=caosLol(c,x,{},am);return{d:{...conTecla(d),runas:null},mia}}
  const en=am?[]:enVivo?s.en:(j.riv||[]).map(x=>ALL[NUM.indexOf(x.c)]).filter(Boolean),vs=am?'':enVivo?s.en[r]||'':rivL(r,en),e5=am?['','','','','']:enVivo?s.en:en.reduce((a,x)=>reparte(a,x),['','','','','']),q=pedB(celB,c,r,vs,MANDO.repasa,am?undefined:e5);if(q.mal||q.esp||!q.o)return null;
  const pf=perfil(e5,TG),z=armar(q.x,q.otro,pf),{linea:_l,mia,...d}=paraLol(c,r,q.x,[{k:'',z,d:[]}],{k:'',z},q.otro,q.o,pf,e5);return{d:conTecla(d),mia}}
  
-function celSug(j){const r=linea(j.yo);if(r<0||!leido)return null;let l=[];try{l=picksFor(enVivo&&s.pl[r]||AJENO,r).slice(0,8).map(x=>[NUM[ALL.indexOf(x.c)],x.t?.t||''])}catch{}const no=new Set([...s.out,...s.pick]);
+function celSug(j){if(modoDe(j)==='arena'){const l=arCan(j,MANDO.repasa);return l&&{sug:l.map(y=>[NUM[ALL.indexOf(y.c)],y.x.t]),ban:[],lin:'Arena'}}const r=linea(j.yo);if(r<0||!leido)return null;let l=[];try{l=picksFor(enVivo&&s.pl[r]||AJENO,r).slice(0,8).map(x=>[NUM[ALL.indexOf(x.c)],x.t?.t||''])}catch{}const no=new Set([...s.out,...s.pick]);
  return{sug:l,ban:ALL.map(c=>[c,TI2(r,c)]).filter(([c,t])=>t&&!no.has(c)).sort((a,b)=>PTS[b[1].t]-PTS[a[1].t]||b[1].w-a[1].w).slice(0,8).map(([c,t])=>[NUM[ALL.indexOf(c)],t.t]),lin:r===3?'ADC':low(r)}}
  
 let celM=null,celT=0;const celMio=()=>{if(celM&&Date.now()-celT<6e4)return celM;celT=Date.now();const n={};if(hayYo())for(const x of miDiario().slice(0,40))n[x.c]=(n[x.c]||0)+1;const a=hayYo()&&!sinLineas(load('flex-cola',null))?antesQ():null;return celM={c:Object.keys(n).filter(c=>ALL.includes(c)).sort((a,b)=>n[b]-n[a]).slice(0,4),p:a?.para?null:a?.paso?[a.paso.t,a.paso.h]:a?.meta?[a.meta,'']:null}};
-MANDO.H.extra=E=>{if(!E.sel)return{mi:celMio()};const j=ultJ?.estado==='seleccion'?ultJ:null;if(!E.sel||!j)return null;const c=ALL[NUM.indexOf(E.sel.c)]||'',x=E.sel.fijo||E.sel.aram?{}:celSug(j)||{},b=c&&celBuild(j,c),L=listo();if(!L)return x;x.v=L.v;x.dk=L.pas?.[c]?.[2]||'';
+ 
+function celAr(j,s){const M=modo(modoDe(j)||'aram',MANDO.repasa),l={};if(M)for(const c of[s.c,...s.cartas||[],...s.banca||[]])if(M.ch[c]?.t)l[c]=M.ch[c].t;return{le:l}}
+MANDO.H.extra=E=>{if(!E.sel)return{mi:celMio()};const j=ultJ?.estado==='seleccion'?ultJ:null;if(!E.sel||!j)return null;const c=ALL[NUM.indexOf(E.sel.c)]||'',x=E.sel.aram?celAr(j,E.sel):E.sel.fijo?{}:celSug(j)||{},b=c&&celBuild(j,c),L=listo();if(!L)return x;x.v=L.v;x.dk=L.pas?.[c]?.[2]||'';
  if(b){x.b={ru:b.d.runas?b.d.runas.p.map(i=>L.run[i]?.[1]||L.arb?.[i]?.[1]).filter(Boolean):[],hz:(b.d.hechizos||[]).map(i=>L.hz[i]?.[1]).filter(Boolean),it:finB(b.mia.z).slice(0,7)};x.pu=celP.k===celK(c)?celP.e:{}}return x};
 MANDO.H.draft=()=>{if(!enVivo)location.hash='#vivo'};
 MANDO.H.pon=async que=>{const j=ultJ?.estado==='seleccion'?ultJ:null,c=j&&miC(),b=c&&celBuild(j,c);if(!b)return null;const q=que==='todo'?['runas','hechizos','objetos']:[que],d=b.d,x=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:AUT.pag||0});
@@ -7125,7 +7316,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
  
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228h').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228i').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
@@ -7136,9 +7327,9 @@ const sbT=(q,k)=>'<button type="button" class="tcl'+(teE===k?' on':'')+'" id="sb
 let sbVe='';const sbMira=k=>{if(k===sbVe||!$('sbP'))return;sbVe=k;const q=sbL(),ap=!ajA?.sobre;$('sbP').classList.toggle('ve',!!k);$('sbP').querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('aqui',e.dataset.p===k));$('sbT').textContent=pieP(q,ap,k)};
 for(const ev of['pointerover','focusin'])document.addEventListener(ev,e=>{const z=e.target.closest?.('#ajw');if(z)sbMira(e.target.closest('[data-pz]')?.dataset.pz||'')});
  
-const cuaH=(q,ap)=>{const v=cuanto(q),c=m=>cambia({...JSON.parse(JSON.stringify(q)),cs:undefined,pos:{}},'cuanto',m);return'<section class="cua3"><h3 id="cuT">'+(q.modo?'Cuánto quieres ver en ARAM: Caos':'Cuánto quieres ver en la Grieta')+'</h3><p class="note">Elige uno y listo. Si después cambias una pieza abajo, queda «A tu manera».</p><div class="ests n3" role="group" aria-labelledby="cuT">'+cuantoM(q.modo).map(([m,n,x])=>'<button type="button" id="sb-cuanto-'+m+'" data-sbs="cuanto" data-v="'+m+'" aria-pressed="'+(!ap&&v===m)+'"'+(ap?' disabled':'')+'>'+mini(c(m))+'<b>'+n+'</b><small>'+x+'</small></button>').join('')+'</div>'+(q.mio&&v?'<div class="row"><button type="button" id="sb-cuanto-" data-sbs="cuanto" data-v=""'+(ap?' disabled':'')+'>Volver a como lo tenías a tu manera</button></div>':'')+'</section>'};
-const sbH=no=>{const q=sbL(),on=sobM(q.modo).filter(([k])=>estado(q,k)&&!no5(k)).length,ap=no||!ajA?.sobre;return'<div class="sw"><span><b>Overlay de cada mapa</b><small>'+(q.modo?'Estás viendo el de ARAM: Caos. En ARAM normal sale el mismo, sin los aumentos':'Estás viendo el de la Grieta. Cada uno guarda lo suyo y se cambian solos al entrar a la partida')+'</small></span><div class="seg" role="group" aria-label="Overlay de cada mapa">'+MODOS.map(([m,n])=>btn('id="sb-modo-'+m+'" data-sbmo="'+m+'"',sbM===m,n)).join('')+'</div></div>'+cuaH(q,ap)+'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+sobM(q.modo).filter(([k])=>!no5(k)).length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e&&!no5(k)?' checked':'')+(ap||no5(k)?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap||no5(k)?' disabled':''),e===v,t)).join('')+'</div>'})
- +(AV<5?'<p class="note">Los avisos, el cierre de partida, el sonido y el modo mínimo piden la versión 5.0 de la app.</p>':AV<5.1?'<p class="note">Los puntos de visión piden la versión 5.1 de la app. Se instala sola al reiniciarla.</p>':AV<6?'<p class="note">La letra de cada aumento en ARAM: Caos llega con la versión 6.0 de la app. Se instala con el botón «Actualizar».</p>':'')+(q.modo?'':sbS('Repetir el aviso de centinelas','Mientras sigas sin visión puesta','cada',CADAS,q.cada,ap||AV<5))+sbS('Sonidos','Uno distinto para cada aviso y cada objetivo','son',[['','No'],['s','Sí']],q.son??'s',ap||AV<5)+((q.son??'s')?sbS('Volumen de los sonidos','','vol',VOLS,q.vol,ap||AV<5)+sbS('Al subir de nivel',estJ(q)==='R'?'En Arcade, los avisos también suenan a máquina de 8 bits. «El de siempre» los deja como en los demás estilos':'Cada estilo tiene el suyo, y uno más grande para la R','nson',NSON,q.nson||'',ap||AV<5)+'<div class="snd">'+SONIDOS.map(([k,n])=>'<div><button type="button" data-oye="'+k+'" aria-label="Escuchar: '+n+'"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></button><label><span>'+n+'</span><input type="checkbox" role="switch" id="sb-mudo'+k+'" data-sb="mudo'+k+'"'+(suenaS(q,k)?' checked':'')+(ap||AV<5?' disabled':'')+'></label></div>').join('')+'</div>':'')+sbS('Animaciones','Cortas, al abrir y al avisar','anim',[['x','No'],['','Sí']],q.anim||'',ap)+sbS('Abrir al empezar','La ventana que sale sola al entrar a la partida','abre',ABRE,q.abre||'',ap)+(AV>=TRANS?sbS('Fondo','Más bajo, se ve el juego por detrás. Las letras y los íconos no cambian','claro',CLAROS.map(v=>[v,v+'%']),q.claro,ap):sbS('Opacidad','Más baja, se ve el juego por detrás. Desde la versión 5.2 de la app solo se aclara el fondo','claro',CLAROS.filter(v=>v>=40).map(v=>[v,v+'%']),q.claro,ap))+sbS('Tamaño','Cada panel también se estira desde su esquina','z',TAMS,q.z,ap)+(q.modo?'':sbS('Texto del minimapa','','letra',LETRAS,q.letra,ap)
+const cuaH=(q,ap)=>{const v=cuanto(q),c=m=>cambia({...JSON.parse(JSON.stringify(q)),cs:undefined,pos:{}},'cuanto',m);return'<section class="cua3"><h3 id="cuT">'+'Cuánto quieres ver en '+(NOMM[q.modo]||'la Grieta')+'</h3><p class="note">Elige uno y listo. Si después cambias una pieza abajo, queda «A tu manera».</p><div class="ests n3" role="group" aria-labelledby="cuT">'+cuantoM(q.modo).map(([m,n,x])=>'<button type="button" id="sb-cuanto-'+m+'" data-sbs="cuanto" data-v="'+m+'" aria-pressed="'+(!ap&&v===m)+'"'+(ap?' disabled':'')+'>'+mini(c(m))+'<b>'+n+'</b><small>'+x+'</small></button>').join('')+'</div>'+(q.mio&&v?'<div class="row"><button type="button" id="sb-cuanto-" data-sbs="cuanto" data-v=""'+(ap?' disabled':'')+'>Volver a como lo tenías a tu manera</button></div>':'')+'</section>'};
+const sbH=no=>{const q=sbL(),on=sobM(q.modo).filter(([k])=>estado(q,k)&&!no5(k)).length,ap=no||!ajA?.sobre;return'<div class="sw"><span><b>Overlay de cada mapa</b><small>'+(q.modo==='arena'?'Estás viendo el de Arena. Se pone solo al entrar a ese modo':q.modo?'Estás viendo el de ARAM: Caos. En ARAM normal sale el mismo, sin los aumentos':'Estás viendo el de la Grieta. Cada uno guarda lo suyo y se cambian solos al entrar a la partida')+'</small></span><div class="seg" role="group" aria-label="Overlay de cada mapa">'+MODOS.map(([m,n])=>btn('id="sb-modo-'+m+'" data-sbmo="'+m+'"',sbM===m,n)).join('')+'</div></div>'+cuaH(q,ap)+'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+sobM(q.modo).filter(([k])=>!no5(k)).length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e&&!no5(k)?' checked':'')+(ap||no5(k)?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap||no5(k)?' disabled':''),e===v,t)).join('')+'</div>'})
+ +(AV<5?'<p class="note">Los avisos, el cierre de partida, el sonido y el modo mínimo piden la versión 5.0 de la app.</p>':AV<5.1?'<p class="note">Los puntos de visión piden la versión 5.1 de la app. Se instala sola al reiniciarla.</p>':AV<6?'<p class="note">La letra de cada aumento en ARAM: Caos llega con la versión 6.0 de la app. Se instala con el botón «Actualizar».</p>':q.modo==='arena'&&AV<6.4?'<p class="note">La letra de cada aumento en Arena llega con la versión 6.4 de la app. Se instala con el botón «Actualizar».</p>':'')+(q.modo?'':sbS('Repetir el aviso de centinelas','Mientras sigas sin visión puesta','cada',CADAS,q.cada,ap||AV<5))+sbS('Sonidos','Uno distinto para cada aviso y cada objetivo','son',[['','No'],['s','Sí']],q.son??'s',ap||AV<5)+((q.son??'s')?sbS('Volumen de los sonidos','','vol',VOLS,q.vol,ap||AV<5)+sbS('Al subir de nivel',estJ(q)==='R'?'En Arcade, los avisos también suenan a máquina de 8 bits. «El de siempre» los deja como en los demás estilos':'Cada estilo tiene el suyo, y uno más grande para la R','nson',NSON,q.nson||'',ap||AV<5)+'<div class="snd">'+SONIDOS.map(([k,n])=>'<div><button type="button" data-oye="'+k+'" aria-label="Escuchar: '+n+'"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></button><label><span>'+n+'</span><input type="checkbox" role="switch" id="sb-mudo'+k+'" data-sb="mudo'+k+'"'+(suenaS(q,k)?' checked':'')+(ap||AV<5?' disabled':'')+'></label></div>').join('')+'</div>':'')+sbS('Animaciones','Cortas, al abrir y al avisar','anim',[['x','No'],['','Sí']],q.anim||'',ap)+sbS('Abrir al empezar','La ventana que sale sola al entrar a la partida','abre',ABRE,q.abre||'',ap)+(AV>=TRANS?sbS('Fondo','Más bajo, se ve el juego por detrás. Las letras y los íconos no cambian','claro',CLAROS.map(v=>[v,v+'%']),q.claro,ap):sbS('Opacidad','Más baja, se ve el juego por detrás. Desde la versión 5.2 de la app solo se aclara el fondo','claro',CLAROS.filter(v=>v>=40).map(v=>[v,v+'%']),q.claro,ap))+sbS('Tamaño','Cada panel también se estira desde su esquina','z',TAMS,q.z,ap)+(q.modo?'':sbS('Texto del minimapa','','letra',LETRAS,q.letra,ap)
  +'<div class="sw"><span><b>Meta de CS por minuto</b><small>Lo normal en partidas de ese rango y tu línea</small></span><select id="sb-meta" data-sb="meta" aria-label="Meta de CS por minuto">'+[['','La de mi rango'],...Object.entries(RCS)].map(([v,t])=>'<option value="'+v+'"'+((q.meta||'')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
  +'<div class="sw"><span><b>Líneas con tarjeta de CS</b><small>'+(sinCS(q)?'No sale en '+sinCS(q):'En soporte enseña tu visión')+'</small></span><div class="seg" role="group" aria-label="Líneas con tarjeta de CS">'+LINEAS.map((n,i)=>btn('id="sb-lin'+i+'" data-sbl="'+i+'" aria-label="'+n+'" title="'+n+'"'+(ap?' disabled':''),!q.lin[i],LI[i])).join('')+'</div></div>')+'</div></details>'};
 const sbS=(n,x,k,l,v,ap)=>'<div class="sw"><span><b>'+n+'</b>'+(x?'<small>'+x+'</small>':'')+'</span><div class="seg" role="group" aria-label="'+n+'">'+l.map(([i,t])=>btn('id="sb-'+k+'-'+i+'" data-sbs="'+k+'" data-v="'+i+'"'+(ap?' disabled':''),v===i,t)).join('')+'</div></div>';
@@ -7178,28 +7369,31 @@ const delGrupo=j=>deGrupo(j?.grupo,{letra:n=>{const p=letraDe(n);return IDS.incl
 let eqV=false;function ponEqV(si){if(si===eqV)return;eqV=si;if(dem)finDemo();s.gk='';s.con=undefined;const j=ultJ?.estado==='seleccion'?ultJ:null;s.pl=si?j&&delGrupo(j)?.pl||plEq():soloYo(s.pl);if(j)miraGrupo(j);const i=lineaYo();if(i>=0)act=i;draw()}
 function miraGrupo(j){const k=JSON.stringify([j.cola,j.grupo,yoVivo()]);if(!eqV||!(j.grupo||j.cola===420)||s.gk===k)return false;s.gk=k;const g=delGrupo(j);if(!g)return false;if(!esSolo(s.pl))keep('flex-ple',plE=s.pl);const cam=g.pl!==s.pl;s.pl=g.pl;s.con=g.eq?'eq':g.con.join('');if(g.eq)keep('flex-ple',plE=g.pl);return cam||s.con!==undefined}
  
-let vm=load('flex-vm',''),vmK='',vmN='';if(!['aram','caos'].includes(vm))vm='';let ar={yo:'',eq:[],mano:load('flex-mano',[]),sel:'',id:'',k:''};
+let vm=load('flex-vm',''),vmK='',vmN='';if(!NOMM[vm])vm='';let ar={yo:'',eq:[],mano:load('flex-mano',[]),sel:'',id:'',k:''};
 if(!Array.isArray(ar.mano)||!ar.mano.every(x=>Array.isArray(x)&&ALL.includes(x[0])))ar.mano=[];
 const arN=n=>n>0?ALL[NUM.indexOf(n)]||'':'',arViva=()=>!!(ar.id&&ultJ?.estado==='seleccion'&&ultJ.id===ar.id);
 function ponVm(m){if(m===vm)return;vm=m;keep('flex-vm',vm);ar.sel=''}
+ 
+const arCh=M=>c=>{const x=M.ch[NUM[ALL.indexOf(c)]];return x&&{...x,si:x.siN||=x.si.map(i=>ALL[NUM.indexOf(i)])}};
+function arCan(j,al){const M=modo('arena',al);if(!M)return null;const n=l=>(l||[]).map(arN).filter(Boolean),yo=arN(j?.mio?.c||0),eq=j?n((j.nos||[]).map(x=>x.c)).filter(c=>c!==yo):ar.mano.map(x=>x[0]),ma=maDe(yoVivo());return paraArena(ALL.filter(c=>M.ch[NUM[ALL.indexOf(c)]]),eq,arCh(M),c=>ma[c]?.[1]||0,new Set([...n(j?.bans),yo]),TG)}
  
 function miraVm(j){if(vmK===j.id)return false;vmK=j.id;const m=modoDe(j),cam=m!==vm;ponVm(m);if(cam)$('v-vivo').scrollIntoView?.({block:'start'});return cam}
 function arIn(j){const l=deLol(j,arN),k=JSON.stringify(l);vmN=colaDe(j);if(ar.id===j.id&&ar.k===k)return;const nuevo=ar.id!==j.id,otro=ar.yo!==l.yo;ar={...ar,...l,id:j.id,k};if(nuevo||otro)ar.sel='';if(nuevo)say('Empezó una selección nueva.');turno=[];quiet()}
  
 const arMano=l=>{ar.mano=l;ar.id='';ar.yo='';ar.eq=[];ar.sel='';keep('flex-mano',l)};
-function addAr(){const q=norm($('arq').value);if(!q)return;const c=ALL.find(c=>norm(c)===q)||ALL.find(c=>norm(c).startsWith(q)||(ALIAS[c]||'').startsWith(q));if(!c||ar.mano.some(x=>x[0]===c)){$('arn').textContent=c?c+' ya está en la lista.':'Ningún campeón coincide.';return}arMano([...(ar.id?[]:ar.mano),[c,'']].slice(-10));$('arq').value='';draw();$('arq').focus({preventScroll:true})}
+function addAr(){const q=norm($('arq').value);if(!q)return;const c=ALL.find(c=>norm(c)===q)||ALL.find(c=>norm(c).startsWith(q)||(ALIAS[c]||'').startsWith(q));if(!c||ar.mano.some(x=>x[0]===c)){$('arn').textContent=c?c+' ya está en la lista.':'Ningún campeón coincide.';return}arMano([...(ar.id?[]:ar.mano),[c,'']].slice(vm==='arena'?-2:-10));$('arq').value='';draw();$('arq').focus({preventScroll:true})}
 function vistaM(){const v=$('v-vivo');v.classList.toggle('esar',!!vm);$('arv').hidden=!vm;document.querySelectorAll('[data-vm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vm===vm));if(!vm)devuelve()}
 function devuelve(){const d=$('bdet');if(d.parentNode===$('arb')){$('bder').prepend(d);d.innerHTML='';lolQ[1]=null}}
 function drawAr(){
- drawLol();const viva=arViva();if(!viva&&ar.id)arMano([]);const M=modo(vm,()=>{if(enVivo&&vm)quiet()}),ma=maDe(yoVivo()),nom=vm==='caos'?'ARAM: Caos':'ARAM';if(!listo())cargar().then(()=>enVivo&&vm&&quiet(),()=>{});
- $('mon').textContent=viva?vmN+', detectado solo.':PC?'Al empezar una selección se pone solo lo que juegues.':'Escribe los campeones que te salieron.';$('arbox').hidden=viva;
+ drawLol();const viva=arViva();if(!viva&&ar.id)arMano([]);const M=modo(vm,()=>{if(enVivo&&vm)quiet()}),ma=maDe(yoVivo()),nom=NOMM[vm],are=vm==='arena';if(!listo())cargar().then(()=>enVivo&&vm&&quiet(),()=>{});
+ $('mon').textContent=viva?vmN+', detectado solo.':PC?'Al empezar una selección se pone solo lo que juegues.':are?'Escribe con qué campeones juega tu equipo.':'Escribe los campeones que te salieron.';$('arq').setAttribute('aria-label',are?'Agregar el campeón de un compañero':'Agregar un campeón que te salió');$('arbox').hidden=viva;
  if(!M){$('arh').textContent=M===false?'OP.GG no respondió':'Cargando campeones…';$('arn').textContent='';$('arl').innerHTML=M===false?'<button type="button" class="main" data-bre="'+vm+'">Intentar otra vez</button>':'';$('are').innerHTML='';devuelve();return}
- const mano=ar.mano,ch=c=>M.ch[NUM[ALL.indexOf(c)]],yoC=viva?ar.yo:'',eq=viva?ar.eq:[],l=orden(mano,eq,ch,c=>ma[c]?.[1]||0,TG),tot=Object.keys(M.ch).length;
- if(!l.some(x=>x.c===ar.sel))ar.sel='';const sel=ar.sel||yoC||l[0]?.c||'',f=viva?falta([yoC,...eq].filter(Boolean),TG):{};
- $('arh').textContent=frase(l,yoC)||(viva?'Esperando a que LoL dé los campeones…':'¿Qué campeones te salieron?');
- $('arn').textContent=l.length?'Toca uno para ver su build.'+(viva&&AV<5.1?' Para ver también la banca hace falta la versión nueva de la app.':''):viva?'':'Se ordenan del más fuerte al menos en '+nom+'.';
- $('arl').innerHTML=l.map(({c,d,x,pro},i)=>'<div class="arc'+(c===sel?' on':'')+'"><button type="button" id="ar-'+ALL.indexOf(c)+'" data-arc="'+esc(c)+'" aria-pressed="'+(c===sel)+'">'+pic(c,64)+'<span><b>'+esc(c)+' '+(x?tb(x.t):'')+'</b><small>'+[{yo:'El tuyo',carta:'En tus cartas',banca:'En la banca'}[d],x&&'Puesto '+x.n+' de '+tot,x?.w&&'Gana el '+de(x.w)+'%'].filter(Boolean).join('. ')+'</small>'+pro.map(t=>'<em>'+esc(t)+'</em>').join('')+'</span></button>'+(viva?'':'<button type="button" class="sx" id="arx-'+i+'" data-arx="'+esc(c)+'" aria-label="Quitar '+esc(c)+'">×</button>')+'</div>').join('');
- $('are').innerHTML=eq.length?'<h3>Tu equipo</h3><div class="are">'+[yoC,...eq].filter(Boolean).map(c=>'<span>'+pic(c,44)+'<b>'+esc(c)+'</b>'+(ch(c)?tb(ch(c).t):'')+'</span>').join('')+'</div>'+(f.fr||f.mag||f.fis?'<p class="note">'+[f.fr&&'Falta quien aguante al frente.',f.mag&&'Casi todo el daño es físico.',f.fis&&'Casi todo el daño es mágico.'].filter(Boolean).join(' ')+'</p>':''):'';
+ const ch=c=>M.ch[NUM[ALL.indexOf(c)]],yoC=viva?ar.yo:'',eq=viva?ar.eq:are?ar.mano.map(x=>x[0]):[],mano=ar.mano,l=are?[...(yoC&&ch(yoC)?[{c:yoC,d:'yo',x:ch(yoC),pro:arCh(M)(yoC).si.filter(k=>eq.includes(k)).map(k=>'Combina con '+k)}]:[]),...(arCan(viva?ultJ:null,()=>{})||[])]:orden(mano,eq,ch,c=>ma[c]?.[1]||0,TG),tot=Object.keys(M.ch).length;
+ if(!l.some(x=>x.c===ar.sel))ar.sel='';const sel=ar.sel||yoC||l[0]?.c||'',f=viva&&!are?falta([yoC,...eq].filter(Boolean),TG):{};
+ $('arh').textContent=are?eq.length?'Lo que mejor queda con '+eq.join(' y '):'Los más fuertes de Arena':frase(l,yoC)||(viva?'Esperando a que LoL dé los campeones…':'¿Qué campeones te salieron?');
+ $('arn').textContent=l.length?'Toca uno para ver su build.'+(viva&&!are&&AV<5.1?' Para ver también la banca hace falta la versión nueva de la app.':''):viva?'':'Se ordenan del más fuerte al menos en '+nom+'.';
+ $('arl').innerHTML=l.map(({c,d,x,pro},i)=>'<div class="arc'+(c===sel?' on':'')+'"><button type="button" id="ar-'+ALL.indexOf(c)+'" data-arc="'+esc(c)+'" aria-pressed="'+(c===sel)+'">'+pic(c,64)+'<span><b>'+esc(c)+' '+(x?tb(x.t):'')+'</b><small>'+[{yo:'El tuyo',carta:'En tus cartas',banca:'En la banca'}[d],x&&'Puesto '+x.n+' de '+tot,x?.w&&'Gana el '+de(x.w)+'%'].filter(Boolean).join('. ')+'</small>'+pro.map(t=>'<em>'+esc(t)+'</em>').join('')+'</span></button>'+(viva||are?'':'<button type="button" class="sx" id="arx-'+i+'" data-arx="'+esc(c)+'" aria-label="Quitar '+esc(c)+'">×</button>')+'</div>').join('');
+ $('are').innerHTML=eq.length?'<h3>Tu equipo</h3><div class="are">'+[yoC,...eq].filter(Boolean).map(c=>'<span>'+pic(c,44)+'<b>'+esc(c)+'</b>'+(ch(c)?tb(ch(c).t):'')+(are&&!viva?'<button type="button" class="sx" data-arx="'+esc(c)+'" aria-label="Quitar '+esc(c)+'">×</button>':'')+'</span>').join('')+'</div>'+(f.fr||f.mag||f.fis?'<p class="note">'+[f.fr&&'Falta quien aguante al frente.',f.mag&&'Casi todo el daño es físico.',f.fis&&'Casi todo el daño es mágico.'].filter(Boolean).join(' ')+'</p>':''):'';
  if(!sel||!listo()){devuelve();return}const d=$('bdet');if(d.parentNode!==$('arb'))$('arb').append(d);if(bs.m!==vm||bs.c!==sel){Object.assign(bs,{m:vm,c:sel,s:null,q:'',p:''})}drawB()}
 function drawModo(){const so=esSolo(s.pl),n=[...(s.con||'')].filter(p=>P[p]);$('alab').hidden=!eqV||so;$('csuT').textContent=eqV&&!so?'Nuestro equipo':'Tu equipo';
  const q=!dem&&ultJ?.estado==='seleccion'&&colaDe(ultJ);$('mon').textContent=(q?q+'. ':'')+(!eqV||fuera()?selY()&&!dem?'Detectado solo.':'Las sugerencias salen de tus campeones.':s.con===undefined?'Las sugerencias son para los cinco del equipo.':s.con==='eq'?'Detectado solo: están los cinco del equipo.':n.length?'Detectado solo: vas con '+yy(n.map(p=>P[p]))+'.':'Detectado solo: no está el equipo.')}
@@ -7305,7 +7499,7 @@ let quT=0;function quienEs(){if(base?.jugador)return true;if(hayYo())return cuen
 function casa(){return !!quienEs()}
 const conBase0=()=>{try{conBase()}catch{}}; 
 function route(){conBase0();openShared();{const h0=location.hash.slice(1).split('/')[0],eq=DELEQ.includes(h0)||h0&&!DEPF.includes(h0)&&!V.includes(h0);if(quienEs()===null){(hayYo()?sabeCasa():quienSoy().finally(()=>{quT=1})).then(route);if(eq)return}else if(eq&&!casa()){history.replaceState(null,'','#equipos')}}
- usoP();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio'; if(['draft','vivo','jugadores'].includes(v))verPG();if(!h){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(j==='aram'||j==='caos'){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');if(v==='vivo'){const q=j==='equipo';if(q&&quienEs()===false)history.replaceState(null,'','#vivo');ponEqV(q&&casa())}V.forEach(x=>$('v-'+x).hidden=x!==v);alDia();delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);{const q={conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')}; if(AV>=4&&!q.conocida&&['quinteto-tour','flex-sobre'].every(k=>{try{return localStorage.getItem(k)===null}catch{return false}}))guardaS(cambia(sbL(),'cuanto','n'));sigueRuta(q);avisaNov(q)}if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=v==='vivo'&&eqV?2:MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='vivo'?'vivo/equipo':v==='pf'?h:v;$('sub').hidden=m!==2||!casa();$('team').classList.toggle('no',m!==2||!casa());$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+ usoP();const[h,j]=location.hash.slice(1).split('/'),v=DEPF.includes(h)?'pf':V.includes(h)&&h!=='pf'?h:'inicio'; if(['draft','vivo','jugadores'].includes(v))verPG();if(!h){history.replaceState(null,'',hayYo()?'#yo':'#portada');return route()}if(v==='jugadores'&&P[j]&&j!==who){who=j;drawP()}if(v==='review'){const id=revX(+j)?.id??XS[0]?.id;if(id!==rid||j)rid=id;if(j)ponPest('review',location.hash.endsWith('/jugadores')?'b':'a');drawR()}if(v==='tier'){const r=LK.indexOf(j);if(NOMM[j]){if(mt!==j){mt=j;tc=null}}else if(r>=0){mt='';if(r!==tl){tl=r;tc=null}}drawT()}cambiar(v==='vivo');if(v==='vivo'){const q=j==='equipo';if(q&&quienEs()===false)history.replaceState(null,'','#vivo');ponEqV(q&&casa())}V.forEach(x=>$('v-'+x).hidden=x!==v);alDia();delete document.documentElement.dataset.ini;if(v==='vivo'){lolGo();if(!listo())cargar().then(()=>enVivo&&quiet(),()=>{})}if(v==='review'||v==='historial'){drawHi();verPG()}if(v==='partida'){$('navp').hidden=false;pintaVivo()}else{deja();$('navp').hidden=!enJuego()}guia($('gui'),v==='pf'?h:v,!!hayYo(),!!yo);{const q={conocida:!!hayYo()||!!yo,dentro:()=>!!hayYo(),ocupado:()=>enJuego()||lolSt==='seleccion'||location.hash.startsWith('#partida')}; if(AV>=4&&!q.conocida&&['quinteto-tour','flex-sobre'].every(k=>{try{return localStorage.getItem(k)===null}catch{return false}}))guardaS(cambia(sbL(),'cuanto','n'));sigueRuta(q);avisaNov(q)}if(v==='pf')irPf();else salPf();if(v==='inicio')verEV();if(v==='jugadores'||v==='inicio')verPG();if(v==='builds')goB(h===v?location.hash.slice(1).split('/'):[]);const m=v==='vivo'&&eqV?2:MENU(v),su=h==='equipo'||h==='unirse'?'equipos':v==='vivo'?'vivo/equipo':v==='pf'?h:v;$('sub').hidden=m!==2||!casa();$('team').classList.toggle('no',m!==2||!casa());$('sub').querySelectorAll('a').forEach(a=>{const si=a.hash==='#'+su;si?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(si&&m===2)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2});[...$('nav').children].forEach((a,i)=>i===m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',e=>{const sec=u=>(u.split('#')[1]||'').split('/')[0],same=sec(e.oldURL)===sec(e.newURL);route();if(!same)scrollTo(0,0);if(sec(e.newURL)==='review'&&!rvTap)irRev();rvTap=false});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button'),ca=e.composedPath().map(n=>n.id);if(!b||b.disabled||ca.some(i=>i==='v-pf'||i==='elige'||i==='v-partida')&&!ca.includes('ajw'))return;const d=b.dataset,id=b.id;
@@ -7345,13 +7539,13 @@ document.addEventListener('click',async e=>{
  if(d.arc){ar.sel=d.arc;draw();$(id)?.focus({preventScroll:true});return}
  if(d.arx){arMano(ar.mano.filter(x=>x[0]!==d.arx));draw();$('arq').focus({preventScroll:true});return}
  if(vm&&enVivo&&id==='live'){if(!arViva()){arMano([]);draw();$('arq').focus({preventScroll:true})}return}
- if(vm&&enVivo&&id==='demo'){const M=modo(vm,()=>{});if(M&&!arViva()){const l=ALL.filter(c=>M.ch[NUM[ALL.indexOf(c)]]).sort((a,b)=>M.ch[NUM[ALL.indexOf(a)]].n-M.ch[NUM[ALL.indexOf(b)]].n);arMano([.62,.05,.24,.4].map(q=>[l[Math.floor(l.length*q)],'']));draw()}return}
+ if(vm&&enVivo&&id==='demo'){const M=modo(vm,()=>{});if(M&&!arViva()){const l=ALL.filter(c=>M.ch[NUM[ALL.indexOf(c)]]).sort((a,b)=>M.ch[NUM[ALL.indexOf(a)]].n-M.ch[NUM[ALL.indexOf(b)]].n);arMano((vm==='arena'?[.05,.3]:[.62,.05,.24,.4]).map(q=>[l[Math.floor(l.length*q)],'']));draw()}return}
  if(d.pla){editaPlantel();return}
  if(d.tav){ta=d.tav;tq=$('tq').value='';drawT();$(id)?.focus({preventScroll:true});return}
  if(d.ar!==undefined){auR=+d.ar;redT();$(id)?.focus({preventScroll:true});return}
  if(d.ai){auS=+d.ai;$('tdet').parentNode.classList.add('abre');redT();$(id)?.focus({preventScroll:true});const D=$('v-tier').hidden?$('auD'):$('tdet'),q=D.getBoundingClientRect();if(q.top<70||q.top>innerHeight-160)D.scrollIntoView({block:$('v-tier').hidden?'center':'start',behavior:'smooth'});return}
  if(id==='auO'){auT=!auT;keep('flex-aumentos',auT);auS=0;drawB();$(id)?.focus({preventScroll:true});return}
- if(d.bz||d.bg){if(d.bz){const a=bs.m;bs.m=d.bz==='aram'||d.bz==='caos'?d.bz:'';if(!bs.m){colB=d.bz;keep('flex-cola',colB)}if(a!==bs.m){bs.s=null;$('blist').scrollTop=0}history.replaceState(null,'',urlB())}else{regB=d.bg;keep('flex-servidor',regB)}drawB();(d.bg?$('brgs'):$(id))?.focus({preventScroll:true});return}
+ if(d.bz||d.bg){if(d.bz){const a=bs.m;bs.m=NOMM[d.bz]?d.bz:'';if(!bs.m){colB=d.bz;keep('flex-cola',colB)}if(a!==bs.m){bs.s=null;$('blist').scrollTop=0}history.replaceState(null,'',urlB())}else{regB=d.bg;keep('flex-servidor',regB)}drawB();(d.bg?$('brgs'):$(id))?.focus({preventScroll:true});return}
  if(d.bs||d.qr||d.bv){if(d.bs)bs.s=d.bs;if(d.qr){bs.en=enB().filter(k=>k!==d.qr);bs.s=null}if(d.bv)addRiv(d.bv);drawB();(d.bs?$(id):$('bvq')||$('qr-0'))?.focus({preventScroll:true});return}
  if(d.bl||d.bc||d.bk){if(d.bl){bs.r=+d.bl;if(!d.kc){bs.c='';bs.s=null}}if(d.bc){bs.c=d.bc;bs.s=null}if(d.bk){rgo=d.bk;keep('flex-rango',rgo)}drawB();history.replaceState(null,'',urlB());(d.bk?$('brks'):$(id))?.focus({preventScroll:true});if(d.bc){const q=$('bdet').getBoundingClientRect();if(q.top>innerHeight-200||q.top<0)baja('bdet',)}return}
  if(id==='trno'){trV.no=true;$('trn').hidden=true;return}
@@ -7364,7 +7558,7 @@ document.addEventListener('click',async e=>{
  if(d.x){const c=comps().find(x=>x.id===d.x);if(!c)return;if(!d.sure){d.sure=1;b.textContent='¿Seguro? Eliminar';b.classList.add('sure');setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent='Eliminar';b.classList.remove('sure')}},5000);return}b.disabled=true;await delComp(c);$(d.x&&!$('v-inicio').hidden?'undo2':'undo').focus({preventScroll:true});return}
  if(id==='undo2'&&lastDel){const{id:i,...x}=lastDel;lastDel=null;await put('comps',i,x);draw();drawHome();$('hmsg').textContent='Recuperada: '+x.n+'. '+$('msg').textContent;$('undo').hidden=b.hidden=true;return}
  if(d.l){history.replaceState(null,'','#tier/'+LK[+d.l]);tl=+d.l;tc=null;drawT();$('tl-'+tl).focus();return}
- if(d.tk){mt=d.tk==='aram'||d.tk==='caos'?d.tk:'';keep('flex-tiermodo',mt);if(!mt){colB=d.tk;keep('flex-cola',colB)}else if(mt==='caos')auR=0;tc=null;tq=$('tq').value='';drawT();history.replaceState(null,'','#tier/'+(mt||LK[tl]));$(id)?.focus({preventScroll:true});return}
+ if(d.tk){mt=NOMM[d.tk]?d.tk:'';keep('flex-tiermodo',mt);if(!mt){colB=d.tk;keep('flex-cola',colB)}else if(conAum(mt))auR=0;tc=null;tq=$('tq').value='';drawT();history.replaceState(null,'','#tier/'+(mt||LK[tl]));$(id)?.focus({preventScroll:true});return}
  if(d.tw){tv=d.tw;keep('flex-tiervista',tv);drawT();$(id)?.focus({preventScroll:true});return}
  if(d.to2){to=d.to2;drawT();$(id)?.focus({preventScroll:true});return}
  if(d.tc){tc=d.tc;$('tdet').parentNode.classList.add('abre');drawT();$(id)?.focus({preventScroll:true});const q=$('tdet').getBoundingClientRect();if(q.top<70||q.top>innerHeight-160)baja('tdet',{block:'start'});return}
@@ -7456,7 +7650,7 @@ $('bq').addEventListener('keydown',e=>{if(e.key!=='Enter'||!listo())return;e.pre
  
 const addRiv=c=>{const l=enB();if(l.length<5&&!l.includes(c))bs.en=[...l,c];bs.s='riv'},quienB=(t,ex)=>{const q=norm(t);return q&&(ALL.find(x=>norm(x)===q)||!ex&&ALL.find(x=>norm(x).startsWith(q)||(ALIAS[x]||'').startsWith(q)))};
 const rivIn=(e,ex)=>{const c=quienB(e.target.value,ex);if(!c)return;addRiv(c);drawB();($('bvq')||$('qr-0')).focus({preventScroll:true})};
-$('bdet').addEventListener('input',e=>{if(e.target.id==='auq'){auQ=e.target.value;const M=modo('caos',redT);if(M)$('auL').innerHTML=auRows(M,auDe(M,M.ch[NUM[ALL.indexOf(bs.c)]]),'b',auQ);return}if(e.target.id==='bvq'&&(!e.inputType||e.inputType==='insertReplacementText'))rivIn(e,true)});
+$('bdet').addEventListener('input',e=>{if(e.target.id==='auq'){auQ=e.target.value;const M=modo(bs.m,redT);if(M)$('auL').innerHTML=auRows(M,auDe(M,M.ch[NUM[ALL.indexOf(bs.c)]]),'b',auQ);return}if(e.target.id==='bvq'&&(!e.inputType||e.inputType==='insertReplacementText'))rivIn(e,true)});
 for(const k of['bdet','vbox'])$(k).addEventListener('keydown',e=>{if(e.target.id==='bvq'&&e.key==='Enter'){e.preventDefault();rivIn(e)}if(e.key==='Escape')document.querySelectorAll(':is(#bdet,#vbox) details.mn[open]').forEach(m=>{m.open=false;m.firstChild.focus()})});
 document.addEventListener('pointerdown',e=>{document.querySelectorAll(':is(#bdet,#vbox) details.mn[open]').forEach(m=>{if(!m.contains(e.target))m.open=false})});
 $('ea').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=eaList().find(x=>!eaOff(x));if(c){addEa(c);draw()}});
@@ -7474,7 +7668,7 @@ const NACE=Date.now(),quieta=()=>!toco||(document.hidden||Date.now()-uso>18e4)&&
 async function nueva(){if(!VER||Date.now()-verT<1e5)return;verT=Date.now();try{const t=await(await fetch(location.pathname+location.search,{cache:'reload',signal:AbortSignal.timeout(9000)})).text(),v=t.match(/app\.js\?v=(\w+)/)?.[1]; if(v===VER&&Date.now()-NACE>216e5&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!enJuego()&&!$('login').open){location.reload();return}if(!v||v===VER)return;
  let ya='';try{ya=sessionStorage['flex-ver']}catch{}if(ya!==v&&quieta()&&ultJ?.estado!=='seleccion'&&!fin&&!$('login').open){try{sessionStorage['flex-ver']=v}catch{return}location.reload();return}$('nueva').hidden=false}catch{}}
  
-let parR='';const verA=n=>n.toFixed(1),drawVer=()=>{const p=parR||D?.tier?.actual?.p||'',a=PC&&AV?AV:APPU,t=(p?'Parche '+p+', app ':'App ')+verA(a);$('vers').textContent=t;const l=document.querySelector('#bar .logo');l.title=(p?'LoL está en el parche '+p+'. ':'')+(PC&&AV?'Tienes la app '+verA(AV)+(AV<APPU?'; la última es la '+verA(APPU):''):'La última app para Windows es la '+verA(APPU))+'.'};
+let parR='';const verA=n=>n.toFixed(1),drawVer=()=>{const p=parR||D?.tier?.actual?.p||'',a=PC&&AV?AV:APPV,t=(p?'Parche '+p+', app ':'App ')+verA(a);$('vers').textContent=t;const l=document.querySelector('#bar .logo');l.title=(p?'LoL está en el parche '+p+'. ':'')+(PC&&AV?'Tienes la app '+verA(AV)+(AV<APPV?'; la última es la '+verA(APPV):''):'La última app para Windows es la '+verA(APPV))+'.'};
 async function leeParche(){if(document.hidden)return;try{const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json',{cache:'no-cache',signal:AbortSignal.timeout(8e3)})).json())[0].match(/^(\d+)\.(\d+)\./);if(v)parR=(+v[1]<20?+v[1]+10:v[1])+'.'+v[2].padStart(2,'0')}catch{}drawVer()}
 drawVer();setTimeout(leeParche,800);setInterval(leeParche,18e5);
 setInterval(nueva,PC?12e4:6e5);document.addEventListener('visibilitychange',nueva);setTimeout(nueva,1500);
@@ -7499,7 +7693,7 @@ const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es 
  puntos:['Puntos de cada opción','Van de 1 a 99. Juntan el récord de quien lo juega, el parche, los compañeros y el rival. Es una guía para comparar opciones, no la probabilidad de ganar.'],
  draft:['Nota del draft','Va de 0 a 10. Junta qué tan bien juega cada quien su campeón, si la composición encaja, el parche y el rival. Un draft alto ayuda, pero no asegura la partida.']};
  
-const SEC=[['Draft','#vivo','draft en vivo elegir pick seleccion soloq flex reclutamiento personalizada aram caos'],['Equipos: draft en vivo','#vivo/equipo','los cinco equipo seleccion'],['Equipos: armar un draft','#draft','composicion baneos'],['Builds','#builds','runas objetos hechizos'],['Tier list','#tier','mejores campeones parche'],['Equipos: historial','#historial','pl lp partidas'],['Buscar jugador','#buscar','perfil region cuenta profesional'],['Mi perfil','#yo','rango pl campeones'],['Cambiar de cuenta','#cuenta','otra cuenta smurf varias cuentas dispositivo agregar'],['Mi review','#yo/review','notas que salio mal partida revisar'],['Mi informe','#yo/informe','errores que se repite mejorar marcas records'],['Equipos','#equipos','crear equipo invitacion'],['Tu cuenta','#cuenta','salir borrar acceso'],['Equipos: review','#review','notas que salio mal'],['Equipos: informe','#partidas','errores informe practica records'],['Equipos: resumen','#inicio','plan hoy app celular']];
+const SEC=[['Draft','#vivo','draft en vivo elegir pick seleccion soloq flex reclutamiento personalizada aram caos arena'],['Equipos: draft en vivo','#vivo/equipo','los cinco equipo seleccion'],['Equipos: armar un draft','#draft','composicion baneos'],['Builds','#builds','runas objetos hechizos'],['Tier list','#tier','mejores campeones parche'],['Equipos: historial','#historial','pl lp partidas'],['Buscar jugador','#buscar','perfil region cuenta profesional'],['Mi perfil','#yo','rango pl campeones'],['Cambiar de cuenta','#cuenta','otra cuenta smurf varias cuentas dispositivo agregar'],['Mi review','#yo/review','notas que salio mal partida revisar'],['Mi informe','#yo/informe','errores que se repite mejorar marcas records'],['Equipos','#equipos','crear equipo invitacion'],['Tu cuenta','#cuenta','salir borrar acceso'],['Equipos: review','#review','notas que salio mal'],['Equipos: informe','#partidas','errores informe practica records'],['Equipos: resumen','#inicio','plan hoy app celular']];
 let buT=0,buN=0,buL=[];
  
 function traeBus(){clearTimeout(buT);const t=$('busq').value,mi=++buN;buL=conoce.ya(t);drawBus();if(norm(t).length<2)return;buT=setTimeout(async()=>{try{const l=await conoce.pide(t);if(mi===buN&&$('busd').open){buL=l;const i=[...$('busr').querySelectorAll('a')].indexOf(document.activeElement);drawBus();if(i>=0)$('busr').querySelectorAll('a')[i]?.focus()}}catch{}},180)}

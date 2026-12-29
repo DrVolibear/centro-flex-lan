@@ -1,7 +1,7 @@
 // Tutorial de la primera vez: abre cada pestaña y explica qué hace. Se puede saltar, y se repite desde «Cuenta».
 // Va en español o en inglés según el navegador, para que también lo siga quien revisa la página desde Riot.
-import {PC} from './lol.js?v=20261228h';
-import {HAY,LISTA} from './bajar.js?v=20261228h';
+import {PC} from './lol.js?v=20261228i';
+import {HAY,LISTA} from './bajar.js?v=20261228i';
 const K = 'quinteto-tour', lee = () => { try { return localStorage.getItem(K); } catch { return '1'; } }, pon = v => { try { localStorage.setItem(K, v); } catch {} };
 const $ = i => document.getElementById(i), sec = () => location.hash.slice(1).split('/')[0], ancho = () => innerWidth > 700;
 /* [pestaña, título y texto en español, título y texto en inglés, qué se señala] */
@@ -15,7 +15,7 @@ export const PARADAS = [
   ['inicio', 'Equipos', 'Crea tu equipo y copia la invitación para tus amigos: draft, baneos y el review de lo que jueguen juntos. Solo lo ven sus miembros, y es opcional.', 'Equipos (Teams)', 'Create your team and copy the invite for your friends: drafts, bans and a review of the matches you play together. Only its members see it, and it is optional.'],
   ['buscar', 'Buscar', 'El perfil de cualquier jugador, de cualquier región, con su Riot ID.', 'Buscar (Search)', 'Any player’s profile, from any region, by Riot ID.', '#busb'],
   ['builds', 'Builds', 'Elige campeón y línea: runas, hechizos, objetos en orden y habilidades. Con la app se ponen en LoL con un botón.', 'Builds', 'Pick a champion and a lane: runes, spells, items in order and skills. With the app you send them to LoL with one button.'],
-  ['tier', 'Tier list', 'Qué campeones están más fuertes en este parche, por línea y por cola. También ARAM y ARAM: Caos.', 'Tier list', 'The strongest champions this patch, by lane and queue. ARAM and ARAM: Mayhem too.'],
+  ['tier', 'Tier list', 'Qué campeones están más fuertes en este parche, por línea y por cola. También ARAM, ARAM: Caos y Arena.', 'Tier list', 'The strongest champions this patch, by lane and queue. ARAM, ARAM: Mayhem and Arena too.'],
   ['cuenta', 'Cuenta', 'Cambia el tema y los ajustes. Con tu enlace privado entras en otro dispositivo sin crear otra cuenta. Aquí también puedes repetir este tutorial.', 'Cuenta (Account)', 'Change the theme and settings. Your private link signs you in on another device without a new account. You can also replay this tour here.'],
   ['', ...APP, '#bajb']
 ];

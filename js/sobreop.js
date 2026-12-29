@@ -1,5 +1,5 @@
 // Las opciones de la ventana dentro del juego. Se eligen en «Ajustes de la app» o en la pestaña Ajustes de la propia ventana, y se guardan en esta PC.
-import {RCS} from './envivo.js?v=20261228h';
+import {RCS} from './envivo.js?v=20261228i';
 export {RCS};
 export const TABS = [['j', 'Jugadores'], ['b', 'Mi build'], ['o', 'Oro y objetivos']], LINEAS = ['Top', 'Jungla', 'Mid', 'ADC'];
 /* [clave, nombre, qué es, tipo]: tecla = con su atajo; panel = oculto, con Tab o siempre; si = encendido o apagado */
@@ -23,22 +23,23 @@ export const suenaS = (q, k) => (q.son ?? 's') !== '' && !q.mudo?.[k];
 export const NSON = [['', 'El de tu estilo'], ['x', 'El de siempre']], sonN = (q, gran) => q.nson === 'x' ? 'n' : 'n' + estilo(q) + (gran ? 'r' : '');
 /* con el estilo Arcade los avisos suenan a máquina de 8 bits; con «El de siempre», como en los demás */
 export const sonA = (q, k) => estilo(q) === 'R' && q.nson !== 'x' && /^a[a-z]$|^(dr|la|he|ba|an)$/.test(k) ? k + 'R' : k;
-/* dos juegos de ajustes: el de la Grieta y el de ARAM: Caos, que se pone solo al entrar a ese mapa. Cada uno guarda qué se ve, dónde y de qué tamaño; el estilo, las letras, los sonidos y las teclas son los mismos en los dos */
-export const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos']], modoP = x => x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
-const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m ? DCAOS.test(k) : !SOLOC.test(k);
+/* tres juegos de ajustes: el de la Grieta, el de ARAM: Caos y el de Arena, que se ponen solos al entrar a cada mapa. Cada uno guarda qué se ve, dónde y de qué tamaño; el estilo, las letras, los sonidos y las teclas son los mismos en todos */
+export const MODOS = [['', 'Grieta'], ['caos', 'ARAM: Caos'], ['arena', 'Arena']], modoP = x => x?.mapa === 30 || /^CHERRY/i.test(x?.modo || '') ? 'arena' : x?.mapa === 12 || /^(ARAM|KIWI)/i.test(x?.modo || '') ? 'caos' : '';
+const SUYO = ['no', 'fijo', 'pos', 'tam', 'mio', 'abre', 'avi', 'z'], DCAOS = /^(v.|oro|orden|build|tus|nivel|mu|fin|ao|ar|ae|caos)$/, DARE = /^(v.|orden|build|tus|nivel|mu|fin|ao|caos)$/, SOLOC = /^(tus|caos)$/, tiene = (m, k) => m === 'arena' ? DARE.test(k) : m ? DCAOS.test(k) : !SOLOC.test(k);
 const DICE = {vo: ['Oro y aumentos', ''], mu: ['Al morir', 'Todo lo que te alcanza para comprar y si te toca aumento'], ao: ['Ya te alcanza', 'Tu oro alcanza para lo que sigue: lo compras al morir'], fin: ['Cierre de partida', 'Tu KDA y los aumentos que llevaste']};
+const DICA = {...DICE, vj: ['Jugadores', ''], vo: ['Aumentos', ''], tus: ['Tus aumentos', 'Los que llevas con su letra y en qué nivel suele llegar el próximo'], build: ['Tu build', 'Lo que sigue, qué yunque comprar y qué da la próxima ronda'], mu: ['En la tienda', 'Al empezar cada ronda y al morir: para qué te alcanza'], ao: ['Ya te alcanza', 'Tu oro alcanza para el objeto que sigue']}, dice = m => m === 'arena' ? DICA : DICE;
 /* las piezas de cada modo, con el nombre que les toca ahí */
-export const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && DICE[y[0]] ? [y[0], ...DICE[y[0]], y[3]] : y);
-export const pestM = m => m ? [TABS[0], TABS[1], ['o', DICE.vo[0]]] : TABS;
+export const sobM = (m = '') => sobM[m] ||= SOB.filter(y => tiene(m, y[0])).map(y => m && dice(m)[y[0]] ? [y[0], ...dice(m)[y[0]], y[3]] : y);
+export const pestM = m => m ? [TABS[0], TABS[1], ['o', dice(m).vo[0]]] : TABS;
 let MO = '';
 export const ponModo = m => { const c = m !== MO; MO = m; return c; };
 const lee1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 /* avisos que llegaron después: quien ya estaba en Básico no los recibe sin pedirlos */
 const NUE = ['aq', 'ay', 'ak'];
 const leeG = () => { let q = lee1('flex-sobre') || {}; q = {claro: 100, z: 1, letra: 1, vol: 2, cada: 3, ...q, pos: q.pos || {}, no: q.no || {}, fijo: q.fijo || {}, tam: q.tam || {}, tec: q.tec || {}, lin: q.lin || {}}; if (NUE.some(k => !(k in q.no)) && sobM().every(([k]) => NUE.includes(k) || estado(q, k) === (PRE.b[k] || ''))) q.no = {...Object.fromEntries(NUE.map(k => [k, 1])), ...q.no}; return q; };
-/* la primera vez, el de ARAM: Caos empieza igual de lleno que el de la Grieta */
-export const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-caos'), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => DCAOS.test(k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
-export const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-caos', c); pon1('flex-sobre', t); };
+/* la primera vez, el de ARAM: Caos y el de Arena empiezan igual de llenos que el de la Grieta */
+export const leeS = (m = MO) => { const q = leeG(); if (!m) return q; const c = lee1('flex-sobre-' + m), de = o => Object.fromEntries(Object.entries(o).filter(([k]) => tiene(m, k))); return c ? {...q, mio: undefined, abre: undefined, avi: undefined, ...c, no: c.no || {}, fijo: c.fijo || {}, pos: c.pos || {}, tam: c.tam || {}, modo: m} : {...q, no: de(q.no), fijo: de(q.fijo), pos: {}, tam: {}, mio: undefined, modo: m}; };
+export const guardaS = q => { const {modo, ...r} = q; if (!modo) return pon1('flex-sobre', r); const b = lee1('flex-sobre') || {}, c = {}, t = {}; for (const k in r) (SUYO.includes(k) ? c : t)[k] = r[k]; for (const k of SUYO) if (k in b) t[k] = b[k]; pon1('flex-sobre-' + modo, c); pon1('flex-sobre', t); };
 /* «Tus CS» empieza apagado: la tarjeta de CS ya lo dice. '' oculto, 't' con Tab, 's' siempre. La tarjeta de CS sale siempre si no se dice otra cosa */
 export const estado = (q, k) => !tiene(q.modo, k) ? '' : k === 'mapa' ? q.chapas === false ? '' : 's' : (k === 'ac' ? q.no[k] !== 0 : q.no[k]) ? '' : k === 'cs' ? q.cst || 's' : /^(v.|nivel|fin|caos|a[a-z])$/.test(k) || q.fijo[k] ? 's' : 't';
 /* las líneas donde se apagó la tarjeta de CS: hay que decirlo junto a «Siempre», o parece un fallo */
@@ -49,7 +50,8 @@ export const guardaT = d => { try { localStorage.setItem('flex-tarjeta', JSON.st
 export const dijoT = () => { let d; try { d = JSON.parse(localStorage.getItem('flex-tarjeta')); } catch {} if (!d) return ''; if (d.si) return 'En tu última partida salió desde el minuto ' + d.si + '.'; const p = /^l[0-3]$/.test(d.por) ? LINEAS[d.por[1]] + ' estaba apagada en esta tarjeta' : PORQ[d.por]; return p ? 'En tu última partida no salió: ' + p + '.' : ''; };
 /* cuánto se ve dentro del juego, de una sola vez. Completo es todo lo de siempre; cada pieza se sigue pudiendo cambiar aparte */
 const CUANG = [['b', 'Básico', 'Aviso antes de cada dragón y Barón, y tu build con Tab. Nada fijo en la pantalla.'], ['n', 'Normal', 'Tus CS, qué habilidad subir y los objetivos. Lo que más ayuda, sin tapar el juego.'], ['c', 'Completo', 'Todos los paneles y avisos: oro de cada jugador, misiones, visión y rivales.']], CUANC = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y todo lo que te alcanza al morir.'], ['c', 'Completo', 'Todos los paneles y avisos: también el oro de cada jugador y qué comprar contra los rivales.']];
-export const cuantoM = m => m ? CUANC : CUANG;
+const CUANA = [['b', 'Básico', 'La letra de cada aumento, y con Tab tu build y tus aumentos. Nada fijo en la pantalla.'], ['n', 'Normal', 'Además, qué habilidad subir y para qué te alcanza en la tienda.'], ['c', 'Completo', 'Todos los paneles y avisos: también el orden de habilidades.']];
+export const cuantoM = m => m === 'arena' ? CUANA : m ? CUANC : CUANG;
 const BAS = {vj: 's', vb: 's', vo: 's', vm: 's', una: 't', build: 't', fin: 's', ad: 's', ao: 's', caos: 's'}, PRE = {b: BAS, n: {...BAS, cs: 's', nivel: 's', mapa: 's', mu: 't', ritmo: 't', obj: 't', av: 's', ai: 's', aq: 's', ay: 's', ak: 's'}, c: Object.fromEntries(SOB.map(([k, , , t]) => [k, k === 'ac' ? '' : /^(panel|mu)$/.test(t) && k !== 'cs' ? 't' : 's']))};
 const pre = (m, k) => k === 'tus' ? 't' : PRE[m][k] || '';
 /* en cuál va; '' si cambió algo a mano */
@@ -74,4 +76,4 @@ export const ESTILOS = [['C', 'Constelación', 'Noche violeta y estrellas'], ['A
 /* tema: el del juego. pag: el de Quinteto, '' = original. No dependen uno del otro. temaj y temaq son de antes, cuando era uno solo con dos interruptores: se leen para no perder lo elegido */
 const uno = t => /^[ABCR]$/.test(t) ? t : '';
 export const estilo = q => q.temaj === '' ? 'C' : /^[ABCTR]$/.test(q.tema) ? q.tema : 'C', enPagina = q => uno(q.pag ?? (q.temaq === '' ? '' : q.tema));
-export const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']];
+export const CLAROS = [0, 25, 40, 55, 70, 85, 100], TAMS = [[.8, '80%'], [.9, '90%'], [1, '100%'], [1.15, '115%'], [1.3, '130%']], LETRAS = [[1, 'Normal'], [1.25, 'Grande'], [1.5, 'Enorme']], ABRE = [['', 'Nada'], ...TABS], VERP = [['', 'Oculto'], ['t', 'Con Tab'], ['s', 'Siempre']], VERM = [['', 'Oculto'], ['t', 'Al morir'], ['s', 'Siempre']], vermM = m => m === 'arena' ? [VERM[0], ['t', 'En la tienda'], VERM[2]] : VERM;

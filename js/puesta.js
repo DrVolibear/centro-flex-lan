@@ -1,7 +1,7 @@
 // La build que se puso en LoL, para que dentro de la partida salga esa misma y no otra calculada aparte. Se guarda solo en esta PC.
 /* una por campeón y línea (caos aparte), las 10 más nuevas */
 let txt = null, ult = {}; // se lee varias veces por segundo: solo se vuelve a armar si cambió
-const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos ? 'caos' : p.r);
+const lee = () => { try { const t = localStorage.getItem('flex-puesta'); if (t !== txt) { const g = JSON.parse(t); txt = t; ult = g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } } catch { ult = {}; } return {...ult}; }, sitio = p => p.c + '/' + (p.caos === 'arena' ? 'arena' : p.caos ? 'caos' : p.r);
 const guarda = g => { try { localStorage.setItem('flex-puesta', JSON.stringify(Object.fromEntries(Object.entries(g).sort((a, b) => b[1].at - a[1].at).slice(0, 10)))); } catch {} };
 export const olvida = () => { try { localStorage.removeItem('flex-puesta'); } catch {} };
 /* p = lo que se mandó, q = lo que LoL aceptó. Los objetos dicen cuál es la build; si solo cambiaron runas o hechizos, se cambian en la que ya estaba */

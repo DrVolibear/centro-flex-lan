@@ -1,5 +1,5 @@
 QUINTETO: ALL CHANGES SINCE THE PRODUCTION KEY REQUEST
-App ID 929711. Updated 28 December 2026, Windows app 6.3.
+App ID 929711. Updated 28 December 2026, Windows app 6.4.
 Everything below is free. There are no ads or payments.
 
 1. LEAGUE CLIENT API (desktop app)
@@ -7,6 +7,8 @@ Everything below is free. There are no ads or payments.
   New in 6.1: the phone shows the same draft screen as the desktop app, and the player can ask for, accept, decline or cancel a pick-order, position or champion swap, and use an ARAM reroll. Swap buttons appear only when the client itself offers that swap, and a teammate's name appears only when the client shows it.
   New in 6.2: from the phone the player can also open a lobby for a game mode that the client has available, choose positions, start or cancel the matchmaking search, leave the lobby and return to it after a match. The phone shows low priority queue and queue dodge waiting times exactly as the client reports them, and never shortens or avoids them. The player can read and write in the lobby chat and the champion select chat. In champion select a teammate's name appears in the chat only when the client shows it; if not, the phone shows the position. There are no automatic or prepared messages.
   New in 6.3: from the lobby the player can invite people from their own friends list, one tap per invitation, only friends who have League open on a PC and only while the client allows it. The phone shows whether each invitation is pending, accepted or declined, as the client reports it. There is a limit of 10 invitations every 30 seconds and no "invite all" button.
+  Fixed on 28 December: after locking an ARAM or ARAM: Mayhem champion, the phone keeps showing the bench, so the player can take another champion with one tap while the client still allows it. This uses the same bench swap the client offers.
+  New in 6.4: the phone can play the client's own queue, match found and champion select sounds. They are read from the player's own installed League client and sent, end-to-end encrypted, only to the phone that player paired. Quinteto does not host, bundle or publish any Riot audio. The player can turn music and alerts off. We will remove this if it is not allowed.
   One tap does one action. There is no auto-invite, auto-queue, auto-accept, auto-pick, auto-ban or auto-swap. Up to 3 phones. Messages between phone and PC are end-to-end encrypted and are not stored.
 - Screen-off alert (new, optional). The phone gets a notification when a match is found or it is the player's turn to ban or pick. The player still has to tap to do anything.
 - Correction: the first request said Quinteto never picks, bans or accepts the queue. With phone control it can, but only when the player taps it.
@@ -23,6 +25,9 @@ Everything below is free. There are no ads or payments.
 - Three levels of detail, five visual styles, custom sounds, and no information shown while the game is loading.
 - ARAM Mayhem (new, optional): when the three augments appear, the app reads their names from the screen with Windows text recognition and shows a tier letter for the player's champion on each one. No win rates, no automatic choice. The image is not saved or sent.
 - ARAM overlay (new, optional): the overlay now has its own version for the Howling Abyss, with its own settings, and it switches by itself when that map loads. It hides Summoner's Rift information and shows gold, build, skill order, what the player's gold can buy after a death, and in ARAM Mayhem the player's own augments, the level of the next one, and a list of the augments that fit the champion, by tier letter only.
+- Item suggestions (updated): the overlay reads the player's own items, so it notices when they sell their boots and shows the next item of the build. With a full build and enough gold it can suggest replacing the boots. In ARAM Mayhem it suggests stat anvils once the build is full, and in Arena it shows which anvil type fits the champion and the gold. It uses only the player's own items and gold, shows no win rates for anvils, and never buys anything.
+- Arena (new, optional): the same tier letters appear on Arena augments, with an Arena overlay that switches on by itself, and item sets made by Quinteto can include the Arena map. No win rates and no placement percentages for Arena augments or items.
+- Stat anvils (new, optional): in ARAM Mayhem and Arena, the three stat options also get a tier letter, calculated from the stats of the items that champion usually buys. The player always chooses.
 - ARAM Mayhem quests (new, optional): the same panel shows what the quest of the player's own chosen augment asks for, and which of the required items the player already owns. To know which augment was chosen, the app looks at the mouse position when the cards disappear. The player can correct it.
 - No enemy cooldowns, no enemy positions, no jungle camp tracking, no memory reading, no input sent to the game.
 

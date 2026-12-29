@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261228h';
-import {objeto} from './partidas.js?v=20261228h';
-import {perfil, repartir} from './recomendar.js?v=20261228h';
-import {reparto} from './adaptar.js?v=20261228h';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261228i';
+import {objeto} from './partidas.js?v=20261228i';
+import {perfil, repartir} from './recomendar.js?v=20261228i';
+import {reparto} from './adaptar.js?v=20261228i';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -22,6 +22,7 @@ export function quienes(Q, x) {
   const t = x.t || 0; if (Q.t !== undefined && t < Q.t - 5) for (const k in Q) delete Q[k]; Q.t = t; Q.de ??= {};
   return (x.j || []).map(p => { const V = Q.de[p.n ? p.n + '#' + p.t : p.eq + p.pos] ??= {}, v = V[p.raw || p.c] ??= {n: 0, c: p.c, raw: p.raw}; v.n++; const m = Object.values(V).reduce((a, b) => b.n > a.n ? b : a); return m.raw === p.raw && m.c === p.c ? p : {...p, c: m.c, raw: m.raw}; });
 }
+export const deArena = x => x?.mapa === 30 || /^CHERRY/i.test(x?.modo || '');
 export function ordenar(x, B, share = () => 0) {
   const grieta = x.mapa === 11 || x.modo === 'CLASSIC', j = (x.j || []).map((p, i) => ({...p, i, c: campeon(p.raw, p.c, B?.pas), r: POS[p.pos] ?? -1, id: p.t ? p.n + '#' + p.t : '', yo: !!x.yo && (p.n + '#' + p.t === x.yo || p.n === x.yo), oro: valor(p.it, B?.obj)}));
   const yo = j.find(p => p.yo), mio = yo?.eq || 'ORDER', lado = eq => {
@@ -30,6 +31,8 @@ export function ordenar(x, B, share = () => 0) {
     if (l.length <= 5 && new Set(l.map(p => p.r)).size !== l.length || l.some(p => p.r < 0)) { let a = ['', '', '', '', '']; for (const p of l.slice(0, 5)) a = repartir(a, p.c, share); l.forEach(p => { p.r = a.indexOf(p.c); }); }
     return l.sort((a, b) => a.r - b.r).map(p => ({...p, lin: true}));
   };
+  /* Arena: seis equipos de tres. Si LoL no separa bien los equipos, solo se da por tuya tu propia fila */
+  if (deArena(x)) { const l = j.map((p, i) => ({...p, r: i, lin: false})), m = l.filter(p => p.eq === mio), nos = !yo ? [] : m.length < 4 ? m : l.filter(p => p.yo), riv = l.filter(p => !nos.includes(p)); return {grieta: false, clasica: false, arena: true, azul: true, nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0}; }
   const nos = lado(mio), riv = lado(mio === 'ORDER' ? 'CHAOS' : 'ORDER');
   return {grieta, clasica: normal(x) && grieta, azul: mio === 'ORDER', nos, riv, yo: nos.find(p => p.yo) || null, t: x.t || 0};
 }

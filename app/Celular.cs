@@ -38,6 +38,7 @@ namespace CentroDeFlex {
         case "cancelar": lock (uno) return Fase(c) != "Matchmaking" ? Lol.Est("tarde") : Si(Bien(Lol.Pedir(c, "DELETE", "/lol-lobby/v2/lobby/matchmaking/search")), "ok", "no");
         case "salir": lock (uno) return Fase(c) != "Lobby" ? Lol.Est("tarde") : Si(Bien(Lol.Pedir(c, "DELETE", "/lol-lobby/v2/lobby")), "ok", "no");
         case "otra": lock (uno) return !TERMINO.Contains(Fase(c)) ? Lol.Est("tarde") : Si(Bien(Lol.Pedir(c, "POST", "/lol-lobby/v2/play-again")), "ok", "no");
+        case "sonido": return Sonidos.Pide(c, Lol.T(d, "id"), n);
         default: return Lol.Est("error");
       }
     }
@@ -46,7 +47,7 @@ namespace CentroDeFlex {
     public static Mapa Ver(string[] c = null) {
       c = c ?? Lol.Cliente(); if (c == null) return Lol.Est("sin-cliente");
       var g = Lol.Pedir(c, "GET", "/lol-gameflow/v1/gameflow-phase"); if (g.cod == 0) return Lol.Est("sin-cliente");
-      var s = Lol.Est("ok"); var f = Bien(g) ? g.j as string ?? "" : ""; s["f"] = f; s["k"] = 3; // k: lo que sabe hacer esta versión. 2 = modos, cola y chats; 3 = invitar
+      var s = Lol.Est("ok"); var f = Bien(g) ? g.j as string ?? "" : ""; s["f"] = f; s["k"] = 4; // k: lo que sabe hacer esta versión. 2 = modos, cola y chats; 3 = invitar; 4 = sonidos de LoL
       object sala = null; if (f == "Lobby" || f == "Matchmaking" || f == "ReadyCheck") { var y = Lol.Pedir(c, "GET", "/lol-lobby/v2/lobby"); if (Bien(y)) { sala = y.j; s["sala"] = Sala(c, sala); } if (f != "ReadyCheck") Cola(c, f, sala, s); s["ch"] = ChatDe(c, false, sala); }
       else lock (fijos) fijos.Clear();
       if (f == "ReadyCheck") {

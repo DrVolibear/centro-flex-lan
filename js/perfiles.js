@@ -1,36 +1,36 @@
 /* © 2026 DrVolibear. Todos los derechos reservados (ver LICENSE). Perfiles, búsqueda de jugadores, equipos y cuenta.
    La usa app.js (con C.app). Todo se pinta dentro de elementos con la clase «qx». */
-import {HAY} from './bajar.js?v=20261228h';
-import {deEquipo,tier} from './tier.js?v=20261228h';
-import {dia,pieDia} from './portada.js?v=20261228h';
-import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228h';
-import {jugandoH} from './jugando.js?v=20261228h';
-import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261228h';
-import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261228h';
-import {TIPOS,valida,lunes} from './metas.js?v=20261228h';
-import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261228h';
-import {plDe,camino} from './pl.js?v=20261228h';
-import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261228h';
-import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261228h';
-import {listo,cargar} from './builds.js?v=20261228h';
-import {contraRango} from './comparar.js?v=20261228h';
-import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261228h';
-import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261228h';
-import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261228h';
-import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261228h';
-import {SERVIDOR} from './config.js?v=20261228h';
-import {NUM,AV,repeticion} from './lol.js?v=20261228h';
-import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261228h';
-import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261228h';
-import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261228h';
-import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261228h';
-import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261228h';
-import * as CA from './camino.js?v=20261228h';
-import * as TK from './reportes.js?v=20261228h';
-import * as CT from './control.js?v=20261228h';
-import * as US from './uso.js?v=20261228h';
-import {antes as antesDe} from './antes.js?v=20261228h';
-import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261228h';
+import {HAY} from './bajar.js?v=20261228i';
+import {deEquipo,tier} from './tier.js?v=20261228i';
+import {dia,pieDia} from './portada.js?v=20261228i';
+import {ALL,LI,pic,emblema,ROL,FRONT,INIT,HOOK,DIVE,STILL,phys,mag} from './campeones.js?v=20261228i';
+import {jugandoH} from './jugando.js?v=20261228i';
+import {abrir,aDetalle,dueno,alReview} from './partidas.js?v=20261228i';
+import {leer,revisar,de,mil,sg,PTS,lineas} from './analisis.js?v=20261228i';
+import {TIPOS,valida,lunes} from './metas.js?v=20261228i';
+import {perfil as rival,consejos,puntuar} from './recomendar.js?v=20261228i';
+import {plDe,camino} from './pl.js?v=20261228i';
+import {racha,descanso,deDiario,pausa,unaCosa,ids as idsPaso} from './practica.js?v=20261228i';
+import {rol,QUE,NOM as NOMR,UNI,MUESTRA} from './roles.js?v=20261228i';
+import {listo,cargar} from './builds.js?v=20261228i';
+import {contraRango} from './comparar.js?v=20261228i';
+import {suyas as misP,cuenta,duelos,partes,cambia,duran,campeones,rivales,reparto,frase} from './resumen.js?v=20261228i';
+import {filas,mejorar,etapas,mapa,cazas,voz} from './mejorar.js?v=20261228i';
+import {toca as tocaE,practicas,marca as marcaE,quita as quitaE,olvidaP,FALTAN} from './ejercicios.js?v=20261228i';
+import {TIPO,elige as eligeM,guarda,guardada,revisa,avance,repaso,texto as metaT,ejercicio,tuteo,rolDe,ENVIVO,plano as idM} from './objetivo.js?v=20261228i';
+import {SERVIDOR} from './config.js?v=20261228i';
+import {NUM,AV,repeticion} from './lol.js?v=20261228i';
+import {conLineas,mira,repite,aciertos,marcas,derrotas} from './informe.js?v=20261228i';
+import {apunta,apunte,diario,compara,suLinea,olvidaD} from './progreso.js?v=20261228i';
+import {semana,semanaDe,camps,vas,contraE,metaPeor,estadoOro} from './avances.js?v=20261228i';
+import {OPC as NOP,notas as notasA,anotaN,masN,dejaC,leeC,olvidaA,SEMANA} from './apuntes.js?v=20261228i';
+import {momento,comun,caidas,perdidos,buffs} from './momento.js?v=20261228i';
+import * as CA from './camino.js?v=20261228i';
+import * as TK from './reportes.js?v=20261228i';
+import * as CT from './control.js?v=20261228i';
+import * as US from './uso.js?v=20261228i';
+import {antes as antesDe} from './antes.js?v=20261228i';
+import {lineasDe,COLAVIVA,puntos} from './maestria.js?v=20261228i';
 /* app: dentro de la página completa. mio: cuenta de quien ya dijo quién es. grupo: tarjeta del equipo de siempre */
 export const C={app:false,ajustes:()=>{},entra:()=>{},pl:()=>[],traePl:()=>{},mio:()=>'',lol:()=>'',traeLol:async()=>'',grupo:()=>'',nav:()=>{},bus:()=>{}};const CASAH=()=>C.app?'buscar':'inicio';
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cu=(n,a,b)=>n+' '+(n===1?a:b);
@@ -464,7 +464,7 @@ async function vInicio(inv){let eq=null,mal='';if(inv)try{eq=await pide('invitac
  if(eq?.pase||/^#beta/.test(location.hash)&&yo){if(yo){$('v').innerHTML='<h1 class="t">Ya estás en la beta</h1><p class="lead">Entraste como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. No hace falta otra cuenta.</p><p style="margin-top:18px"><a class="btn main" href="#yo">Ver mi perfil</a></p>';return}
   $('v').innerHTML='<div class="ini"><div><p class="lead" style="margin:0 0 10px">'+esc(eq.nom)+'</p><h1 class="t">Te invitaron a la beta de Quinteto</h1><p class="lead">Tu rango, tus partidas y qué mejorar, más draft, builds y equipos. Es una prueba cerrada'+(eq.lleno?', y este enlace ya no tiene lugares. Si ya habías entrado, escribe el mismo Riot ID y entras otra vez.':': tu lugar ya está apartado.')+'</p></div>'+forma(inv,eq)+'</div>';return}
  if(yo&&eq){$('v').innerHTML='<h1 class="t">Únete a '+esc(eq.nom)+'</h1><p class="lead">Entras como '+esc(yo.j?.n)+'#'+esc(yo.j?.t)+'. El equipo verá tu perfil, tus campeones y las partidas que jueguen juntos.</p><div class="row" style="margin-top:22px"><button type="button" class="main" data-une="'+esc(inv)+'">Unirme al equipo</button><a class="btn" href="#equipos">Ahora no</a></div>';return}
- if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'&&C.grupo()?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM y ARAM: Caos</small></a>'+(C.grupo()?'<a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de tu equipo</small></a>':'<a href="#vivo"><b>Draft</b><small>Qué elegir contra ese rival, con su build</small></a>')+'</div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>'+(location.hash==='#cuenta'?'<div id="ajc" style="margin-top:34px"></div>':'');C.ajustes();if(mal)$('enE').textContent=mal;return}
+ if(C.app){$('v').innerHTML='<div class="ini"><div><h1 class="t">'+(eq?'Te invitaron a '+esc(eq.nom):'Tu perfil y el de cualquier jugador')+'</h1><p class="lead">'+(eq?'Verán juntos sus campeones, sus drafts, sus baneos y las partidas que jueguen. ':'')+'Rango, PL, campeones y partidas de cuentas de las '+Object.keys(REG).length+' regiones. También puedes crear otros equipos, cada uno con su draft y su review.</p>'+(location.hash==='#equipos'&&C.grupo()?'<div class="eqs">'+C.grupo()+'</div>':'')+(eq?'':'<div class="lib"><h2>Sin entrar también puedes ver</h2><a href="#builds"><b>Builds</b><small>Runas, objetos y aumentos de cada campeón</small></a><a href="#tier"><b>Tier list</b><small>SoloQ, Flex, ARAM, ARAM: Caos y Arena</small></a>'+(C.grupo()?'<a href="#inicio"><b>Centro de equipos</b><small>Drafts, historial y review de tu equipo</small></a>':'<a href="#vivo"><b>Draft</b><small>Qué elegir contra ese rival, con su build</small></a>')+'</div>')+'</div>'+forma(eq?inv:'',eq,eq?'':C.mio())+'</div>'+(location.hash==='#cuenta'?'<div id="ajc" style="margin-top:34px"></div>':'');C.ajustes();if(mal)$('enE').textContent=mal;return}
  $('v').innerHTML='<div class="ini"><div><h1>Cinco jugadores, un plan</h1><p class="lead">Mira tu perfil y el de cualquier jugador, arma el draft con lo que cada uno rinde y revisen juntos qué pasó en cada partida.</p>'+cincoG+'</div>'+forma(eq?inv:'',eq)+'</div>';if(mal)$('enE').textContent=mal}
 /* cuentas públicas de profesionales, comprobadas en OP.GG el 23 de diciembre de 2026. Si alguno cambia de nombre, el botón avisa que no existe */
 const PROS=[['Faker','kr','Hide on bush','KR1'],['Keria','kr','Keria','zxcv'],['Rekkles','euw1','Rekkles','1996'],['TitaN','br1','TitaN','lsy'],['Blaber','na1','blaberfish2','NA1'],['Pobelter','na1','Pobelter','NA1']];
