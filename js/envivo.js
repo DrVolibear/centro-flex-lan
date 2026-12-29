@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261228i';
-import {objeto} from './partidas.js?v=20261228i';
-import {perfil, repartir} from './recomendar.js?v=20261228i';
-import {reparto} from './adaptar.js?v=20261228i';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261228j';
+import {objeto} from './partidas.js?v=20261228j';
+import {perfil, repartir} from './recomendar.js?v=20261228j';
+import {reparto} from './adaptar.js?v=20261228j';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -143,12 +143,18 @@ export function mejoras(x, muertos = {}) {
 export function anota(M, x) { for (const e of x.ev || []) if ((e.n === 'BaronKill' || e.n === 'DragonKill') && x.t - e.t < 5) M[e.n + e.t] ??= (x.j || []).filter(p => p.mu).map(p => p.n + p.raw); }
 /* inhibidores (5 minutos) y torres del nexo (3 minutos) que van a volver. l = línea: L arriba, C medio, R abajo */
 const LUGAR = {ORDER: {L: [.076, .76], C: [.216, .785], R: [.233, .917]}, CHAOS: {L: [.76, .081], C: [.783, .216], R: [.918, .24]}}, TORRE = {ORDER: [[.118, .847], [.147, .879]], CHAOS: [[.851, .121], [.881, .152]]};
+/* LoL los llama de dos maneras: «Barracks_T2_L1» y «Turret_T1_C_02_A», o «Inhib_TOrder_L0_P1_…» y «Turret_TChaos_L1_P4_…», donde L0 es bot, L1 mid y L2 top, y P4 y P5 son las del nexo. Comprobado con las 28 piezas del mapa en los archivos de LoL: en el lado azul P4 es la de abajo y en el rojo, la de arriba */
+function edificio(q) {
+  const m = /T(1|2|Order|Chaos)_(?:L(\d)_P(\d)|([LCR]))/i.exec(q || ''); if (!m) return null;
+  const az = /1|order/i.test(m[1]), nx = m[2] ? m[2] === '1' && (az ? {4: 2, 5: 1} : {4: 1, 5: 2})[m[3]] : +(/_C_0?([12])(_|$)/.exec(q)?.[1] || 0);
+  return {eq: az ? 'ORDER' : 'CHAOS', ln: m[2] ? 'RCL'[m[2]] : m[4].toUpperCase(), nx: nx || 0};
+}
 export function vuelven(x) {
   if (!normal(x)) return []; const t = x.t || 0, l = new Map();
   for (const e of x.ev || []) {
-    const m = /T(1|2|Order|Chaos)_([LCR])/i.exec(e.q || ''); if (!m) continue; const eq = /1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS', ln = m[2].toUpperCase();
+    const m = edificio(e.q); if (!m?.ln) continue; const {eq, ln, nx} = m;
     if (e.n === 'InhibKilled') l.set(eq + ln, {n: 'Inhibidor de ' + {L: 'top', C: 'mid', R: 'bot'}[ln], eq, en: e.t + 300 - t, p: LUGAR[eq][ln]});
-    else if (e.n === 'TurretKilled') { const k = /_C_0?([12])(_|$)/.exec(e.q); if (k) l.set(eq + 'T' + k[1], {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][k[1] - 1]}); }
+    else if (e.n === 'TurretKilled' && nx) l.set(eq + 'T' + nx, {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][nx - 1]});
   }
   return [...l.values()].filter(q => q.en > 0).sort((a, b) => a.en - b.en);
 }

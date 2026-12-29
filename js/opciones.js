@@ -1,6 +1,6 @@
 // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
-import {ordenar, mezcla} from './confianza.js?v=20261228i';
-import {conPocion, inicios} from './catalogo.js?v=20261228i';
+import {ordenar, mezcla, RARA} from './confianza.js?v=20261228j';
+import {conPocion, inicios} from './catalogo.js?v=20261228j';
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
 /* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
 export const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
@@ -40,7 +40,7 @@ async function leer(p) {
   }
   const v = (k, piso) => porVictorias((de[k]?.d || d)[CAMPO[k]] || [], x => x.play, x => x.win, piso), uso = k => (de[k]?.d || d)[CAMPO[k]] || [], s = d.summary?.positions?.find(x => x.name === LIN[p.r].toUpperCase())?.stats || (p.cola === 'aram' ? d.summary?.average_stats : null);
   return {cruce: d.cruce || null, de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
-    ru: v('ru').map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
+    ru: v('ru', RARA).map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
       return {a: x.primary_page_id, b: x.secondary_page_id, n: x.play, w: x.win, v: l, m: l.indexOf(porVictorias(l.filter((y, i) => !i || y[5] >= 50), y => y[5], y => y[6], .08)[0])}; }).filter(x => x.v.length),
     sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: inicios(uso('st').map(x => [x.ids, x.play, x.win])), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
     sk: v('sk', .1).filter(x => x.builds?.[0]?.order?.length).map(x => ({mx: x.ids.join(''), n: x.play, w: x.win, o: [x.builds[0].order.join(''), x.builds[0].play, x.builds[0].win]})), cu: uso('cu').map(x => [x.champion_id, x.play, x.win])};
@@ -107,18 +107,20 @@ export function lugares(G, R) {
 /* runas clave que no van con cada estilo de build; se usa solo para no mezclar una página de daño mágico con una compra de tanque, o al revés */
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
 const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
-/* la primera página que va con la build y que se juega de verdad; si no hay otra, se queda la que estaba */
-export function paginaDe(ru, g, G) {
+/* la primera página que va con la build y que se juega de verdad; si no hay otra, se queda la que estaba.
+   Al quitar las que no van, se vuelve a mirar quién gana entre las que quedan: si empatan, manda la que tiene muchas más partidas */
+export function paginaDe(ru, g, G, gana = true) {
   const no = NOVA[g?.est]; if (!no) return 0;
   // con segundo árbol de Valor, una runa de daño sigue siendo página de tanque; en quien se juega de las dos formas, esa no es la de AP
   const mixto = G.some(x => x.est === 'Tanque'), va = x => { const k = x.v[0][1][0]; return g.est === 'Tanque' ? !no.includes(k) || x.b === 8400 : !no.includes(k) && !(g.est === 'AP' && mixto && x.b === 8400); };
-  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * .03), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
-  return Math.max(0, i);
+  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * RARA), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
+  if (!gana || i < 1) return Math.max(0, i);
+  return ru.indexOf(ordenar(ru.filter(x => va(x) && x.n >= min), x => x.n, x => x.w, min, x => x.pt || 0)[0]);
 }
 /* las opciones con la página de esa build de primera; la favorita guardada no se toca */
-export function conRuna(o, g, G, f) {
+export function conRuna(o, g, G, f, gana = true) {
   if (!o?.ru.length || !g || f?.ru && (g.fav || !f.g)) return o;
-  const i = paginaDe(o.ru, g, G); return i ? {...o, ru: alFrente(o.ru, i)} : o;
+  const i = paginaDe(o.ru, g, G, gana); return i ? {...o, ru: alFrente(o.ru, i)} : o;
 }
 /* cuánto pega un objeto con el estilo de la ruta elegida, para completar los últimos espacios sin mezclar */
 export function afin(ids, O) {

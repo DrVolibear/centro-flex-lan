@@ -170,14 +170,16 @@ namespace CentroDeFlex {
       var r = Lol.Pedir(c, "GET", "/lol-chat/v1/conversations"); if (!Bien(r)) return "";
       return Lol.L(r.j).Where(x => Lol.T(x, "id").Contains(sel ? "champ-select" : "pre-game") || Lol.T(x, "type") == (sel ? "championSelect" : "customGame")).Select(x => Lol.T(x, "id")).FirstOrDefault() ?? "";
     }
+    /* quién escribió: LoL manda el puuid y deja en 0 el número de invocador, que solo viene en versiones viejas */
+    static bool Igual(object m, string a, object q, string b) { var x = Lol.T(m, a); return x != "" && x != "0" && x == Lol.T(q, b); }
     /* x: la sala o la selección. En la selección el nombre solo va si LoL lo enseña; si no, va la casilla, y el celular dice «Tu jungla» */
     static Mapa ChatDe(string[] c, bool sel, object x) {
       var id = SalaDe(c, sel); if (id == "") return null; var r = Lol.Pedir(c, "GET", "/lol-chat/v1/conversations/" + Uri.EscapeDataString(id) + "/messages"); var yo = Yo(c);
       var ms = Lol.L(Lol.V(x, sel ? "myTeam" : "members")).ToList(); long miC = sel ? Lol.N(Lol.V(x, "localPlayerCellId")) : -1; var miP = Lol.T(Lol.V(x, "localMember"), "puuid");
       var l = (Bien(r) ? Lol.L(r.j).ToList() : new List<object>()).Where(m => { var t = Lol.T(m, "type"); return (t == "groupchat" || t == "chat") && Lol.T(m, "body") != ""; }).Select(m => {
-        long s = Lol.N(Lol.V(m, "fromSummonerId")), o = Lol.N(Lol.V(m, "fromObfuscatedSummonerId")); var de = ms.FirstOrDefault(q => s > 0 && Lol.N(Lol.V(q, "summonerId")) == s || o > 0 && Lol.N(Lol.V(q, "obfuscatedSummonerId")) == o);
+        var de = ms.FirstOrDefault(q => Igual(m, "fromPuuid", q, "puuid") || Igual(m, "fromObfuscatedPuuid", q, "obfuscatedPuuid") || Igual(m, "fromSummonerId", q, "summonerId") || Igual(m, "fromObfuscatedSummonerId", q, "obfuscatedSummonerId"));
         bool mio = yo != "" && Lol.T(m, "fromId") == yo || de != null && (sel ? Lol.N(Lol.V(de, "cellId")) == miC : Lol.T(de, "puuid") == miP); var v = Lol.T(de, "nameVisibilityType").ToUpperInvariant(); var t = Lol.T(m, "body");
-        return (object)new Mapa { { "yo", mio }, { "x", t.Length > 600 ? t.Substring(0, 600) : t }, { "i", sel && de != null ? Lol.N(Lol.V(de, "cellId")) : -1 }, { "n", mio || de == null ? "" : !sel ? Nombre(c, Lol.T(de, "puuid")) : v == "VISIBLE" || v == "UNHIDDEN" ? Lol.T(de, "gameName") : "" } }; }).ToList();
+        return (object)new Mapa { { "yo", mio }, { "x", t.Length > 600 ? t.Substring(0, 600) : t }, { "i", sel && de != null ? Lol.N(Lol.V(de, "cellId")) : -1 }, { "n", mio ? "" : !sel ? Nombre(c, Lol.T(m, "fromPuuid") != "" ? Lol.T(m, "fromPuuid") : Lol.T(de, "puuid")) : de == null ? "" : v == "VISIBLE" || v == "UNHIDDEN" ? Lol.T(de, "gameName") : "" } }; }).ToList();
       return new Mapa { { "t", sel ? "sel" : "sala" }, { "id", (uint)id.GetHashCode() }, { "o", l.Count(m => !Lol.B(m, "yo")) }, { "l", l.Skip(Math.Max(0, l.Count - 30)).ToArray() } };
     }
     static Mapa EscribeSala(string[] c, string x) {

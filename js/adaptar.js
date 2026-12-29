@@ -1,6 +1,6 @@
 // Cómo cambian runas, hechizos, botas y objetos según los cinco rivales, no solo el de la línea. Lógica pura.
 // Las opciones salen siempre de partidas reales; aquí solo se decide cuál conviene más contra este rival y por qué.
-import {ordenar, seguro, claro} from './confianza.js?v=20261228i';
+import {ordenar, seguro, claro, RARA} from './confianza.js?v=20261228j';
 const L = t => t.split('|');
 export const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),
@@ -111,7 +111,7 @@ export function adaptar(o, p, yo, en, gana = true) {
     v.forEach(z => { z[7] = [...z[1], ...z[3]].map(i => [i, mot('ru', i)]).concat([[z[4][2], mot('fr', z[4][2])]]).filter(z => z[1]); });
     return {...x, v, m, b: x.b, pt: bru(v[m])};
   });
-  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * .04, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
+  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * RARA, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
   const pocas = Math.max(8, Math.max(...o.st.map(x => x[1]), 1) * .02);
   let st = lista(o.st, 'st', .02); if (st.length && !W.st[1054]) st = o.st; else st = [...st].sort((a, c) => (c[3] ? 1 : 0) * (c[1] >= pocas) - (a[3] ? 1 : 0) * (a[1] >= pocas) || c[1] - a[1]);
   return {...o, ad: 1, ru, sp: lista(o.sp, 'sp', .03), bo: lista(o.bo, 'bo', .04), st};

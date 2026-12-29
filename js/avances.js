@@ -1,8 +1,8 @@
 // Lo que ayuda a mejorar y a adaptarse, sacado del diario de quien juega (js/progreso.js): la semana, sus campeones, qué hacer según cómo va la partida y contra qué equipos le cuesta más. Lógica pura.
-import {de} from './analisis.js?v=20261228i';
-import {lunes} from './metas.js?v=20261228i';
-import {MIDE, vale, val, num, suLinea, repaso, compara} from './progreso.js?v=20261228i';
-import {TIPO, red, ok} from './objetivo.js?v=20261228i';
+import {de} from './analisis.js?v=20261228j';
+import {lunes} from './metas.js?v=20261228j';
+import {MIDE, vale, val, num, suLinea, repaso, compara} from './progreso.js?v=20261228j';
+import {TIPO, red, ok} from './objetivo.js?v=20261228j';
 
 const media = l => l.reduce((a, x) => a + x, 0) / l.length, vari = l => { const m = media(l); return l.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, l.length - 1); };
 const gana = l => l.filter(x => x.w).length, sabe = (l, k) => l.map(x => val(x, k)).filter(z => z !== null), peso = k => TIPO[k].menos ? -1 : 1;

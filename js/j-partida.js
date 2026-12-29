@@ -224,6 +224,8 @@ function ordenar(l, n, w, min = 0, bono = () => 0) {
   return r.map(y => y.x);
 }
  
+const RARA = .05;
+ 
 function fe(e, l) {
   if (!e || !e[0]) return null; if (e[0] < 150) return ['po', 'Pocas partidas', 'Tiene menos de 150 partidas: el porcentaje todavía puede cambiar mucho.'];
   const o = l.filter(y => y !== e && y[0] >= 150); if (!o.length) return null;
@@ -280,11 +282,11 @@ function pulir(ru, arb) {
     return {...x, v: [...x.v, v], m: x.v.length, pul: hechos};
   });
 }
-return {claro, fe, mezcla, ordenar, piezaRuna, pulir, seguro}; })();
+return {RARA, claro, fe, mezcla, ordenar, piezaRuna, pulir, seguro}; })();
 /*» adaptar.js */
 $m.adaptar = (() => { 
 
-const {ordenar, seguro, claro} = $m.confianza;
+const {ordenar, seguro, claro, RARA} = $m.confianza;
 const L = t => t.split('|');
 const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),
@@ -395,7 +397,7 @@ function adaptar(o, p, yo, en, gana = true) {
     v.forEach(z => { z[7] = [...z[1], ...z[3]].map(i => [i, mot('ru', i)]).concat([[z[4][2], mot('fr', z[4][2])]]).filter(z => z[1]); });
     return {...x, v, m, b: x.b, pt: bru(v[m])};
   });
-  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * .04, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
+  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * RARA, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
   const pocas = Math.max(8, Math.max(...o.st.map(x => x[1]), 1) * .02);
   let st = lista(o.st, 'st', .02); if (st.length && !W.st[1054]) st = o.st; else st = [...st].sort((a, c) => (c[3] ? 1 : 0) * (c[1] >= pocas) - (a[3] ? 1 : 0) * (a[1] >= pocas) || c[1] - a[1]);
   return {...o, ad: 1, ru, sp: lista(o.sp, 'sp', .03), bo: lista(o.bo, 'bo', .04), st};
@@ -625,7 +627,7 @@ function vende(i, l, O, dano) {
 return {conMios, deRival, hechos, lectura, lleno, miDano, razones, real, vende}; })();
 /*» opciones.js */
 $m.opciones = (() => { 
-const {ordenar, mezcla} = $m.confianza;
+const {ordenar, mezcla, RARA} = $m.confianza;
 const {conPocion, inicios} = $m.catalogo;
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; 
  
@@ -666,7 +668,7 @@ async function leer(p) {
   }
   const v = (k, piso) => porVictorias((de[k]?.d || d)[CAMPO[k]] || [], x => x.play, x => x.win, piso), uso = k => (de[k]?.d || d)[CAMPO[k]] || [], s = d.summary?.positions?.find(x => x.name === LIN[p.r].toUpperCase())?.stats || (p.cola === 'aram' ? d.summary?.average_stats : null);
   return {cruce: d.cruce || null, de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
-    ru: v('ru').map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
+    ru: v('ru', RARA).map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
       return {a: x.primary_page_id, b: x.secondary_page_id, n: x.play, w: x.win, v: l, m: l.indexOf(porVictorias(l.filter((y, i) => !i || y[5] >= 50), y => y[5], y => y[6], .08)[0])}; }).filter(x => x.v.length),
     sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: inicios(uso('st').map(x => [x.ids, x.play, x.win])), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
     sk: v('sk', .1).filter(x => x.builds?.[0]?.order?.length).map(x => ({mx: x.ids.join(''), n: x.play, w: x.win, o: [x.builds[0].order.join(''), x.builds[0].play, x.builds[0].win]})), cu: uso('cu').map(x => [x.champion_id, x.play, x.win])};
@@ -734,17 +736,19 @@ function lugares(G, R) {
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
 const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
  
-function paginaDe(ru, g, G) {
+
+function paginaDe(ru, g, G, gana = true) {
   const no = NOVA[g?.est]; if (!no) return 0;
   
   const mixto = G.some(x => x.est === 'Tanque'), va = x => { const k = x.v[0][1][0]; return g.est === 'Tanque' ? !no.includes(k) || x.b === 8400 : !no.includes(k) && !(g.est === 'AP' && mixto && x.b === 8400); };
-  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * .03), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
-  return Math.max(0, i);
+  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * RARA), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
+  if (!gana || i < 1) return Math.max(0, i);
+  return ru.indexOf(ordenar(ru.filter(x => va(x) && x.n >= min), x => x.n, x => x.w, min, x => x.pt || 0)[0]);
 }
  
-function conRuna(o, g, G, f) {
+function conRuna(o, g, G, f, gana = true) {
   if (!o?.ru.length || !g || f?.ru && (g.fav || !f.g)) return o;
-  const i = paginaDe(o.ru, g, G); return i ? {...o, ru: alFrente(o.ru, i)} : o;
+  const i = paginaDe(o.ru, g, G, gana); return i ? {...o, ru: alFrente(o.ru, i)} : o;
 }
  
 function afin(ids, O) {
@@ -1111,28 +1115,29 @@ $m.mision = (() => {
 
 const {INICIAL} = $m.soporte;
  
-const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L'}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C'}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R'}];
+const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L', nl: 2}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C', nl: 1}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R', nl: 0}];
 const PREMIO = ['600 de experiencia y tu nivel máximo sube a 20', 'tu mascota crece del todo y mejora tu Castigo', 'puedes mejorar tus botas una vez más', '300 de oro y tus botas pasan a su propia casilla', 'tu mejora de soporte es gratis y el centinela de control baja a 40 de oro'];
-const COMO = ['Súbditos, placas y torre de tu línea. Lejos de ella avanza más lento.', 'Cada campamento y cada objetivo suman.', 'Súbditos y bajas. Lejos de tu línea avanza más lento.', 'Súbditos y torre de tu línea. Lejos de ella avanza más lento.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
+const COMO = ['Súbditos, bajas, placas, torres y monstruos épicos. En tu línea sumas mucho más rápido.', 'Cada campamento y cada objetivo suman.', 'Súbditos, bajas, placas, torres y monstruos épicos. En tu línea sumas mucho más rápido.', 'Súbditos, bajas, placas, torres y monstruos épicos. En tu línea sumas mucho más rápido.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
 const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107];
 const BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
 const puntos = (p, r, t, ev) => {
   const q = REG[r], es = n => p.n === n || p.n + '#' + p.t === n, mio = ev.filter(e => es(e.k) || (e.as || []).some(es)), ep = mio.filter(e => EPICO.test(e.n)).length, cs = p.ce ?? p.cs ?? 0;
   
   if (r === 1) return cs / 4 + ep + Math.min(cs / 4, Math.max(0, t - 90) / 60);
-  return cs * q.cs + ((p.k || 0) + (p.a || 0)) * q.ba + ep * 30 + mio.filter(e => e.n === 'TurretKilled' && new RegExp('T(1|2|Order|Chaos)_' + q.ln, 'i').test(e.q || '')).length * 50 + Math.max(0, t - 65) * q.s + 44 * Math.min(1, t / 720);
+  return cs * q.cs + ((p.k || 0) + (p.a || 0)) * q.ba + ep * 30 + mio.filter(e => e.n === 'TurretKilled' && new RegExp('_T[12]_' + q.ln + '_|_T(Order|Chaos)_L' + q.nl + '_', 'i').test(e.q || '')).length * 50 + Math.max(0, t - 65) * q.s + 44 * Math.min(1, t / 720);
 };
  
 function misiones(M, nos, x, bota = () => false) {
   const t = x.t || 0; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k]; M.t = t; M.si ??= {}; M.vio ??= {};
   return nos.filter(p => p.lin && p.r >= 0 && p.r < 5).map(p => {
-    const k = p.r + p.c, it = (p.it || []).map(i => i[0]), o = {r: p.r, c: p.c, yo: !!p.yo, pc: 0, si: false, ya: false, mit: 0, falta: null, lis: false};
+    const k = p.r + p.c, it = (p.it || []).map(i => i[0]), o = {r: p.r, c: p.c, yo: !!p.yo, pc: 0, si: false, ya: false, mit: 0, falta: null, lis: false, van: null, tot: REG[p.r]?.tot || 0};
     if (p.r === 4) { const s = it.find(i => i >= INICIAL && i <= 3877 && i !== 3868); if (s > 3866) M.si[k] = 1; else o.mit = s ? s - INICIAL + 1 : 0; o.si = !!M.si[k]; o.pc = o.si ? 100 : o.mit ? o.mit * 50 - 25 : 0; return o; }
     const v = puntos(p, p.r, t, x.ev || []), q = v / REG[p.r].tot;
     if (p.r === 1) { if (it.some(i => MASCOTA.includes(i))) M.vio[k] = 1; else if (M.vio[k] || q > .8) M.si[k] = 1; }
     if (p.r === 2 && it.some(i => BOTA3.includes(i))) M.si[k] = 1;
     if (p.r === 3 && q > .8) { if (it.some(bota)) M.vio[k] = 1; else if (M.vio[k]) M.si[k] = 1; }
     o.si = !!M.si[k]; o.ya = !o.si && p.r !== 1 && q >= 1.3; o.lis = !o.si && q >= 1.1; o.pc = o.si || o.ya ? 100 : Math.min(97, Math.floor(q * 100));
+    if (!o.si && !o.ya) o.van = p.r === 1 ? Math.min(34, Math.floor(v)) : Math.floor(Math.min(v, o.tot * .97) / 10) * 10;
     if (!o.si && !o.ya && t > 180) { const f = (1 - q) * (t - 65) / 60 / Math.max(.05, q); o.falta = f > 20 ? null : Math.max(0, f); }
     return o;
   });
@@ -1497,12 +1502,18 @@ function mejoras(x, muertos = {}) {
 function anota(M, x) { for (const e of x.ev || []) if ((e.n === 'BaronKill' || e.n === 'DragonKill') && x.t - e.t < 5) M[e.n + e.t] ??= (x.j || []).filter(p => p.mu).map(p => p.n + p.raw); }
  
 const LUGAR = {ORDER: {L: [.076, .76], C: [.216, .785], R: [.233, .917]}, CHAOS: {L: [.76, .081], C: [.783, .216], R: [.918, .24]}}, TORRE = {ORDER: [[.118, .847], [.147, .879]], CHAOS: [[.851, .121], [.881, .152]]};
+ 
+function edificio(q) {
+  const m = /T(1|2|Order|Chaos)_(?:L(\d)_P(\d)|([LCR]))/i.exec(q || ''); if (!m) return null;
+  const az = /1|order/i.test(m[1]), nx = m[2] ? m[2] === '1' && (az ? {4: 2, 5: 1} : {4: 1, 5: 2})[m[3]] : +(/_C_0?([12])(_|$)/.exec(q)?.[1] || 0);
+  return {eq: az ? 'ORDER' : 'CHAOS', ln: m[2] ? 'RCL'[m[2]] : m[4].toUpperCase(), nx: nx || 0};
+}
 function vuelven(x) {
   if (!normal(x)) return []; const t = x.t || 0, l = new Map();
   for (const e of x.ev || []) {
-    const m = /T(1|2|Order|Chaos)_([LCR])/i.exec(e.q || ''); if (!m) continue; const eq = /1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS', ln = m[2].toUpperCase();
+    const m = edificio(e.q); if (!m?.ln) continue; const {eq, ln, nx} = m;
     if (e.n === 'InhibKilled') l.set(eq + ln, {n: 'Inhibidor de ' + {L: 'top', C: 'mid', R: 'bot'}[ln], eq, en: e.t + 300 - t, p: LUGAR[eq][ln]});
-    else if (e.n === 'TurretKilled') { const k = /_C_0?([12])(_|$)/.exec(e.q); if (k) l.set(eq + 'T' + k[1], {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][k[1] - 1]}); }
+    else if (e.n === 'TurretKilled' && nx) l.set(eq + 'T' + nx, {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][nx - 1]});
   }
   return [...l.values()].filter(q => q.en > 0).sort((a, b) => a.en - b.en);
 }
@@ -3136,7 +3147,7 @@ function crear({jugador, cambio, partes = () => false}) {
     let o = opciones(q, pide); if (o === null) return {esp: true}; if (!o) { if (!S.length) return null; o = deCopia(S, x0); }
     const id = clave(q) + en.join() + (o.copia ? 1 : 0) + gana + (P?.at || ''); if (miaBase.id === id) return miaBase.v;
     const pf = perfil(en, TG), fv = lee('flex-fav', {})[p.c + '/' + r]; o = conFavorita(adaptar(gana ? {...o, ru: pulir(o.ru, B.arb)} : usadas(o), pf, {c: p.c, r, quieto: TG.STILL.includes(p.c), blando: !TG.FRONT.includes(p.c)}, en, gana), fv);
-    let G = rutas(o.co, B.obj, gana && !(ar && o.co.reduce((a, y) => a + y[1], 0) < 600) ? 'gana' : 'usada'); G = rutaFavorita(adaptarRutas(G, (i, t) => !!B.obj[i]?.[2].includes(t), pf, gana), fv, B.obj); o = conRuna(o, G[0], G, fv);
+    let G = rutas(o.co, B.obj, gana && !(ar && o.co.reduce((a, y) => a + y[1], 0) < 600) ? 'gana' : 'usada'); G = rutaFavorita(adaptarRutas(G, (i, t) => !!B.obj[i]?.[2].includes(t), pf, gana), fv, B.obj); o = conRuna(o, G[0], G, fv, gana);
     const s = juego(o, {}, x0, G); if (s.co) s.af = afin(s.co[0], B.obj); if (!s.co) return null;
     const z = armar(s, S.find(y => y !== x0 && y.k !== 'flex'), pf); if (P?.caos) { Object.assign(z, {por: {}}, P.z); Object.assign(s, {st: P.x.st, sp: P.x.sp || s.sp, v: null}); }
     const opc = deBuild(B.obj, o, s, z, pf), tres = z.ruta.slice(0, 3), fin = z.ruta.slice(3), otras = [...new Set(z.otras.flat())].filter(i => !z.ruta.includes(i) && !opc.some(q => q.i === i)).slice(0, Math.max(0, 4 - fin.length));
@@ -3296,8 +3307,8 @@ function crear({jugador, cambio, partes = () => false}) {
     return `<div class="jg">${mango}${A.map(([e, a]) => `<div class="qa${a.fin ? ' ok' : ''}">${ic(e.i, 38)}<div><b>${nm(e.i)}</b>${a.fin ? '<p>Misión completa.</p>' : `<p>${a.m.p}</p>${a.o.length ? `<ul>${a.o.map(q => { const f = q.ya || !O[q.i] ? 0 : piezas(q.i, E.yo.it, O).falta; return `<li class="${q.ya ? 'ok' : ''}">${im(dd('item', q.i + '.png'), 24, q.n)}<span>${esc(q.n)}</span><em>${q.ya ? 'Listo' : f ? 'Faltan ' + mil(f) : 'Falta'}</em></li>`; }).join('')}</ul>` : ''}${a.m.n ? `<ul>${a.m.n.map(q => `<li><span>${q}</span></li>`).join('')}</ul>` : ''}${a.b === null ? '' : `<p class="qb">Llevas ${a.b} desde que lo elegiste.</p>`}<p class="qg">Ganas: ${a.m.g}.</p>`}</div><button type="button" class="qx" data-aum="${e.r},${e.i}" title="No elegí este" aria-label="No elegí ${nm(e.i)}">×</button></div>`).join('')}${dud.length ? `<div class="qd"><span>¿Elegiste ${dud.length > 1 ? 'alguno de estos' : 'este'}?</span>${dud.map(e => `<button type="button" data-aum="${e.r},${e.i}">${ic(e.i, 24)}${nm(e.i)}</button>`).join('')}</div>` : ''}${A.some(([, a]) => a.m.w && !a.fin) ? '<p class="sv">Los números vienen de la wiki de LoL y pueden cambiar con un parche.</p>' : ''}</div>`;
   }
   function pMision(mango = '') {
-    if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta;
-    return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto: LoL no da el número.</p>'}</div>`;
+    if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta, pu = !y || y.si || y.ya ? '' : y.r > 3 ? y.mit ? `${y.mit < 2 ? 'Menos' : 'Más'} de 400 de 800 de oro con tu objeto` : '' : y.van === null ? '' : y.r === 1 ? `~${y.van} de ${y.tot} campamentos y objetivos` : `~${mil(y.van)} de ${mil(y.tot)} puntos`;
+    return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>${pu ? `<strong>${pu}</strong>` : ''}Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto. El número exacto sale en LoL, al pasar el cursor por el ícono de tu misión.</p>'}</div>`;
   }
    
   const csDe = p => p.cs || 0;
@@ -4067,7 +4078,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./j-partida-muestra.js?v=20261228i').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./j-partida-muestra.js?v=20261228j').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
  

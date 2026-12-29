@@ -369,6 +369,8 @@ function ordenar(l, n, w, min = 0, bono = () => 0) {
   return r.map(y => y.x);
 }
  
+const RARA = .05;
+ 
 function fe(e, l) {
   if (!e || !e[0]) return null; if (e[0] < 150) return ['po', 'Pocas partidas', 'Tiene menos de 150 partidas: el porcentaje todavía puede cambiar mucho.'];
   const o = l.filter(y => y !== e && y[0] >= 150); if (!o.length) return null;
@@ -425,11 +427,11 @@ function pulir(ru, arb) {
     return {...x, v: [...x.v, v], m: x.v.length, pul: hechos};
   });
 }
-return {claro, fe, mezcla, ordenar, piezaRuna, pulir, seguro}; })();
+return {RARA, claro, fe, mezcla, ordenar, piezaRuna, pulir, seguro}; })();
 /*» adaptar.js */
 $m.adaptar = (() => { 
 
-const {ordenar, seguro, claro} = $m.confianza;
+const {ordenar, seguro, claro, RARA} = $m.confianza;
 const L = t => t.split('|');
 const AMENAZAS = {
   explota: L("Zed|Talon|Kha'Zix|Rengar|Akali|Katarina|Fizz|LeBlanc|Evelynn|Qiyana|Naafiri|Ekko|Nocturne|Shaco|Pyke|Diana|Syndra|Veigar|Annie|Kassadin|Kayn|Camille|Pantheon|Elise|Nidalee|Vi|Ahri"),
@@ -540,7 +542,7 @@ function adaptar(o, p, yo, en, gana = true) {
     v.forEach(z => { z[7] = [...z[1], ...z[3]].map(i => [i, mot('ru', i)]).concat([[z[4][2], mot('fr', z[4][2])]]).filter(z => z[1]); });
     return {...x, v, m, b: x.b, pt: bru(v[m])};
   });
-  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * .04, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
+  if (gana && ru.length) { const max = Math.max(...ru.map(x => x.n), 1), min = Math.max(max * RARA, Math.min(60, max * .12)); ru = ordenar(ru, x => x.n, x => x.w, min, x => x.pt); }
   const pocas = Math.max(8, Math.max(...o.st.map(x => x[1]), 1) * .02);
   let st = lista(o.st, 'st', .02); if (st.length && !W.st[1054]) st = o.st; else st = [...st].sort((a, c) => (c[3] ? 1 : 0) * (c[1] >= pocas) - (a[3] ? 1 : 0) * (a[1] >= pocas) || c[1] - a[1]);
   return {...o, ad: 1, ru, sp: lista(o.sp, 'sp', .03), bo: lista(o.bo, 'bo', .04), st};
@@ -676,6 +678,53 @@ function repartir(en, nuevo, share, fijos = []) {
   go(0, [], 0, []); const out = ['', '', '', '', '']; best.a.forEach((r, i) => out[r] = E[i].c); return out;
 }
 return {cambios, consejos, deAntes, perfil, puntuar, repartir}; })();
+/*» ficha.js */
+$m.ficha = (() => { 
+
+const esc = s => s.replace(/&nbsp;/g, ' ').replace(/&(?!\w+;|#)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const CLA = {magicdamage: 'ma', physicaldamage: 'fi', truedamage: 've', healing: 'cu', health: 'cu', scalehealth: 'cu', lifesteal: 'cu', omnivamp: 'cu', shield: 'es', speed: 'ra', attackspeed: 'ra', attention: 'nu', scalemana: 'mn', scaleap: 'ma', scalead: 'fi', keyword: 'cl', keywordmajor: 'cl', keywordstealth: 'cl', status: 'cl', onhit: 'cl', passive: 'cl', active: 'cl', rules: 're', raritylegendary: 'cl', raritygeneric: 'cl'};
+const sinCeros = t => t.replace(/<(\w+)>\s*([+-]?0%?)\s*<\/\1>/g, '$2').replace(/de un (<\w+>)?0%? a un 0%? de /g, '$1una parte de ').replace(/ de (<\w+>)?0(?=(?:<[^>]+>)*\s+que)/g, ' $1').replace(/\d{4,} seg/g, 'unos seg').replace(/(\d)\(0 seg\)( seg)?/g, '$1 seg').replace(/\s*\((?:0 seg[^)]*|0%?|)\)/g, '')
+  .replace(/durante (<\w+>)?0 seg/g, 'durante $1unos seg').replace(/hasta (?:un )?(<\w+>)?0%? de /g, 'hasta $1cierta cantidad de ').replace(/un máximo de (<\w+>)?0%? de /g, 'un máximo de $1cierta cantidad de ')
+  .replace(/ en (?:un )?(<\w+>)?0%(?! a)/g, '$1').replace(/(?:un )?(<\w+>)?(?<![\d.,])\+?0%? (?:más )?de (?=[<\wÁ-ú])/g, '$1')
+  .replace(/te curas ((?:<\w+>)?)Vida/g, 'recuperas $1Vida')
+  .replace(/(?<!de |\d|[.,])(?:un )?\b0%?(?![\d.,%]| a )/g, 'cierta cantidad');
+const pinta = t => { const p = []; return t.split(/(<[^>]+>)/).map(q => { const m = q.match(/^<(\/?)\s*([\w]+)/); if (!q.startsWith('<')) return esc(q); if (!m) return ''; const k = m[2].toLowerCase();
+  if (k === 'br') return '<br>'; if (k === 'li') return '<br>'; const c = CLA[k]; if (!c) return ''; if (m[1]) return p.pop() ? '</span>' : ''; p.push(1); return `<span class="${c}">`; }).join('') + '</span>'.repeat(p.length); };
+const orla = h => h.replace(/^(?:\s|<br>)+|(?:\s|<br>)+$/g, '').replace(/(?:<br>\s*){2,}/g, '<br>').replace(/\s+([.,;:])/g, '$1').replace(/(\d)\.(\d{1,2})(?!\d)/g, '$1,$2').replace(/ {2,}/g, ' ');
+ 
+function leer(o) {
+  const d = (o.description || '').replace(/\{\{[^}]*\}\}|%i:\w+%|@[^@\s]+@/g, ''), da = (d.match(/<stats>(.*?)<\/stats>/s)?.[1] || '').split(/<br>/).filter(x => /[1-9]/.test(x.replace(/<[^>]+>/g, ''))).map(x => orla(pinta(x)));
+  const r = sinCeros(d.replace(/<stats>.*?<\/stats>/s, '').replace(/<\/?mainText>/g, '')), T = /<(passive|active)>([^<]+)<\/\1>[.:]?\s*(\([^)]*\))?\s*(por (?:objetivo|campeón))?\s*<br>/gi, L = []; let m, n = 0, u = null;
+  const cierra = f => { const t = orla(pinta(r.slice(n, f))); if ((u || t) && !/^(<[^>]+>)?Activa:?(<[^>]+>)?$/.test(t)) L.push({...(u || {k: '', n: ''}), t}); };
+  while (m = T.exec(r)) { cierra(m.index); const a = m[1].toLowerCase() === 'active' ? 'Activa' : 'Pasiva', x = m[2].replace(/[:.]\s*$/, '').trim(); u = {k: a, n: /^(activa|pasiva)$/i.test(x) ? '' : esc(x), e: m[3] ? orla(esc(m[3].slice(1, -1) + (m[4] ? ' ' + m[4] : ''))) : ''}; n = T.lastIndex; }
+  cierra(r.length); return {n: esc(o.name.replace(/<[^>]+>/g, '').trim()), oro: o.gold?.purchasable === false ? 0 : o.gold?.total || 0, da, ef: L.filter(x => x.t)};
+}
+const D = {};
+const trae = v => D[v] ??= fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/es_MX/item.json`, {signal: AbortSignal.timeout(12000)}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => j.data).catch(() => { delete D[v]; return null; });
+const de = e => e?.tagName === 'IMG' ? e.src.match(/\/cdn\/([\d.]+)\/img\/item\/(\d+)\.png/) : null;
+let caja = null, en = null, reloj = 0, tit = null, dedo = false;
+const fuera = () => { clearTimeout(reloj); if (tit) { for (const [e, t] of tit) if (!e.title) e.title = t; tit = null; } en = null; if (caja?.matches(':popover-open')) caja.hidePopover(); };
+async function abre(img) {
+  if (en === img) return; fuera(); const m = de(img); if (!m) return; en = img; const o = (await trae(m[1]))?.[m[2]]; if (en !== img || !img.isConnected || !o) return; const f = leer(o); if (!f.da.length && !f.ef.length) f.ef = [{k: '', n: '', t: m[2] === '3865' ? 'Objeto de inicio de soporte. Se mejora solo cuando juntas 400 de oro con él.' : o.plaintext ? esc(o.plaintext) : ''}].filter(x => x.t); if (!f.da.length && !f.ef.length) return;
+  if (!caja) { caja = document.createElement('div'); caja.id = 'ficha'; caja.popover = 'manual'; caja.setAttribute('role', 'tooltip'); document.body.append(caja); }
+  tit = []; for (let e = img; e && e !== document.body; e = e.parentElement) if (e.title) { tit.push([e, e.title]); e.title = ''; }
+  caja.innerHTML = `<header><img src="${esc(img.src)}" width="44" height="44" alt=""><div><b>${f.n}</b>${f.oro ? `<small>${f.oro.toLocaleString('de-DE')} de oro</small>` : ''}</div></header>${f.da.length ? `<ul>${f.da.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${f.ef.map(x => `<section>${x.k ? `<h5>${x.n || x.k}${x.n ? `<i>${x.k}</i>` : ''}</h5>` : ''}<p>${x.t}</p>${x.e ? `<small>${x.e}</small>` : ''}</section>`).join('')}`;
+  caja.style.left = caja.style.top = '0'; caja.showPopover(); const r = img.getBoundingClientRect(), w = caja.offsetWidth, h = caja.offsetHeight, W = document.documentElement.clientWidth, H = innerHeight, ab = H - r.bottom - 18;
+  caja.style.left = Math.round(Math.max(8, Math.min(W - w - 8, r.left + r.width / 2 - w / 2))) + 'px'; caja.style.top = Math.round(h <= ab ? r.bottom + 10 : r.top - 10 - h >= 8 ? r.top - 10 - h : Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - h / 2))) + 'px';
+  if (h > ab && r.top - 10 - h < 8) caja.style.left = Math.round(r.right + 10 + w <= W - 8 ? r.right + 10 : Math.max(8, r.left - 10 - w)) + 'px';
+}
+function fichas() {
+  if (!HTMLElement.prototype.showPopover) return; const o = (t, f, c) => document.addEventListener(t, f, c);
+  o('pointerdown', e => { dedo = e.pointerType === 'touch'; if (en && e.target !== en) fuera(); }, true);
+  o('pointerover', e => { if (e.pointerType === 'touch') return; if (de(e.target)) { const t = e.target; if (t !== en) { clearTimeout(reloj); reloj = setTimeout(() => abre(t), caja?.matches(':popover-open') ? 0 : 130); } } else if (en || reloj) fuera(); });
+  o('pointerleave', e => e.pointerType === 'touch' || fuera()); addEventListener('scroll', fuera, {capture: true, passive: true}); addEventListener('blur', fuera); addEventListener('hashchange', fuera); o('keydown', e => { if (e.key === 'Escape') fuera(); });
+   
+  o('click', e => { if (!dedo) return fuera(); if (de(e.target) && !e.target.closest('button,a,summary,label,[role=button]')) en === e.target && caja?.matches(':popover-open') ? fuera() : abre(e.target); });
+  o('contextmenu', e => { if (dedo && de(e.target)) { e.preventDefault(); abre(e.target); } });
+   
+  o('focusin', e => { if (!e.target.matches?.(':focus-visible')) return; const l = [...e.target.querySelectorAll?.('img') || []].filter(de); l.length === 1 ? abre(l[0]) : en && fuera(); });
+}
+return {fichas, leer, trae}; })();
 /*» partidas.js */
 $m.partidas = (() => { 
 
@@ -958,7 +1007,7 @@ const inicioS = (l, r) => r === 4 && l && !l.some(i => i === INICIAL) ? [INICIAL
 return {CAMINO, CUANDO, HACE, INICIAL, LISTO, MEJORAS, conCentinelas, inicioS, mejoras, punto}; })();
 /*» opciones.js */
 $m.opciones = (() => { 
-const {ordenar, mezcla} = $m.confianza;
+const {ordenar, mezcla, RARA} = $m.confianza;
 const {conPocion, inicios} = $m.catalogo;
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; 
  
@@ -999,7 +1048,7 @@ async function leer(p) {
   }
   const v = (k, piso) => porVictorias((de[k]?.d || d)[CAMPO[k]] || [], x => x.play, x => x.win, piso), uso = k => (de[k]?.d || d)[CAMPO[k]] || [], s = d.summary?.positions?.find(x => x.name === LIN[p.r].toUpperCase())?.stats || (p.cola === 'aram' ? d.summary?.average_stats : null);
   return {cruce: d.cruce || null, de: Object.fromEntries(Object.entries(de).map(([k, x]) => [k, x.t])), n: s?.play || 0, w: s ? s.win_rate * 100 : 0, uso: s ? s.pick_rate * 100 : 0, ban: s ? s.ban_rate * 100 : 0, du: (d.game_lengths || []).map(x => [x.game_length, x.rate * 100]), puesto: s?.tier_data?.rank || 0, tam: d.trends?.total_position_rank || 0,
-    ru: v('ru').map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
+    ru: v('ru', RARA).map(x => { const l = x.builds.map(y => [y.primary_page_id, y.primary_rune_ids, y.secondary_page_id, y.secondary_rune_ids, y.stat_mod_ids, y.play, y.win]);
       return {a: x.primary_page_id, b: x.secondary_page_id, n: x.play, w: x.win, v: l, m: l.indexOf(porVictorias(l.filter((y, i) => !i || y[5] >= 50), y => y[5], y => y[6], .08)[0])}; }).filter(x => x.v.length),
     sp: v('sp', .15).slice(0, 5).map(x => [x.ids, x.play, x.win]), st: inicios(uso('st').map(x => [x.ids, x.play, x.win])), bo: v('bo', .1).map(x => [x.ids, x.play, x.win]), co: uso('co').map(x => [x.ids, x.play, x.win]), la: v('la', .02).map(x => [x.ids[0], x.play, x.win]), lo: uso('la').map(x => [x.ids[0], x.play, x.win]),
     sk: v('sk', .1).filter(x => x.builds?.[0]?.order?.length).map(x => ({mx: x.ids.join(''), n: x.play, w: x.win, o: [x.builds[0].order.join(''), x.builds[0].play, x.builds[0].win]})), cu: uso('cu').map(x => [x.champion_id, x.play, x.win])};
@@ -1067,17 +1116,19 @@ function lugares(G, R) {
 const EXPLOTA = [8229, 8214, 8112, 8128, 8369, 9923], AGUANTE = [8437, 8439, 8465];
 const NOVA = {Tanque: EXPLOTA, AP: [8437, 8439, 8008, 8005], Letalidad: AGUANTE, 'Crítico': [8439, 8465, 8229], 'Al impacto': [8439, 8465, 8229, 8214], Peleador: [8439, 8465, 8229, 8214]};
  
-function paginaDe(ru, g, G) {
+
+function paginaDe(ru, g, G, gana = true) {
   const no = NOVA[g?.est]; if (!no) return 0;
   
   const mixto = G.some(x => x.est === 'Tanque'), va = x => { const k = x.v[0][1][0]; return g.est === 'Tanque' ? !no.includes(k) || x.b === 8400 : !no.includes(k) && !(g.est === 'AP' && mixto && x.b === 8400); };
-  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * .03), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
-  return Math.max(0, i);
+  const min = Math.max(50, Math.max(...ru.map(x => x.n), 0) * RARA), i = ru.findIndex((x, i) => va(x) && (!i || x.n >= min));
+  if (!gana || i < 1) return Math.max(0, i);
+  return ru.indexOf(ordenar(ru.filter(x => va(x) && x.n >= min), x => x.n, x => x.w, min, x => x.pt || 0)[0]);
 }
  
-function conRuna(o, g, G, f) {
+function conRuna(o, g, G, f, gana = true) {
   if (!o?.ru.length || !g || f?.ru && (g.fav || !f.g)) return o;
-  const i = paginaDe(o.ru, g, G); return i ? {...o, ru: alFrente(o.ru, i)} : o;
+  const i = paginaDe(o.ru, g, G, gana); return i ? {...o, ru: alFrente(o.ru, i)} : o;
 }
  
 function afin(ids, O) {
@@ -1458,12 +1509,18 @@ function mejoras(x, muertos = {}) {
 function anota(M, x) { for (const e of x.ev || []) if ((e.n === 'BaronKill' || e.n === 'DragonKill') && x.t - e.t < 5) M[e.n + e.t] ??= (x.j || []).filter(p => p.mu).map(p => p.n + p.raw); }
  
 const LUGAR = {ORDER: {L: [.076, .76], C: [.216, .785], R: [.233, .917]}, CHAOS: {L: [.76, .081], C: [.783, .216], R: [.918, .24]}}, TORRE = {ORDER: [[.118, .847], [.147, .879]], CHAOS: [[.851, .121], [.881, .152]]};
+ 
+function edificio(q) {
+  const m = /T(1|2|Order|Chaos)_(?:L(\d)_P(\d)|([LCR]))/i.exec(q || ''); if (!m) return null;
+  const az = /1|order/i.test(m[1]), nx = m[2] ? m[2] === '1' && (az ? {4: 2, 5: 1} : {4: 1, 5: 2})[m[3]] : +(/_C_0?([12])(_|$)/.exec(q)?.[1] || 0);
+  return {eq: az ? 'ORDER' : 'CHAOS', ln: m[2] ? 'RCL'[m[2]] : m[4].toUpperCase(), nx: nx || 0};
+}
 function vuelven(x) {
   if (!normal(x)) return []; const t = x.t || 0, l = new Map();
   for (const e of x.ev || []) {
-    const m = /T(1|2|Order|Chaos)_([LCR])/i.exec(e.q || ''); if (!m) continue; const eq = /1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS', ln = m[2].toUpperCase();
+    const m = edificio(e.q); if (!m?.ln) continue; const {eq, ln, nx} = m;
     if (e.n === 'InhibKilled') l.set(eq + ln, {n: 'Inhibidor de ' + {L: 'top', C: 'mid', R: 'bot'}[ln], eq, en: e.t + 300 - t, p: LUGAR[eq][ln]});
-    else if (e.n === 'TurretKilled') { const k = /_C_0?([12])(_|$)/.exec(e.q); if (k) l.set(eq + 'T' + k[1], {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][k[1] - 1]}); }
+    else if (e.n === 'TurretKilled' && nx) l.set(eq + 'T' + nx, {n: 'Torre del nexo', eq, en: e.t + 180 - t, p: TORRE[eq][nx - 1]});
   }
   return [...l.values()].filter(q => q.en > 0).sort((a, b) => a.en - b.en);
 }
@@ -2510,28 +2567,29 @@ $m.mision = (() => {
 
 const {INICIAL} = $m.soporte;
  
-const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L'}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C'}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R'}];
+const REG = [{tot: 1200, cs: 2, ba: 15, s: 1.35, ln: 'L', nl: 2}, {tot: 35}, {tot: 1350, cs: 2, ba: 25, s: 1.3, ln: 'C', nl: 1}, {tot: 1350, cs: 3, ba: 15, s: 1.3, ln: 'R', nl: 0}];
 const PREMIO = ['600 de experiencia y tu nivel máximo sube a 20', 'tu mascota crece del todo y mejora tu Castigo', 'puedes mejorar tus botas una vez más', '300 de oro y tus botas pasan a su propia casilla', 'tu mejora de soporte es gratis y el centinela de control baja a 40 de oro'];
-const COMO = ['Súbditos, placas y torre de tu línea. Lejos de ella avanza más lento.', 'Cada campamento y cada objetivo suman.', 'Súbditos y bajas. Lejos de tu línea avanza más lento.', 'Súbditos y torre de tu línea. Lejos de ella avanza más lento.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
+const COMO = ['Súbditos, bajas, placas, torres y monstruos épicos. En tu línea sumas mucho más rápido.', 'Cada campamento y cada objetivo suman.', 'Súbditos, bajas, placas, torres y monstruos épicos. En tu línea sumas mucho más rápido.', 'Súbditos, bajas, placas, torres y monstruos épicos. En tu línea sumas mucho más rápido.', 'Golpea a campeones y torres, o remata súbditos con tu objeto.'];
 const MASCOTA = [1101, 1102, 1103, 1105, 1106, 1107];
 const BOTA3 = [3168, 3170, 3171, 3173, 3174, 3175, 3176], EPICO = /^(Dragon|Baron|Herald|Horde)Kill$/;
 const puntos = (p, r, t, ev) => {
   const q = REG[r], es = n => p.n === n || p.n + '#' + p.t === n, mio = ev.filter(e => es(e.k) || (e.as || []).some(es)), ep = mio.filter(e => EPICO.test(e.n)).length, cs = p.ce ?? p.cs ?? 0;
   
   if (r === 1) return cs / 4 + ep + Math.min(cs / 4, Math.max(0, t - 90) / 60);
-  return cs * q.cs + ((p.k || 0) + (p.a || 0)) * q.ba + ep * 30 + mio.filter(e => e.n === 'TurretKilled' && new RegExp('T(1|2|Order|Chaos)_' + q.ln, 'i').test(e.q || '')).length * 50 + Math.max(0, t - 65) * q.s + 44 * Math.min(1, t / 720);
+  return cs * q.cs + ((p.k || 0) + (p.a || 0)) * q.ba + ep * 30 + mio.filter(e => e.n === 'TurretKilled' && new RegExp('_T[12]_' + q.ln + '_|_T(Order|Chaos)_L' + q.nl + '_', 'i').test(e.q || '')).length * 50 + Math.max(0, t - 65) * q.s + 44 * Math.min(1, t / 720);
 };
  
 function misiones(M, nos, x, bota = () => false) {
   const t = x.t || 0; if (M.t !== undefined && t < M.t - 5) for (const k in M) delete M[k]; M.t = t; M.si ??= {}; M.vio ??= {};
   return nos.filter(p => p.lin && p.r >= 0 && p.r < 5).map(p => {
-    const k = p.r + p.c, it = (p.it || []).map(i => i[0]), o = {r: p.r, c: p.c, yo: !!p.yo, pc: 0, si: false, ya: false, mit: 0, falta: null, lis: false};
+    const k = p.r + p.c, it = (p.it || []).map(i => i[0]), o = {r: p.r, c: p.c, yo: !!p.yo, pc: 0, si: false, ya: false, mit: 0, falta: null, lis: false, van: null, tot: REG[p.r]?.tot || 0};
     if (p.r === 4) { const s = it.find(i => i >= INICIAL && i <= 3877 && i !== 3868); if (s > 3866) M.si[k] = 1; else o.mit = s ? s - INICIAL + 1 : 0; o.si = !!M.si[k]; o.pc = o.si ? 100 : o.mit ? o.mit * 50 - 25 : 0; return o; }
     const v = puntos(p, p.r, t, x.ev || []), q = v / REG[p.r].tot;
     if (p.r === 1) { if (it.some(i => MASCOTA.includes(i))) M.vio[k] = 1; else if (M.vio[k] || q > .8) M.si[k] = 1; }
     if (p.r === 2 && it.some(i => BOTA3.includes(i))) M.si[k] = 1;
     if (p.r === 3 && q > .8) { if (it.some(bota)) M.vio[k] = 1; else if (M.vio[k]) M.si[k] = 1; }
     o.si = !!M.si[k]; o.ya = !o.si && p.r !== 1 && q >= 1.3; o.lis = !o.si && q >= 1.1; o.pc = o.si || o.ya ? 100 : Math.min(97, Math.floor(q * 100));
+    if (!o.si && !o.ya) o.van = p.r === 1 ? Math.min(34, Math.floor(v)) : Math.floor(Math.min(v, o.tot * .97) / 10) * 10;
     if (!o.si && !o.ya && t > 180) { const f = (1 - q) * (t - 65) / 60 / Math.max(.05, q); o.falta = f > 20 ? null : Math.max(0, f); }
     return o;
   });
@@ -3556,7 +3614,7 @@ function crear({jugador, cambio, partes = () => false}) {
     let o = opciones(q, pide); if (o === null) return {esp: true}; if (!o) { if (!S.length) return null; o = deCopia(S, x0); }
     const id = clave(q) + en.join() + (o.copia ? 1 : 0) + gana + (P?.at || ''); if (miaBase.id === id) return miaBase.v;
     const pf = perfil(en, TG), fv = lee('flex-fav', {})[p.c + '/' + r]; o = conFavorita(adaptar(gana ? {...o, ru: pulir(o.ru, B.arb)} : usadas(o), pf, {c: p.c, r, quieto: TG.STILL.includes(p.c), blando: !TG.FRONT.includes(p.c)}, en, gana), fv);
-    let G = rutas(o.co, B.obj, gana && !(ar && o.co.reduce((a, y) => a + y[1], 0) < 600) ? 'gana' : 'usada'); G = rutaFavorita(adaptarRutas(G, (i, t) => !!B.obj[i]?.[2].includes(t), pf, gana), fv, B.obj); o = conRuna(o, G[0], G, fv);
+    let G = rutas(o.co, B.obj, gana && !(ar && o.co.reduce((a, y) => a + y[1], 0) < 600) ? 'gana' : 'usada'); G = rutaFavorita(adaptarRutas(G, (i, t) => !!B.obj[i]?.[2].includes(t), pf, gana), fv, B.obj); o = conRuna(o, G[0], G, fv, gana);
     const s = juego(o, {}, x0, G); if (s.co) s.af = afin(s.co[0], B.obj); if (!s.co) return null;
     const z = armar(s, S.find(y => y !== x0 && y.k !== 'flex'), pf); if (P?.caos) { Object.assign(z, {por: {}}, P.z); Object.assign(s, {st: P.x.st, sp: P.x.sp || s.sp, v: null}); }
     const opc = deBuild(B.obj, o, s, z, pf), tres = z.ruta.slice(0, 3), fin = z.ruta.slice(3), otras = [...new Set(z.otras.flat())].filter(i => !z.ruta.includes(i) && !opc.some(q => q.i === i)).slice(0, Math.max(0, 4 - fin.length));
@@ -3716,8 +3774,8 @@ function crear({jugador, cambio, partes = () => false}) {
     return `<div class="jg">${mango}${A.map(([e, a]) => `<div class="qa${a.fin ? ' ok' : ''}">${ic(e.i, 38)}<div><b>${nm(e.i)}</b>${a.fin ? '<p>Misión completa.</p>' : `<p>${a.m.p}</p>${a.o.length ? `<ul>${a.o.map(q => { const f = q.ya || !O[q.i] ? 0 : piezas(q.i, E.yo.it, O).falta; return `<li class="${q.ya ? 'ok' : ''}">${im(dd('item', q.i + '.png'), 24, q.n)}<span>${esc(q.n)}</span><em>${q.ya ? 'Listo' : f ? 'Faltan ' + mil(f) : 'Falta'}</em></li>`; }).join('')}</ul>` : ''}${a.m.n ? `<ul>${a.m.n.map(q => `<li><span>${q}</span></li>`).join('')}</ul>` : ''}${a.b === null ? '' : `<p class="qb">Llevas ${a.b} desde que lo elegiste.</p>`}<p class="qg">Ganas: ${a.m.g}.</p>`}</div><button type="button" class="qx" data-aum="${e.r},${e.i}" title="No elegí este" aria-label="No elegí ${nm(e.i)}">×</button></div>`).join('')}${dud.length ? `<div class="qd"><span>¿Elegiste ${dud.length > 1 ? 'alguno de estos' : 'este'}?</span>${dud.map(e => `<button type="button" data-aum="${e.r},${e.i}">${ic(e.i, 24)}${nm(e.i)}</button>`).join('')}</div>` : ''}${A.some(([, a]) => a.m.w && !a.fin) ? '<p class="sv">Los números vienen de la wiki de LoL y pueden cambiar con un parche.</p>' : ''}</div>`;
   }
   function pMision(mango = '') {
-    if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta;
-    return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto: LoL no da el número.</p>'}</div>`;
+    if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta, pu = !y || y.si || y.ya ? '' : y.r > 3 ? y.mit ? `${y.mit < 2 ? 'Menos' : 'Más'} de 400 de 800 de oro con tu objeto` : '' : y.van === null ? '' : y.r === 1 ? `~${y.van} de ${y.tot} campamentos y objetivos` : `~${mil(y.van)} de ${mil(y.tot)} puntos`;
+    return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>${pu ? `<strong>${pu}</strong>` : ''}Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto. El número exacto sale en LoL, al pasar el cursor por el ícono de tu misión.</p>'}</div>`;
   }
    
   const csDe = p => p.cs || 0;
@@ -3831,12 +3889,12 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228i').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228j').then(m => m.jugador(n)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
  
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228i"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228j"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
  
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228i">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228j">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
  
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -3852,7 +3910,7 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261228i'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261228j'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -5869,8 +5927,16 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { 
 
-const VER = '?v=20261228i';
+const VER = '?v=20261228j';
 const NOV = [
+  {id: '2026-12-28-10', f: '28 de diciembre', l: [
+    {t: 'Pasa el mouse por un objeto y mira qué hace', x: 'Sale su ficha como en LoL: cuánto cuesta, qué estadísticas da, su pasiva y su activa. En el celular, toca el objeto o mantenlo apretado.', d: 'En Builds, y en cualquier parte donde veas la imagen de un objeto.', ve: '#builds', img: ['ficha', 1200, 620, 800, 860, 'La ficha de un objeto con lo que da y su pasiva']},
+    {t: 'El chat del celular dice quién escribe', x: 'En la sala y en la selección, cada mensaje lleva el nombre de quien lo mandó. Si LoL esconde los nombres, dice su línea.', d: 'En tu celular, en el chat. Desde la versión 6.5 de la app.', ve: '#cuenta/celular', img: ['chat', 1400, 736, 686, 728, 'Dos pantallas del celular: el chat de la sala con el nombre de cada persona y el botón «Elegir otro» al lado de «Bloquear»']},
+    {t: 'Elige otro campeón aunque ya marcaras uno en la PC', x: 'Al lado de «Bloquear» siempre sale «Elegir otro». Marques donde marques, en la PC o en el celular, puedes cambiar de idea hasta que bloquees.', d: 'En tu celular, durante la selección.', ve: '#cuenta/celular'},
+    {t: 'Los inhibidores, cada uno en su línea', x: 'LoL cambió cómo los llama y Quinteto los juntaba todos en top. Ahora ves cada inhibidor caído, y las torres del nexo, con su línea y el tiempo que les falta para volver. Las posiciones están comprobadas con el mapa de LoL.', d: 'Dentro de la partida, en Objetivos y en el minimapa.', ve: '#cuenta', img: ['inhibidores', 1000, 620, 0, 0, 'El panel de Objetivos con una torre del nexo, el inhibidor de bot y el de mid, cada uno con su tiempo']},
+    {t: 'Tu misión, en puntos', x: 'El panel de misiones ya dice cuántos puntos llevas y cuál es la meta: 1.200 en top y 1.350 en mid y ADC. Es un cálculo muy cercano; el número exacto lo ves en LoL, al pasar el cursor por el ícono de tu misión.', d: 'Dentro de la partida, en Misiones.', ve: '#cuenta', img: ['misiones-puntos', 1000, 520, 0, 0, 'El panel de Misiones con los puntos que llevas y la meta de tu línea']},
+    {t: 'Runas mejor escogidas', x: 'La recomendada ya no puede ser una página que casi nadie usa. Si dos ganan parecido, sale primero la que tiene más partidas detrás. Se nota, por ejemplo, con Galio.', d: 'En Builds, en el Draft y en tu build dentro de la partida.', ve: '#builds'}
+  ]},
   {id: '2026-12-28-9', f: '28 de diciembre', l: [
     {t: 'Arena, completo', x: 'Tier list de campeones y de aumentos, builds con los yunques que le sirven a cada uno y un Draft que te dice quién combina con tus compañeros. Dentro de la partida, cada aumento lleva su letra con tu campeón y el panel cambia solo.', d: 'En Tier list, Builds y Draft. Dentro de la partida, desde la versión 6.4 de la app.', ve: '#tier/arena', img: ['arena', 1200, 620, 800, 860, 'La tier list de Arena, con los campeones del mejor al peor']},
     {t: 'Los yunques también llevan su letra', x: 'Al comprar un yunque de estadísticas, cada opción sale con una letra según lo que le sirve a tu campeón. Y cuando ya no te cabe nada, te dice cuántos yunques te alcanzan. En Arena también te enseña el legendario y el prismático que te convienen.', d: 'Dentro de la partida, en ARAM: Caos y en Arena.', ve: '#builds/caos', img: ['yunques', 1200, 540, 0, 0, 'Tres opciones de un yunque con Aatrox: daño de ataque S+, vida A y poder de habilidad D']},
@@ -6083,6 +6149,7 @@ const {perfil, consejos, puntuar, cambios, repartir, deAntes} = $m.recomendar;
  
 const CASA=['quinteto.app','drvolibear.github.io','localhost','127.0.0.1'];
 if(!CASA.includes(location.hostname)||window.top!==window.self){document.body.innerHTML='<main style="padding:15vh 24px;max-width:640px;margin:auto"><h1 style="font-size:36px">Esta es una copia</h1><p class="lead">La página original es de DrVolibear y está aquí:</p><p style="margin-top:20px"><a class="btn main" target="_top" href="https://quinteto.app/">Ir a la página original</a></p></main>';throw Error('Copia no autorizada')}
+const {fichas} = $m.ficha;
 const {listo, cargar, armar, niveles} = $m.builds;
 const {deBuild} = $m.opcionales;
 const {mejoras: mejorasS, inicioS, CUANDO: CUANDOS} = $m.soporte;
@@ -6907,7 +6974,7 @@ function pedB(t,c,r,rival,al,en){const v=rival?NUM[ALL.indexOf(rival)]:0,ar=r===
  if(!o)return{esp};const poco=ar&&o.co.reduce((a,y)=>a+y[1],0)<600;const tg=(i,k)=>!!O[i]?.[2].includes(k),B0=rutas(o.co,O,poco?'usada':'gana'),RK=pf?adaptarRutas(B0,tg,pf):B0;let G=orB==='usada'&&!poco?rutas(o.co,O,'usada'):RK;if(pf&&G!==RK)G=adaptarRutas(G,tg,pf,false);
  G=lugares(G,RK);const rec=RK[0]&&{cambia:!!pf&&B0[0].id!==RK[0].id&&pideRuta(RK[0],tg,pf)>pideRuta(B0[0],tg,pf),mot:pf&&motivoRuta(RK[0],tg,pf)};G=rutaFavorita(G,favs[favK(c,r)],O);
  
- const fa=favs[favK(c,r)],o0=o,idG=t.e.g??(ant&&'v'in t.e?ant.G?.[0]?.id:undefined);o=conRuna(o0,G.find(g=>g.id===idG)||G[0],G,fa);
+ const fa=favs[favK(c,r)],o0=o,idG=t.e.g??(ant&&'v'in t.e?ant.G?.[0]?.id:undefined);o=conRuna(o0,G.find(g=>g.id===idG)||G[0],G,fa,orB!=='usada');
  
  if(!esp){if(ant&&t.v!==cl&&Object.keys(t.e).length)t.e=conserva(t.e,ant.or,ant.G,o,G);t.v=cl;t.o=o0;t.or=o;t.G=G;t.u=c+r;t.f=rgo+colB+regB}
  const x=juego(o,t.e,x0,G);if(x.co)x.af=afin(x.co[0],listo().obj);return{esp,o,o0,fa,pf,rec,G,x,e:t.e,x0,poco,otro:S.find(y=>y!==x0&&y.k!=='flex')}}
@@ -7072,7 +7139,7 @@ let optT=load('flex-opciones',false);
 const corta=(l,on,n=2)=>optT?l:l.filter((y,i)=>i<n||on(y)),optBt=n=>'<button type="button" class="opt" id="opt-'+n+'" data-opt="'+n+'" aria-expanded="'+optT+'">'+(optT?'Ver menos opciones':'Ver todas las opciones')+'</button>';
 const nomG=g=>g.est+(g.con.length?' con '+g.con.map(i=>listo().obj[i][0]).join(' y '):'');
  
-function llevaB({o0,G,x,e,x0,otro,fa},g,z,p){let y=x;if(g!==x.g){y=juego(conRuna(o0,g,G,fa),{...e,g:g.id,v:0,ru:undefined,rv:undefined},x0,G);if(y.co)y.af=afin(y.co[0],listo().obj);z=armar(y,otro,p)}
+function llevaB({o0,G,x,e,x0,otro,fa},g,z,p){let y=x;if(g!==x.g){y=juego(conRuna(o0,g,G,fa,orB!=='usada'),{...e,g:g.id,v:0,ru:undefined,rv:undefined},x0,G);if(y.co)y.af=afin(y.co[0],listo().obj);z=armar(y,otro,p)}
  const R=y.ru,ps=(l,s)=>l.map(i=>perk(i,s)).join('');return'<span class="gr">'+(R?'<span class="gk">'+perk(R[1][0],34)+ps(R[1].slice(1),20)+'</span><span class="gk">'+perk(R[2],16)+ps(R[3],20)+'</span>':'')+'<span class="gh">'+(y.sp?.[0]||[]).map(i=>hz1(i,24)).join('')+'</span></span><span class="go6">'+finB(z).slice(0,6).map(i=>obj(i,32)).join('')+'</span>'}
 const grupB=(q,z,p,n,tope=8)=>{const{G,x}=q;return G.length?'<div class="gb bx" role="group" aria-label="Builds">'+corta(G.slice(0,tope),g=>g===x.g||!g.lug).map(g=>'<button type="button" id="oe-'+n+'g'+g.id+'" data-oe="g:'+g.id+'" data-n="'+n+'" aria-pressed="'+(g===x.g)+'"><span class="lus">'+(g.fav&&g.lug?'':etB(LUG[g.lug]||'Opcional'))+(g.fav?'<small class="lu"><em>Tu favorita</em></small>':'')+'</span><b>'+esc(nomG(g))+'</b>'+llevaB(q,g,z,p)+'</button>').join('')+'</div><p class="note gn">'+(orB==='usada'?'Van de la más usada a la menos usada. ':'')+porqB(q,n)+'</p>':'<p class="note">Todavía no hay partidas suficientes con tres objetos completos.</p>'};
 const perk=(i,s)=>{const o=listo().run[i];return o?im(dd('img',o[1]),s,o[0]):''},shard=(i,s)=>im(dd('img','perk-images/StatMods/StatMods'+SI[i]+'Icon.png'),s,SH[i]||'');
@@ -7176,7 +7243,7 @@ const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos en
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abre el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
  
  
-const APPU = 6.1,APPV = 6.4,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
+const APPU = 6.1,APPV = 6.5,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
  
 let appN='',acV=false,acT=0;const apnT=(t,b,si)=>{$('apn').hidden=false;$('apn').firstElementChild.innerHTML=t;$('apnr').hidden=!b;$('apnr').textContent=b||'';$('apnr').disabled=!si};
@@ -7316,7 +7383,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
  
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228i').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228j').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
@@ -7325,7 +7392,7 @@ const no5=k=>AV<desde(k);
 const sbT=(q,k)=>'<button type="button" class="tcl'+(teE===k?' on':'')+'" id="sb-tec'+k+'" data-tec="'+k+'"'+(AV<(k==='m'?5:4.2)?' disabled':'')+' aria-label="Cambiar la tecla: Alt + '+teclas(q)[k]+'">'+(teE===k?'Alt + …':'Alt + '+teclas(q)[k])+'</button>';
  
 let sbVe='';const sbMira=k=>{if(k===sbVe||!$('sbP'))return;sbVe=k;const q=sbL(),ap=!ajA?.sobre;$('sbP').classList.toggle('ve',!!k);$('sbP').querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('aqui',e.dataset.p===k));$('sbT').textContent=pieP(q,ap,k)};
-for(const ev of['pointerover','focusin'])document.addEventListener(ev,e=>{const z=e.target.closest?.('#ajw');if(z)sbMira(e.target.closest('[data-pz]')?.dataset.pz||'')});
+fichas();for(const ev of['pointerover','focusin'])document.addEventListener(ev,e=>{const z=e.target.closest?.('#ajw');if(z)sbMira(e.target.closest('[data-pz]')?.dataset.pz||'')});
  
 const cuaH=(q,ap)=>{const v=cuanto(q),c=m=>cambia({...JSON.parse(JSON.stringify(q)),cs:undefined,pos:{}},'cuanto',m);return'<section class="cua3"><h3 id="cuT">'+'Cuánto quieres ver en '+(NOMM[q.modo]||'la Grieta')+'</h3><p class="note">Elige uno y listo. Si después cambias una pieza abajo, queda «A tu manera».</p><div class="ests n3" role="group" aria-labelledby="cuT">'+cuantoM(q.modo).map(([m,n,x])=>'<button type="button" id="sb-cuanto-'+m+'" data-sbs="cuanto" data-v="'+m+'" aria-pressed="'+(!ap&&v===m)+'"'+(ap?' disabled':'')+'>'+mini(c(m))+'<b>'+n+'</b><small>'+x+'</small></button>').join('')+'</div>'+(q.mio&&v?'<div class="row"><button type="button" id="sb-cuanto-" data-sbs="cuanto" data-v=""'+(ap?' disabled':'')+'>Volver a como lo tenías a tu manera</button></div>':'')+'</section>'};
 const sbH=no=>{const q=sbL(),on=sobM(q.modo).filter(([k])=>estado(q,k)&&!no5(k)).length,ap=no||!ajA?.sobre;return'<div class="sw"><span><b>Overlay de cada mapa</b><small>'+(q.modo==='arena'?'Estás viendo el de Arena. Se pone solo al entrar a ese modo':q.modo?'Estás viendo el de ARAM: Caos. En ARAM normal sale el mismo, sin los aumentos':'Estás viendo el de la Grieta. Cada uno guarda lo suyo y se cambian solos al entrar a la partida')+'</small></span><div class="seg" role="group" aria-label="Overlay de cada mapa">'+MODOS.map(([m,n])=>btn('id="sb-modo-'+m+'" data-sbmo="'+m+'"',sbM===m,n)).join('')+'</div></div>'+cuaH(q,ap)+'<details class="sbd" id="sbD"'+(sbA?' open':'')+'><summary>Elegir qué se ve en el juego <small>'+(ap?'Apagado':on+' de '+sobM(q.modo).filter(([k])=>!no5(k)).length)+'</small></summary><div>'+'<div class="sbv">'+pantalla(q,ap,sbVe)+'<p class="note" id="sbT" aria-live="polite">'+pieP(q,ap,sbVe)+'</p></div>'+tarjetas(q,ap,{tecla:k=>sbT(q,k[1]),llave:(k,n,e)=>'<input type="checkbox" role="switch" id="sb-'+k+'" data-sb="'+k+'" aria-label="'+n+'"'+(e&&!no5(k)?' checked':'')+(ap||no5(k)?' disabled':'')+'>',panel:(k,n,e,l)=>'<div class="seg" role="group" aria-label="'+n+'">'+l.map(([v,t])=>btn('id="sb-'+k+'-'+v+'" data-sbs="'+k+'" data-v="'+v+'"'+(ap||no5(k)?' disabled':''),e===v,t)).join('')+'</div>'})

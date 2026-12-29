@@ -20,6 +20,8 @@ export function ordenar(l, n, w, min = 0, bono = () => 0) {
   }
   return r.map(y => y.x);
 }
+/* una página de runas que usa menos de esto, frente a la más usada, no se recomienda: suele ser de quien solo juega ese campeón */
+export const RARA = .05;
 /* la etiqueta de una opción frente a las demás. e: la elegida, l: todas, cada una [n, w] */
 export function fe(e, l) {
   if (!e || !e[0]) return null; if (e[0] < 150) return ['po', 'Pocas partidas', 'Tiene menos de 150 partidas: el porcentaje todavía puede cambiar mucho.'];

@@ -1,11 +1,11 @@
 // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
 // Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
-import {celular, AV} from './lol.js?v=20261228i';
-import {tubo, clave, azar, huella} from './tunel.js?v=20261228i';
-import {qrSvg} from './qr.js?v=20261228i';
-import {sella, vale} from './timbre.js?v=20261228i';
-import {SERVIDOR} from './config.js?v=20261228i';
-import {espejo, PUEDE} from './espejo.js?v=20261228i';
+import {celular, AV} from './lol.js?v=20261228j';
+import {tubo, clave, azar, huella} from './tunel.js?v=20261228j';
+import {qrSvg} from './qr.js?v=20261228j';
+import {sella, vale} from './timbre.js?v=20261228j';
+import {SERVIDOR} from './config.js?v=20261228j';
+import {espejo, PUEDE} from './espejo.js?v=20261228j';
 /* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
 export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 export const HAY = AV >= 6;

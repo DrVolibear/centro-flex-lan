@@ -1,13 +1,13 @@
 // El control de LoL en el celular (celular.html). Enseña lo que pasa en el LoL de la PC y manda lo que la persona toca. No guarda mensajes ni nombres: solo la llave de este celular.
-import {ALL, pic} from './campeones.js?v=20261228i';
-import {NUM} from './lol.js?v=20261228i';
-import {tubo, azar} from './tunel.js?v=20261228i';
-import {SERVIDOR} from './config.js?v=20261228i';
-import {marca as usoP} from './uso.js?v=20261228i';
-import {arte, interno} from './portada.js?v=20261228i';
-import * as TI from './timbre.js?v=20261228i';
-import {reflejo, PUEDE} from './espejo.js?v=20261228i';
-import * as SO from './sonido.js?v=20261228i';
+import {ALL, pic} from './campeones.js?v=20261228j';
+import {NUM} from './lol.js?v=20261228j';
+import {tubo, azar} from './tunel.js?v=20261228j';
+import {SERVIDOR} from './config.js?v=20261228j';
+import {marca as usoP} from './uso.js?v=20261228j';
+import {arte, interno} from './portada.js?v=20261228j';
+import * as TI from './timbre.js?v=20261228j';
+import {reflejo, PUEDE} from './espejo.js?v=20261228j';
+import * as SO from './sonido.js?v=20261228j';
 const $ = i => document.getElementById(i), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), G = 'quinteto-mando', DD = 'https://ddragon.leagueoflegends.com/cdn/';
 const guarda = v => { try { v ? localStorage.setItem(G, JSON.stringify(v)) : localStorage.removeItem(G); } catch {} }, nom = c => ALL[NUM.indexOf(+c)] || '', plano = t => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
 let bus = 0, g = null, T = null, red = 'no', pc = false, R = '', E = null, X = null, fin = 0, tab = 'p', q = '', marca = 0, ocup = '', aviso = '', LI = {}, SK = null, AM = null, CH = null, chat = '', borr = '', listo = false; const P = azar(12), esperan = new Map(); let num = 0, id = 0;
@@ -177,7 +177,7 @@ const nuevos = () => E?.ch ? Math.max(0, E.ch.o - (vC.id === E.ch.id ? vC.o : 0)
 function pintaCS(v) {
   const c = E.ch, s = E.sel, k = 'cs'; if (v.dataset.s !== k || !$('cl')) { v.__h = ''; pon(v, '<div class="cab"><h1 id="csT"></h1></div><div id="csV"></div><div id="cl" aria-live="polite"></div><form id="cf"><input id="cx" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="main">Enviar</button></form>'); v.dataset.s = k; }
   pon($('csT'), s ? 'Chat de tu equipo' : 'Chat de la sala'); pon($('csV'), s?.turno && !s.fijo ? '<button type="button" class="main tur" data-tab="p">' + faseT(s) + '. Ir al Draft</button>' : '');
-  let de = ''; const e = $('cl'), abajo = e.scrollHeight - e.scrollTop - e.clientHeight < 60, h = c.l.length ? c.l.map(m => { const q = m.yo ? '' : m.n || (s ? nomQ(deQ(m.i)) : 'Alguien'), b = q && q !== de ? '<b>' + esc(q) + '</b>' : ''; de = q; return '<p class="' + (m.yo ? 'yo' : '') + '">' + b + esc(m.x) + '</p>'; }).join('') : '<p class="vac">' + (s ? 'Todavía nadie escribió.' : E.sala?.m.length > 1 ? 'Todavía nadie escribió en la sala.' : 'Estás a solas en la sala. Cuando entre alguien, le escribes aquí.') + '</p>';
+  let de = ''; const e = $('cl'), abajo = e.scrollHeight - e.scrollTop - e.clientHeight < 60, h = c.l.length ? c.l.map(m => { const q = m.yo ? '' : m.n || (s ? nomQ(deQ(m.i)) : 'Tu compañero'), b = q && q !== de ? '<b>' + esc(q) + '</b>' : ''; de = q; return '<p class="' + (m.yo ? 'yo' : '') + '">' + b + esc(m.x) + '</p>'; }).join('') : '<p class="vac">' + (s ? 'Todavía nadie escribió.' : E.sala?.m.length > 1 ? 'Todavía nadie escribió en la sala.' : 'Estás a solas en la sala. Cuando entre alguien, le escribes aquí.') + '</p>';
   if (e.__h !== h) { const era = e.__h; pon(e, h); if (abajo || !era) e.scrollTop = e.scrollHeight; } $('cf').lastChild.disabled = !!ocup;
 }
 
@@ -234,7 +234,9 @@ function pintaSel(v) {
   else if (ver === 'k') pintaAsp(s, c);
   else if (ver === 'd') pon($('sg'), esp ? '' : '<p>' + (PUEDE ? 'Trayendo el Draft de tu PC…' : 'Este navegador es muy viejo para enseñar el Draft. Actualízalo, o usa «Elegir» y «Build».') + '</p>');
   else pon($('sg'), esp && !vac ? '' : buildH(B, c, n));
-  const m = !ya && marca && nom(marca); pon($('sb'), ya || !m && (!s.turno || ver === 'e') ? '' : '<div class="fijo">' + (!m ? '<button type="button" class="main fij' + (ban ? ' ban' : '') + '" data-v="e">' + (ban ? 'Elegir a quién banear' : 'Elegir campeón') + '</button>' : s.turno ? '<button type="button" class="main' + (ban ? ' ban' : '') + ' fij" data-h="fija"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'fijar' ? 'Un momento…' : (ban ? 'Banear a ' : 'Bloquear a ') + esc(m)) + '</button>' : '<p>Tu equipo ve que quieres ' + esc(m) + '. El botón para bloquear sale en tu turno.</p>') + '</div>');
+  /* siempre se puede escoger otro, también si el campeón se marcó en la PC: «Bloquear» nunca sale solo */
+  const m = !ya && marca && nom(marca), el = ver !== 'e', otro = t => '<button type="button" class="' + (m ? 'otr' : 'main fij' + (ban ? ' ban' : '')) + '" data-v="e">' + t + '</button>';
+  pon($('sb'), ya || !m && !el ? '' : '<div class="fijo' + (m && el ? ' dos' : '') + '">' + (!m ? otro(ban ? 'Elegir a quién banear' : 'Elegir campeón') : (el ? otro('Elegir otro') : '') + (s.turno ? '<button type="button" class="main' + (ban ? ' ban' : '') + ' fij" data-h="fija"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'fijar' ? 'Un momento…' : (ban ? 'Banear a ' : 'Bloquear a ') + esc(m)) + '</button>' : '<p>Tu equipo ve que quieres ' + esc(m) + '. El botón para bloquear sale en tu turno.</p>')) + '</div>');
 }
 /* sin la copia de la PC, por lo menos la build que pondría */
 function buildH(B, c, n) {

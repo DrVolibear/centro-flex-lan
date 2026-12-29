@@ -1,36 +1,36 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261228i';
-import {NUM} from './lol.js?v=20261228i';
-import {listo, cargar, armar, niveles, conMedidas, choca} from './builds.js?v=20261228i';
-import {conPocion} from './catalogo.js?v=20261228i';
-import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261228i';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261228i';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261228i';
-import {puesta, ordenP} from './puesta.js?v=20261228i';
-import {modoDe} from './mesa.js?v=20261228i';
-import {perfil} from './recomendar.js?v=20261228i';
-import {deBuild} from './opcionales.js?v=20261228i';
-import {mejoras as mejorasS, punto, conCentinelas, inicioS, CUANDO} from './soporte.js?v=20261228i';
-import {NOR, RAN} from './roles.js?v=20261228i';
-import {misiones, PREMIO, COMO, BOTA3} from './mision.js?v=20261228i';
-import {avance as avanceAu, lista as listaAu} from './misaum.js?v=20261228i';
-import {NIV as NAU, NIVA, LET, CLA, general} from './aumentos.js?v=20261228i';
-import {deCaos, deArena, busca, YC, SOLOCAOS, deBase, llenoA, rutaArena, vienen} from './yunques.js?v=20261228i';
-import {mejoresF} from './fragmentos.js?v=20261228i';
-import {modo, RAREZA, fotoA} from './aram.js?v=20261228i';
-import {contra, fuerte, amenaza, VA} from './avisos.js?v=20261228i';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261228i';
-import {pulir} from './confianza.js?v=20261228i';
-import {deVivo} from './vision.js?v=20261228i';
-import {planear, corto} from './plan.js?v=20261228i';
-import {linea, breve, dejado} from './linea.js?v=20261228i';
-import {lineas} from './analisis.js?v=20261228i';
-import {vaAhora} from './avances.js?v=20261228i';
-import {copia} from './tier.js?v=20261228i';
-import {traer} from './traer.js?v=20261228i';
-import {enVivo, anota as anotaM, guardada, deLinea, texto as metaT, plano} from './objetivo.js?v=20261228i';
-import {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} from './sobreop.js?v=20261228i';
-import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe as deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261228i';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261228j';
+import {NUM} from './lol.js?v=20261228j';
+import {listo, cargar, armar, niveles, conMedidas, choca} from './builds.js?v=20261228j';
+import {conPocion} from './catalogo.js?v=20261228j';
+import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261228j';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261228j';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261228j';
+import {puesta, ordenP} from './puesta.js?v=20261228j';
+import {modoDe} from './mesa.js?v=20261228j';
+import {perfil} from './recomendar.js?v=20261228j';
+import {deBuild} from './opcionales.js?v=20261228j';
+import {mejoras as mejorasS, punto, conCentinelas, inicioS, CUANDO} from './soporte.js?v=20261228j';
+import {NOR, RAN} from './roles.js?v=20261228j';
+import {misiones, PREMIO, COMO, BOTA3} from './mision.js?v=20261228j';
+import {avance as avanceAu, lista as listaAu} from './misaum.js?v=20261228j';
+import {NIV as NAU, NIVA, LET, CLA, general} from './aumentos.js?v=20261228j';
+import {deCaos, deArena, busca, YC, SOLOCAOS, deBase, llenoA, rutaArena, vienen} from './yunques.js?v=20261228j';
+import {mejoresF} from './fragmentos.js?v=20261228j';
+import {modo, RAREZA, fotoA} from './aram.js?v=20261228j';
+import {contra, fuerte, amenaza, VA} from './avisos.js?v=20261228j';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261228j';
+import {pulir} from './confianza.js?v=20261228j';
+import {deVivo} from './vision.js?v=20261228j';
+import {planear, corto} from './plan.js?v=20261228j';
+import {linea, breve, dejado} from './linea.js?v=20261228j';
+import {lineas} from './analisis.js?v=20261228j';
+import {vaAhora} from './avances.js?v=20261228j';
+import {copia} from './tier.js?v=20261228j';
+import {traer} from './traer.js?v=20261228j';
+import {enVivo, anota as anotaM, guardada, deLinea, texto as metaT, plano} from './objetivo.js?v=20261228j';
+import {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} from './sobreop.js?v=20261228j';
+import {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe as deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261228j';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -157,7 +157,7 @@ export function crear({jugador, cambio, partes = () => false}) {
     let o = opciones(q, pide); if (o === null) return {esp: true}; if (!o) { if (!S.length) return null; o = deCopia(S, x0); }
     const id = clave(q) + en.join() + (o.copia ? 1 : 0) + gana + (P?.at || ''); if (miaBase.id === id) return miaBase.v;
     const pf = perfil(en, TG), fv = lee('flex-fav', {})[p.c + '/' + r]; o = conFavorita(adaptar(gana ? {...o, ru: pulir(o.ru, B.arb)} : usadas(o), pf, {c: p.c, r, quieto: TG.STILL.includes(p.c), blando: !TG.FRONT.includes(p.c)}, en, gana), fv);
-    let G = rutas(o.co, B.obj, gana && !(ar && o.co.reduce((a, y) => a + y[1], 0) < 600) ? 'gana' : 'usada'); G = rutaFavorita(adaptarRutas(G, (i, t) => !!B.obj[i]?.[2].includes(t), pf, gana), fv, B.obj); o = conRuna(o, G[0], G, fv);
+    let G = rutas(o.co, B.obj, gana && !(ar && o.co.reduce((a, y) => a + y[1], 0) < 600) ? 'gana' : 'usada'); G = rutaFavorita(adaptarRutas(G, (i, t) => !!B.obj[i]?.[2].includes(t), pf, gana), fv, B.obj); o = conRuna(o, G[0], G, fv, gana);
     const s = juego(o, {}, x0, G); if (s.co) s.af = afin(s.co[0], B.obj); if (!s.co) return null;
     const z = armar(s, S.find(y => y !== x0 && y.k !== 'flex'), pf); if (P?.caos) { Object.assign(z, {por: {}}, P.z); Object.assign(s, {st: P.x.st, sp: P.x.sp || s.sp, v: null}); }
     const opc = deBuild(B.obj, o, s, z, pf), tres = z.ruta.slice(0, 3), fin = z.ruta.slice(3), otras = [...new Set(z.otras.flat())].filter(i => !z.ruta.includes(i) && !opc.some(q => q.i === i)).slice(0, Math.max(0, 4 - fin.length));
@@ -317,8 +317,8 @@ export function crear({jugador, cambio, partes = () => false}) {
     return `<div class="jg">${mango}${A.map(([e, a]) => `<div class="qa${a.fin ? ' ok' : ''}">${ic(e.i, 38)}<div><b>${nm(e.i)}</b>${a.fin ? '<p>Misión completa.</p>' : `<p>${a.m.p}</p>${a.o.length ? `<ul>${a.o.map(q => { const f = q.ya || !O[q.i] ? 0 : piezas(q.i, E.yo.it, O).falta; return `<li class="${q.ya ? 'ok' : ''}">${im(dd('item', q.i + '.png'), 24, q.n)}<span>${esc(q.n)}</span><em>${q.ya ? 'Listo' : f ? 'Faltan ' + mil(f) : 'Falta'}</em></li>`; }).join('')}</ul>` : ''}${a.m.n ? `<ul>${a.m.n.map(q => `<li><span>${q}</span></li>`).join('')}</ul>` : ''}${a.b === null ? '' : `<p class="qb">Llevas ${a.b} desde que lo elegiste.</p>`}<p class="qg">Ganas: ${a.m.g}.</p>`}</div><button type="button" class="qx" data-aum="${e.r},${e.i}" title="No elegí este" aria-label="No elegí ${nm(e.i)}">×</button></div>`).join('')}${dud.length ? `<div class="qd"><span>¿Elegiste ${dud.length > 1 ? 'alguno de estos' : 'este'}?</span>${dud.map(e => `<button type="button" data-aum="${e.r},${e.i}">${ic(e.i, 24)}${nm(e.i)}</button>`).join('')}</div>` : ''}${A.some(([, a]) => a.m.w && !a.fin) ? '<p class="sv">Los números vienen de la wiki de LoL y pueden cambiar con un parche.</p>' : ''}</div>`;
   }
   function pMision(mango = '') {
-    if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta;
-    return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto: LoL no da el número.</p>'}</div>`;
+    if (!ms.length) return ''; const y = ms.find(o => o.yo), t = o => o.si || o.ya ? '100%' : o.mit ? (o.mit < 2 ? '<50%' : '>50%') : o.r > 3 ? '–' : '~' + o.pc + '%', f = y?.falta, pu = !y || y.si || y.ya ? '' : y.r > 3 ? y.mit ? `${y.mit < 2 ? 'Menos' : 'Más'} de 400 de 800 de oro con tu objeto` : '' : y.van === null ? '' : y.r === 1 ? `~${y.van} de ${y.tot} campamentos y objetivos` : `~${mil(y.van)} de ${mil(y.tot)} puntos`;
+    return `<div class="jg">${mango}<div class="msn">${ms.map(o => `<div class="rl mq ${o.si || o.ya ? 'ok' : o.yo ? 'g' : 'a'}${o.yo ? ' yo' : ''}" role="img" aria-label="${LADO[o.r]}, ${esc(o.c)}: ${esc(t(o))}" title="${esc(o.c)}">${LI[o.r]}<i style="--w:${o.pc}%"></i><b>${esc(t(o))}</b></div>`).join('')}</div>${y ? `<p class="mst"><b>${y.si || y.ya ? 'Tu misión está lista' : y.r > 3 ? 'Tu misión de soporte' : f === null ? 'Tu misión' : f < 1 ? 'Tu misión está por completarse' : `A tu misión le ${Math.round(f) === 1 ? 'falta cerca de 1 minuto' : 'faltan unos ' + Math.round(f) + ' minutos'}`}</b>${pu ? `<strong>${pu}</strong>` : ''}Premio: ${PREMIO[y.r]}.</p>${y.si || y.ya || /mueve/.test(mango) ? '' : `<p class="mst c">${COMO[y.r]}</p>`}` : ''}${/mueve/.test(mango) || !ms.some(o => o.r < 4 && !o.si && !o.ya) ? '' : '<p class="sv">Con ~ va lo que calcula Quinteto. El número exacto sale en LoL, al pasar el cursor por el ícono de tu misión.</p>'}</div>`;
   }
   /* los CS que lleva alguien hasta este segundo. Los del rival también avanzan: antes solo se veía su promedio, que casi no se mueve */
   const csDe = p => p.cs || 0;
