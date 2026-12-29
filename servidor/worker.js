@@ -750,13 +750,18 @@ async function puertaQ(req, env, h) {
 const TIMBRES = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/, b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), de64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());
 const CEL = {tel: 3, avisos: 12, codigo: 3e5, dias: 30, largo: 262144, ritmo: 80};
 export class Enlace {
-  constructor(estado, env) { this.env = env || {}; this.av = [0, 0]; this.e = estado; this.s = estado.storage; this.v = new Map(); try { estado.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'P')); } catch {} }
+  constructor(estado, env) { this.env = env || {}; this.av = [0, 0]; this.si = [0, 0]; this.esp = new Map(); this.e = estado; this.s = estado.storage; this.v = new Map(); try { estado.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'P')); } catch {} }
   vivos(l, menos) { return this.e.getWebSockets(l).filter(w => w !== menos && w.readyState === 1); }
   di(l, x, menos) { const t = JSON.stringify(x); for (const w of this.vivos(l, menos)) try { w.send(t); } catch {} }
   avisa(menos) { this.di('pc', {ev: 'tel', n: this.vivos('tel', menos).length}, menos); this.di('tel', {ev: 'pc', on: this.vivos('pc', menos).length > 0}, menos); }
   async fetch(req) {
     const ruta = new URL(req.url).pathname, t = Date.now();
     if (ruta === '/nueva') { await this.s.put('d', {h: (await req.json()).h, tel: [], cod: null, at: t}); await this.s.setAlarm(t + CEL.dias * DIA); return Response.json({ok: 1}); }
+    // tocó el aviso de partida encontrada: se le pasa a la PC el permiso de un solo uso que ella misma puso en el aviso cifrado. Solo la PC sabe si vale, y es ella la que acepta
+    if (ruta === '/si') {
+      if (t - this.si[0] > 6e4) this.si = [t, 0]; if (++this.si[1] > CEL.avisos) return Response.json({estado: 'despacio'}); if (!this.vivos('pc').length) return Response.json({estado: 'sin-pc'});
+      const {v} = await req.json(), i = alAzar(12), r = new Promise(f => { this.esp.set(i, f); setTimeout(() => f('sin-pc'), 5e3); }); this.di('pc', {ev: 'si', v, i}); const e = await r; this.esp.delete(i); return Response.json({estado: e});
+    }
     if (ruta === '/fuera') { await this.fuera(); return Response.json({ok: 1}); }
     // primero las huellas: desde que se lee lo guardado hasta que se escribe no se espera nada más, o un código serviría dos veces
     const [tipo, k = ''] = (req.headers.get('x-ficha') || '').split('.'), h = await huella(k), llave = alAzar(40), hl = await huella(llave), d = await this.s.get('d'), par = new WebSocketPair(), [a, b] = [par[0], par[1]];
@@ -781,6 +786,7 @@ export class Enlace {
     let j; try { j = JSON.parse(m); } catch { return; }
     if (x.l === 'tel') { if (j?.op === 'timbre') w.send(JSON.stringify({ev: 'timbre', k: (await this.firma()).k})); return; }
     if (j?.op === 'aviso') { const cod = await this.entrega(j).catch(e => { console.log('aviso: ' + e.message); return 0; }); try { w.send(JSON.stringify({ev: 'aviso', u: String(j.u).slice(0, 1000), cod})); } catch {} return; }
+    if (x.l === 'pc' && j?.op === 'si') return this.esp.get(j.i)?.(['ok', 'tarde'].includes(j.e) ? j.e : 'error');
     // aceptar un código nuevo durante cinco minutos
     if (x.l !== 'pc' || j?.op !== 'codigo' || !/^[a-f0-9]{64}$/.test(j.h)) return;
     const d = await this.s.get('d'); if (!d) return; d.cod = {h: j.h, at: t}; await this.s.put('d', d); w.send(JSON.stringify({ev: 'codigo'}));
@@ -809,6 +815,11 @@ async function puertaCel(req, env, sala) {
   const o = req.headers.get('origin'), [p, ficha = ''] = (req.headers.get('sec-websocket-protocol') || '').split(',').map(x => x.trim());
   if (req.headers.get('upgrade') !== 'websocket') return new Response(null, {status: 426}); if (o !== env.SITIO && !SITIOS.includes(o) || p !== 'quinteto' || !/^(pc|tel|cod)\.[A-Za-z0-9]{20,60}$/.test(ficha)) return new Response(null, {status: 403});
   try { return await env.ENLACE.get(env.ENLACE.idFromName(sala)).fetch(new Request('https://e/ws', {headers: {upgrade: 'websocket', 'x-ficha': ficha}})); } catch (x) { console.log('enlace: ' + x.message); return new Response(null, {status: 503}); }
+}
+async function siCel(req, env, sala, h) {
+  if (req.method !== 'POST') return new Response(null, {status: 405, headers: h}); if (![env.SITIO, ...SITIOS].includes(req.headers.get('origin'))) return new Response(null, {status: 403, headers: h});
+  const v = (await req.text()).slice(0, 80); if (!/^[A-Za-z0-9]{40}$/.test(v)) return new Response(null, {status: 400, headers: h});
+  try { const r = await env.ENLACE.get(env.ENLACE.idFromName(sala)).fetch(new Request('https://e/si', {method: 'POST', body: JSON.stringify({v})})); return new Response(r.body, {headers: {...h, 'content-type': 'application/json'}}); } catch (x) { console.log('enlace: ' + x.message); return new Response(null, {status: 503, headers: h}); }
 }
 // Servidor del historial (Cloudflare Workers). Le pregunta a Riot por las partidas nuevas del equipo cuando alguien abre la página.
 // La clave vive solo aquí, en el secreto RIOT_API_KEY. Solo consulta las cuentas de CUENTAS. Los nombres de los demás en las partidas recientes se quedan aquí: nunca se publican en el repositorio.
@@ -966,8 +977,9 @@ export default {
     const h = {'access-control-allow-origin': env.SITIO || (SITIOS.includes(req.headers.get('origin')) ? req.headers.get('origin') : SITIO), vary: 'origin', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, u = new URL(req.url);
     if (u.pathname.startsWith('/q/')) return puertaQ(req, env, h);
     const cel = u.pathname.match(/^\/cel\/([a-z0-9]{20})$/); if (cel) return puertaCel(req, env, cel[1]);
+    const si = u.pathname.match(/^\/cel\/([a-z0-9]{20})\/si$/); if (si) return siCel(req, env, si[1], h);
     if (req.method !== 'GET') return new Response(null, {status: 405, headers: h});
-    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261229a.', {headers: h});
+    if (u.pathname === '/') return new Response('Servidor de Quinteto: funcionando. Versión 20261229b.', {headers: h});
     // los datos de cada día, por quinteto.app: nadie los baja de GitHub. Si el robot no contesta, la página usa su copia
     const dia = u.pathname.match(/^\/vivo\/((?:partidas|builds|caos|arena|tier|tft)\.json)$/);
     if (dia) try { const r = await fetch(DATOS + dia[1], {cf: {cacheTtl: 300, cacheEverything: true}, signal: AbortSignal.timeout(9e3)}); if (!r.ok) throw Error('datos HTTP ' + r.status); const et = (r.headers.get('etag') || '').replace(/^W\//, ''), c = {...h, 'cache-control': 'public, max-age=300', ...(et && {etag: 'W/' + et})}; if (et && (req.headers.get('if-none-match') || '').includes(et)) { r.body?.cancel(); return new Response(null, {status: 304, headers: c}); } /* si no cambió, no se manda otra vez */ return new Response(r.body, {headers: {...c, 'content-type': 'application/json; charset=utf-8'}}); } catch (x) { console.log(x.message); return new Response(null, {status: 502, headers: h}); }

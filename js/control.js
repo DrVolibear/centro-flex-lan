@@ -1,11 +1,11 @@
 // El lado de la PC del control desde el celular (app 6.0). Hace el código QR, recibe las órdenes de los celulares que la persona conectó y le pasa a la app solo las que están en la lista.
 // Nada es automático: sin un toque en el celular no se acepta, no se elige y no se escribe nada.
-import {celular, AV} from './lol.js?v=20261229a';
-import {tubo, clave, azar, huella} from './tunel.js?v=20261229a';
-import {qrSvg} from './qr.js?v=20261229a';
-import {sella, vale} from './timbre.js?v=20261229a';
-import {SERVIDOR} from './config.js?v=20261229a';
-import {espejo, PUEDE} from './espejo.js?v=20261229a';
+import {celular, AV} from './lol.js?v=20261229b';
+import {tubo, clave, azar, huella} from './tunel.js?v=20261229b';
+import {qrSvg} from './qr.js?v=20261229b';
+import {sella, vale} from './timbre.js?v=20261229b';
+import {SERVIDOR} from './config.js?v=20261229b';
+import {espejo, PUEDE} from './espejo.js?v=20261229b';
 /* extra: lo que Quinteto agrega (recomendados y build). pon: poner la build en LoL. pide: pedidos al servidor. cambio: para el botón de arriba */
 export const H = {extra: () => null, pon: async () => null, pide: null, copia: () => {}, cambio: () => {}, draft: () => {}};
 export const HAY = AV >= 6;
@@ -35,16 +35,24 @@ let mirando = false; function mira() { const si = n > 0 || red === 'si' && !!g?.
 function aviso(j) {
   if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); ES.mira(); pinta(); }
   if (j.ev === 'codigo' && cod) { cod.ya = true; pinta(); }
+  if (j.ev === 'si') acepta(j);
   if (j.ev === 'aviso' && [400, 403, 404, 410].includes(j.cod)) avisos(l => l.filter(x => x.e !== j.u)); // ese celular quitó el permiso
 }
 /* ---------- el aviso con la pantalla apagada ---------- */
 /* av: los celulares que lo pidieron, tres como máximo. viendo: los que tienen el control a la vista, que ya suenan solos */
-const viendo = new Set(); let avU = '';
+/* vista: cada celular repite que está a la vista. Uno que se apagó de golpe no alcanza a decirlo, y sin esto se quedaba sin aviso */
+const viendo = new Map(), vista1 = e => Date.now() - (viendo.get(e) || 0) < 4e4; let avU = '', pase = null;
 function avisos(f) { if (!g) return; g.av = f(g.av || []).slice(-3); try { localStorage.setItem(G, JSON.stringify(g)); } catch {} mira(); }
-async function toca(k, ttl, l) { for (const s of l) try { T?.pide({op: 'aviso', u: s.e, b: await sella(s, {k}), ttl}); } catch (x) { console.error('aviso', x); } }
+async function toca(k, ttl, l, mas) { for (const s of l) try { T?.pide({op: 'aviso', u: s.e, b: await sella(s, {k, ...mas}), ttl}); } catch (x) { console.error('aviso', x); } }
 function timbra() {
   const s = E.sel, k = E.f === 'ReadyCheck' && E.va === 'InProgress' && E.yo === 'None' ? 'partida' : E.f === 'ChampSelect' && s && ['ban', 'pick'].includes(s.turno) && !s.fijo ? s.turno : '', u = k && k + (k === 'partida' ? '' : s.id); if (!k) { if (E.f !== 'ChampSelect') avU = ''; return; }
-  if (u === avU) return; avU = u; toca(k, k === 'partida' ? 10 : 20, (g?.av || []).filter(x => !viendo.has(x.e)));
+  if (u === avU) return; avU = u; const p = k === 'partida'; if (p) pase = {v: azar(40), at: Date.now()};
+  toca(k, p ? 10 : 20, (g?.av || []).filter(x => !vista1(x.e)), p && {o: SERVIDOR + '/cel/' + g.s + '/si', v: pase.v});
+}
+/* tocar ese aviso acepta sin esperar a que cargue la página: la partida se va en segundos. El permiso viaja cifrado dentro del aviso y sirve solo para esa partida */
+async function acepta({v, i}) {
+  let e = 'tarde'; if (pase && v === pase.v && Date.now() - pase.at < 15e3) e = (await (pase.r ??= celular({que: 'aceptar'}).catch(() => null)))?.estado || 'error'; /* si el celular repite porque no le llegó la respuesta, recibe la misma */
+  T?.pide({op: 'si', i, e}); if (e === 'ok') trae();
 }
 const trae = () => celular({que: 'ver'}).then(llega, () => {});
 export function llega(d) { if (!d) return; E = d; eT = Date.now(); if (d.f) busca(d.f); T?.late(); timbra(); manda(true); ES.mira(); }
@@ -58,7 +66,7 @@ const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], c
 /* cada celular numera sus órdenes y repite la marca R de esta sesión: una orden grabada antes no sirve para nada */
 async function recibe(m) {
   if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
-  if (m?.k === 'av') { const e = String(m.s?.e || ''); if (m.quita) { viendo.delete(e); return avisos(l => l.filter(x => x.e !== e)); } if (!vale(m.s)) return; m.ve ? viendo.add(e) : viendo.delete(e); if (!g?.av?.some(x => x.e === e && x.p === m.s.p)) avisos(l => [...l.filter(x => x.e !== e), {e, p: m.s.p, a: m.s.a}]); return; }
+  if (m?.k === 'av') { const e = String(m.s?.e || ''); if (m.quita) { viendo.delete(e); return avisos(l => l.filter(x => x.e !== e)); } if (!vale(m.s)) return; m.ve ? viendo.set(e, Date.now()) : viendo.delete(e); if (!g?.av?.some(x => x.e === e && x.p === m.s.p)) avisos(l => [...l.filter(x => x.e !== e), {e, p: m.s.p, a: m.s.a}]); return; }
   if (m?.k !== 'orden' || typeof m.p !== 'string' || m.p.length > 20) return; const di = r => fila(() => T?.manda({k: 'resp', p: m.p, id: m.id, r}));
   if (m.r !== R || !(m.n > (van.get(m.p) || 0))) return manda(true); if (van.size > 40) van.clear(); van.set(m.p, m.n);
   const d = m.d && typeof m.d === 'object' ? m.d : {};

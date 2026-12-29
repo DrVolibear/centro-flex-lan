@@ -97,17 +97,17 @@ async function cifra(K, yo) {
 }
  
 function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
-  let w = null, va = 0, t = 0, pulso = 0, vivo = 0, fin = false, C = null, fila = Promise.resolve(); const espera = [500, 1500, 4000, 8000, 15000];
+  let w = null, de = 0, va = 0, t = 0, pulso = 0, vivo = 0, fin = false, C = null, fila = Promise.resolve(); const espera = [500, 1500, 4000, 8000, 15000];
   const cierra = () => { clearInterval(pulso); clearTimeout(t); if (w) { w.onclose = w.onmessage = w.onopen = null; try { w.close(); } catch {} w = null; } };
   const abre = async () => {
-    cierra(); if (fin) return; C ??= await cifra(K, yo); if (fin || w) return; let x; try { x = w = new WebSocket(base.replace(/^http/, 'ws') + '/cel/' + sala, ['quinteto', ficha()]); } catch { return luego(); } x.binaryType = 'arraybuffer';
+    cierra(); if (fin) return; de = Date.now(); C ??= await cifra(K, yo); if (fin || w) return; let x; try { x = w = new WebSocket(base.replace(/^http/, 'ws') + '/cel/' + sala, ['quinteto', ficha()]); } catch { return luego(); } x.binaryType = 'arraybuffer';
     x.onopen = () => { va = 0; vivo = Date.now(); pulso = setInterval(() => { if (Date.now() - vivo > 45e3) return abre(); try { x.send('p'); } catch {} }, 2e4); cambio('si'); };
     x.onmessage = e => { vivo = Date.now(); if (e.data === 'P') return; if (typeof e.data === 'string') { let j; try { j = JSON.parse(e.data); } catch { return; } return aviso(j); } fila = fila.then(async () => { let j; try { j = await C.abre(e.data); } catch { return; } await recibe(j); }).catch(x => console.error('enlace', x)); };
     x.onclose = e => { clearInterval(pulso); w = null; if (e.code === 4004 || e.code === 4001) { fin = true; return cambio(e.code === 4004 ? 'fuera' : 'otra'); } cambio('no'); luego(); };
   };
   const luego = () => { clearTimeout(t); if (!fin) t = setTimeout(abre, espera[Math.min(va++, 4)]); }, ya = () => { if (!fin && !document.hidden && (!w || w.readyState > 1 || Date.now() - vivo > 3e4)) { va = 0; abre(); } };
   addEventListener('online', ya); document.addEventListener('visibilitychange', ya); abre();
-  return {manda: async x => { if (w?.readyState !== 1) return false; const b = await C.cierra(x); if (w?.readyState !== 1) return false; w.send(b); return true; }, pide: x => { if (w?.readyState === 1) w.send(JSON.stringify(x)); }, late: () => { if (w?.readyState === 1 && Date.now() - vivo > 2e4) try { w.send('p'); } catch {} }, renueva: () => { va = 0; if (!fin) abre(); }, abierto: () => w?.readyState === 1, fin: () => { fin = true; cierra(); removeEventListener('online', ya); document.removeEventListener('visibilitychange', ya); }};
+  return {manda: async x => { if (w?.readyState !== 1) return false; const b = await C.cierra(x); if (w?.readyState !== 1) return false; w.send(b); return true; }, pide: x => { if (w?.readyState === 1) w.send(JSON.stringify(x)); }, late: () => { if (w?.readyState === 1 && Date.now() - vivo > 2e4) try { w.send('p'); } catch {} }, renueva: () => { va = 0; if (!fin && !(w?.readyState === 0 && Date.now() - de < 6e3)) abre(); }, abierto: () => w?.readyState === 1, fin: () => { fin = true; cierra(); removeEventListener('online', ya); document.removeEventListener('visibilitychange', ya); }};
 }
 return {azar, cifra, clave, huella, tubo}; })();
 /*» config.js */
@@ -416,7 +416,7 @@ function abre() {
   if (!g?.s || !g.K || !(g.t || g.c)) { g = null; return pinta(); }
   T = tubo({base: SERVIDOR, sala: g.s, ficha: () => g.t ? 'tel.' + g.t : 'cod.' + g.c, K: g.K, yo: 'tel', recibe: async m => {
     if (m.k === 'estado') { const s = E?.sel?.id, fj = E?.sel?.fijo; R = m.r; E = m.e; X = m.x; eT = Date.now(); fin = E.queda > 0 ? Date.now() + E.queda : 0; bus = E.lleva >= 0 ? Date.now() - E.lleva : 0; pF = E.pena?.queda > 0 ? Date.now() + E.pena.queda : 0; if (ocup !== 'lineas') LP = null; if (E.f !== 'Lobby') eli = invi = false; if (tab === 'c' && (!E.ch || E.sel && E.sel.id !== s)) { tab = 'p'; $('v').dataset.s = ''; } leido(); if (X?.mi?.c) mios(X.mi.c); if (E.sel?.id !== s) { LI = {}; SK = null; marca = 0; q = ''; ver = E.sel?.aram ? 'e' : E.sel?.fijo ? 'b' : 'd'; vistos.clear(); if (!E.sel) RF.olvida(); } else if (E.sel?.fijo && !fj && E.sel.aram) { if (ver === 'e') scrollTo(0, 0); }  
-    else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); nota(); if (siT && hayPartida()) { const v = Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
+    else if (E.sel?.fijo && !fj && ver !== 'q') { if (ver !== 'b') scrollTo(0, 0); ver = 'b'; } if (E.sel) if (ocup !== 'marcar') marca = marcaL(); piden(); if (E.sel && PUEDE && m.z !== RF.va()) { clearTimeout(espT); espT = setTimeout(() => { if (E?.sel && pc && m.z > RF.va() && Date.now() - holaT > 2500) hola(); }, 1200); } if (SK && SK.de !== E.sel?.c) SK = null; suena(); nota();   if (siT) { const v = hayPartida() && Date.now() - siT < 15e3; siT = 0; if (v) haz('aceptar', {}, {tarde: 'Esa partida ya no está.'}); } if (!hayPartida() && !E.sel?.turno) TI.limpia(); pinta(); }
     else if (m.k === 'esp') { if (!await RF.recibe(m) && m.i === m.de - 1 && Date.now() - holaT > 1500) hola(); }
     else if (m.k === 'resp' && m.p === P) { const f = esperan.get(m.id); esperan.delete(m.id); f?.(m.r); }
   }, aviso: j => { if (j.ev === 'timbre') { avK?.(j.k); avK = null; } if (j.ev === 'llave') { g = {s: g.s, K: g.K, t: j.k}; guarda(g); } if (j.ev === 'pc') { pc = j.on; if (pc) { hola(); cuenta(); } else { E = X = null; suena(); nota(); } pinta(); } },
@@ -427,7 +427,7 @@ const orden = (op, d = {}) => new Promise((ok, no) => { const i = ++id; esperan.
 setInterval(() => { if (E?.sel?.eq && pc && !document.hidden && Date.now() - eT > 1e4) { eT = Date.now(); T?.renueva(); } }, 2e3);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !pc || red !== 'si') return; const de = eT; hola(); setTimeout(() => { if (eT === de && !document.hidden && red === 'si' && pc) T?.renueva(); }, 2500); });
  
-const cuenta = () => { if (avS && pc) T?.manda({k: 'av', s: avS, ve: !document.hidden}); };
+const cuenta = () => { if (avS && pc) T?.manda({k: 'av', s: avS, ve: !document.hidden}); }; setInterval(() => { if (!document.hidden) cuenta(); }, 25e3);
 async function prende() {
   if (avO) return; if (TI.puede() === 'inicio') { avP = true; history.replaceState(null, '', location.pathname + '#' + [g.s, g.t, g.K, 'i'].join('.')); return pinta(); } avO = true; pinta();
   try { if (await Notification.requestPermission() === 'granted') { const k = await new Promise((ok, no) => { avK = ok; setTimeout(() => no(Error('tarde')), 8e3); T?.pide({op: 'timbre'}); }); if (!k) throw Error('sin clave'); avS = await TI.prende(k); cuenta(); di('Listo. Ya puedes apagar la pantalla.'); } }
@@ -438,7 +438,9 @@ const avB = () => { const p = TI.puede(); return avP && p === 'inicio' ? '<div c
   : avS ? '<div class="avb"><button type="button" data-h="avprueba">Probar con la pantalla apagada</button><button type="button" data-h="avno">Quitar el aviso</button></div>' : '<button type="button" class="main" data-h="avsi"' + (avO ? ' disabled' : '') + '>' + (avO ? 'Un momento…' : 'Avisarme con la pantalla apagada') + '</button>'; };
 let dT = 0; const di = t => { const e = $('dice'); e.textContent = t; e.hidden = !t; clearTimeout(dT); dT = setTimeout(() => e.hidden = true, 5e3); };
  
-async function haz(op, d, MAL, bien) { if (ocup) return null; ocup = op; pinta(); let r = null; try { r = await orden(op, d); } catch (x) { r = {estado: x.message === 'red' ? 'red' : 'tarde2'}; } ocup = ''; const e = r?.estado; if (e === 'ok') bien?.(r); else di({red: 'Se cortó la conexión. Prueba otra vez.', tarde2: 'La PC no contestó. Revisa si se hizo antes de repetir.', 'sin-cliente': 'LoL está cerrado en la PC.', despacio: 'Vas muy rápido. Espera unos segundos.', ...MAL}[e] || 'LoL no lo aceptó. Prueba otra vez.'); pinta(); return r; }
+ 
+const YA = o => o === 'aceptar' || o === 'rechazar';
+async function haz(op, d, MAL, bien) { if (ocup && (!YA(op) || YA(ocup))) return null; ocup = op; pinta(); let r = null; try { r = await orden(op, d); } catch (x) { r = {estado: x.message === 'red' ? 'red' : 'tarde2'}; } if (ocup === op) ocup = ''; const e = r?.estado; if (e === 'ok') bien?.(r); else if (op === 'aceptar' && e === 'red') { siT = Date.now(); T?.renueva(); di('Reconectando para aceptar…'); } else di({red: 'Se cortó la conexión. Prueba otra vez.', tarde2: 'La PC no contestó. Revisa si se hizo antes de repetir.', 'sin-cliente': 'LoL está cerrado en la PC.', despacio: 'Vas muy rápido. Espera unos segundos.', ...MAL}[e] || 'LoL no lo aceptó. Prueba otra vez.'); pinta(); return r; }
 
  
 let ac = null, tono = 0, luz = null; const pita = () => { if (ac?.state !== 'running') return; const t = ac.currentTime; [[660, 0], [880, .16], [1175, .32]].forEach(([f, d]) => { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t + d); v.gain.linearRampToValueAtTime(.5, t + d + .02); v.gain.exponentialRampToValueAtTime(.001, t + d + .3); o.connect(v).connect(ac.destination); o.start(t + d); o.stop(t + d + .32); }); };
@@ -509,7 +511,7 @@ function pinta() {
     : escena('listo', f === 'Lobby' ? 'Estás en la sala' : 'Todo listo', (avS ? 'Cuando LoL encuentre partida te llega una notificación, aunque la pantalla esté apagada.' : 'Cuando LoL encuentre partida, aquí sale el botón para aceptarla.') + (E.k >= 2 ? '' : ' Para buscar partida y escoger el modo desde aquí, actualiza Quinteto en tu PC.'), prueba)); reloj();
 }
  
-function pintaLis() { const e = $('lis'); e.hidden = false; fondo(true); pon(e, '<span class="ray" aria-hidden="true"></span>' + insignia('hay', '<b id="lisS" role="timer" aria-label="Segundos para aceptar"></b>') + '<h1 id="lisT">Partida encontrada</h1><div class="ac"><span class="bri"><button type="button" class="acepta" data-h="acepta"' + (ocup ? ' disabled' : '') + '>' + (ocup === 'aceptar' ? 'Aceptando…' : 'Aceptar') + '</button></span><button type="button" class="rec" data-h="rechaza"' + (ocup ? ' disabled' : '') + '>Rechazar</button></div>'); reloj(); }
+function pintaLis() { const e = $('lis'); e.hidden = false; fondo(true); pon(e, '<span class="ray" aria-hidden="true"></span>' + insignia('hay', '<b id="lisS" role="timer" aria-label="Segundos para aceptar"></b>') + '<h1 id="lisT">Partida encontrada</h1><div class="ac"><span class="bri"><button type="button" class="acepta" data-h="acepta"' + (YA(ocup) ? ' disabled' : '') + '>' + (ocup === 'aceptar' ? 'Aceptando…' : 'Aceptar') + '</button></span><button type="button" class="rec" data-h="rechaza"' + (YA(ocup) ? ' disabled' : '') + '>Rechazar</button></div>'); reloj(); }
 let rjK = '', rjT = 0;
 function reloj() { const s = Math.max(0, (fin - Date.now()) / 1000), b = $('lisS'), c = $('selS'), q = $('rjA'), z = $('busS');
   if (b) { const p = Math.min(100, s / 12 * 100), e = b.parentNode; b.textContent = s > 0 ? Math.ceil(s) : ''; e.querySelector('.pt').style.strokeDasharray = p + ' 100'; e.querySelectorAll('.ge').forEach((x, i) => x.classList.toggle('no', p <= i * 20)); e.classList.toggle('ya', s < 4); }
@@ -672,7 +674,7 @@ document.addEventListener('click', async e => {
   else if (d.h === 'atras') { chat = ''; CH = null; $('v').dataset.s = ''; traeAm(); pinta(); }
   else if (d.h === 'fija' && s) haz('fijar', {t: s.turno, c: marca}, {tarde: 'Tu turno ya pasó.', no: 'LoL no lo dejó: puede que ya esté elegido o baneado.'}, () => { q = ''; if ($('bus')) $('bus').value = ''; });
   else if (d.c && s) s.aram ? tomaC(+d.c) : marcaC(+d.c);
-  else if (d.p) { const r = await haz('poner', {que: d.p}, {}, () => {}); if (r?.estado === 'ok') { const m = ['runas', 'hechizos', 'objetos'].filter(k => r[k] && r[k] !== 'ok'); di(m.length ? LLENO[r.runas] || 'LoL no aceptó: ' + m.join(' y ') + '.' : d.p === 'todo' ? 'Build puesta en LoL.' : 'Listo en LoL.'); } }
+  else if (d.p) { const r = await haz('poner', {que: d.p}, {}, () => {}); if (r?.estado === 'ok') { const m = ['runas', 'hechizos', 'objetos'].filter(k => r[k] && r[k] !== 'ok'); di(m.length ? LLENO[r.runas] || 'LoL no aceptó: ' + m.join(' y ') + '.' : (d.p === 'todo' ? 'Build puesta en LoL.' : 'Listo en LoL.') + (r.cambio ? ' No quedaba espacio, así que reemplazó tu página «' + r.cambio + '».' : '')); } }
   else if (d.k) haz('aspecto', {c: +d.k}, {no: 'LoL no dejó cambiar el aspecto.'}); else if (d.a) { chat = d.a; CH = null; traeCh(); pinta(); }
 });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);

@@ -1,6 +1,6 @@
 // Qué pantallas se usan, sin saber quién: una vez al día por pantalla y por dispositivo se manda su nombre, y nada más. Sin cuenta, sin Riot ID y sin guardar la IP.
 // También lo que ve quien cuida la página: ese resumen y el respaldo de cuentas y equipos.
-import {SERVIDOR} from './config.js?v=20261229a';
+import {SERVIDOR} from './config.js?v=20261229b';
 const G = 'quinteto-uso', app = new URLSearchParams(location.search).has('app'), local = /^(localhost|127\.)/.test(location.hostname), hoy = () => new Date(Date.now() - 216e5).toISOString().slice(0, 10), esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const lee = () => { try { return JSON.parse(localStorage[G] || '{}'); } catch { return {}; } };
 export function pantalla(h) { const [a, , c = ''] = h.replace(/^#/, '').split('/'); return /\/review/.test(h) && /^#?(yo|perfil)/.test(h) ? 'review' : /\/informe|\/progreso/.test(h) ? 'progreso' : /^#cuenta\/celular/.test(h) ? 'celular' : {'': 'inicio', yo: 'perfil', pf: 'perfil', unirse: 'portada', beta: 'portada', llave: 'perfil'}[a] || a; }

@@ -1,8 +1,8 @@
 // Tier list por cola, rango y servidor: números en vivo de OP.GG y letras de U.GG (o calculadas a su manera), y la mezcla que usan las recomendaciones de los equipos. Lógica pura, salvo la lectura.
-import {ALL} from './campeones.js?v=20261229a';
-import {NUM} from './lol.js?v=20261229a';
-import {leerVivo} from './partidas.js?v=20261229a';
-import {UGG} from './ugg.js?v=20261229a';
+import {ALL} from './campeones.js?v=20261229b';
+import {NUM} from './lol.js?v=20261229b';
+import {leerVivo} from './partidas.js?v=20261229b';
+import {UGG} from './ugg.js?v=20261229b';
 const API = 'https://lol-api-champion.op.gg/api/', POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'], LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'];
 const slug = c => c.toLowerCase().replace(/[^a-z]/g, ''), nom = n => ALL[NUM.indexOf(n)];
 /* Riot cuenta los parches desde 2009 y los publica con el año: 16.24 es el 26.24 */
@@ -63,6 +63,17 @@ export function tier(cola, k, reg, al) {
   const id = [reg, cola, k].join('/'); if (id in hecho) return hecho[id];
   leer(cola, k, reg).catch(() => { hecho[id] = false; setTimeout(() => delete hecho[id], 3e4); }).then(al); return undefined;
 }
+/* una sola lista para todo: la cola, el rango y el servidor que la persona eligió en Tier list o en Builds */
+export const eleccion = () => { const l = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, k = l('flex-rango'), g = l('flex-servidor'), ok = x => typeof x === 'string' && /^[a-z_]+$/.test(x);
+  return {cola: l('flex-cola') === 'flex' || k === 'flex' ? 'flex' : 'ranked', k: ok(k) && k !== 'flex' ? k : 'emerald_plus', reg: ok(g) ? g : 'global'}; };
+/* la letra siempre es la de esa lista. De «base» salen los campeones que ahí no aparecen y los números de los que tienen muy pocas partidas */
+export function elegida(v, base) {
+  if (!v || !base) return v || base || null;
+  return {...v, L: v.L.map((l, r) => { const B = Object.fromEntries(base.L[r].map(x => [x.c, x])), ya = new Set(l.map(x => x.c));
+    return [...l.map(x => x.n < POCAS && B[x.c]?.n > x.n ? {...B[x.c], t: x.t, k: x.k, d: x.d} : x), ...base.L[r].filter(x => !ya.has(x.c))]; })};
+}
+export async function deElegida() { const e = eleccion(), b = deEquipo(), v = new Promise(ok => { const x = tier(e.cola, e.k, e.reg, () => ok(tier(e.cola, e.k, e.reg))); if (x !== undefined) ok(x); });
+  const [t, q] = await Promise.all([b, v]); return elegida(q || (e.cola === 'flex' ? null : t.solo), t.mix); }
 /* la última copia guardada del tier list de OP.GG (Flex, SoloQ y ARAM), por si no responde: la renueva cada día herramientas/leer-tier.mjs */
 let cop = null;
 export const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).then(j => ({...j, flex: letras(j.flex), solo: letras(j.solo, null, true)})).catch(e => { cop = null; throw e; });

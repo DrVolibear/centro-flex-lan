@@ -2883,6 +2883,17 @@ function tier(cola, k, reg, al) {
   leer(cola, k, reg).catch(() => { hecho[id] = false; setTimeout(() => delete hecho[id], 3e4); }).then(al); return undefined;
 }
  
+const eleccion = () => { const l = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, k = l('flex-rango'), g = l('flex-servidor'), ok = x => typeof x === 'string' && /^[a-z_]+$/.test(x);
+  return {cola: l('flex-cola') === 'flex' || k === 'flex' ? 'flex' : 'ranked', k: ok(k) && k !== 'flex' ? k : 'emerald_plus', reg: ok(g) ? g : 'global'}; };
+ 
+function elegida(v, base) {
+  if (!v || !base) return v || base || null;
+  return {...v, L: v.L.map((l, r) => { const B = Object.fromEntries(base.L[r].map(x => [x.c, x])), ya = new Set(l.map(x => x.c));
+    return [...l.map(x => x.n < POCAS && B[x.c]?.n > x.n ? {...B[x.c], t: x.t, k: x.k, d: x.d} : x), ...base.L[r].filter(x => !ya.has(x.c))]; })};
+}
+async function deElegida() { const e = eleccion(), b = deEquipo(), v = new Promise(ok => { const x = tier(e.cola, e.k, e.reg, () => ok(tier(e.cola, e.k, e.reg))); if (x !== undefined) ok(x); });
+  const [t, q] = await Promise.all([b, v]); return elegida(q || (e.cola === 'flex' ? null : t.solo), t.mix); }
+ 
 let cop = null;
 const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).then(j => ({...j, flex: letras(j.flex), solo: letras(j.solo, null, true)})).catch(e => { cop = null; throw e; });
  
@@ -2893,7 +2904,7 @@ async function deEquipo() {
   if (!flex && !solo) { const c = await copia(); return {solo: c.solo, mix: mezcla(c.flex, c.solo), copia: c.at}; }
   return {solo: solo || flex, mix: mezcla(flex, solo), sinFlex: !flex};
 }
-return {POCAS, copia, deEquipo, letras, margen, mezcla, parche, tabla, tier}; })();
+return {POCAS, copia, deElegida, deEquipo, eleccion, elegida, letras, margen, mezcla, parche, tabla, tier}; })();
 /*» traer.js */
 $m.traer = (() => { 
 const {leerPerfil, leerUltimas} = $m.envivo;
@@ -4096,7 +4107,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./j-partida-muestra.js?v=20261229a').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./j-partida-muestra.js?v=20261229b').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
  

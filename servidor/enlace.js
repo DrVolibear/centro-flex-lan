@@ -5,13 +5,18 @@
 const TIMBRES = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/, b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), de64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt());
 const CEL = {tel: 3, avisos: 12, codigo: 3e5, dias: 30, largo: 262144, ritmo: 80};
 export class Enlace {
-  constructor(estado, env) { this.env = env || {}; this.av = [0, 0]; this.e = estado; this.s = estado.storage; this.v = new Map(); try { estado.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'P')); } catch {} }
+  constructor(estado, env) { this.env = env || {}; this.av = [0, 0]; this.si = [0, 0]; this.esp = new Map(); this.e = estado; this.s = estado.storage; this.v = new Map(); try { estado.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'P')); } catch {} }
   vivos(l, menos) { return this.e.getWebSockets(l).filter(w => w !== menos && w.readyState === 1); }
   di(l, x, menos) { const t = JSON.stringify(x); for (const w of this.vivos(l, menos)) try { w.send(t); } catch {} }
   avisa(menos) { this.di('pc', {ev: 'tel', n: this.vivos('tel', menos).length}, menos); this.di('tel', {ev: 'pc', on: this.vivos('pc', menos).length > 0}, menos); }
   async fetch(req) {
     const ruta = new URL(req.url).pathname, t = Date.now();
     if (ruta === '/nueva') { await this.s.put('d', {h: (await req.json()).h, tel: [], cod: null, at: t}); await this.s.setAlarm(t + CEL.dias * DIA); return Response.json({ok: 1}); }
+    // tocó el aviso de partida encontrada: se le pasa a la PC el permiso de un solo uso que ella misma puso en el aviso cifrado. Solo la PC sabe si vale, y es ella la que acepta
+    if (ruta === '/si') {
+      if (t - this.si[0] > 6e4) this.si = [t, 0]; if (++this.si[1] > CEL.avisos) return Response.json({estado: 'despacio'}); if (!this.vivos('pc').length) return Response.json({estado: 'sin-pc'});
+      const {v} = await req.json(), i = alAzar(12), r = new Promise(f => { this.esp.set(i, f); setTimeout(() => f('sin-pc'), 5e3); }); this.di('pc', {ev: 'si', v, i}); const e = await r; this.esp.delete(i); return Response.json({estado: e});
+    }
     if (ruta === '/fuera') { await this.fuera(); return Response.json({ok: 1}); }
     // primero las huellas: desde que se lee lo guardado hasta que se escribe no se espera nada más, o un código serviría dos veces
     const [tipo, k = ''] = (req.headers.get('x-ficha') || '').split('.'), h = await huella(k), llave = alAzar(40), hl = await huella(llave), d = await this.s.get('d'), par = new WebSocketPair(), [a, b] = [par[0], par[1]];
@@ -36,6 +41,7 @@ export class Enlace {
     let j; try { j = JSON.parse(m); } catch { return; }
     if (x.l === 'tel') { if (j?.op === 'timbre') w.send(JSON.stringify({ev: 'timbre', k: (await this.firma()).k})); return; }
     if (j?.op === 'aviso') { const cod = await this.entrega(j).catch(e => { console.log('aviso: ' + e.message); return 0; }); try { w.send(JSON.stringify({ev: 'aviso', u: String(j.u).slice(0, 1000), cod})); } catch {} return; }
+    if (x.l === 'pc' && j?.op === 'si') return this.esp.get(j.i)?.(['ok', 'tarde'].includes(j.e) ? j.e : 'error');
     // aceptar un código nuevo durante cinco minutos
     if (x.l !== 'pc' || j?.op !== 'codigo' || !/^[a-f0-9]{64}$/.test(j.h)) return;
     const d = await this.s.get('d'); if (!d) return; d.cod = {h: j.h, at: t}; await this.s.put('d', d); w.send(JSON.stringify({ev: 'codigo'}));
@@ -64,4 +70,9 @@ async function puertaCel(req, env, sala) {
   const o = req.headers.get('origin'), [p, ficha = ''] = (req.headers.get('sec-websocket-protocol') || '').split(',').map(x => x.trim());
   if (req.headers.get('upgrade') !== 'websocket') return new Response(null, {status: 426}); if (o !== env.SITIO && !SITIOS.includes(o) || p !== 'quinteto' || !/^(pc|tel|cod)\.[A-Za-z0-9]{20,60}$/.test(ficha)) return new Response(null, {status: 403});
   try { return await env.ENLACE.get(env.ENLACE.idFromName(sala)).fetch(new Request('https://e/ws', {headers: {upgrade: 'websocket', 'x-ficha': ficha}})); } catch (x) { console.log('enlace: ' + x.message); return new Response(null, {status: 503}); }
+}
+async function siCel(req, env, sala, h) {
+  if (req.method !== 'POST') return new Response(null, {status: 405, headers: h}); if (![env.SITIO, ...SITIOS].includes(req.headers.get('origin'))) return new Response(null, {status: 403, headers: h});
+  const v = (await req.text()).slice(0, 80); if (!/^[A-Za-z0-9]{40}$/.test(v)) return new Response(null, {status: 400, headers: h});
+  try { const r = await env.ENLACE.get(env.ENLACE.idFromName(sala)).fetch(new Request('https://e/si', {method: 'POST', body: JSON.stringify({v})})); return new Response(r.body, {headers: {...h, 'content-type': 'application/json'}}); } catch (x) { console.log('enlace: ' + x.message); return new Response(null, {status: 503, headers: h}); }
 }

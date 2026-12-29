@@ -1,7 +1,13 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261229a';
+const VER = '?v=20261229b';
 export const NOV = [
+  {id: '2026-12-29-2', f: '29 de diciembre', l: [
+    {t: 'Acepta la partida tocando el aviso', x: 'Antes, tocar el aviso solo abría la página, y muchas veces la partida ya se había ido. Ahora un toque la acepta en ese momento, aunque la pantalla estuviera apagada, y te dice si alcanzó.', d: 'En tu celular. Primero toca «Avisarme con la pantalla apagada».', ve: '#cuenta/celular', img: ['aviso-acepta', 1200, 560, 800, 860, 'El aviso de partida encontrada en la pantalla bloqueada y, después del toque, «Aceptaste la partida»']},
+    {t: 'La página de runas se reemplaza sola', x: 'Si LoL no tiene espacio para otra, Quinteto usa la que tienes puesta y te dice cuál fue. Pasa una sola vez: después siempre cambia esa misma y no toca las demás.', d: 'En «Poner en LoL», en el automático y en tu celular.', ve: '#builds'},
+    {t: 'La misma letra en Tier list y en Draft', x: 'Antes el Draft usaba siempre las letras de Flex, aunque tú miraras la tier list de SoloQ, y no coincidían. Ahora el Draft, Builds y las sugerencias usan la cola, el rango y el servidor que elijas en Tier list, y el Draft te dice cuál es.', d: 'En Draft, encima de tus mejores opciones.', ve: '#vivo', img: ['misma-letra', 1200, 640, 800, 860, 'Las mejores opciones del Draft, con la tier list que usan escrita arriba']},
+    {t: 'Arreglado: los botones de cola de Tier list', x: 'SoloQ, Flex, ARAM, Caos y Arena no respondían al tocarlos. Ya cambian, y la cola que elijas se queda guardada.', d: 'En Tier list.', ve: '#tier'}
+  ]},
   {id: '2026-12-29-1', f: '29 de diciembre', l: [
     {t: 'Cuánto gana cada jugador en cada cola', x: 'Al lado de cada rango ves su porcentaje de victorias de toda la temporada, en SoloQ, Flex y 5 contra 5, y en cuántas partidas. El de cada campeón también es de toda la temporada: si el jugador solo juega una cola, dice cuál; si juega varias, van juntas.', d: 'En la ventana de jugadores, con Alt + I. Desde la versión 6.7 de la app.', ve: '#cuenta', img: ['victorias-cola', 1200, 727, 800, 860, 'Diez cartas de jugadores; debajo de cada rango, su porcentaje de victorias en esa cola']},
     {t: 'Arreglado: el sonido de la primera habilidad', x: 'Al empezar la partida, el aviso de subir tu primera habilidad ya suena como los demás.', d: 'Dentro de la partida.'}

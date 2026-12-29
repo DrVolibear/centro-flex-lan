@@ -2335,6 +2335,17 @@ function tier(cola, k, reg, al) {
   leer(cola, k, reg).catch(() => { hecho[id] = false; setTimeout(() => delete hecho[id], 3e4); }).then(al); return undefined;
 }
  
+const eleccion = () => { const l = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, k = l('flex-rango'), g = l('flex-servidor'), ok = x => typeof x === 'string' && /^[a-z_]+$/.test(x);
+  return {cola: l('flex-cola') === 'flex' || k === 'flex' ? 'flex' : 'ranked', k: ok(k) && k !== 'flex' ? k : 'emerald_plus', reg: ok(g) ? g : 'global'}; };
+ 
+function elegida(v, base) {
+  if (!v || !base) return v || base || null;
+  return {...v, L: v.L.map((l, r) => { const B = Object.fromEntries(base.L[r].map(x => [x.c, x])), ya = new Set(l.map(x => x.c));
+    return [...l.map(x => x.n < POCAS && B[x.c]?.n > x.n ? {...B[x.c], t: x.t, k: x.k, d: x.d} : x), ...base.L[r].filter(x => !ya.has(x.c))]; })};
+}
+async function deElegida() { const e = eleccion(), b = deEquipo(), v = new Promise(ok => { const x = tier(e.cola, e.k, e.reg, () => ok(tier(e.cola, e.k, e.reg))); if (x !== undefined) ok(x); });
+  const [t, q] = await Promise.all([b, v]); return elegida(q || (e.cola === 'flex' ? null : t.solo), t.mix); }
+ 
 let cop = null;
 const copia = () => cop ||= leerVivo('tier.json', j => j?.flex?.L?.length === 5 && j.solo?.L?.length === 5).then(j => ({...j, flex: letras(j.flex), solo: letras(j.solo, null, true)})).catch(e => { cop = null; throw e; });
  
@@ -2345,7 +2356,7 @@ async function deEquipo() {
   if (!flex && !solo) { const c = await copia(); return {solo: c.solo, mix: mezcla(c.flex, c.solo), copia: c.at}; }
   return {solo: solo || flex, mix: mezcla(flex, solo), sinFlex: !flex};
 }
-return {POCAS, copia, deEquipo, letras, margen, mezcla, parche, tabla, tier}; })();
+return {POCAS, copia, deElegida, deEquipo, eleccion, elegida, letras, margen, mezcla, parche, tabla, tier}; })();
 /*» encaje.js */
 $m.encaje = (() => { 
 const API = 'https://lol-api-champion.op.gg/api/global/champions/ranked/', LIN = ['top', 'jungle', 'mid', 'adc', 'support'], POS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'];
@@ -3906,12 +3917,12 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, guardaS, cambia, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, rangos: () => !!ej || o.av >= 6.6, cabe: () => (caja?.clientWidth || 0) >= 1380, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261229a').then(m => m.jugador(n, g, que)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, rangos: () => !!ej || o.av >= 6.6, cabe: () => (caja?.clientWidth || 0) >= 1380, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261229b').then(m => m.jugador(n, g, que)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
  
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261229a"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261229b"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
  
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261229a">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261229b">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
  
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -3927,7 +3938,7 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261229a'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261229b'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.op === 'arte') guardaS(cambia(leeS(), 'arte', b.dataset.v)); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -4534,22 +4545,22 @@ const datosDe = () => 'página ' + V + (AV ? ', app ' + AV : '') + ', ' + nave()
 function caja() { let d = $('tkd'); if (!d) { d = document.createElement('dialog'); d.id = 'tkd'; d.setAttribute('aria-labelledby', 'tkt'); document.body.append(d); } return d; }
 function abre() {
   const d = caja(), h = /^#cuenta/.test(location.hash) ? ult : location.hash;
-  if (!R.llave()) d.innerHTML = '<h3 id="tkt">Reportar o sugerir</h3><p class="note">Entra primero con tu Riot ID. Así te podemos avisar cuando quede arreglado.</p><div class="row tkf"><button type="button" class="main" data-tk="entra">Entrar</button><button type="button" data-tk="cierra">Cerrar</button></div>';
+  if (!R.llave()) d.innerHTML = '<h3 id="tkt">Reportar o sugerir</h3><p class="note">Entra primero con tu Riot ID. Así te podemos avisar cuando quede arreglado.</p><div class="row tkf"><button type="button" class="main" data-rtk="entra">Entrar</button><button type="button" data-rtk="cierra">Cerrar</button></div>';
   else { if (!B || !B.x && !B.foto) B = {k: B?.k || 'falla', x: '', w: h ? donde(h) : 'otra', c: campeonDe(h), foto: ''}; pinta(); }
   if (!d.open) d.showModal(); $('tkx')?.focus();
 }
 function pinta(msg = '') {
-  const [, pista] = TIPOS[B.k]; caja().innerHTML = '<h3 id="tkt">Reportar o sugerir</h3><form id="tkF"><div class="seg tks" role="group" aria-label="Qué es">' + Object.entries(TIPOS).map(([k, [n]]) => '<button type="button" id="tk-' + k + '" data-tk="tipo" data-v="' + k + '" aria-pressed="' + (B.k === k) + '">' + n + '</button>').join('') + '</div>'
+  const [, pista] = TIPOS[B.k]; caja().innerHTML = '<h3 id="tkt">Reportar o sugerir</h3><form id="tkF"><div class="seg tks" role="group" aria-label="Qué es">' + Object.entries(TIPOS).map(([k, [n]]) => '<button type="button" id="tk-' + k + '" data-rtk="tipo" data-v="' + k + '" aria-pressed="' + (B.k === k) + '">' + n + '</button>').join('') + '</div>'
     + '<label for="tkx">Cuéntanos</label><textarea id="tkx" rows="4" maxlength="600" minlength="10" required placeholder="' + pista + '">' + esc(B.x) + '</textarea>'
     + '<label for="tkw">Dónde</label><select id="tkw">' + Object.entries(LUGAR).map(([k, n]) => '<option value="' + k + '"' + (B.w === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
-    + '<div class="tkp">' + (B.foto ? '<img src="' + B.foto + '" alt="Tu captura"><button type="button" data-tk="sinfoto">Quitar captura</button>' : '<button type="button" id="tkc" data-tk="foto">Agregar captura</button><span class="note">' + (matchMedia('(pointer:fine)').matches ? 'O pégala con Ctrl + V.' : 'Es opcional.') + '</span>') + '<input type="file" id="tki" accept="image/*" hidden></div>'
-    + '<p class="note tkn">También se envía: tu Riot ID, ' + esc(datosDe()) + (B.c ? ', ' + esc(B.c) + ' <button type="button" class="tkq" data-tk="sincamp" aria-label="No enviar ' + esc(B.c) + '">Quitar</button>' : '') + '. Lo lee solo quien hace Quinteto.' + (B.foto ? ' Revisa que en la captura no salga nada privado.' : '') + '</p>'
-    + '<p id="tkm" class="tkm" role="alert">' + esc(msg) + '</p><div class="row tkf"><button class="main" id="tke"' + (van ? ' disabled' : '') + '>' + (van ? 'Enviando…' : 'Enviar') + '</button><button type="button" data-tk="cierra">Cancelar</button></div></form>';
+    + '<div class="tkp">' + (B.foto ? '<img src="' + B.foto + '" alt="Tu captura"><button type="button" data-rtk="sinfoto">Quitar captura</button>' : '<button type="button" id="tkc" data-rtk="foto">Agregar captura</button><span class="note">' + (matchMedia('(pointer:fine)').matches ? 'O pégala con Ctrl + V.' : 'Es opcional.') + '</span>') + '<input type="file" id="tki" accept="image/*" hidden></div>'
+    + '<p class="note tkn">También se envía: tu Riot ID, ' + esc(datosDe()) + (B.c ? ', ' + esc(B.c) + ' <button type="button" class="tkq" data-rtk="sincamp" aria-label="No enviar ' + esc(B.c) + '">Quitar</button>' : '') + '. Lo lee solo quien hace Quinteto.' + (B.foto ? ' Revisa que en la captura no salga nada privado.' : '') + '</p>'
+    + '<p id="tkm" class="tkm" role="alert">' + esc(msg) + '</p><div class="row tkf"><button class="main" id="tke"' + (van ? ' disabled' : '') + '>' + (van ? 'Enviando…' : 'Enviar') + '</button><button type="button" data-rtk="cierra">Cancelar</button></div></form>';
 }
 const lee = () => { if ($('tkx')) { B.x = $('tkx').value; B.w = $('tkw').value; } };
 async function manda() {
   if (van) return; lee(); if (B.x.trim().length < 10) { pinta('Cuéntalo con un poco más de detalle.'); $('tkx').focus(); return; } van = true; pinta();
-  try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave()}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-tk="cierra">Entendido</button><button type="button" data-tk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
+  try { await R.pide('reporte', {k: B.k, x: B.x, w: B.w, c: B.c, foto: B.foto || undefined, v: V, a: AV ? String(AV) : '', n: nave()}); B = null; MIS = null; caja().innerHTML = '<h3 id="tkt" tabindex="-1">Enviado</h3><p>Gracias. Cuando quede listo te avisamos aquí mismo.</p><div class="row tkf"><button type="button" class="main" data-rtk="cierra">Entendido</button><button type="button" data-rtk="mios">Ver mis reportes</button></div>'; $('tkt').focus(); if ($('tkM')) mios(); }
   catch (x) { van = false; if (caja().open) pinta(x.t || 'No se pudo enviar. Prueba otra vez.'); else R.di(x.t || 'No se pudo enviar tu reporte.'); } finally { van = false; }
 }
  
@@ -4574,7 +4585,7 @@ async function mios() { pintaM(); if (R.cuida()) pintaR(); try { MIS = (await R.
 const quitaAviso = () => { $('tkA')?.remove(); };
 function avisa(av) {
   if (!av?.length || $('tkA') || $('tkM')) return; const e = document.createElement('div'), [a] = av; e.id = 'tkA'; e.className = 'card'; e.setAttribute('role', 'status');
-  e.innerHTML = '<p><b>' + (av.length > 1 ? 'Ya quedaron ' + av.length + ' cosas que reportaste.' : 'Ya quedó lo que reportaste.') + '</b> ' + (av.length > 1 ? '' : '«' + esc(a.x) + '».' + (a.r ? ' ' + esc(a.r) : '')) + '</p><button type="button" class="main" data-tk="veo">' + (av.length > 1 ? 'Ver cuáles' : 'Ver mis reportes') + '</button><button type="button" data-tk="leido">Entendido</button>';
+  e.innerHTML = '<p><b>' + (av.length > 1 ? 'Ya quedaron ' + av.length + ' cosas que reportaste.' : 'Ya quedó lo que reportaste.') + '</b> ' + (av.length > 1 ? '' : '«' + esc(a.x) + '».' + (a.r ? ' ' + esc(a.r) : '')) + '</p><button type="button" class="main" data-rtk="veo">' + (av.length > 1 ? 'Ver cuáles' : 'Ver mis reportes') + '</button><button type="button" data-rtk="leido">Entendido</button>';
   $('apn')?.after(e);
 }
 
@@ -4586,16 +4597,16 @@ function pintaR() { const e = $('tkT'); if (!e) return; const c = T && cuantos(g
 async function casos(d = {}) { try { T = (await R.pide('casos', d)).l; tE = ''; R.cambio(grupos().filter(g => g.e === 'n')); } catch (x) { if (T && x.message !== 'dueno') { R.di(x.t || 'No se pudo guardar.'); return; } tE = x.message === 'dueno' ? 'Ábrelos en el dispositivo donde ya tenías tu cuenta de antes.' : x.t || 'No se pudo leer la lista.'; } pintaR(); pintaT(); }
 const linea = x => [LUGAR[x.w] || '', x.c, x.a && 'app ' + x.a, x.v && 'página ' + x.v, x.nv && x.nv.replace(',', ' en')].filter(Boolean).join(', ');
 const texto = g => g.l.map(x => TIP1[x.k] + ': ' + x.x + ' | ' + linea(x) + ' | ' + new Date(x.at).toISOString().slice(0, 16) + (x.f ? ' | con captura' : '')).join('\n');
-const uno = (x, sep) => '<p class="tkx">' + esc(x.x) + '</p><p class="tkd">' + esc(x.q || 'Cuenta borrada') + ', ' + hace(x.at) + (linea(x) ? '. ' + esc(linea(x)) : '') + '</p>' + (x.f ? FO[x.id] ? '<img class="tkfo" src="' + esc(FO[x.id]) + '" alt="Captura de ' + esc(x.q) + '">' : '<button type="button" data-tk="ver" data-v="' + x.id + '">Ver captura</button>' : '') + (sep ? '<button type="button" data-tk="separa" data-v="' + x.id + '">Es otra cosa, separar</button>' : '');
+const uno = (x, sep) => '<p class="tkx">' + esc(x.x) + '</p><p class="tkd">' + esc(x.q || 'Cuenta borrada') + ', ' + hace(x.at) + (linea(x) ? '. ' + esc(linea(x)) : '') + '</p>' + (x.f ? FO[x.id] ? '<img class="tkfo" src="' + esc(FO[x.id]) + '" alt="Captura de ' + esc(x.q) + '">' : '<button type="button" data-rtk="ver" data-v="' + x.id + '">Ver captura</button>' : '') + (sep ? '<button type="button" data-rtk="separa" data-v="' + x.id + '">Es otra cosa, separar</button>' : '');
 function pintaT() {
   const v = $('tkL'); if (!v) return; if (tE) { v.innerHTML = '<p class="note">' + esc(tE) + '</p>'; return; } if (!T) { v.innerHTML = '<p class="note">Leyendo…</p>'; return; }
   const G = grupos(), c = cuantos(G), L = G.filter(g => g.e === ver), otros = a => G.filter(g => g.e !== 'l' && g.a.g !== a.g);
-  v.innerHTML = '<div class="row tkh"><div class="seg" role="group" aria-label="Cuáles ver">' + Object.keys(PLURAL).map(k => '<button type="button" id="tkv-' + k + '" data-tk="cual" data-v="' + k + '" aria-pressed="' + (ver === k) + '">' + PLURAL[k] + ' <span>' + c[k] + '</span></button>').join('') + '</div>' + (L.length && ver !== 'l' ? '<button type="button" data-tk="copiat">Copiar todos</button>' : '') + '</div>'
+  v.innerHTML = '<div class="row tkh"><div class="seg" role="group" aria-label="Cuáles ver">' + Object.keys(PLURAL).map(k => '<button type="button" id="tkv-' + k + '" data-rtk="cual" data-v="' + k + '" aria-pressed="' + (ver === k) + '">' + PLURAL[k] + ' <span>' + c[k] + '</span></button>').join('') + '</div>' + (L.length && ver !== 'l' ? '<button type="button" data-rtk="copiat">Copiar todos</button>' : '') + '</div>'
     + (L.length ? '<div class="tkg">' + L.map(g => { const a = g.a, i = a.id, o = otros(a); return '<article class="card" id="tkc-' + i + '"><div class="tkc"><b>' + TIP1[a.k] + '</b>' + (g.p > 1 ? '<span class="tkn2">Les pasa a ' + g.p + '</span>' : '') + '</div>' + uno(a, false)
       + (g.l.length > 1 ? '<details' + (abT.has(a.g) ? ' open' : '') + ' data-tkg="' + a.g + '"><summary>' + (g.l.length === 2 ? 'Ver el otro reporte' : 'Ver los otros ' + (g.l.length - 1)) + '</summary>' + g.l.slice(1).map(x => '<div>' + uno(x, true) + '</div>').join('') + '</details>' : '') + (a.r ? '<p class="tkd">Respuesta: ' + esc(a.r) + '</p>' : '')
-      + (cierra === i ? '<form data-tkr="' + i + '"><label for="tkR">Qué les decimos (opcional)</label><input id="tkR" maxlength="200" autocomplete="off" placeholder="Por ejemplo: arreglado en la 6.0"><div class="row"><button class="main">Marcar listo y avisar</button><button type="button" data-tk="nocierra">Cancelar</button></div></form>'
-        : junta === i ? '<form data-tkj="' + i + '"><label for="tkJ">Es lo mismo que</label><select id="tkJ">' + o.map(z => '<option value="' + z.a.id + '">' + esc(z.a.x.slice(0, 70)) + '</option>').join('') + '</select><div class="row"><button class="main">Juntar</button><button type="button" data-tk="nojunta">Cancelar</button></div></form>'
-        : '<div class="row tka">' + (g.e === 'n' ? '<button type="button" class="main" data-tk="est" data-e="e" data-v="' + i + '">Me pongo con esto</button>' : '') + (g.e !== 'l' ? '<button type="button"' + (g.e === 'e' ? ' class="main"' : '') + ' data-tk="listo" data-v="' + i + '">Listo</button>' : '') + (g.e !== 'n' ? '<button type="button" data-tk="est" data-e="' + (g.e === 'l' ? 'e' : 'n') + '" data-v="' + i + '">' + (g.e === 'l' ? 'Volver a abrir' : 'Dejar para después') + '</button>' : '') + (o.length && g.e !== 'l' ? '<button type="button" data-tk="junta" data-v="' + i + '">Juntar con otro</button>' : '') + '<button type="button" data-tk="copia" data-v="' + i + '">Copiar</button><button type="button" class="pel" data-tk="borra" data-v="' + i + '">Borrar</button></div>') + '</article>'; }).join('') + '</div>'
+      + (cierra === i ? '<form data-tkr="' + i + '"><label for="tkR">Qué les decimos (opcional)</label><input id="tkR" maxlength="200" autocomplete="off" placeholder="Por ejemplo: arreglado en la 6.0"><div class="row"><button class="main">Marcar listo y avisar</button><button type="button" data-rtk="nocierra">Cancelar</button></div></form>'
+        : junta === i ? '<form data-tkj="' + i + '"><label for="tkJ">Es lo mismo que</label><select id="tkJ">' + o.map(z => '<option value="' + z.a.id + '">' + esc(z.a.x.slice(0, 70)) + '</option>').join('') + '</select><div class="row"><button class="main">Juntar</button><button type="button" data-rtk="nojunta">Cancelar</button></div></form>'
+        : '<div class="row tka">' + (g.e === 'n' ? '<button type="button" class="main" data-rtk="est" data-e="e" data-v="' + i + '">Me pongo con esto</button>' : '') + (g.e !== 'l' ? '<button type="button"' + (g.e === 'e' ? ' class="main"' : '') + ' data-rtk="listo" data-v="' + i + '">Listo</button>' : '') + (g.e !== 'n' ? '<button type="button" data-rtk="est" data-e="' + (g.e === 'l' ? 'e' : 'n') + '" data-v="' + i + '">' + (g.e === 'l' ? 'Volver a abrir' : 'Dejar para después') + '</button>' : '') + (o.length && g.e !== 'l' ? '<button type="button" data-rtk="junta" data-v="' + i + '">Juntar con otro</button>' : '') + '<button type="button" data-rtk="copia" data-v="' + i + '">Copiar</button><button type="button" class="pel" data-rtk="borra" data-v="' + i + '">Borrar</button></div>') + '</article>'; }).join('') + '</div>'
       : '<p class="note tkz">' + {n: 'No hay reportes nuevos.', e: 'No hay ninguno en eso. Los que marques con «Me pongo con esto» salen aquí.', l: 'Aquí quedan los que marques como listos, durante 30 días.'}[ver] + '</p>');
 }
 function lista() { $('v').innerHTML = '<h1 class="t">Reportes de la gente</h1><p class="lead">Primero lo que le pasa a más personas. Al marcar uno como listo, se le avisa a quien lo mandó.</p><div id="tkL"></div><p style="margin-top:22px"><a class="btn" href="#cuenta">Volver a Cuenta</a></p>'; if (!R.cuida()) tE = 'Esta lista solo la ve quien hace Quinteto.'; pintaT(); if (R.cuida()) { tE = ''; pintaT(); casos(); } }
@@ -4603,7 +4614,7 @@ function lista() { $('v').innerHTML = '<h1 class="t">Reportes de la gente</h1><p
  
 const vuelveA = i => $(i)?.focus({preventScroll: true});
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-tic],[data-tk]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.tic !== undefined) return abre(); const {tk, v} = b.dataset;
+  const b = e.target.closest('[data-tic],[data-rtk]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.tic !== undefined) return abre(); const {rtk: tk, v} = b.dataset;
   if (tk === 'cierra') { if (B) lee(); caja().close(); } else if (tk === 'entra') { caja().close(); location.hash = 'cuenta'; } else if (tk === 'mios' || tk === 'veo') { if ($('tkd')?.open) caja().close(); quitaAviso(); if (location.hash === '#cuenta') $('tkM')?.scrollIntoView({block: 'center'}); else { irA = 1; location.hash = 'cuenta'; } }
   else if (tk === 'leido') { quitaAviso(); R.pide('reportes', {visto: 1}).catch(() => {}); }
   else if (tk === 'tipo') { lee(); B.k = v; pinta(); vuelveA('tk-' + v); } else if (tk === 'foto') $('tki').click(); else if (tk === 'sinfoto') { lee(); B.foto = ''; pinta(); vuelveA('tkc'); } else if (tk === 'sincamp') { lee(); B.c = ''; pinta(); vuelveA('tke'); }
@@ -4637,17 +4648,17 @@ async function cifra(K, yo) {
 }
  
 function tubo({base, sala, ficha, K, yo, recibe, aviso, cambio}) {
-  let w = null, va = 0, t = 0, pulso = 0, vivo = 0, fin = false, C = null, fila = Promise.resolve(); const espera = [500, 1500, 4000, 8000, 15000];
+  let w = null, de = 0, va = 0, t = 0, pulso = 0, vivo = 0, fin = false, C = null, fila = Promise.resolve(); const espera = [500, 1500, 4000, 8000, 15000];
   const cierra = () => { clearInterval(pulso); clearTimeout(t); if (w) { w.onclose = w.onmessage = w.onopen = null; try { w.close(); } catch {} w = null; } };
   const abre = async () => {
-    cierra(); if (fin) return; C ??= await cifra(K, yo); if (fin || w) return; let x; try { x = w = new WebSocket(base.replace(/^http/, 'ws') + '/cel/' + sala, ['quinteto', ficha()]); } catch { return luego(); } x.binaryType = 'arraybuffer';
+    cierra(); if (fin) return; de = Date.now(); C ??= await cifra(K, yo); if (fin || w) return; let x; try { x = w = new WebSocket(base.replace(/^http/, 'ws') + '/cel/' + sala, ['quinteto', ficha()]); } catch { return luego(); } x.binaryType = 'arraybuffer';
     x.onopen = () => { va = 0; vivo = Date.now(); pulso = setInterval(() => { if (Date.now() - vivo > 45e3) return abre(); try { x.send('p'); } catch {} }, 2e4); cambio('si'); };
     x.onmessage = e => { vivo = Date.now(); if (e.data === 'P') return; if (typeof e.data === 'string') { let j; try { j = JSON.parse(e.data); } catch { return; } return aviso(j); } fila = fila.then(async () => { let j; try { j = await C.abre(e.data); } catch { return; } await recibe(j); }).catch(x => console.error('enlace', x)); };
     x.onclose = e => { clearInterval(pulso); w = null; if (e.code === 4004 || e.code === 4001) { fin = true; return cambio(e.code === 4004 ? 'fuera' : 'otra'); } cambio('no'); luego(); };
   };
   const luego = () => { clearTimeout(t); if (!fin) t = setTimeout(abre, espera[Math.min(va++, 4)]); }, ya = () => { if (!fin && !document.hidden && (!w || w.readyState > 1 || Date.now() - vivo > 3e4)) { va = 0; abre(); } };
   addEventListener('online', ya); document.addEventListener('visibilitychange', ya); abre();
-  return {manda: async x => { if (w?.readyState !== 1) return false; const b = await C.cierra(x); if (w?.readyState !== 1) return false; w.send(b); return true; }, pide: x => { if (w?.readyState === 1) w.send(JSON.stringify(x)); }, late: () => { if (w?.readyState === 1 && Date.now() - vivo > 2e4) try { w.send('p'); } catch {} }, renueva: () => { va = 0; if (!fin) abre(); }, abierto: () => w?.readyState === 1, fin: () => { fin = true; cierra(); removeEventListener('online', ya); document.removeEventListener('visibilitychange', ya); }};
+  return {manda: async x => { if (w?.readyState !== 1) return false; const b = await C.cierra(x); if (w?.readyState !== 1) return false; w.send(b); return true; }, pide: x => { if (w?.readyState === 1) w.send(JSON.stringify(x)); }, late: () => { if (w?.readyState === 1 && Date.now() - vivo > 2e4) try { w.send('p'); } catch {} }, renueva: () => { va = 0; if (!fin && !(w?.readyState === 0 && Date.now() - de < 6e3)) abre(); }, abierto: () => w?.readyState === 1, fin: () => { fin = true; cierra(); removeEventListener('online', ya); document.removeEventListener('visibilitychange', ya); }};
 }
 return {azar, cifra, clave, huella, tubo}; })();
 /*» qr.js */
@@ -4850,16 +4861,24 @@ let mirando = false; function mira() { const si = n > 0 || red === 'si' && !!g?.
 function aviso(j) {
   if (j.ev === 'tel') { if (j.n < n) viendo.clear(); if (j.n > n) { ult = ''; if (cod) { cod = null; clearInterval(codT); msg = 'Listo, tu celular quedó conectado.'; } } n = j.n; mira(); ES.mira(); pinta(); }
   if (j.ev === 'codigo' && cod) { cod.ya = true; pinta(); }
+  if (j.ev === 'si') acepta(j);
   if (j.ev === 'aviso' && [400, 403, 404, 410].includes(j.cod)) avisos(l => l.filter(x => x.e !== j.u)); 
 }
  
  
-const viendo = new Set(); let avU = '';
+ 
+const viendo = new Map(), vista1 = e => Date.now() - (viendo.get(e) || 0) < 4e4; let avU = '', pase = null;
 function avisos(f) { if (!g) return; g.av = f(g.av || []).slice(-3); try { localStorage.setItem(G, JSON.stringify(g)); } catch {} mira(); }
-async function toca(k, ttl, l) { for (const s of l) try { T?.pide({op: 'aviso', u: s.e, b: await sella(s, {k}), ttl}); } catch (x) { console.error('aviso', x); } }
+async function toca(k, ttl, l, mas) { for (const s of l) try { T?.pide({op: 'aviso', u: s.e, b: await sella(s, {k, ...mas}), ttl}); } catch (x) { console.error('aviso', x); } }
 function timbra() {
   const s = E.sel, k = E.f === 'ReadyCheck' && E.va === 'InProgress' && E.yo === 'None' ? 'partida' : E.f === 'ChampSelect' && s && ['ban', 'pick'].includes(s.turno) && !s.fijo ? s.turno : '', u = k && k + (k === 'partida' ? '' : s.id); if (!k) { if (E.f !== 'ChampSelect') avU = ''; return; }
-  if (u === avU) return; avU = u; toca(k, k === 'partida' ? 10 : 20, (g?.av || []).filter(x => !viendo.has(x.e)));
+  if (u === avU) return; avU = u; const p = k === 'partida'; if (p) pase = {v: azar(40), at: Date.now()};
+  toca(k, p ? 10 : 20, (g?.av || []).filter(x => !vista1(x.e)), p && {o: SERVIDOR + '/cel/' + g.s + '/si', v: pase.v});
+}
+ 
+async function acepta({v, i}) {
+  let e = 'tarde'; if (pase && v === pase.v && Date.now() - pase.at < 15e3) e = (await (pase.r ??= celular({que: 'aceptar'}).catch(() => null)))?.estado || 'error';  
+  T?.pide({op: 'si', i, e}); if (e === 'ok') trae();
 }
 const trae = () => celular({que: 'ver'}).then(llega, () => {});
 function llega(d) { if (!d) return; E = d; eT = Date.now(); if (d.f) busca(d.f); T?.late(); timbra(); manda(true); ES.mira(); }
@@ -4873,7 +4892,7 @@ const LOL = {aceptar: [], rechazar: [], marcar: ['t', 'c'], fijar: ['t', 'c'], c
  
 async function recibe(m) {
   if (m?.k === 'hola') { ult = ''; if (m.z) quiere = true; ES.mira(); if (m.z) ES.todo(); return E.estado === 'sin-cliente' ? trae() : manda(true); }
-  if (m?.k === 'av') { const e = String(m.s?.e || ''); if (m.quita) { viendo.delete(e); return avisos(l => l.filter(x => x.e !== e)); } if (!vale(m.s)) return; m.ve ? viendo.add(e) : viendo.delete(e); if (!g?.av?.some(x => x.e === e && x.p === m.s.p)) avisos(l => [...l.filter(x => x.e !== e), {e, p: m.s.p, a: m.s.a}]); return; }
+  if (m?.k === 'av') { const e = String(m.s?.e || ''); if (m.quita) { viendo.delete(e); return avisos(l => l.filter(x => x.e !== e)); } if (!vale(m.s)) return; m.ve ? viendo.set(e, Date.now()) : viendo.delete(e); if (!g?.av?.some(x => x.e === e && x.p === m.s.p)) avisos(l => [...l.filter(x => x.e !== e), {e, p: m.s.p, a: m.s.a}]); return; }
   if (m?.k !== 'orden' || typeof m.p !== 'string' || m.p.length > 20) return; const di = r => fila(() => T?.manda({k: 'resp', p: m.p, id: m.id, r}));
   if (m.r !== R || !(m.n > (van.get(m.p) || 0))) return manda(true); if (van.size > 40) van.clear(); van.set(m.p, m.n);
   const d = m.d && typeof m.d === 'object' ? m.d : {};
@@ -4952,7 +4971,7 @@ return {marca, pantalla, resumen}; })();
 $m.perfiles = (() => {  
 
 const {HAY} = $m.bajar;
-const {deEquipo, tier} = $m.tier;
+const {deEquipo, deElegida, eleccion, tier} = $m.tier;
 const {dia, pieDia} = $m.portada;
 const {ALL, LI, pic, emblema, ROL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} = $m.campeones;
 const {jugandoH} = $m.jugando;
@@ -5029,8 +5048,8 @@ const copia=t=>Promise.resolve().then(()=>navigator.clipboard.writeText(t)).catc
 const CASA=location.hostname==='drvolibear.github.io'?'https://quinteto.app/':location.origin+location.pathname,aPerfil=(reg,n,t)=>'#perfil/'+reg+'/'+encodeURIComponent(n+'#'+t);
 const regs=v=>Object.entries(REG).map(([k,[a,b]])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+a+', '+b+'</option>').join('');
  
-let TI=null;const SLUG={nunu:'Nunu & Willump',renata:'Renata Glasc'};ALL.forEach(c=>SLUG[c.toLowerCase().replace(/[^a-z]/g,'')]=c);
-const cargaTier=()=>TI?Promise.resolve():deEquipo().then(({mix:t})=>{TI=lineas(t).map(l=>Object.fromEntries(l.map(x=>[x.c,{...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}])))}).catch(()=>{TI=[{},{},{},{},{}]});
+let TI=null,TIk='';const claveT=()=>Object.values(eleccion()).join('/');const SLUG={nunu:'Nunu & Willump',renata:'Renata Glasc'};ALL.forEach(c=>SLUG[c.toLowerCase().replace(/[^a-z]/g,'')]=c);
+const cargaTier=()=>{const k=claveT();return TI&&TIk===k?Promise.resolve():deElegida().then(t=>{TIk=k;TI=lineas(t).map(l=>Object.fromEntries(l.map(x=>[x.c,{...x,g:x.q.map(k=>SLUG[k]).filter(Boolean)}])))}).catch(()=>{TIk=k;TI=[{},{},{},{},{}]})};
 
  
 const abre=(m,q)=>{const x=abrir(m.at,{...m.g,p:m.g.p.map((f,i)=>(q(i)||'')+f)});x.nom=m.n;x.m=m.m;x.org=m;const n=k=>m.g.p.filter((_,i)=>i>=k&&i<k+5&&q(i)).length;x.base=n(5)>n(0)?5:0;return x};
@@ -5129,7 +5148,7 @@ const campN=i=>ALL[NUM.indexOf(i)]||'',maeDe=(l,c)=>(l||[]).find(x=>campN(x[0])=
  
 const maeH=S=>{const l=(S.ma||[]).filter(x=>campN(x[0])).slice(0,4);return l.length?'<section class="jun mae"><h2>'+(S.mia?'Tus campeones de siempre':'Sus campeones de siempre')+'</h2><ul class="cam">'+l.map(x=>'<li>'+pic(campN(x[0]),36)+'<span><b>'+esc(campN(x[0]))+'</b><small>'+puntos(x[2])+(x[2]>=1e6?' de':'')+' puntos</small></span><span class="fin"><b>'+x[1]+'</b><small>maestría</small></span></li>').join('')+'</ul></section>':''};
  
-function retoma(S,cs){if(sinL())return'';if(!TI){cargaTier().then(()=>{if(F0===S&&vistaP==='c')pintaPerfil()});return''}const n=[0,0,0,0,0];cs.forEach(c=>c.r.forEach((v,i)=>n[i]+=v));const r=lin>=0?lin:n.indexOf(Math.max(...n)),ya=new Set(cs.map(c=>c.c));
+function retoma(S,cs){if(sinL())return'';if(!TI||TIk!==claveT()){cargaTier().then(()=>{if(F0===S&&vistaP==='c')pintaPerfil()});return''}const n=[0,0,0,0,0];cs.forEach(c=>c.r.forEach((v,i)=>n[i]+=v));const r=lin>=0?lin:n.indexOf(Math.max(...n)),ya=new Set(cs.map(c=>c.c));
  const l=(S.ma||[]).map(x=>({c:campN(x[0]),x})).filter(o=>o.c&&o.x[2]>=5e4&&!ya.has(o.c)).map(o=>({...o,t:TI[r][o.c]})).filter(o=>o.t&&(PTS[o.t.t]??-1)>=.4).sort((a,b)=>PTS[b.t.t]-PTS[a.t.t]||b.x[2]-a.x[2]).slice(0,3);
  return l.length?'<section class="card ret"><h2>Vale la pena retomar</h2><p class="note">'+(S.mia?'Ya los conoces bien':'Ya los conoce bien')+', no salen en estas partidas y en '+R[r]+' están fuertes este parche.</p><ul class="cam">'+l.map(o=>'<li>'+pic(o.c,44)+'<span><b><a href="#builds/'+['top','jungla','mid','adc','soporte'][r]+'/'+o.c.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase()+'">'+esc(o.c)+'</a></b><small>'+maeT(o.x)+'</small></span><span class="fin"><b>Tier '+o.t.t+'</b><small>'+de(o.t.w)+'% de victorias</small></span></li>').join('')+'</ul></section>':''}
  
@@ -5944,8 +5963,14 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { 
 
-const VER = '?v=20261229a';
+const VER = '?v=20261229b';
 const NOV = [
+  {id: '2026-12-29-2', f: '29 de diciembre', l: [
+    {t: 'Acepta la partida tocando el aviso', x: 'Antes, tocar el aviso solo abría la página, y muchas veces la partida ya se había ido. Ahora un toque la acepta en ese momento, aunque la pantalla estuviera apagada, y te dice si alcanzó.', d: 'En tu celular. Primero toca «Avisarme con la pantalla apagada».', ve: '#cuenta/celular', img: ['aviso-acepta', 1200, 560, 800, 860, 'El aviso de partida encontrada en la pantalla bloqueada y, después del toque, «Aceptaste la partida»']},
+    {t: 'La página de runas se reemplaza sola', x: 'Si LoL no tiene espacio para otra, Quinteto usa la que tienes puesta y te dice cuál fue. Pasa una sola vez: después siempre cambia esa misma y no toca las demás.', d: 'En «Poner en LoL», en el automático y en tu celular.', ve: '#builds'},
+    {t: 'La misma letra en Tier list y en Draft', x: 'Antes el Draft usaba siempre las letras de Flex, aunque tú miraras la tier list de SoloQ, y no coincidían. Ahora el Draft, Builds y las sugerencias usan la cola, el rango y el servidor que elijas en Tier list, y el Draft te dice cuál es.', d: 'En Draft, encima de tus mejores opciones.', ve: '#vivo', img: ['misma-letra', 1200, 640, 800, 860, 'Las mejores opciones del Draft, con la tier list que usan escrita arriba']},
+    {t: 'Arreglado: los botones de cola de Tier list', x: 'SoloQ, Flex, ARAM, Caos y Arena no respondían al tocarlos. Ya cambian, y la cola que elijas se queda guardada.', d: 'En Tier list.', ve: '#tier'}
+  ]},
   {id: '2026-12-29-1', f: '29 de diciembre', l: [
     {t: 'Cuánto gana cada jugador en cada cola', x: 'Al lado de cada rango ves su porcentaje de victorias de toda la temporada, en SoloQ, Flex y 5 contra 5, y en cuántas partidas. El de cada campeón también es de toda la temporada: si el jugador solo juega una cola, dice cuál; si juega varias, van juntas.', d: 'En la ventana de jugadores, con Alt + I. Desde la versión 6.7 de la app.', ve: '#cuenta', img: ['victorias-cola', 1200, 727, 800, 860, 'Diez cartas de jugadores; debajo de cada rango, su porcentaje de victorias en esa cola']},
     {t: 'Arreglado: el sonido de la primera habilidad', x: 'Al empezar la partida, el aviso de subir tu primera habilidad ya suena como los demás.', d: 'Dentro de la partida.'}
@@ -6194,7 +6219,7 @@ const {paraArena, modoDe, colaDe, deLol, orden, frase, falta} = $m.mesa;
 const {dia, pieDia, arte, cinco} = $m.portada;
 const {marcador: marcR, duelos, cronica, deQuien} = $m.cronica;
 const {oroPromedio, alQuince, oroJugadores, leeMinuto} = $m.graficas;
-const {tier, deEquipo, margen, copia, parche} = $m.tier;
+const {tier, deEquipo, elegida, margen, copia, parche} = $m.tier;
 const {NIVEL, dato, parejas, sinergia, mejores, contra} = $m.encaje;
 const {CEL, puesta, pinta, instala, prepara, sinInternet} = $m.celular;
 const {L, ALL, LI, pic, emblema, ROL, BOTH, NONE, PHYS, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} = $m.campeones;
@@ -6585,6 +6610,9 @@ const sgCard=(p,r,x,id)=>{const cs=x.e.c.filter(y=>y.c!==x.c).slice(0,2),q=x.q.s
  return '<div class="card">'+pic(x.c,64)+'<div><h4>'+esc(x.c)+' '+tb(x.t)+'</h4><small>'+pc(x.w)+' de victorias en '+low(r)+'</small></div><p>Mismo estilo que '+cs.map(y=>esc(y.c)).join(' y ')+' ('+x.e.n+'): ahí va '+x.e.w+'-'+x.e.l+'. '+(x.r?'Con '+esc(x.c)+' lleva '+x.r.w+'-'+x.r.l+'.':maDe(p)[x.c]?.[1]>=2e4?'Ya lo conoce: maestría '+maDe(p)[x.c][0]+'.':'Todavía no lo juega.')+(x.dura?' Aguanta más, y eso le sirve porque muere mucho.':'')+(q.length?' Le ganan '+q.map(esc).join(' y ')+'.':'')+'</p><button type="button" id="'+id+'" data-ad="'+p+r+'" data-ch="'+esc(x.c)+'">Agregar a su lista</button></div>'};
  
 const redT=()=>{if(!$('v-tier').hidden)drawT();if(!$('v-builds').hidden)drawB()};
+const nomV=(c,k,g)=>(c==='flex'?'Flex':'SoloQ')+', '+RN[k].toLowerCase()+', '+(g==='global'?'todo el mundo':REG[g]);
+ 
+const camT=()=>{ponTier();redo()};
 const vistaV=()=>tier(colB,rgo,regB,redT),vistaT=r=>{const v=vistaV();return v?v.L[r]:null};
 let tv=load('flex-tiervista','fichas'),to='k',tq='';
 const ORD={k:[1,'Puesto'],c:[1,'Campeón'],w:[-1,'Victorias'],p:[-1,'Uso'],b:[-1,'Baneo'],n:[-1,'Partidas']};
@@ -6651,7 +6679,7 @@ function auSec(M,c,x){const L=auDe(M,x),n=L.length;
  +'<button type="button" class="opt" id="auO" aria-expanded="'+auT+'" aria-controls="auP">'+(auT?'Ocultar la lista completa':'Ver los '+n+' aumentos con su tier')+'</button><div id="auP"'+(auT?'':' hidden')+'>'+(auT?auBar('b')+'<div id="auD" aria-live="polite">'+auElg(M,L)+'</div><div id="auL">'+auRows(M,L,'b',auQ)+'</div>':'')+'</div></section>'}
 const auElg=(M,L)=>{const x=L.find(y=>y[0]===auS);return x?auDet(M,x[0],x[1]):'<p class="note" style="margin:0">Toca un aumento para ver qué hace.</p>'};
 function sugPanel(p){if(!D.tier.actual)return'';
- return '<div class="card" id="sgp"><h3>Campeones que le convienen</h3><p class="note" style="margin:4px 0 0">Cruza los campeones que usa y con cuáles gana con el tier list de '+'Flex del parche '+esc(D.tier.actual.p)+'.</p>'+rolesOf(p).map(r=>{const q=sugP(p,r),e=q.per.slice(0,2),b=[...q.per].filter(y=>y.n>=10).sort((x,y)=>adj(y.w,y.l)-adj(x.w,x.l))[0];
+ return '<div class="card" id="sgp"><h3>Campeones que le convienen</h3><p class="note" style="margin:4px 0 0">Cruza los campeones que usa y con cuáles gana con el tier list de '+esc(D.tier.actual.nom)+', del parche '+esc(D.tier.actual.p)+'.</p>'+rolesOf(p).map(r=>{const q=sugP(p,r),e=q.per.slice(0,2),b=[...q.per].filter(y=>y.n>=10).sort((x,y)=>adj(y.w,y.l)-adj(x.w,x.l))[0];
   return '<div class="sr"><h4>'+R[r]+'</h4><p>'+(e.length&&q.tot>=8?'Juega sobre todo '+ESTILO[e[0].k].n+' ('+Math.round(e[0].sh*100)+'% de sus partidas aquí)'+(e[1]?' y también '+ESTILO[e[1].k].n:'')+'.'+(b&&b.w>b.l?' Donde más gana: '+ESTILO[b.k].n+', '+b.w+'-'+b.l+'.':''):'Tiene muy pocas partidas en esta línea.')+'</p>'
   +(q.nuevos.length?'<div class="sg">'+q.nuevos.map((x,i)=>sgCard(p,r,{...x,e:{...x.e,n:ESTILO[x.e.k].n}},'sg-'+r+i)).join('')+'</div>':q.mal?'<p class="note">Aquí pierde más de lo que gana con todo lo que juega. Mejor afianzar su lista antes de sumar otro.</p>':q.tot>=8?'<p class="note">Su lista ya cubre lo fuerte de su estilo en este parche.</p>':'')
   +(q.suyos.length?'<h5>Su lista en este parche</h5><div class="mini5">'+q.suyos.map(y=>'<span class="'+(y.x&&'CD'.includes(y.x.t)?'weak':'')+'">'+pic(y.c,44)+'<small>'+esc(y.c)+'</small>'+(y.x?tb(y.x.t)+'<small>'+pc(y.x.w)+'</small>':'<small>poco usado</small>')+'</span>').join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
@@ -6931,7 +6959,7 @@ function drawVivo(){
  drawTurno(all);
  $('pkt').innerHTML=R.map((n,i)=>{const aj=s.pl[i]===AJENO,q=dem?null:aliQ.de(i),yo1=esYo(i),nm=q&&(aj||letraDe(q.n+'#'+q.t)===s.pl[i])?esc(q.n):'',c=s.pick[i],a=aj&&!q?.ch&&!yo1?null:c?all[i].find(x=>x.c===c):top(i),v=c||a?.c,on=i===r;return '<div class="lin'+(on?' on':'')+(aj?' ajn':'')+(c?'':' va')+(turno.includes(i)&&!c?' tu':'')+'">'+(v?'<img class="la" src="'+arte(v,'centered')+'" alt="" decoding="async" loading="lazy" onerror="this.remove()">':'')+'<button type="button" id="pt-'+i+'" data-slot="'+i+'" aria-pressed="'+on+'" aria-label="'+n+': '+(esc(c)||'sin elegir')+'">'+LI[i]+'<span><b>'+(esc(c)||(aj&&!yo1?'Sin elegir':'Elegir'))+'</b><small>'+(c?'':a?'Mejor: '+esc(a.c):n)+'</small></span>'+(a?'<i class="pv">'+a.v+'</i>':'')+'</button>'+(fuera()?'<span class="nmj">'+(nm||(yo1&&cuN?esc(cuN.split('#')[0]):'Compañero'))+(yo1?' <small>(tú)</small>':'')+'</span>':'<select id="vpl-'+i+'" data-pl="'+i+'" aria-label="Jugador de '+n+'">'+(eqV?IDS:[yoVivo()]).map(q=>'<option value="'+q+'"'+(q===s.pl[i]?' selected':'')+'>'+(q===s.pl[i]&&nm||(eqV?esc(P[q]):'Tú'))+'</option>').join('')+'<option value="'+AJENO+'"'+(aj?' selected':'')+'>'+(aj&&nm||'Compañero')+'</option></select>')+(c?'<button type="button" class="sx" id="vq-'+i+'" data-sx="'+i+'" title="Quitar" aria-label="Quitar '+esc(c)+' de '+low(i)+'">×</button>':'')+'</div>'}).join('');
  const cs=consejos(perfil(s.en,TG));$('pkc').innerHTML=cs.map(t=>'<li>'+esc(t)+'</li>').join('');$('pkc').hidden=!cs.length;
- $('pkw').textContent=(p===AJENO&&!ali(r)?.ch?'Lo más fuerte en '+low(r):solo1&&esYo(r)?'Tus mejores opciones en '+low(r):R[r]+' para '+nomR(r))+(s.en[r]?', contra '+s.en[r]:'');
+ $('pkw').textContent=(p===AJENO&&!ali(r)?.ch?'Lo más fuerte en '+low(r):solo1&&esYo(r)?'Tus mejores opciones en '+low(r):R[r]+' para '+nomR(r))+(s.en[r]?', contra '+s.en[r]:'');{const n=D.tier.actual?.nom;$('pkle').hidden=!n;if(n)$('pkle').innerHTML='Las letras son las de tu tier list: '+esc(n)+'. <a href="#tier/'+LK[r]+'">Cambiar</a>'}
  const l=all[r].slice(0,6);if(s.pick[r]&&!l.some(x=>x.c===s.pick[r])){const a=all[r].find(x=>x.c===s.pick[r]);if(a)l[5]=a}
  $('pkl').innerHTML=l.map((x,i)=>{const on=s.pick[r]===x.c;return '<button type="button" class="pk" id="pk-'+r+'-'+i+'" data-pk="'+r+'" data-c="'+esc(x.c)+'" aria-pressed="'+on+'"><span class="ph">'+pic(x.c,52)+'<span><b>'+esc(x.c)+' '+(x.t?tb(x.t.t):'')+'</b><small>'+(p===AJENO?(k=>k?'Clasificatoria '+k.join('-'):R[r])(suC(r,x.c)):esc(recTxt(p,x.c)))+'</small></span><b class="pv">'+x.v+'</b></span><span class="pr">'+x.pro.slice(0,3).map(t=>'<span class="ok">'+esc(t)+'</span>').join('')+x.con.slice(0,2).map(t=>'<span class="no">'+esc(t)+'</span>').join('')+'</span><small class="pe">'+(on?'Elegido. Tocar para quitar':'Tocar para elegir')+'</small></button>'}).join('')||'<p class="note">No quedan campeones disponibles para este rol.</p>';
  $('outs').innerHTML=s.out.length?'<span>Baneados o tomados:</span>'+s.out.map((c,i)=>'<button type="button" id="ox-'+i+'" data-ox="'+esc(c)+'" aria-label="Quitar '+esc(c)+' de los baneados">'+pic(c,28)+esc(c)+' ×</button>').join(''):'';
@@ -7233,16 +7261,18 @@ function paraLol(c,r,x,M,md,otro,o,pf,en=[]){const O=listo().obj,fin=finB(md.z),
 function ajena(d){const j=ultJ?.estado==='seleccion'?ultJ:null;if(!j)return'';const m=j.mio?.c>0?j.mio.c:0,c=m?ALL[NUM.indexOf(m)]||'':'',r=linea(j.yo),L=r>=0&&d.linea<5&&d.linea!==r&&(!c||!!setsOf(r,c));if(!(m&&d.campeon!==m)&&!L)return'';
  return'<p><b>No se puso nada: esta build es de '+esc(ALL[NUM.indexOf(d.campeon)])+(d.linea<5?' de '+low(d.linea):'')+'.</b> '+(c?'Tú vas con '+esc(c)+(r>=0?' de '+low(r):'')+'.':'A ti te toca '+low(r)+'.')+'</p>'}
 function verMia(n){const c=miC(),r=lineaYo();if(n===2){if(r>=0)act=r;draw()}else if(c){Object.assign(bs,{m:'',c,s:null,q:'',p:''});if(r>=0)bs.r=r;drawB();if(!enVivo)history.replaceState(null,'',urlB())}$('lb-t'+n)?.focus()}
+ 
+const ponR=async d=>{const x=await poner(d);if(!d.runas||x?.runas!=='lleno'||!x.cual?.id)return x;const y=await poner({...d,hechizos:null,bloques:null,reemplazar:+x.cual.id,autoR:1}).catch(()=>null);return y?.runas==='ok'?{...x,runas:'ok',pagina:y.pagina,cambio:x.cual.n||'sin nombre'}:x},cambioR=x=>x?.cambio?' No quedaba espacio, así que reemplazó a «'+esc(x.cambio)+'».':'';
 async function ponerLol(n,que,pag,igual){const m=()=>$('lolm'+n),pon=t=>{if(m())m().innerHTML=t};
  if(!PC){pon('<p>Esto funciona desde la app «Quinteto» en la PC, con LoL abierto.</p>');return}
  if(lolOc||!lolQ[n])return;const{linea:lin,mia,...d0}=lolQ[n](),aj=igual?'':ajena({...d0,linea:lin});
  if(aj){pon(aj+'<div class="row">'+(miC()||n===2?'<button type="button" class="main" data-lmi="'+n+'">Ver la mía'+(miC()?': '+esc(miC()):'')+'</button>':'')+'<button type="button" data-ln="'+n+'" data-lol="'+que+'" data-igual="1"'+(pag?' data-pag="'+pag+'"':'')+'>Poner esta de todos modos</button></div>');return}
  lolOc=true;pon('<p>Poniéndola en LoL…</p>');
- const q=que==='todo'?['runas','hechizos','objetos']:[que],d=conTecla(d0);let j=null;try{j=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:pag?+pag:0})}catch{}lolOc=false;
+ const q=que==='todo'?['runas','hechizos','objetos']:[que],d=conTecla(d0);let j=null;try{j=await ponR({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:pag?+pag:0})}catch{}lolOc=false;
  if(!j||j.estado==='sin-cliente'){pon('<p>'+(j?'Abre el cliente de League of Legends y vuelve a tocar el botón.':'LoL no respondió. Vuelvan a intentarlo.')+'</p>');return}
  anotaC(mia,q.filter(k=>j[k]==='ok'));puV(n);
  if(['runas','hechizos'].some(k=>j[k]==='ok')&&ultJ)au.mano=ultJ.id+'/'+d.campeon;if(j.objetos==='ok'&&ultJ)au.manoO=ultJ.id+'/'+d.campeon;
- const T={runas:{ok:'Runas puestas: página «'+esc(j.pagina||'')+'».',error:'LoL no aceptó las runas. Vuelvan a intentarlo.'},hechizos:{ok:d.fijo?'Hechizos puestos: '+d.hechizos.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+'.':'Hechizos puestos.',fuera:'Los hechizos solo se pueden poner durante la selección de campeones.',error:'LoL no aceptó los hechizos.'},objetos:{ok:'Objetos guardados. Dentro de la partida están en la tienda, en «Conjuntos de objetos»'+(d.nombre?', con el nombre «'+(AV<5.3?'Flex: ':'Quinteto ')+esc(d.nombre)+'»':'')+'.',lleno:'Tu LoL ya no tiene espacio para otra lista de objetos'+(j.listas?': tienes '+(+j.listas||0):'')+'. '+(AV>=4.9?'Aquí las puedes borrar todas.':'Borra las que no uses en LoL, en Colección, Objetos, y toca otra vez.'),error:'LoL no aceptó los objetos. Vuelvan a intentarlo.'}};
+ const T={runas:{ok:'Runas puestas: página «'+esc(j.pagina||'')+'».'+cambioR(j),error:'LoL no aceptó las runas. Vuelvan a intentarlo.'},hechizos:{ok:d.fijo?'Hechizos puestos: '+d.hechizos.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+'.':'Hechizos puestos.',fuera:'Los hechizos solo se pueden poner durante la selección de campeones.',error:'LoL no aceptó los hechizos.'},objetos:{ok:'Objetos guardados. Dentro de la partida están en la tienda, en «Conjuntos de objetos»'+(d.nombre?', con el nombre «'+(AV<5.3?'Flex: ':'Quinteto ')+esc(d.nombre)+'»':'')+'.',lleno:'Tu LoL ya no tiene espacio para otra lista de objetos'+(j.listas?': tienes '+(+j.listas||0):'')+'. '+(AV>=4.9?'Aquí las puedes borrar todas.':'Borra las que no uses en LoL, en Colección, Objetos, y toca otra vez.'),error:'LoL no aceptó los objetos. Vuelvan a intentarlo.'}};
  pon('<ul>'+q.filter(k=>j[k]).map(k=>'<li class="'+(j[k]==='ok'?'si':'no')+'">'+(k==='runas'&&j[k]==='lleno'?'No queda espacio para otra página de runas. <button type="button" data-ln="'+n+'" data-lol="runas" data-pag="'+(+j.cual?.id||0)+'">Reemplazar «'+esc(j.cual?.n||'')+'»</button>':T[k][j[k]]||T[k].error)+'</li>').join('')+'</ul>'+(AV>=4.9&&(j.objetos==='lleno'||j.objetos==='ok'&&j.listas>20)?'<div class="lsb" id="ls'+n+'"></div>':''));if($('ls'+n))lsV(n,'ver')}
  
 const LS={r:null,paso:'',msg:'',oc:false};
@@ -7298,7 +7328,7 @@ function drawAu(){const v=PC;$('autb').hidden=!v;if(!v)return;const viejo=AV<2;f
  $('auM').innerHTML=viejo?'<p>Esto pide la versión nueva de la app. '+APPT+'</p>':(au.msg?'<p>'+au.msg+'</p>':AUT.on?'<p>Encendido. Al fijar campeón pone su favorita o, si no hay, la que más gana en '+esc(RN[rgo])+'.</p>':AUT.obj?'<p>Al fijar campeón se crea sola su lista de objetos. Las runas y los hechizos se ponen cuando toquen «Poner en LoL».</p>':'<p>Apagado: la build se pone solo cuando toquen «Poner en LoL».</p>')+(AUT.on&&au.pag?'<div class="row">'+au.pag.map((q,i)=>'<button type="button" id="ap-'+i+'" data-apag="'+(+q.id||0)+'" data-n="'+esc(q.n)+'">Usar «'+esc(q.n)+'»</button>').join('')+'</div>':'')}
  
 async function pidePag(){au.pag=null;let j=null;try{j=await paginas()}catch{}if(AUT.on&&j?.estado==='ok'&&!j.mia&&!j.libre&&!j.pag.some(q=>q.id===AUT.pag)){au.pag=j.pag;au.msg='No queda espacio para otra página de runas. ¿Cuál puede reemplazar el automático? Será siempre la misma; las demás no se tocan.'}drawAu()}
-async function autCam(id,v){const k={auS:'on',auL:'obj',auF:'frente',auR:'fin'}[id];AUT[k]=v;autG();if(k==='frente')ajustes({frente:v}).catch(()=>{});if(k==='on'){au.msg='';au.pag=null;au.cla='';drawAu();if(v){await pidePag();autoPasa()}}else if(k==='obj'&&!AUT.on){Object.assign(au,{msg:'',cla:'',k:''});drawAu();if(v)autoPasa()}else drawAu()}
+async function autCam(id,v){const k={auS:'on',auL:'obj',auF:'frente',auR:'fin'}[id];AUT[k]=v;autG();if(k==='frente')ajustes({frente:v}).catch(()=>{});if(k==='on'){au.msg='';au.pag=null;au.cla='';drawAu();if(v)autoPasa()}else if(k==='obj'&&!AUT.on){Object.assign(au,{msg:'',cla:'',k:''});drawAu();if(v)autoPasa()}else drawAu()}
  
  
 let adK='';function adelanta(j){const c=j.mio?.c>0?ALL[NUM.indexOf(j.mio.c)]:'';if(!c||adK===c)return;if(!listo()){cargar().catch(()=>{});return}const r=lineaB(j,c);if(r<0||!algunaB(r,c))return;adK=c;pedB({e:{}},c,r,'',()=>{})}
@@ -7316,13 +7346,13 @@ function autoPasa(){const j=ultJ;if(AV<2||!(AUT.on||AUT.obj)||au.oc||j?.estado!=
  const en=am?[]:enVivo?s.en:(j.riv||[]).map(x=>ALL[NUM.indexOf(x.c)]).filter(Boolean),vs=am?'':enVivo?s.en[r]||'':rivL(r,en),e5=am?['','','','','']:enVivo?s.en:en.reduce((a,x)=>reparte(a,x),['','','','','']),cla=[k,vs,...e5,j.fase==='final'].join();if(au.cla===cla||au.mal>2)return;
  let q=pedB(au.b,c,r,vs,autoPasa,am?undefined:e5);if(q.mal){di('No se pudo leer la build de ARAM.');return}if(!am&&!q.esp&&bs.vb.id===au.b.id&&Object.keys(bs.vb.e).length){au.b.e={...bs.vb.e};q=pedB(au.b,c,r,vs,autoPasa,e5)}if(q.esp||!q.o){di('Buscando la mejor build de '+esc(c)+'…');return}
  const z=armar(q.x,q.otro,perfil(e5,TG)),{linea:_l,mia,...d0}=paraLol(c,r,q.x,[{k:'',z,d:[]}],{k:'',z},q.otro,q.o,perfil(e5,TG),e5),d={...conTecla(d0),...(AUT.on?{}:{runas:null,hechizos:null}),...(suO?{bloques:null}:{})},f=JSON.stringify(d);const cuR=()=>{const n=e5.filter(Boolean).length;return n>1?', ajustada a los '+n+' rivales que ya se ven':''};if(au.f===f){au.cla=cla;if(au.txt)di(au.txt.replace('§',cuR()));return}
- au.oc=true;poner({...d,reemplazar:AUT.pag,auto:au.veces?2:1,autoR:au.ru?2:1}).catch(()=>null).then(x=>{au.oc=false;if(!x||x.estado!=='ok'){au.mal++;di('LoL no respondió. Se vuelve a intentar.');setTimeout(autoPasa,3000);return}
+ au.oc=true;ponR({...d,reemplazar:AUT.pag,auto:au.veces?2:1,autoR:au.ru?2:1}).catch(()=>null).then(x=>{au.oc=false;if(!x||x.estado!=='ok'){au.mal++;di('LoL no respondió. Se vuelve a intentar.');setTimeout(autoPasa,3000);return}
   anotaC(mia,['runas','hechizos','objetos'].filter(y=>x[y]==='ok'));puV(1);puV(2);
   const ok=[['runas','runas'],['hechizos','hechizos'],['objetos','objetos']].filter(([y])=>x[y]==='ok').map(y=>y[1]),su=['runas','hechizos'].filter(y=>x[y]==='suya');
   if(x.runas==='ok'){au.ru=true;AUT.pag=0;autG();au.pag=null}if(ok.length)au.veces++;
   if(x.runas==='lleno'){au.cla=cla;au.f=f;pidePag();return}
   if(Object.values(x).includes('error')&&au.mal++<2){setTimeout(autoPasa,1500);return}
-  au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+(am?' en ARAM':' de '+low(r))+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'tu favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'»'+(am?'':', en '+esc(RN[rgo]))+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'')+(x.objetos==='lleno'?' LoL ya no tiene espacio para la lista de objetos: bórrenlas en «Ajustes de la app».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
+  au.cla=cla;au.f=f;const fv=favs[favK(c,r)];au.msg=(ok.length?'<b>'+esc(c)+(am?' en ARAM':' de '+low(r))+':</b> '+ok.join(', ').replace(/, ([^,]*)$/,' y $1')+(ok.length===1&&ok[0]==='runas'?' puestas':' puestos')+' en LoL. Es '+(fv&&esFavorita(q.x,fv)?'tu favorita':q.G[0]?'«'+esc(nomG(q.x.g||q.G[0]))+'»'+(am?'':', en '+esc(RN[rgo]))+(vs&&!q.o.copia?' y contra '+esc(vs):''):'la que más gana')+'§.':'')+cambioR(x)+(su.length?' Cambiaron '+su.join(' y ')+' en LoL, así que se quedan como están.':'')+(Object.values(x).includes('error')?' LoL no aceptó una parte: toquen «Poner en LoL».':'')+(x.objetos==='lleno'?' LoL ya no tiene espacio para la lista de objetos: bórrenlas en «Ajustes de la app».':'');au.txt=au.msg;au.msg=au.txt.replace('§',cuR());drawAu();autoPasa()})}
  
 let celB={e:{}},celP={k:'',e:{}};const celK=c=>(ultJ?.id||'')+'/'+c;
 function anotaC(mia,l){anotaP(mia,l);if(!mia?.c)return;const k=celK(mia.c);if(celP.k!==k)celP={k,e:{}};for(const x of l)celP.e[x]='ok';MANDO.repasa()}
@@ -7335,13 +7365,13 @@ function celBuild(j,c){const am=modoDe(j);if(!c||!am&&j.mapa&&j.mapa!==11)return
 function celSug(j){if(modoDe(j)==='arena'){const l=arCan(j,MANDO.repasa);return l&&{sug:l.map(y=>[NUM[ALL.indexOf(y.c)],y.x.t]),ban:[],lin:'Arena'}}const r=linea(j.yo);if(r<0||!leido)return null;let l=[];try{l=picksFor(enVivo&&s.pl[r]||AJENO,r).slice(0,8).map(x=>[NUM[ALL.indexOf(x.c)],x.t?.t||''])}catch{}const no=new Set([...s.out,...s.pick]);
  return{sug:l,ban:ALL.map(c=>[c,TI2(r,c)]).filter(([c,t])=>t&&!no.has(c)).sort((a,b)=>PTS[b[1].t]-PTS[a[1].t]||b[1].w-a[1].w).slice(0,8).map(([c,t])=>[NUM[ALL.indexOf(c)],t.t]),lin:r===3?'ADC':low(r)}}
  
-let celM=null,celT=0;const celMio=()=>{if(celM&&Date.now()-celT<6e4)return celM;celT=Date.now();const n={};if(hayYo())for(const x of miDiario().slice(0,40))n[x.c]=(n[x.c]||0)+1;const a=hayYo()&&!sinLineas(load('flex-cola',null))?antesQ():null;return celM={c:Object.keys(n).filter(c=>ALL.includes(c)).sort((a,b)=>n[b]-n[a]).slice(0,4),p:a?.para?null:a?.paso?[a.paso.t,a.paso.h]:a?.meta?[a.meta,'']:null}};
+let celM=null,celT=0;const celMio=()=>{if(celM&&Date.now()-celT<6e4)return celM;celT=Date.now();const n={};if(hayYo())for(const x of miDiario().slice(0,40))n[x.c]=(n[x.c]||0)+1;const a=hayYo()&&!sinLineas(load('flex-mapa',null))?antesQ():null;return celM={c:Object.keys(n).filter(c=>ALL.includes(c)).sort((a,b)=>n[b]-n[a]).slice(0,4),p:a?.para?null:a?.paso?[a.paso.t,a.paso.h]:a?.meta?[a.meta,'']:null}};
  
 function celAr(j,s){const M=modo(modoDe(j)||'aram',MANDO.repasa),l={};if(M)for(const c of[s.c,...s.cartas||[],...s.banca||[]])if(M.ch[c]?.t)l[c]=M.ch[c].t;return{le:l}}
 MANDO.H.extra=E=>{if(!E.sel)return{mi:celMio()};const j=ultJ?.estado==='seleccion'?ultJ:null;if(!E.sel||!j)return null;const c=ALL[NUM.indexOf(E.sel.c)]||'',x=E.sel.aram?celAr(j,E.sel):E.sel.fijo?{}:celSug(j)||{},b=c&&celBuild(j,c),L=listo();if(!L)return x;x.v=L.v;x.dk=L.pas?.[c]?.[2]||'';
  if(b){x.b={ru:b.d.runas?b.d.runas.p.map(i=>L.run[i]?.[1]||L.arb?.[i]?.[1]).filter(Boolean):[],hz:(b.d.hechizos||[]).map(i=>L.hz[i]?.[1]).filter(Boolean),it:finB(b.mia.z).slice(0,7)};x.pu=celP.k===celK(c)?celP.e:{}}return x};
 MANDO.H.draft=()=>{if(!enVivo)location.hash='#vivo'};
-MANDO.H.pon=async que=>{const j=ultJ?.estado==='seleccion'?ultJ:null,c=j&&miC(),b=c&&celBuild(j,c);if(!b)return null;const q=que==='todo'?['runas','hechizos','objetos']:[que],d=b.d,x=await poner({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:AUT.pag||0});
+MANDO.H.pon=async que=>{const j=ultJ?.estado==='seleccion'?ultJ:null,c=j&&miC(),b=c&&celBuild(j,c);if(!b)return null;const q=que==='todo'?['runas','hechizos','objetos']:[que],d=b.d,x=await ponR({...d,runas:q.includes('runas')?d.runas:null,hechizos:q.includes('hechizos')?d.hechizos:null,bloques:q.includes('objetos')?d.bloques:null,reemplazar:AUT.pag||0});
  anotaC(b.mia,q.filter(k=>x?.[k]==='ok'));if(x?.runas==='lleno')celP.e.runas='lleno';if(x?.runas==='ok'||x?.hechizos==='ok')au.mano=j.id+'/'+d.campeon;if(x?.objetos==='ok')au.manoO=j.id+'/'+d.campeon;puV(1);puV(2);return x};
  
 MANDO.H.cambio=()=>{const e=$('celc');if(!e)return;const n=MANDO.conectados();e.hidden=!MANDO.puesto();e.className=n?'si':'';e.title=n?'Celular conectado':'LoL desde tu celular';e.setAttribute('aria-label',e.title)};
@@ -7354,8 +7384,8 @@ function drawAn(){const x=enC&&!anC?antesQ():null,e=$('antq');if(!x){e.hidden=tr
  
  const en=x.r===3?'ADC':x.r>=0?low(x.r):'',Z=z&&!(x.s&&['obj','sola'].includes(z.k))?['En '+en+' '+esc(z.t)+', en '+z.n+' de '+z.de+' partidas.',esc(z.s)]:null,l=[x.s?['En los últimos 7 días, '+x.s.v+' de tus '+x.s.n+' muertes fueron '+esc(vozM(x.s.t,true))+'.',esc(x.s.c)]:null,x.nt?['Anotaste '+x.nt.n+' veces: '+esc(x.nt.t)+'.','']:null,Z].filter(Boolean).slice(0,x.paso?1:2);
  $('antt').innerHTML='<small>Antes de jugar</small>'+(x.paso?'<h2>Paso '+x.paso.n+': '+esc(x.paso.t[0].toLowerCase()+x.paso.t.slice(1))+'</h2><p><b>'+esc(x.paso.h)+'</b></p><p>'+(x.n?'Lo cumpliste en '+x.ok+' de '+cu(x.n,'partida','partidas')+'. ':'')+'Pasas al siguiente con 7 de 10.</p>':x.meta?'<h2>'+esc(x.meta)+'</h2>'+(x.n>2?'<p>Tu meta. En las últimas '+x.n+' la cumpliste <b>'+(x.ok===1?'una vez':x.ok?x.ok+' veces':'cero veces')+'</b>.</p>':'<p>Tu meta de la semana.</p>'):'')+l.map(([t,c],i)=>!x.meta&&!i?'<h2>'+t+'</h2>'+(c?'<p>'+c+'</p>':''):'<p class="an2"><b>'+t+'</b>'+(c?' '+c:'')+'</p>').join('');e.hidden=false}
-function colaVe(j){if(AV<2||!j)return;if(j.estado==='seleccion'){const u=load('flex-cola',null);if(j.mapa&&(u?.m!==j.mapa||Date.now()-u.at>6e5))keep('flex-cola',{at:Date.now(),m:j.mapa})}
- const q=j.estado==='cliente'&&['Matchmaking','ReadyCheck'].includes(j.flujo||'');if(!q){if(enC){enC=anC=false;drawAn()}return}if(enC)return;enC=true;anC=!AUT.cola||!hayYo()||!!dem||load('flex-anq','')===hoyD()||sinLineas(load('flex-cola',null))||Date.now()-anT<9e5;if(anC)return;drawAn();buscaD(0)}
+function colaVe(j){if(AV<2||!j)return;if(j.estado==='seleccion'){const u=load('flex-mapa',null);if(j.mapa&&(u?.m!==j.mapa||Date.now()-u.at>6e5))keep('flex-mapa',{at:Date.now(),m:j.mapa})}
+ const q=j.estado==='cliente'&&['Matchmaking','ReadyCheck'].includes(j.flujo||'');if(!q){if(enC){enC=anC=false;drawAn()}return}if(enC)return;enC=true;anC=!AUT.cola||!hayYo()||!!dem||load('flex-anq','')===hoyD()||sinLineas(load('flex-mapa',null))||Date.now()-anT<9e5;if(anC)return;drawAn();buscaD(0)}
  
 function buscaD(n){traeDiario().catch(()=>{}).then(x=>{if(!enC||anC)return;if(x)drawAn();if(n<4&&faltaU())setTimeout(()=>{if(enC&&!anC)buscaD(n+1)},35e3)})}
  
@@ -7395,7 +7425,7 @@ function drawResu(){const x=resu&&PX.find(x=>x.id===resu);$('resb').hidden=!x;if
  
  
 let parDe='';conPartida({jugador,av:AV,entra:()=>{$('navp').hidden=false;if(AUT.par&&!$('login').open){parDe=location.hash||'#inicio';location.hash='#partida'}},sale:()=>{$('navp').hidden=location.hash!=='#partida';if(location.hash==='#partida'&&parDe){location.hash=/^#vivo/.test(parDe)?'#inicio':parDe}parDe=''}});
-if(AV>=6)setTimeout(MANDO.arranca,1500);if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='celular'?MANDO.llega(d):ev==='nueva'?hayApp(d):lolGo());ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(async()=>{await quienSoy();if(AUT.on)pidePag()},2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
+if(AV>=6)setTimeout(MANDO.arranca,1500);if(AV>1){alAvisar((ev,d)=>ev==='partida'?llega(d):ev==='celular'?MANDO.llega(d):ev==='nueva'?hayApp(d):lolGo());ajustes({frente:AUT.frente}).catch(()=>{});setTimeout(quienSoy,2500);if(jg&&Date.now()-jg.at>3*36e5){jg=null;keep('flex-jugando',null)}}
 
 function verLol(e){if(!PC||e===lolVe)return;lolVe=e;if(['cliente','seleccion'].includes(e)&&LS.r?.estado!=='ok'&&$('lsA'))lsV('A','ver');const k=$('lolc');k.hidden=false;k.className=['cliente','seleccion'].includes(e)?'si':'';k.firstChild.textContent=e==='seleccion'?'En selección':e==='cliente'?'LoL conectado':e==='error'?'LoL sin leer':'LoL cerrado';if($('ajd').open||$('ajc')?.contains(ajw))drawAj()}
  
@@ -7408,7 +7438,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+estF('arte','Ventana de jugadores','Las dos traen lo mismo: rangos, victorias, KDA y etiquetas. También se cambia desde la propia ventana.',[['','Lista','Cada jugador frente a su rival'],['s','Con arte','Una carta con el dibujo de cada campeón']],q.arte||'')+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
  
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261229a').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261229b').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}
@@ -7623,8 +7653,8 @@ document.addEventListener('click',async e=>{
  if(d.oye){oye(d.oye);return}if('sbmo'in d){sbM=d.sbmo;sbVe='';drawAj();$('sb-modo-'+sbM)?.focus({preventScroll:true});return}if(d.sbs){sbC(d.sbs,['claro','z','letra','vol','cada'].includes(d.sbs)?+d.v:d.v);return}if(d.sbl){sbC('lin'+d.sbl,!!sbL().lin[d.sbl]);return}if(d.tec){teE=teE===d.tec?'':d.tec;drawAj();$('sb-tec'+d.tec)?.focus({preventScroll:true});return}
  if(d.hk){const l=d.l?d.l.split(',').map(Number):null;ponHK(d.hk,d.v,l);au.cla='';if(!d.n){$('ajm').textContent='Guardado.';if(enVivo)redV();drawAj()}else{const n=+d.n;if(n===2)drawVB();else drawB();const h=ordenH(l),m=$('lolm'+n);if(m)m.innerHTML='<p>'+(AV<APPU?'Guardado, pero hace falta la versión nueva de la app para que LoL lo respete.':'Guardado: '+h.map((k,i)=>esc(hzn(k))+' en '+'DF'[i]).join(' y ')+(HN[d.hk]?', siempre.':', cada vez que lleves esta pareja.'))+'</p>';if(n===2&&ultJ?.estado==='seleccion'&&!dem&&AV>=APPU)ponerLol(2,'hechizos')}$(id)?.focus({preventScroll:true});return}
  if(d.oe){const n=+d.n;eligeB(d.oe,n);if(n===2)drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
- if(d.vco){colB=d.vco;keep('flex-cola',colB);drawVB();$(id)?.focus({preventScroll:true});return}
- if(d.bk&&d.n==='2'){rgo=d.bk;keep('flex-rango',rgo);$('vrk').open=false;drawVB();$('vrks')?.focus({preventScroll:true});return}
+ if(d.vco){colB=d.vco;keep('flex-cola',colB);camT();drawVB();$(id)?.focus({preventScroll:true});return}
+ if(d.bk&&d.n==='2'){rgo=d.bk;keep('flex-rango',rgo);$('vrk').open=false;camT();drawVB();$('vrks')?.focus({preventScroll:true});return}
  if(d.bw){orB=d.bw;keep('flex-orden',orB);bs.e={};bs.vb.e={};if(d.n==='2')drawVB();else drawB();$(id)?.focus({preventScroll:true});return}
  if(d.bre){otraVez(d.bre.length>1?d.bre:bs.m);if(enVivo)draw();else redT();return}
  if(d.vm!==undefined){if(dem)finDemo();ponVm(d.vm);draw();$(id)?.focus({preventScroll:true});return}
@@ -7637,9 +7667,9 @@ document.addEventListener('click',async e=>{
  if(d.ar!==undefined){auR=+d.ar;redT();$(id)?.focus({preventScroll:true});return}
  if(d.ai){auS=+d.ai;$('tdet').parentNode.classList.add('abre');redT();$(id)?.focus({preventScroll:true});const D=$('v-tier').hidden?$('auD'):$('tdet'),q=D.getBoundingClientRect();if(q.top<70||q.top>innerHeight-160)D.scrollIntoView({block:$('v-tier').hidden?'center':'start',behavior:'smooth'});return}
  if(id==='auO'){auT=!auT;keep('flex-aumentos',auT);auS=0;drawB();$(id)?.focus({preventScroll:true});return}
- if(d.bz||d.bg){if(d.bz){const a=bs.m;bs.m=NOMM[d.bz]?d.bz:'';if(!bs.m){colB=d.bz;keep('flex-cola',colB)}if(a!==bs.m){bs.s=null;$('blist').scrollTop=0}history.replaceState(null,'',urlB())}else{regB=d.bg;keep('flex-servidor',regB)}drawB();(d.bg?$('brgs'):$(id))?.focus({preventScroll:true});return}
+ if(d.bz||d.bg){if(d.bz){const a=bs.m;bs.m=NOMM[d.bz]?d.bz:'';if(!bs.m){colB=d.bz;keep('flex-cola',colB)}if(a!==bs.m){bs.s=null;$('blist').scrollTop=0}history.replaceState(null,'',urlB())}else{regB=d.bg;keep('flex-servidor',regB)}camT();drawB();(d.bg?$('brgs'):$(id))?.focus({preventScroll:true});return}
  if(d.bs||d.qr||d.bv){if(d.bs)bs.s=d.bs;if(d.qr){bs.en=enB().filter(k=>k!==d.qr);bs.s=null}if(d.bv)addRiv(d.bv);drawB();(d.bs?$(id):$('bvq')||$('qr-0'))?.focus({preventScroll:true});return}
- if(d.bl||d.bc||d.bk){if(d.bl){bs.r=+d.bl;if(!d.kc){bs.c='';bs.s=null}}if(d.bc){bs.c=d.bc;bs.s=null}if(d.bk){rgo=d.bk;keep('flex-rango',rgo)}drawB();history.replaceState(null,'',urlB());(d.bk?$('brks'):$(id))?.focus({preventScroll:true});if(d.bc){const q=$('bdet').getBoundingClientRect();if(q.top>innerHeight-200||q.top<0)baja('bdet',)}return}
+ if(d.bl||d.bc||d.bk){if(d.bl){bs.r=+d.bl;if(!d.kc){bs.c='';bs.s=null}}if(d.bc){bs.c=d.bc;bs.s=null}if(d.bk){rgo=d.bk;keep('flex-rango',rgo);camT()}drawB();history.replaceState(null,'',urlB());(d.bk?$('brks'):$(id))?.focus({preventScroll:true});if(d.bc){const q=$('bdet').getBoundingClientRect();if(q.top>innerHeight-200||q.top<0)baja('bdet',)}return}
  if(id==='trno'){trV.no=true;$('trn').hidden=true;return}
  if(id==='plcp'){const e=b;copyTxt(copiaPlan(planV)).then(()=>e.textContent='Copiado',()=>e.textContent='No se pudo copiar');return}
  if(id==='rcopy'){const t=shareTxt(curX());copyTxt(t).then(()=>$('rmsg').textContent='Copiado. Pégalo en el chat del equipo.',()=>$('rmsg').textContent='El navegador no dejó copiar.');return}
@@ -7650,7 +7680,7 @@ document.addEventListener('click',async e=>{
  if(d.x){const c=comps().find(x=>x.id===d.x);if(!c)return;if(!d.sure){d.sure=1;b.textContent='¿Seguro? Eliminar';b.classList.add('sure');setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent='Eliminar';b.classList.remove('sure')}},5000);return}b.disabled=true;await delComp(c);$(d.x&&!$('v-inicio').hidden?'undo2':'undo').focus({preventScroll:true});return}
  if(id==='undo2'&&lastDel){const{id:i,...x}=lastDel;lastDel=null;await put('comps',i,x);draw();drawHome();$('hmsg').textContent='Recuperada: '+x.n+'. '+$('msg').textContent;$('undo').hidden=b.hidden=true;return}
  if(d.l){history.replaceState(null,'','#tier/'+LK[+d.l]);tl=+d.l;tc=null;drawT();$('tl-'+tl).focus();return}
- if(d.tk){mt=NOMM[d.tk]?d.tk:'';keep('flex-tiermodo',mt);if(!mt){colB=d.tk;keep('flex-cola',colB)}else if(conAum(mt))auR=0;tc=null;tq=$('tq').value='';drawT();history.replaceState(null,'','#tier/'+(mt||LK[tl]));$(id)?.focus({preventScroll:true});return}
+ if(d.tk){mt=NOMM[d.tk]?d.tk:'';keep('flex-tiermodo',mt);if(!mt){colB=d.tk;keep('flex-cola',colB);camT()}else if(conAum(mt))auR=0;tc=null;tq=$('tq').value='';drawT();history.replaceState(null,'','#tier/'+(mt||LK[tl]));$(id)?.focus({preventScroll:true});return}
  if(d.tw){tv=d.tw;keep('flex-tiervista',tv);drawT();$(id)?.focus({preventScroll:true});return}
  if(d.to2){to=d.to2;drawT();$(id)?.focus({preventScroll:true});return}
  if(d.tc){tc=d.tc;$('tdet').parentNode.classList.add('abre');drawT();$(id)?.focus({preventScroll:true});const q=$('tdet').getBoundingClientRect();if(q.top<70||q.top>innerHeight-160)baja('tdet',{block:'start'});return}
@@ -7729,7 +7759,7 @@ $('ajo').addEventListener('keydown',e=>{if(!teE||['Tab','Alt','Shift','Control']
 $('ajo').addEventListener('toggle',e=>{if(e.target.id==='sbD'&&sbA!==e.target.open){sbA=e.target.open;if(sbA){traeSon();e.target.scrollIntoView({block:'start'})}}},true);
 $('ajo').addEventListener('change',e=>{if(e.target.dataset.sb){sbC(e.target.dataset.sb,e.target.type==='checkbox'?e.target.checked:e.target.value);return}const k=e.target.dataset.aj,v=e.target.checked;if(['conLol','encima','sobre'].includes(k))camAj({[k]:v},e.target.id);else if(k==='par'||k==='cola'){AUT[k]=v;autG();if(k==='cola'){anC=!v;drawAn()}$('ajm').textContent='Guardado.'}else{$('ajm').textContent='Guardado.';autCam({on:'auS',obj:'auL',frente:'auF',fin:'auR'}[k],v)}});
 $('tq').addEventListener('input',e=>{tq=e.target.value;drawT()});
-document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=q===AJENO?-1:s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.id==='trk'||e.target.id==='trg'){const i=e.target.id;if(i==='trk')keep('flex-rango',rgo=e.target.value);else keep('flex-servidor',regB=e.target.value);camT();drawT();$(i).focus({preventScroll:true});return}if(['auS','auF','auR'].includes(e.target.id)){autCam(e.target.id,e.target.checked);return}if(e.target.id==='mtk'||e.target.id==='mtv'){const k=$('mtk').value;mtE={p:who,k,v:e.target.id==='mtk'?TIPOS[k].op[TIPOS[k].op.length>>1]:+$('mtv').value};drawMeta();return}if(e.target.id==='usesolo'){use7=e.target.checked;keep('flex-solo',use7);sugs=[];return}const r=e.target.dataset?.pl;if(r===undefined)return;const q=e.target.value,i=q===AJENO?-1:s.pl.indexOf(q),a=[...s.pl],old=a[r];if(i>=0){a[i]=old}a[r]=q;s.pl=a.join('');act=+r;if(!enVivo){const h=s.pick[r],k=i>=0&&i!=r&&s.pick[i];s.pick[r]='';if(k)s.pick[i]='';if(h)s.pick[r]=free(q,+r);if(k)s.pick[i]=free(old,i)}draw();$(e.target.id)?.focus({preventScroll:true})});
 $('find').addEventListener('input',()=>{drawGrid();$('grid').scrollTop=0});
 $('find').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const c=shown()[0];if(c&&$('find').value){$('g-'+ALL.indexOf(c))?.click();$('find').value='';drawGrid();$('find').focus({preventScroll:true})}});
 $('arq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addAr()}});$('arq').addEventListener('input',e=>{const v=e.target.value;if(ALL.includes(v)&&e.inputType!=='insertText')addAr()});$('arqb').addEventListener('click',addAr);
@@ -7777,7 +7807,7 @@ function drawYo(){const c=$('yoI'),mira=load('flex-soy','')==='no';document.docu
  +(T.length?'<div class="yot"><span>Lo que mejor te va</span>'+T.map(x=>'<a href="#builds/'+lane(x.c)+'/'+norm(x.c)+'" title="Ver la build de '+esc(x.c)+'">'+pic(x.c,40)+'<small>'+x.w+'-'+x.l+'</small></a>').join('')+'</div>':'')
  +'<div class="row"><a class="btn" href="'+(hayYo()?'#yo':'#jugadores/'+yo)+'">'+(hayYo()?'Mi perfil':'Mi panel')+'</a><a class="btn" href="#historial">Mis partidas</a><button type="button" class="qb" data-yo="">Cambiar de jugador</button></div></div>'}
 const drawMas=()=>{$('v-vivo').classList.toggle('sim',!mas);$('masB').textContent=mas?'Ver menos':'Ver más: opciones, sinergias y counters';$('masB').setAttribute('aria-expanded',mas)};
-const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es lo mejor y D lo más flojo. En SoloQ, Esmeralda o más, todo el mundo, la letra es la de U.GG de este parche. En los demás rangos, colas y servidores la calculamos a su manera: cuánto gana el campeón frente al promedio de su línea y cuánto se juega. Si hay pocas partidas, se apoya en las de Esmeralda o más. En ARAM la letra es de OP.GG.'],
+const QE={tier:['Tier','Qué tan fuerte está un campeón en este parche. S+ es lo mejor y D lo más flojo. En SoloQ, Esmeralda o más, todo el mundo, la letra es la de U.GG de este parche. En los demás rangos, colas y servidores la calculamos a su manera: cuánto gana el campeón frente al promedio de su línea y cuánto se juega. Si hay pocas partidas, se apoya en las de Esmeralda o más. Lo que eliges en Tier list vale también para el Draft y las sugerencias. En ARAM la letra es de OP.GG.'],
  cs:['CS','Los súbditos y monstruos que alguien remata; cada uno da oro. En top, mid y ADC, 7 por minuto es buen ritmo. El soporte casi no suma, y es normal.'],
  kda:['KDA','Bajas más asistencias, dividido entre muertes. Con 5 bajas, 7 asistencias y 4 muertes, el KDA es 3. Más alto es mejor, pero no dice si ganaron.'],
  nota:['Nota de la partida','Va de 0 a 10 y resume cuánto aportó cada persona. En el review de una partida se ve qué le sumó y qué le restó puntos.'],
@@ -7817,7 +7847,8 @@ function leeDatos(){return pide1('datos/datos.json',{cache:'no-cache'}).then(r=>
  const r=D.reports.latest;$('rep').hidden=!r;if(r){$('rept').textContent=r.t;$('repat').textContent=new Intl.DateTimeFormat('es',{dateStyle:'long'}).format(+r.at)}
  {const n=Math.ceil((new Date(2027,0,6)-Date.now())/864e5);$('season').textContent=(TV?.mix?'Parche '+TV.mix.p+'. ':'')+(n>1?'Quedan '+n+' días de temporada.':n===1?'Mañana termina la temporada.':n===0?'Hoy termina la temporada.':'')}
  ponTier();drawM();redo();if(!leido){leido=true;route();irRev()}})}
-let TV=null;const ponTier=()=>{if(TV&&TV.mix){D.tier={...D.tier,solo:TV.solo,actual:TV.mix};if(!$('hdia').firstChild)$('hdia').innerHTML=$('hdia2').innerHTML=dia(TV.mix)+pieDia(TV.mix,TV.sinFlex?'SoloQ':'Flex')}};
+let TV=null;const ponTier=()=>{if(TV&&TV.mix){const v=tier(colB,rgo,regB,camT)||null,e=v||(colB==='flex'?null:TV.solo);
+ D.tier={...D.tier,solo:TV.solo,actual:{...elegida(e,TV.mix),nom:v?nomV(colB,rgo,regB):nomV(colB,'emerald_plus','global')}};if(!$('hdia').firstChild)$('hdia').innerHTML=$('hdia2').innerHTML=dia(TV.mix)+pieDia(TV.mix,TV.sinFlex?'SoloQ':'Flex')}};
 deEquipo().then(t=>{TV=t;if(leido){ponTier();redo();if(!$('v-builds').hidden)drawB()}},e=>console.warn('tier en vivo',e));
 let leido=false;leeDatos().catch(e=>{console.error(e);fail()});
  
