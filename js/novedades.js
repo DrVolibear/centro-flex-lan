@@ -1,9 +1,9 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261229c';
+const VER = '?v=20261229d';
 export const NOV = [
-  {id: '2026-12-29-3', f: '29 de diciembre', l: [
-    {t: 'Arreglado: elegir y banear desde el celular', x: 'A veces decía que LoL no lo dejaba aunque tu campeón sí quedaba puesto. Ahora espera a que LoL lo confirme, y si de verdad no se puede te dice por qué: ya está baneado, ya lo eligió otra persona o no lo tienes en esa cuenta.', d: 'En tu celular, durante la selección. Desde la versión 6.8 de la app.', ve: '#cuenta/celular'}
+  {id: '2026-12-29-4', f: '29 de diciembre', l: [
+    {t: 'Arreglado: elegir y banear desde el celular', x: 'Al tocar «Bloquear» salía que LoL no lo dejaba, en cualquier modo. Ya bloquea y banea bien en todos. Y si de verdad no se puede, te dice por qué: ya está baneado, ya lo eligió otra persona o no lo tienes en esa cuenta.', d: 'En tu celular, durante la selección. Desde la versión 6.9 de la app.', ve: '#cuenta/celular'}
   ]},
   {id: '2026-12-29-2', f: '29 de diciembre', l: [
     {t: 'Acepta la partida tocando el aviso', x: 'Antes, tocar el aviso solo abría la página, y muchas veces la partida ya se había ido. Ahora un toque la acepta en ese momento, aunque la pantalla estuviera apagada, y te dice si alcanzó.', d: 'En tu celular. Primero toca «Avisarme con la pantalla apagada».', ve: '#cuenta/celular', img: ['aviso-acepta', 1200, 560, 800, 860, 'El aviso de partida encontrada en la pantalla bloqueada y, después del toque, «Aceptaste la partida»']},

@@ -217,13 +217,12 @@ namespace CentroDeFlex {
       if (a == null && (fija || tipo == "ban")) return Lol.Est("tarde");
       if (a == null) a = l.FirstOrDefault(q => Lol.T(q, "type") == "pick" && !Lol.B(q, "completed")); if (a == null) return Lol.Est("tarde");
       long id = Lol.N(Lol.V(a, "id")); var ruta = SESION + "/actions/" + id;
-      if (Lol.N(Lol.V(a, "championId")) != camp) {
-        var m = Lol.Pedir(c, "PATCH", ruta, new Mapa { { "championId", camp } }); if (!Bien(m)) return Porque(c, tipo, camp, id, "marcar", m);
-        // LoL contesta antes de cambiar su estado: bloquear sin esperar bloquearía lo que había marcado antes
-        if (fija && !Espera(c, id, q => Lol.N(Lol.V(q, "championId")) == camp)) return Porque(c, tipo, camp, id, "marcar, no cambió", m);
+      if (!fija) {
+        if (Lol.N(Lol.V(a, "championId")) == camp) return Lol.Est("ok");
+        var m = Lol.Pedir(c, "PATCH", ruta, new Mapa { { "championId", camp } }); return Bien(m) ? Lol.Est("ok") : Porque(c, tipo, camp, id, "marcar", m);
       }
-      if (!fija) return Lol.Est("ok");
-      var y = Lol.Pedir(c, "POST", ruta + "/complete");
+      // campeón y bloqueo van en una sola orden, como lo hace LoL. Con «/complete» LoL contesta que sí, pero le llega el campeón 0 y no bloquea nada
+      var y = Lol.Pedir(c, "PATCH", ruta, new Mapa { { "championId", camp }, { "completed", true } });
       // vale lo que quede en LoL, no lo que conteste: tarda un momento en reflejarlo
       return Espera(c, id, q => Hecha(q, camp), Bien(y) ? 3000 : 600) ? Lol.Est("ok") : Porque(c, tipo, camp, id, "fijar", y);
     }

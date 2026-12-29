@@ -1,7 +1,7 @@
 // Builds de OP.GG por campeón y línea, y cómo se ajustan al equipo rival. Lógica pura.
-import {leerVivo, pide1} from './partidas.js?v=20261229c';
-import {pide, reparto} from './adaptar.js?v=20261229c';
-import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261229c';
+import {leerVivo, pide1} from './partidas.js?v=20261229d';
+import {pide, reparto} from './adaptar.js?v=20261229d';
+import {catalogo, runasDe, hechizosDe} from './catalogo.js?v=20261229d';
 let datos = null, viaje = null;
 export const listo = () => datos;
 const DD = 'https://ddragon.leagueoflegends.com/', riot = async (u, ms) => { const r = await pide1(DD + u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error(r.status); return r.json(); };

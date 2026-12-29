@@ -1,6 +1,6 @@
 // Opciones de cada campeón (runas, hechizos, builds y habilidades), leídas de OP.GG al momento por rango, cola, servidor y rival. Lógica pura.
-import {ordenar, mezcla, RARA} from './confianza.js?v=20261229c';
-import {conPocion, inicios} from './catalogo.js?v=20261229c';
+import {ordenar, mezcla, RARA} from './confianza.js?v=20261229d';
+import {conPocion, inicios} from './catalogo.js?v=20261229d';
 const API = 'https://lol-api-champion.op.gg/api/', LIN = ['top', 'jungle', 'mid', 'adc', 'support', 'none']; // none: ARAM, que no tiene líneas
 /* rangos del menú: los que terminan en _plus suman ese rango y los de arriba */
 export const RANGOS = [['Sumando los de arriba', {master_plus: 'Maestro o más', diamond_plus: 'Diamante o más', emerald_plus: 'Esmeralda o más', platinum_plus: 'Platino o más', gold_plus: 'Oro o más', all: 'Todos los rangos'}],
