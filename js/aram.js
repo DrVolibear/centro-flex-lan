@@ -1,5 +1,5 @@
 // ARAM, ARAM: Caos y Arena en Builds: la lista de campeones con su tier y, en Caos y Arena, los aumentos y objetos que leen cada día herramientas/leer-caos.mjs y leer-arena.mjs.
-import {leerVivo} from './partidas.js?v=20261229b';
+import {leerVivo} from './partidas.js?v=20261229c';
 const LETRA = ['S+', 'S', 'A', 'B', 'C', 'D'], letra = t => LETRA[Math.max(0, Math.min(5, t ?? 5))];
 /* los modos sin líneas, con su nombre; en los dos últimos hay aumentos */
 export const NOMM = {aram: 'ARAM', caos: 'ARAM: Caos', arena: 'Arena'}, conAum = m => m === 'caos' || m === 'arena';

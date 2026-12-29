@@ -594,8 +594,9 @@ function tocaD(z, b, v) {
   b.style.opacity = '.5'; const f = () => { b.style.opacity = ''; }; haz('toca', v === undefined ? {z} : {z, v}, {viejo: 'El Draft cambió. Toca otra vez.', tarde: 'La selección ya terminó.'}).then(f, f);
 }
  
+const NOP = {baneado: 'Ese campeón ya está baneado.', elegido: 'Ese campeón ya lo eligió otra persona.', 'lo-quieren': 'Un compañero quiere jugar ese campeón y LoL no deja banearlo.', 'no-tienes': 'LoL no te deja usar ese campeón: puede que no lo tengas en esta cuenta.', no: 'LoL no lo dejó. Prueba otra vez o hazlo en la PC.'};
 let sigueM = 0; const marcaL = () => E?.sel ? E.sel.turno ? E.sel.marca : E.sel.quiere || 0 : 0;
-async function marcaC(c) { marca = c; vibra(15); if (ocup === 'marcar') { sigueM = c; return pinta(); } const r = await haz('marcar', {t: E.sel.turno || 'pick', c}, {tarde: 'Tu turno ya pasó.', no: 'LoL no lo dejó: puede que ya esté elegido o baneado.'}), s = sigueM; sigueM = 0; if (s && s !== c && E?.sel && !E.sel.fijo) return marcaC(s); if (r?.estado !== 'ok') { marca = marcaL(); pinta(); } }
+async function marcaC(c) { marca = c; vibra(15); if (ocup === 'marcar') { sigueM = c; return pinta(); } const r = await haz('marcar', {t: E.sel.turno || 'pick', c}, {tarde: 'Tu turno ya pasó.', ...NOP}), s = sigueM; sigueM = 0; if (s && s !== c && E?.sel && !E.sel.fijo) return marcaC(s); if (r?.estado !== 'ok') { marca = marcaL(); pinta(); } }
  
 function tomaC(c) { const s = E.sel; if (s.cartas?.length && !s.fijo) { if (s.cartas.includes(c)) marcaC(c); else di('Primero elige una de tus cartas. Después puedes cambiarla por uno de la banca.'); return; } vibra(15); toma = c; haz('cambiar', {c}, {error: 'No se pudo: puede que ya lo tomara otra persona.'}, () => di('Ahora llevas a ' + nom(c) + '.')).finally(() => { toma = 0; pinta(); }); }
 let toma = 0; const faseT = s => s.turno === 'ban' ? 'Te toca banear' : s.turno === 'pick' ? 'Te toca elegir' : s.fijo ? 'Campeón listo' : 'Espera tu turno';
@@ -672,7 +673,7 @@ document.addEventListener('click', async e => {
   else if (d.h === 'avno') { const s = avS; avS = null; T?.manda({k: 'av', s, quita: 1}); TI.apaga(); pantalla(); pinta(); }
   else if (d.h === 'olvida') { TI.apaga(); SO.olvida(); avS = null; T?.fin(); T = null; guarda(null); g = null; pinta(); }
   else if (d.h === 'atras') { chat = ''; CH = null; $('v').dataset.s = ''; traeAm(); pinta(); }
-  else if (d.h === 'fija' && s) haz('fijar', {t: s.turno, c: marca}, {tarde: 'Tu turno ya pasó.', no: 'LoL no lo dejó: puede que ya esté elegido o baneado.'}, () => { q = ''; if ($('bus')) $('bus').value = ''; });
+  else if (d.h === 'fija' && s) haz('fijar', {t: s.turno, c: marca}, {tarde: 'Tu turno ya pasó.', ...NOP}, () => { q = ''; if ($('bus')) $('bus').value = ''; });
   else if (d.c && s) s.aram ? tomaC(+d.c) : marcaC(+d.c);
   else if (d.p) { const r = await haz('poner', {que: d.p}, {}, () => {}); if (r?.estado === 'ok') { const m = ['runas', 'hechizos', 'objetos'].filter(k => r[k] && r[k] !== 'ok'); di(m.length ? LLENO[r.runas] || 'LoL no aceptó: ' + m.join(' y ') + '.' : (d.p === 'todo' ? 'Build puesta en LoL.' : 'Listo en LoL.') + (r.cambio ? ' No quedaba espacio, así que reemplazó tu página «' + r.cambio + '».' : '')); } }
   else if (d.k) haz('aspecto', {c: +d.k}, {no: 'LoL no dejó cambiar el aspecto.'}); else if (d.a) { chat = d.a; CH = null; traeCh(); pinta(); }

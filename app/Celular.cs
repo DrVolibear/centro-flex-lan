@@ -209,17 +209,43 @@ namespace CentroDeFlex {
     /* el celular dice si quiere banear o elegir: si el turno cambió mientras tocaba, no se hace nada. Antes del turno solo se puede mostrar lo que se quiere jugar */
     static Mapa Elegir(string[] c, string tipo, long camp, bool fija) {
       if (camp <= 0 || tipo != "ban" && tipo != "pick") return Lol.Est("error");
-      var r = Lol.Pedir(c, "GET", "/lol-champ-select/v1/session"); if (!Bien(r)) return Lol.Est("tarde");
+      var r = Lol.Pedir(c, "GET", SESION); if (!Bien(r)) return Lol.Est("tarde");
       var l = Acciones(r.j, Lol.N(Lol.V(r.j, "localPlayerCellId"))); var a = Turno(l);
-      if (a != null && Lol.T(a, "type") != tipo) a = null; if (a == null && (fija || tipo == "ban")) return Lol.Est("tarde");
+      if (a != null && Lol.T(a, "type") != tipo) a = null;
+      // un segundo toque cuando ya quedó hecho no es un fallo
+      if (a == null && fija && l.Any(q => Lol.T(q, "type") == tipo && Hecha(q, camp))) return Lol.Est("ok");
+      if (a == null && (fija || tipo == "ban")) return Lol.Est("tarde");
       if (a == null) a = l.FirstOrDefault(q => Lol.T(q, "type") == "pick" && !Lol.B(q, "completed")); if (a == null) return Lol.Est("tarde");
-      long id = Lol.N(Lol.V(a, "id")); var ruta = "/lol-champ-select/v1/session/actions/" + id;
-      if (Lol.N(Lol.V(a, "championId")) != camp && !Bien(Lol.Pedir(c, "PATCH", ruta, new Mapa { { "championId", camp } }))) return Lol.Est("no");
+      long id = Lol.N(Lol.V(a, "id")); var ruta = SESION + "/actions/" + id;
+      if (Lol.N(Lol.V(a, "championId")) != camp) {
+        var m = Lol.Pedir(c, "PATCH", ruta, new Mapa { { "championId", camp } }); if (!Bien(m)) return Porque(c, tipo, camp, id, "marcar", m);
+        // LoL contesta antes de cambiar su estado: bloquear sin esperar bloquearía lo que había marcado antes
+        if (fija && !Espera(c, id, q => Lol.N(Lol.V(q, "championId")) == camp)) return Porque(c, tipo, camp, id, "marcar, no cambió", m);
+      }
       if (!fija) return Lol.Est("ok");
-      if (!Bien(Lol.Pedir(c, "POST", ruta + "/complete"))) return Lol.Est("no");
-      // se comprueba que LoL lo dejó fijo con ese campeón
-      var y = Lol.Pedir(c, "GET", "/lol-champ-select/v1/session"); if (!Bien(y)) return Lol.Est("ok");
-      return Si(Lol.L(Lol.V(y.j, "actions")).SelectMany(Lol.L).Any(q => Lol.N(Lol.V(q, "id")) == id && Lol.B(q, "completed") && Lol.N(Lol.V(q, "championId")) == camp), "ok", "no");
+      var y = Lol.Pedir(c, "POST", ruta + "/complete");
+      // vale lo que quede en LoL, no lo que conteste: tarda un momento en reflejarlo
+      return Espera(c, id, q => Hecha(q, camp), Bien(y) ? 3000 : 600) ? Lol.Est("ok") : Porque(c, tipo, camp, id, "fijar", y);
+    }
+    const string SESION = "/lol-champ-select/v1/session";
+    static bool Hecha(object a, long camp) { return Lol.B(a, "completed") && Lol.N(Lol.V(a, "championId")) == camp; }
+    static object Accion(object s, long id) { return Lol.L(Lol.V(s, "actions")).SelectMany(Lol.L).FirstOrDefault(q => Lol.N(Lol.V(q, "id")) == id); }
+    static bool Espera(string[] c, long id, Func<object, bool> va, int ms = 1500) {
+      for (var fin = DateTime.UtcNow.AddMilliseconds(ms); ; ) {
+        var r = Lol.Pedir(c, "GET", SESION); if (Bien(r) && va(Accion(r.j, id))) return true;
+        if (r.cod == 404 || DateTime.UtcNow > fin) return false; System.Threading.Thread.Sleep(70);
+      }
+    }
+    /* por qué no se pudo, según lo que enseña LoL. En la PC queda anotado lo que contestó, sin nombres */
+    static Mapa Porque(string[] c, string tipo, long camp, long id, string paso, Lol.Resp x) {
+      var t = Lol.T(x.j, "message"); Registro.Di("celular: " + tipo + ", " + paso + ", campeón " + camp + ", LoL contestó " + x.cod + (t == "" ? "" : " " + t.Substring(0, Math.Min(160, t.Length))));
+      var r = Lol.Pedir(c, "GET", SESION); if (!Bien(r)) return Lol.Est("tarde"); var todas = Lol.L(Lol.V(r.j, "actions")).SelectMany(Lol.L).ToList();
+      var a = Accion(r.j, id); if (a == null || Lol.B(a, "completed")) return Lol.Est("tarde");
+      if (todas.Any(q => Lol.T(q, "type") == "ban" && Hecha(q, camp)) || Lol.L(Lol.V(Lol.V(r.j, "bans"), "myTeamBans")).Concat(Lol.L(Lol.V(Lol.V(r.j, "bans"), "theirTeamBans"))).Any(q => Lol.N(q) == camp)) return Lol.Est("baneado");
+      if (todas.Any(q => Lol.T(q, "type") == "pick" && Hecha(q, camp))) return Lol.Est("elegido");
+      if (tipo == "ban" && Lol.B(r.j, "disallowBanningTeammateHoveredChampions") && Lol.L(Lol.V(r.j, "myTeam")).Any(m => Lol.N(Lol.V(m, "championPickIntent")) == camp)) return Lol.Est("lo-quieren");
+      if (tipo == "pick") { var p = Lol.Pedir(c, "GET", "/lol-champ-select/v1/pickable-champion-ids"); if (Bien(p) && Lol.L(p.j).Any() && !Lol.L(p.j).Any(q => Lol.N(q) == camp)) return Lol.Est("no-tienes"); }
+      return Lol.Est("no");
     }
     static Mapa Lista(string[] c, string tipo) {
       var r = Lol.Pedir(c, "GET", "/lol-champ-select/v1/" + (tipo == "ban" ? "bannable" : "pickable") + "-champion-ids"); if (!Bien(r)) return Lol.Est("error");
