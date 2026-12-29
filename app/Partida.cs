@@ -132,11 +132,28 @@ namespace CentroDeFlex {
     /* solo contesta por quienes están en esta partida, o a la vista en la selección */
     /* que: "p" = rango y campeones, "m" = últimas partidas, vacío = las dos juntas, como lo piden las páginas de antes */
     public async Task<Mapa> Jugador(string n, string t, string que) {
-      var id = n + "#" + t; Task<string> a = null, b = null;
+      var id = n + "#" + t; Task<string> a = null, b = null; if (que == "r") return await Rangos(id, n, t);
       lock (pedidos) { if (!estan.Contains(id) && !sel.Contains(id)) return Lol.Est("nohay"); if (que != "m") a = Pide(id, "|p", n, t); if (que != "p") b = Pide(id, "|m", n, t); }
       string p = a == null ? "" : await a, m = b == null ? "" : await b;
       if (p == null || que == "m" && m == null) return Lol.Est("error"); if (p.Length < 600 && p.IndexOf("not found", StringComparison.OrdinalIgnoreCase) >= 0) return Lol.Est("nohay");
       var r = Lol.Est("ok"); if (a != null) r["p"] = p; if (b != null) r["m"] = m ?? ""; return r;
+    }
+    /* que: "r" = su rango en SoloQ, Flex y 5 contra 5, el mismo que enseña su perfil dentro de LoL. Solo de quien está en esta partida con el nombre a la vista; se olvida al terminar */
+    static readonly Dictionary<string, string> Colas3 = new Dictionary<string, string> { { "RANKED_SOLO_5x5", "s" }, { "RANKED_FLEX_SR", "f" }, { "RANKED_PREMADE_5x5", "c" } };
+    readonly Dictionary<string, Task<Mapa>> rangos = new Dictionary<string, Task<Mapa>>();
+    Task<Mapa> Rangos(string id, string n, string t) {
+      lock (pedidos) {
+        if (!estan.Contains(id)) return Task.FromResult(Lol.Est("nohay")); Task<Mapa> q;
+        if (rangos.TryGetValue(id, out q) && !(q.IsCompleted && (q.IsFaulted || Lol.T(q.Result, "estado") == "error"))) return q;
+        return rangos[id] = Task.Run(() => {
+          var c = Lol.Cliente(); if (c == null) return Lol.Est("error");
+          var a = Lol.Pedir(c, "GET", "/lol-summoner/v1/alias/lookup?gameName=" + Uri.EscapeDataString(n) + "&tagLine=" + Uri.EscapeDataString(t)); if (a.cod != 200) return Lol.Est("error");
+          var de = Lol.T(a.j, "puuid"); if (de == "") return Lol.Est("nohay");
+          var m = Lol.V(Lol.Pedir(c, "GET", "/lol-ranked/v1/ranked-stats/" + Uri.EscapeDataString(de)).j, "queueMap"); if (m == null) return Lol.Est("error");
+          var g = new Mapa(); foreach (var k in Colas3) { var f = Lol.V(m, k.Key); if (f == null) continue; var r = Lol.T(f, "tier").ToUpperInvariant(); if (r == "NONE" || r == "NA" || r == "UNRANKED") r = ""; var d = Lol.T(f, "division"); g[k.Value] = new object[] { r, d == "NA" ? "" : d, Lol.N(Lol.V(f, "leaguePoints")) }; }
+          var s = Lol.Est("ok"); s["rg"] = g; return s;
+        });
+      }
     }
     /* cada dato se pide una sola vez por partida; si falló, se puede volver a pedir */
     Task<string> Pide(string id, string que, string n, string t) {
@@ -156,7 +173,7 @@ namespace CentroDeFlex {
         }
       } catch { return null; } finally { turno.Release(); }
     }
-    public void Olvidar() { lock (pedidos) { pedidos.Clear(); estan.Clear(); } region = ""; cola = 0; sabe = false; intentos = 0; cfg = null; }
+    public void Olvidar() { lock (pedidos) { pedidos.Clear(); rangos.Clear(); estan.Clear(); } region = ""; cola = 0; sabe = false; intentos = 0; cfg = null; }
   }
 
   /* sigue la partida mientras dure: busca la ventana del juego, lee los datos cada segundo y mueve la ventana de encima */

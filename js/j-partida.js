@@ -2895,12 +2895,13 @@ $m.traer = (() => {
 const {leerPerfil, leerUltimas} = $m.envivo;
 const {texto} = $m.partidas;
  
-function traer(f, p, {jugador, vale, cambio, partes, solo, esperas = [2000, 6000]}) {
+function traer(f, p, {jugador, vale, cambio, partes, rangos, solo, esperas = [2000, 6000]}) {
   const pide = (que, bien, mal) => {
     let veces = 0; const otra = st => { if (!vale()) return; if (veces < esperas.length) setTimeout(ir, esperas[veces++]); else { mal(st); cambio(); } };
     const ir = () => { if (vale()) jugador(p.n, p.t, que).then(r => { if (!vale()) return; if (r?.estado === 'ok') { bien(r); cambio(); } else if (r?.estado === 'nohay') { mal('no'); cambio(); } else otra('mal'); }, () => otra('mal')); }; ir();
   };
   const pf = r => { try { f.pf = r.pf || leerPerfil(texto(r.p)); f.st = 'ok'; } catch { f.st = 'no'; } }, ul = r => { try { f.ul = r.ul || leerUltimas(texto(r.m), p.n, p.t); } catch { f.ul = []; } }, sin = st => { f.st = st; };
+  if (rangos) pide('r', r => { f.rg = r.rg || null; }, () => {});
   if (!partes) { pide('', r => { pf(r); ul(r); }, sin); return; }
   
   pide('p', pf, sin); if (solo) return; setTimeout(() => pide('m', ul, () => { f.ul = []; }), 60);
@@ -3020,7 +3021,7 @@ const {copia} = $m.tier;
 const {traer} = $m.traer;
 const {enVivo, anota: anotaM, guardada, deLinea, texto: metaT, plano} = $m.objetivo;
 const {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} = $m.sobreop;
-const {TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe: deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} = $m.envivo;
+const {TI, TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe: deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} = $m.envivo;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -3036,6 +3037,7 @@ const et = ([t, k]) => `<span class="et ${k}">${k === 'b' ? '+ ' : k === 'm' ? '
 const rombo = (c, s, k) => `<span class="rb ${k}" style="--t:${s}px" role="img" aria-label="${esc(c)}">${pic(c, s - 8)}</span>`;
 const uno = v => v.toFixed(1).replace('.', ','), cp = v => v >= 54 ? 'b' : v < 48 ? 'm' : 'n';
  
+const CARA = {Aatrox: 30, Alistar: 76, Anivia: 50, Blitzcrank: 20, Braum: 15, Cassiopeia: 45, "Cho'Gath": 15, Garen: 50, Gnar: 125, Heimerdinger: 55, Katarina: 45, Kennen: 45, "Kog'Maw": 60, Lulu: 75, Lux: 15, Malphite: 130, Maokai: 65, Naafiri: 45, Nautilus: 20, Nocturne: 40, Ornn: 25, Quinn: 25, Rammus: 80, "Rek'Sai": 45, Rengar: 35, Rumble: 45, Skarner: 65, 'Tahm Kench': 60, Talon: 28, Tristana: 20, Twitch: 32, Vayne: 28, Veigar: 25, "Vel'Koz": 30, Vex: 32, Warwick: 45, Yasuo: 32, Zac: 130, Ziggs: 75, Zoe: 20};
 const OBJ = ['Dragón', 'Fire', 'Earth', 'Water', 'Air', 'Hextech', 'Chemtech', 'Dragón Anciano', 'Barón', 'Heraldo', 'Larvas', 'Inhibidor', 'Torre'], ELEM = {Fire: 'infernal', Earth: 'de montaña', Water: 'de océano', Air: 'de nube', Hextech: 'hextech', Chemtech: 'tecnoquímico'};
 const iob = (n, s, t = '') => `<lol-ob${t ? ` role="img" aria-label="${t}" title="${t}"` : ' aria-hidden="true"'} style="--s:${s}px;--x:${Math.max(0, OBJ.findIndex(k => n.startsWith(k) && (k !== 'Dragón' || n !== 'Dragón Anciano')))}"></lol-ob>`;
 const LOGO = '<svg class="lg" aria-hidden="true" viewBox="0 0 34 40"><path d="M17 1L33 20 17 39 1 20Z" fill="none" stroke="#e3bd6a" stroke-width="3"/><path d="M17 8L26 20H8Z" fill="#6fb1ff"/><path d="M17 32L26 20H8Z" fill="#a98bff"/></svg>';
@@ -3049,7 +3051,7 @@ function iguala(a, b) {
   A.slice(B.length).forEach(n => n.remove());
 }
  
-function crear({jugador, cambio, partes = () => false}) {
+function crear({jugador, cambio, partes = () => false, rangos = () => false, cabe = () => true}) {
   let QU = {}, MI = {}, ms = [], MM = {}, mt = null, mt0 = '', mtA = 0, oroA = null, x = null, E = null, U = null, ses = '', F = {}, CM = {}, MU = {}, ini = false; const pide = () => cambio(), share = (c, r) => { const y = U?.[c]; return y ? y[r] / y.reduce((a, b) => a + b, 0) : 0; };
   const base = () => { if (ini) return; ini = true; cargar().then(() => { if (x) pon(x); cambio(); }, () => { ini = false; }); copia().then(T => { U = {}; lineas(T.solo).forEach((l, r) => l.forEach(y => (U[y.c] ??= [0, 0, 0, 0, 0])[r] = y.n)); if (x) pon(x); cambio(); }, () => {}); };
   function pon(d) {
@@ -3057,7 +3059,7 @@ function crear({jugador, cambio, partes = () => false}) {
     x = d = {...d, j: quienes(QU, d)}; base(); const id = d.j.map(p => p.n + p.raw).sort().join(); if (id !== ses) { ses = id; F = {}; CM = {}; MU = {}; MI = {}; oroA = null; }
     E = ordenar(d, listo(), share); for (const p of [...E.nos, ...E.riv]) p.ce = cuentaCS(CM, p, d.t || 0); if (E.grieta) marcaFalta(CM, E.riv, huella(id), d.t || 0); for (const p of E.riv) { p.hace = p.r > 3 && p.lin || p.falta ? 0 : sinDato(CM, p, d.t || 0); } ms = E.clasica ? misiones(MI, E.nos, d, i => !!listo()?.obj[i]?.[2]?.includes('b')) : []; anota(MU, d); meta_(); miraB(); mia(); 
     for (const p of [...E.nos, ...E.riv]) if (p.id && !p.bot && !F[p.id] && !E.arena) {
-      const f = F[p.id] = {st: 'va'}; traer(f, p, {jugador, partes: partes(), cambio, vale: () => F[p.id] === f});
+      const f = F[p.id] = {st: 'va'}; traer(f, p, {jugador, partes: partes(), rangos: rangos(), cambio, vale: () => F[p.id] === f});
     }
   }
    
@@ -3065,26 +3067,34 @@ function crear({jugador, cambio, partes = () => false}) {
   const cruza = (a, b) => { if (!E.grieta || !a || !b) return null; const q = datoC(a)?.cu.find(y => y[0] === num(b.c)); if (q?.[1] >= 60) return cruce(q); const z = datoC(b)?.cu.find(y => y[0] === num(a.c)); return z ? cruce([0, z[1], z[1] - z[2]]) : null; };
 
    
+   
+  const r3 = p => { const f = F[p.id], R = f?.rg, pf = f?.pf; if (p.bot || !p.id) return ''; const l = [['s', 'SoloQ', 420, 'solo'], ['f', 'Flex', 440, 'flex'], ['c', '5 contra 5', 710]].flatMap(([k, n, c, o]) => { let g; if (R) { const q = R[k]; if (!q) return []; g = q[0] ? {k: q[0], t: TI[q[0]] || q[0], d: q[1], lp: q[2]} : null; } else if (pf && o) g = pf[o]; else return []; const t = g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'; return [`<span class="rq${x.cola === c ? ' on' : ''}" title="${n}: ${t}${g ? ', ' + (g.lp || 0) + ' PL' : ''}">${emblema(g?.k, 30)}<span><small>${n}</small><b>${t}</b></span></span>`]; }); return l.length ? `<div class="r3">${l.join('')}</div>` : ''; };
+  const kdaT = p => p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? (p.falta ? 'Más de ' : '') + p.cs + ' CS' : `<b>${csDe(p)} CS</b>, ${uno(porMin(p, x.t))} por minuto`}</p>`;
+  const falta1 = (p, f, y) => p.bot ? 'Es un bot.' : !p.id ? 'Tiene el nombre oculto. No mostramos sus datos.' : !f || f.st === 'va' ? 'Buscando sus partidas…' : y ? '' : f.st === 'no' ? 'Sin partidas públicas en OP.GG.' : 'OP.GG no respondió.';
+  const ulH = y => y.ul.length ? `<span class="ul" role="img" aria-label="Últimas partidas, de la más nueva a la más vieja: ${y.ul.map(w => w ? 'ganó' : 'perdió').join(', ')}">${y.ul.map(w => `<i class="${w ? 'g' : 'p'}"></i>`).join('')}</span>` : '';
+   
+  const hayArte = () => !!leeS().arte && !E?.arena && cabe();
+  function carta(p, der) {
+    if (!p) return `<div class="ct ${der ? 'r' : 'a'}"></div>`;
+    const f = F[p.id], y = f?.st === 'ok' ? ficha(p, f, x.cola) : null, c = y?.ch, v = c ? Math.round(c.w / c.n * 100) : 0, n = falta1(p, f, y), u = listo()?.pas?.[p.c]?.[2];
+    return `<div class="ct ${der ? 'r' : 'a'}${p.yo ? ' yo' : ''}"><i class="ar" aria-hidden="true"${u ? ` style="background-image:url(${esc(dd('img', 'champion/loading/' + u + '_0.jpg'))});background-position:50% ${CARA[p.c] || 0}%"` : ''}></i>${c ? `<p class="c0"><b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}</span><span>KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span></p>` : ''}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${r3(p)}${n ? `<p class="nt">${n}</p>` : ''}${y ? `${c ? '' : '<p class="nt">Sin clasificatorias recientes con este campeón</p>'}${ets(y.et)}${y.rec ? `<div class="l2"><span class="sv">Últimas ${y.rec[0] + y.rec[1]}</span>${ulH(y)}<span class="sv">${y.rec[0]}-${y.rec[1]}</span></div>` : ''}` : ''}</div>`;
+  }
   function lado(p, der) {
     if (!p) return `<div class="ld ${der ? 'r' : 'a'}"></div>`;
     const f = F[p.id], y = f?.st === 'ok' ? ficha(p, f, x.cola) : null, k = der ? 'r' : 'a'; let h;
-    if (p.bot) h = '<p class="nt">Es un bot.</p>';
-    else if (!p.id) h = '<p class="nt">Tiene el nombre oculto. No mostramos sus datos.</p>';
-    else if (!f || f.st === 'va') h = '<p class="nt cg">Buscando sus partidas…</p>';
-    else if (!y) h = `<p class="nt">${f.st === 'no' ? 'Sin partidas públicas en OP.GG.' : 'OP.GG no respondió.'}</p>`;
+    const n = falta1(p, f, y); if (n) h = `<p class="nt${p.id && !p.bot && (!f || f.st === 'va') ? ' cg' : ''}">${n}</p>`;
     else {
       const c = y.ch, v = c ? Math.round(c.w / c.n * 100) : 0;
-      h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}, KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span>` : '<span>Sin clasificatorias recientes con este campeón</span>'}${y.ul.length ? `<span class="ul" role="img" aria-label="Últimas partidas, de la más nueva a la más vieja: ${y.ul.map(w => w ? 'ganó' : 'perdió').join(', ')}">${y.ul.map(w => `<i class="${w ? 'g' : 'p'}"></i>`).join('')}</span>` : ''}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
+      h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}, KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span>` : '<span>Sin clasificatorias recientes con este campeón</span>'}${ulH(y)}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
     }
-    const g = y?.liga, rg = y ? `<span class="rg" style="--c:${CR[g?.k] || '#8b95b8'}">${emblema(g?.k, 30)}${g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'}</span>` : '';
-    return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}${rg}</div>${p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? (p.falta ? 'Más de ' : '') + p.cs + ' CS' : `<b>${csDe(p)} CS</b>, ${uno(porMin(p, x.t))} por minuto`}</p>`}${h}</div></div>`;
+    return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${h}</div>${r3(p)}</div>`;
   }
   const med = (p, a, b) => { const q = cruza(a, b); return `<div class="md">${LI[p] || ''}${q ? `<b class="${q.k}">${q.t}</b><span>${Math.round(q.w)}% en esta línea</span>` : `<span>${E.grieta ? 'Pocas partidas entre los dos' : 'Todos juntos'}</span>`}</div>`; };
   const eqs = () => { const du = p => c => datoC(p.find(y => y.c === c))?.du; return [equipo(E.nos, du(E.nos)), equipo(E.riv, du(E.riv))]; };
   function jugadores() {
     if (E.arena) return jugA();
-    const [a, b] = eqs();
-    return `<div class="fs">${parejas(E).map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div><div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div><span>Como equipo</span><div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
+    const [a, b] = eqs(), ar = hayArte(), L = parejas(E), el = cabe() ? `<div class="sgm" role="group" aria-label="Cómo se ven los jugadores">${[['', 'Lista'], ['s', 'Con arte']].map(([v, n]) => `<button type="button" data-op="arte" data-v="${v}" aria-pressed="${(leeS().arte || '') === v}">${n}</button>`).join('')}</div>` : '<span>Como equipo</span>';
+    return `${ar ? `<div class="f5">${L.map(([p, q, i]) => `<div class="co">${carta(p, 0)}${med(i, p, q)}${carta(q, 1)}</div>`).join('')}</div>` : `<div class="fs">${L.map(([p, q, i]) => `<div class="fr">${lado(p, 0)}${med(i, p, q)}${lado(q, 1)}</div>`).join('')}</div>`}<div class="pie"><div class="a"><b>Tu equipo</b>${ets(a.et)}</div>${el}<div class="r"><b>Equipo rival</b>${ets(b.et)}</div></div>`;
   }
 
    
@@ -3403,7 +3413,7 @@ function crear({jugador, cambio, partes = () => false}) {
    
   function ajustes(av = 9) {
     const S = leeS(), no5 = k => av < desde(k), seg = (k, l, v, n) => `<div class="sgm" role="group" aria-label="${n}">${l.map(([i, y]) => `<button type="button" data-op="${k}" data-v="${i}" aria-pressed="${String(v) === String(i)}">${y}</button>`).join('')}</div>`, f = (n, d, c) => `<div class="fa"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${c}</div>`, K = teclas(S), si = (k, v) => seg(k, [['', 'No'], ['s', 'Sí']], v, k);
-    return `<div class="ajg"><section>${S.modo ? `<p class="sv">Estos son los ajustes de ${S.modo === 'arena' ? 'Arena' : 'ARAM'}. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>` : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
+    return `<div class="ajg"><section>${S.modo ? `<p class="sv">Estos son los ajustes de ${S.modo === 'arena' ? 'Arena' : 'ARAM'}. Los de la Grieta quedan como están; el estilo y los sonidos son los mismos.</p>` : ''}<h3>Aspecto</h3>${f('Estilo', '', seg('temaE', ESTILOS.map(q => [q[0], q[1]]), estilo(S), 'Estilo')).replace('"fa"', '"fa ap"')}${S.modo === 'arena' ? '' : f('Jugadores', 'Con arte: el dibujo de cada campeón', seg('arte', [['', 'Lista'], ['s', 'Con arte']], S.arte || '', 'Ventana de jugadores'))}${av >= 5 ? `<div class="fa"><span><b>Ver y oír</b></span><div class="sgm" role="group" aria-label="Ver y oír">${[['Q', 'Subir la Q'], ['R', 'Subir la R'], ['a', 'Un aviso']].map(([k, n]) => `<button type="button" data-ver="${k}">${n}</button>`).join('')}</div></div>` : ''}<label class="opa"><span><b>${av >= TRANS ? 'Fondo' : 'Opacidad'}</b><output>${S.claro}%</output></span><input type="range" min="${av >= TRANS ? 0 : 30}" max="100" step="5" value="${S.claro}" data-op="claro" aria-label="${av >= TRANS ? 'Opacidad del fondo' : 'Opacidad'}" style="--p:${av >= TRANS ? S.claro : (S.claro - 30) / .7}%"></label>${f('Tamaño', '', seg('z', TAMS, S.z, 'Tamaño'))}${S.modo ? '' : `${f('Texto del minimapa', '', seg('letra', LETRAS, S.letra, 'Texto del minimapa'))}
 <h3>Meta de CS por minuto</h3><div class="rks" role="group" aria-label="Rango de la meta">${[['', 'La de mi rango'], ...Object.entries(RCS)].map(([k, n]) => `<button type="button" data-op="meta" data-v="${k}" aria-pressed="${(S.meta || '') === k}" style="--c:${CR[k] || '#f6f3ea'}">${emblema(k, 26)}${n}</button>`).join('')}</div>${f('Líneas con tarjeta', sinCS(S) ? 'No sale en ' + sinCS(S) : 'En soporte enseña tu visión', `<div class="sgm" role="group" aria-label="Líneas">${LINEAS.map((n, i) => `<button type="button" data-op="lin${i}" data-v="${S.lin[i] ? 's' : ''}" aria-pressed="${!S.lin[i]}" aria-label="${n}" title="${n}">${LI[i]}</button>`).join('')}</div>`)}`}</section>
 <section><h3>Qué se ve</h3>${f('Cuánto ver', (cuantoM(S.modo).find(y => y[0] === cuanto(S)) || [, , 'Como lo dejaste, pieza por pieza'])[2], seg('cuanto', [...cuantoM(S.modo).map(y => [y[0], y[1]]), ...(S.mio || !cuanto(S) ? [['', 'A tu manera']] : [])], cuanto(S), 'Cuánto ver'))}${sobM(S.modo).filter(y => y[3] === 'panel' && !no5(y[0])).map(([k, n]) => f(n, '', seg(k, VERP, estado(S, k), n))).join('')}${(n => f(n, '', seg('mu', vermM(S.modo), estado(S, 'mu'), n)))(S.modo === 'arena' ? 'En la tienda' : S.modo ? 'Al morir' : 'Mientras vuelves')}${sobM(S.modo).filter(y => y[3] === 'si' && /^(mapa|nivel|fin|caos)$/.test(y[0]) && !no5(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${f('Abrir al empezar', '', seg('abre', ABRE.map(([k, n]) => [k, k ? 'Alt + ' + K[k] : n]), S.abre || '', 'Abrir al empezar'))}<div class="aj"><button type="button" id="aMapa">${S.modo ? 'Acomodar avisos y botones' : 'Acomodar minimapa y tarjetas'}</button><button type="button" id="aLugar">Todo a su lugar</button></div></section>
 <section><h3>Avisos</h3>${av < 5 ? '<p class="sv">Llegan con la versión 5.0 de la app. Se instala sola al reiniciarla.</p>' : `<p class="sv">Salen unos segundos, dos a la vez como mucho.</p>${sobM(S.modo).filter(y => AVI.test(y[0])).map(([k, n]) => f(n, '', si(k, estado(S, k)))).join('')}${S.modo ? '' : f('Repetir el de centinelas', '', seg('cada', CADAS, S.cada, 'Repetir el de centinelas'))}${f('Sonidos', 'Uno por aviso', si('son', S.son ?? 's'))}${f('Volumen', '', seg('vol', VOLS, S.vol, 'Volumen'))}${f('Al subir de nivel', estilo(S) === 'R' ? 'En Arcade, también los avisos' : '', seg('nson', NSON, S.nson || '', 'Sonido al subir de nivel'))}${f('Modo mínimo', `Alt + ${K.m} esconde todo menos los avisos`, si('vm', estado(S, 'vm')))}`}${f('Animaciones', 'Cortas, al abrir y al avisar', seg('anim', [['x', 'No'], ['', 'Sí']], S.anim || '', 'Animaciones'))}</section></div>`;
@@ -3959,13 +3969,14 @@ let k0 = '', c0 = null, p0 = null; const relee = () => { if (mueve) return; S = 
   if (W && S.claro !== c0) { c0 = S.claro; W.postMessage(AV >= TRANS ? {op: 'fondo', d: c0} : {op: 'claro', d: Math.max(30, c0)}); } escala(); };
 const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
-const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, cambio: () => pinta()});
+const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, rangos: () => AV >= 6.6, cambio: () => pinta()});
 let pz = null; 
 const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], mis: ['Misiones', m => T.pMision(m)], tus: ['Tus aumentos', m => T.pAum(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: [() => S.modo === 'arena' ? 'En la tienda' : S.modo ? 'Al morir' : 'Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && !(S.modo === 'arena' && AUL.length && !S.fijo.mu) && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
  
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) agranda(e, mide(e.id.replace('p-', ''))); };
 let AJ = 1, sinO = false, cl0 = ''; 
-const mide = k => { const q = K * S.z * (S.tam[k] || (k === 'ven' || SOLOS[k] ? 1 : AJ)); return k === 'ven' ? Math.min(q, (innerWidth - 16) / (ANCHO[ver] || 1420), (innerHeight - 40) / (ver === 'a' ? 810 : 640)) : q; };
+const anchoV = () => ver === 'j' && S.modo !== 'arena' ? S.arte ? 1560 : 1640 : ANCHO[ver] || 1420; 
+const mide = k => { const q = K * S.z * (S.tam[k] || (k === 'ven' || SOLOS[k] ? 1 : AJ)); return k === 'ven' ? Math.min(q, (innerWidth - 16) / anchoV(), (innerHeight - 40) / (ver === 'a' ? 810 : 640)) : q; };
 const pon = pintaEn;
  
 const agranda = (e, z) => { e.style.zoom = z; e.style.setProperty('--mn', z < 1 ? Math.round(1100 / z) / 100 + 'px' : '0px'); };
@@ -3995,7 +4006,7 @@ const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el 
 function pinta() {
   if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (k !== 'mis' || T.conMis()) && (k !== 'tus' || !!T.conA()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta; if (v.hidden || ver !== 'a') cierraM();
-  if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z);   for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
+  if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = anchoV() + 'px'; let z = mide('ven'); agranda(v, z);   for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
   for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0].call ? PAN[k][0]() : PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
   if (hay && !ajusta && !mueve) acomoda(sale); else if (ajusta && !mueve && !$('p-mu').hidden) { agranda($('p-mu'), mide('mu')); lugar('mu'); }
   pintaAu(); const ps = libre && !tab; if (ps !== p0) { p0 = ps; W.postMessage({op: 'pasa', d: ps}); } 
@@ -4078,7 +4089,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./j-partida-muestra.js?v=20261228j').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./j-partida-muestra.js?v=20261228k').then(x => x.default($m)); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
  

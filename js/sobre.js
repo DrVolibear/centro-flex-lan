@@ -1,14 +1,14 @@
 // La ventana que va encima del juego. La app avisa las teclas y manda la partida; aquí se decide qué se ve y dónde.
-import './fallos.js?v=20261228j';
-import {crear, pintaEn} from './tablero.js?v=20261228j';
-import {leeS, guardaS, modoP, ponModo, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261228j';
-import {revisa} from './avisos.js?v=20261228j';
-import {pic} from './campeones.js?v=20261228j';
-import {modo} from './aram.js?v=20261228j';
-import {NOMF, letrasF} from './fragmentos.js?v=20261228j';
-import {nombres, cartas, letras, toca, tocaA, tocaY, ritmo, sigue, sueltos, LET, CLA} from './aumentos.js?v=20261228j';
-import {empezo} from './envivo.js?v=20261228j';
-import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261228j';
+import './fallos.js?v=20261228k';
+import {crear, pintaEn} from './tablero.js?v=20261228k';
+import {leeS, guardaS, modoP, ponModo, estado, cambia, teclas, cual, suenaS, sonN, sonA, estilo, TRANS, guardaT} from './sobreop.js?v=20261228k';
+import {revisa} from './avisos.js?v=20261228k';
+import {pic} from './campeones.js?v=20261228k';
+import {modo} from './aram.js?v=20261228k';
+import {NOMF, letrasF} from './fragmentos.js?v=20261228k';
+import {nombres, cartas, letras, toca, tocaA, tocaY, ritmo, sigue, sueltos, LET, CLA} from './aumentos.js?v=20261228k';
+import {empezo} from './envivo.js?v=20261228k';
+import {nivel, aviso, tarjeta, vision, sonido, prepara} from './laminas.js?v=20261228k';
 const W = window.chrome?.webview, $ = i => document.getElementById(i), AV = +new URLSearchParams(location.search).get('app') || 4.1, ANCHO = {j: 1420, b: 1420, o: 1262, a: 1330};
 if (!W) { $('fuera').hidden = false; $('capa').hidden = true; } else if (AV >= TRANS) document.documentElement.classList.add('tr');
 /* pos y tam: lugar y tamaño de cada panel; claro: opacidad del fondo en % (antes de la 5.2, de todo); tema: el estilo; z: tamaño de todo; meta: rango para la meta de CS; cs y sub: centro de la tarjeta de CS y del aviso de habilidad. Lo demás, en sobreop.js */
@@ -20,13 +20,14 @@ let k0 = '', c0 = null, p0 = null; const relee = () => { if (mueve) return; S = 
   if (W && S.claro !== c0) { c0 = S.claro; W.postMessage(AV >= TRANS ? {op: 'fondo', d: c0} : {op: 'claro', d: Math.max(30, c0)}); } escala(); };
 const guarda = () => guardaS(S);
 const app = (op, d, ms) => new Promise((ok, no) => { const id = 's' + ++turno; esperan.set(id, ok); if (ms) setTimeout(() => { if (esperan.delete(id)) no(Error('sin respuesta')); }, ms); W.postMessage({id, op, d}); });
-const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, cambio: () => pinta()});
+const T = crear({jugador: (n, t, que) => app('jugador', {n, t, que}, 60000), partes: () => AV >= 5.5, rangos: () => AV >= 6.6, cambio: () => pinta()});
 let pz = null; // la pieza abierta en «Tu build»: null cerrado, 0 la que sigue
 const PAN = {oro: ['Oro', m => T.escalera(m)], obj: ['Objetivos', m => T.objs(m)], mis: ['Misiones', m => T.pMision(m)], tus: ['Tus aumentos', m => T.pAum(m)], orden: ['Orden de habilidades', m => T.pOrden(m)], build: ['Tu build', m => T.pBuild(m, pz)], ritmo: ['Tu partida', m => T.pRitmo(m, true)], una: ['Meta de la partida', m => T.pMeta(m)], mu: [() => S.modo === 'arena' ? 'En la tienda' : S.modo ? 'Al morir' : 'Mientras vuelves', m => T.pMuerte(m)], fin: ['Cierre de partida', m => T.pFin(m)]}, SOLOS = {mu: () => !T.termino() && !(S.modo === 'arena' && AUL.length && !S.fijo.mu) && (T.muerto() || !!S.fijo.mu), fin: () => !!T.termino()};
 /* el tamaño acompaña al alto de la pantalla, para que se lea igual en 1080 y en 1440 */
 const escala = () => { K = Math.max(.66, Math.min(1.3, innerHeight / 1000, innerWidth / 1450)); $('capa').style.zoom = 1; for (const e of document.querySelectorAll('.v')) agranda(e, mide(e.id.replace('p-', ''))); };
 let AJ = 1, sinO = false, cl0 = ''; // cuánto se achican los paneles para no pisarse, y si «Orden de habilidades» deja su lugar a las piezas de la build
-const mide = k => { const q = K * S.z * (S.tam[k] || (k === 'ven' || SOLOS[k] ? 1 : AJ)); return k === 'ven' ? Math.min(q, (innerWidth - 16) / (ANCHO[ver] || 1420), (innerHeight - 40) / (ver === 'a' ? 810 : 640)) : q; };
+const anchoV = () => ver === 'j' && S.modo !== 'arena' ? S.arte ? 1560 : 1640 : ANCHO[ver] || 1420; // los tres rangos van a un costado de cada jugador, o en su carta
+const mide = k => { const q = K * S.z * (S.tam[k] || (k === 'ven' || SOLOS[k] ? 1 : AJ)); return k === 'ven' ? Math.min(q, (innerWidth - 16) / anchoV(), (innerHeight - 40) / (ver === 'a' ? 810 : 640)) : q; };
 const pon = pintaEn;
 /* el tamaño de un panel, con un mínimo de 11 píxeles reales para sus letras chicas aunque se haya encogido */
 const agranda = (e, z) => { e.style.zoom = z; e.style.setProperty('--mn', z < 1 ? Math.round(1100 / z) / 100 + 'px' : '0px'); };
@@ -56,7 +57,7 @@ const esq = k => `<i class="tz" data-tam="${k}" title="Arrastra para cambiar el 
 function pinta() {
   if (!W) return; if (ver && T.hay() && T.termino()) ver = ''; const hay = T.hay(), v = $('ven'), libre = hay && !ver && !ajusta, sale = k => k === 'mu' && ajusta ? hay && !!estado(S, k) && !T.termino() : SOLOS[k] ? hay && !ajusta && !mini && (!ver || k === 'fin') && !!estado(S, k) && SOLOS[k]() : libre && !mini && !T.termino() && (k !== 'una' || T.meta()) && (k !== 'mis' || T.conMis()) && (k !== 'tus' || !!T.conA()) && (q => q === 's' || q && (tab || k === 'una' && T.avisa()))(estado(S, k));
   v.hidden = !hay || !ver || ajusta; if (v.hidden || ver !== 'a') cierraM();
-  if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = ANCHO[ver] + 'px'; let z = mide('ven'); agranda(v, z); /* si con todo lo que trae no cabe de alto, se achica lo justo */ for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
+  if (!v.hidden) { pon(v, T.cabeza(ver, true) + T.cuerpo(ver, AV) + esq('ven')); v.style.width = anchoV() + 'px'; let z = mide('ven'); agranda(v, z); /* si con todo lo que trae no cabe de alto, se achica lo justo */ for (let i = 0; i < 4; i++) { const b = v.getBoundingClientRect(), sobra = b.bottom - innerHeight + 8; if (sobra <= 0 || b.height < 200) break; agranda(v, z *= Math.max(.8, (b.height - sobra) / b.height)); } }
   for (const k in PAN) { const e = $('p-' + k); e.hidden = !sale(k) || k === 'orden' && sinO; e.classList.toggle('quieto', !tab && !ajusta); if (!e.hidden && !(mueve && mueve.k === k)) pon(e, PAN[k][1](`<div class="mg" data-mueve="${k}"><span>${PAN[k][0].call ? PAN[k][0]() : PAN[k][0]}</span>${k === 'fin' ? '' : `<button type="button" data-fija="${k}" aria-pressed="${!!S.fijo[k]}">${S.fijo[k] ? 'Fijo' : 'Fijar'}</button>`}</div>${esq(k)}`)); }
   if (hay && !ajusta && !mueve) acomoda(sale); else if (ajusta && !mueve && !$('p-mu').hidden) { agranda($('p-mu'), mide('mu')); lugar('mu'); }
   pintaAu(); const ps = libre && !tab; if (ps !== p0) { p0 = ps; W.postMessage({op: 'pasa', d: ps}); } // sin Tab, los clics pasan de largo al juego
@@ -139,7 +140,7 @@ const saca = (a, ico, i = 0) => { const n = ++nA; entro = Date.now(); pu[i] = {t
 let nM = 0; const cierraM = () => { nM++; $('mst').hidden = true; };
 async function ensena(k) {
   const n = ++nM, m = $('mst'), r = $('ven').getBoundingClientRect(), w = Math.min(r.width - 40, 760 * K); if (!r.width) return; m.style.cssText = `left:${r.left + (r.width - w) / 2}px;top:${r.top + Math.max(60 * K, (r.height - w * 330 / 640) / 2)}px;width:${w}px`; m.hidden = false; m.className = 'v s' + E; zonas();
-  const {muestra} = await import('./muestra.js?v=20261228j'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
+  const {muestra} = await import('./muestra.js?v=20261228k'); if (n !== nM) return; await muestra(m, {e: E, k, fa: FA, anima: S.anim !== 'x', hab: T.habil, suena: () => k === 'a' ? suena('dr') : suena(sonN(S, k === 'R'), 0, 'n')}); if (n === nM) { m.hidden = true; zonas(); }
 }
 const em = (k, [x, y], t, w, h) => t ? `<em data-mapa="${k}" style="left:${x - w * K * S.z / 2}px;top:${y - h * K * S.z / 2}px;width:${w * K * S.z}px;height:${h * K * S.z}px">${t}</em>` : '';
 /* la fila de botones de LoL: se arrastra encima de los suyos y se estira desde la esquina */

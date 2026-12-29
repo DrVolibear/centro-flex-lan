@@ -1,5 +1,5 @@
 QUINTETO: ALL CHANGES SINCE THE PRODUCTION KEY REQUEST
-App ID 929711. Updated 28 December 2026, Windows app 6.5.
+App ID 929711. Updated 28 December 2026, Windows app 6.6.
 Everything below is free. There are no ads or payments.
 
 1. LEAGUE CLIENT API (desktop app)
@@ -13,6 +13,7 @@ Everything below is free. There are no ads or payments.
 - Screen-off alert (new, optional). The phone gets a notification when a match is found or it is the player's turn to ban or pick. The player still has to tap to do anything.
 - Correction: the first request said Quinteto never picks, bans or accepts the queue. With phone control it can, but only when the player taps it.
 - Champion select also shows: counters for each enemy pick, a suggestion to ask for a pick-order swap, what to watch for in the lane matchup, and the names of teammates when the client shows them. If the client hides a name, Quinteto does not try to find it.
+- New in 6.6: during a match, the players window shows each player's current Solo/Duo, Flex and 5v5 rank, read from the client (ranked stats) once per match. Only for players whose Riot ID the game shows; hidden names show nothing. Ranks stay in memory and are discarded when the match ends.
 - Ranked 5v5: enemy names and ranks are shown only if the client itself marks them as visible.
 - Item sets made by Quinteto are named "Quinteto Champion Role". Old ones made by Quinteto are removed when the client runs out of space. The player's own sets are never removed automatically. A button can delete all sets, only after the player confirms, and a backup is saved first.
 - Replays: a button opens the player's own match replay at the moment of a death or objective.

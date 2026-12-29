@@ -1,5 +1,5 @@
 // Draft en vivo: qué se está jugando y, en ARAM, ARAM: Caos y Arena, lo que hay a mano (el tuyo, las cartas y la banca) del más fuerte al menos. Lógica pura.
-import {COLAVIVA} from './maestria.js?v=20261228j';
+import {COLAVIVA} from './maestria.js?v=20261228k';
 const CAOS = 'ARAM: Caos';
 /* '' es la Grieta; 'aram', 'caos' y 'arena' no tienen líneas */
 export const modoDe = j => j && (j.mapa === 30 || COLAVIVA[j.cola] === 'Arena') ? 'arena' : !j || !(j.banca || j.mapa === 12) ? '' : COLAVIVA[j.cola] === CAOS ? 'caos' : 'aram';

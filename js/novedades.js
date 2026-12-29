@@ -1,7 +1,11 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228j';
+const VER = '?v=20261228k';
 export const NOV = [
+  {id: '2026-12-28-11', f: '28 de diciembre', l: [
+    {t: 'La ventana de jugadores, con el arte de cada campeón', x: 'Una carta por jugador, frente a su rival de línea, con los mismos datos de siempre: victorias, KDA, CS, hechizos, runa, etiquetas y últimas partidas. La lista de antes sigue ahí: cambias de una a otra con el botón de abajo.', d: 'Dentro de la partida, con Alt + I. También en Cuenta, en los estilos del overlay.', ve: '#cuenta', img: ['jugadores-arte', 1200, 727, 800, 860, 'Diez cartas con el arte de cada campeón: tu equipo arriba y el rival abajo']},
+    {t: 'Los tres rangos de cada jugador', x: 'SoloQ, Flex y 5 contra 5, con el de la cola que estás jugando marcado en dorado. Quien tiene el nombre oculto sigue sin mostrar nada.', d: 'En la ventana de jugadores. El de 5 contra 5 llega con la versión 6.6 de la app.', ve: '#cuenta', img: ['tres-rangos', 1200, 500, 800, 860, 'Tres jugadores frente a frente, cada uno con su rango de SoloQ, Flex y 5 contra 5']}
+  ]},
   {id: '2026-12-28-10', f: '28 de diciembre', l: [
     {t: 'Pasa el mouse por un objeto y mira qué hace', x: 'Sale su ficha como en LoL: cuánto cuesta, qué estadísticas da, su pasiva y su activa. En el celular, toca el objeto o mantenlo apretado.', d: 'En Builds, y en cualquier parte donde veas la imagen de un objeto.', ve: '#builds', img: ['ficha', 1200, 620, 800, 860, 'La ficha de un objeto con lo que da y su pasiva']},
     {t: 'El chat del celular dice quién escribe', x: 'En la sala y en la selección, cada mensaje lleva el nombre de quien lo mandó. Si LoL esconde los nombres, dice su línea.', d: 'En tu celular, en el chat. Desde la versión 6.5 de la app.', ve: '#cuenta/celular', img: ['chat', 1400, 736, 686, 728, 'Dos pantallas del celular: el chat de la sala con el nombre de cada persona y el botón «Elegir otro» al lado de «Bloquear»']},
