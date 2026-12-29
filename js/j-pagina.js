@@ -1533,8 +1533,12 @@ const RCS = {...TI, GRANDMASTER: 'Gran Maestro o Retador'}; delete RCS.CHALLENGE
 const LIN = {TOP: 0, JUNGLE: 1, MID: 2, ADC: 3, SUPPORT: 4}, n0 = v => +v || 0;
 function leerPerfil(t) {
   const s = objeto(t).data.summoner, L = s.league_stats || [], liga = k => { const q = L.find(y => y.game_type === k), i = q?.tier_info; return i?.tier ? {t: TI[i.tier] || i.tier, k: i.tier, d: /MASTER|CHALL/.test(i.tier) ? '' : i.division, lp: n0(i.lp), w: n0(q.win), l: n0(q.lose)} : null; };
-  return {solo: liga('SOLORANKED'), flex: liga('FLEXRANKED'), ch: (s.ranked_most_champions?.my_champion_stats || []).map(m => { const b = m.basic || {}, e = m.extend || {}, n = n0(m.play) || 1; return {c: m.champion_name, n: n0(m.play), w: n0(m.win), l: n0(m.lose), min: n0(m.game_second) / 60 / n, k: n0(b.kill) / n, d: n0(b.death) / n, a: n0(b.assist) / n, cs: n0(b.cs) / n, kp: n0(b.kill_participation) / n, dm: n0(b.damage_participation) / n, vi: n0(b.vision_score) / n, solo: n0(e.solo_kill) / n, robo: n0(e.epic_monster_steal_no_smite) + n0(e.object_steal)}; })};
+  
+  const gp = k => { const q = L.find(y => y.game_type === k); return [n0(q?.win), n0(q?.lose)]; };
+  return {solo: liga('SOLORANKED'), flex: liga('FLEXRANKED'), cinco: liga('RANKED5S'), qc: {s: gp('SOLORANKED'), f: gp('FLEXRANKED'), c: gp('RANKED5S')}, tot: n0(s.ranked_most_champions?.play), ch: (s.ranked_most_champions?.my_champion_stats || []).map(m => { const b = m.basic || {}, e = m.extend || {}, n = n0(m.play) || 1; return {c: m.champion_name, n: n0(m.play), w: n0(m.win), l: n0(m.lose), min: n0(m.game_second) / 60 / n, k: n0(b.kill) / n, d: n0(b.death) / n, a: n0(b.assist) / n, cs: n0(b.cs) / n, kp: n0(b.kill_participation) / n, dm: n0(b.damage_participation) / n, vi: n0(b.vision_score) / n, solo: n0(e.solo_kill) / n, robo: n0(e.epic_monster_steal_no_smite) + n0(e.object_steal)}; })};
 }
+ 
+const unaCola = pf => { const l = Object.entries(pf?.qc || {}).filter(([, [w, p]]) => w + p > 0); return l.length === 1 && pf.tot && pf.tot <= l[0][1][0] + l[0][1][1] ? l[0][0] : ''; };
 function leerUltimas(t, nombre, tag) {
   const G = objeto(t).data.game_history || [], q = plano2(nombre + '#' + tag);
   return G.map(g => { const p = (g.participants || []).find(y => plano2(y.summoner?.game_name + '#' + y.summoner?.tagline) === q); return p && /^(WIN|LOSE)$/.test(p.stats?.result) ? {at: Date.parse(g.created_at), w: p.stats.result === 'WIN', c: p.champion_name, cs: n0(p.stats.minion_kill) + n0(p.stats.neutral_minion_kill), min: n0(g.game_length_second) / 60, r: g.game_map === 'SUMMONERS_RIFT' ? LIN[p.position] ?? -1 : -1} : null; }).filter(Boolean);
@@ -1584,7 +1588,7 @@ function equipo(l, du) {
 }
  
 const cruce = q => !q || q[1] < 60 ? null : (w => ({w, n: q[1], t: w >= 51.5 ? 'A favor' : w <= 48.5 ? 'Difícil' : 'Parejo', k: w >= 51.5 ? 'b' : w <= 48.5 ? 'm' : 'n'}))(q[2] / q[1] * 100);
-return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, deArena, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, valor, vuelven}; })();
+return {CSR, RCS, TG, TI, alcanza, anota, arriba, campeon, compra, cruce, cuentaCS, deArena, empezo, equipo, equipoDe, faltanCS, ficha, gastados, leerPerfil, leerUltimas, marcaFalta, mejoras, metaCS, metaYa, normal, objetivos, ordenar, oro, parejas, piezas, porMin, quienes, reloj, ritmo, sinDato, toca, unaCola, valor, vuelven}; })();
 /*» objetivo.js */
 $m.objetivo = (() => { 
 const {de, mil} = $m.analisis;
@@ -3488,7 +3492,7 @@ const {copia} = $m.tier;
 const {traer} = $m.traer;
 const {enVivo, anota: anotaM, guardada, deLinea, texto: metaT, plano} = $m.objetivo;
 const {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} = $m.sobreop;
-const {TI, TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe: deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} = $m.envivo;
+const {TI, unaCola, TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe: deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} = $m.envivo;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -3535,7 +3539,10 @@ function crear({jugador, cambio, partes = () => false, rangos = () => false, cab
 
    
    
-  const r3 = p => { const f = F[p.id], R = f?.rg, pf = f?.pf; if (p.bot || !p.id) return ''; const l = [['s', 'SoloQ', 420, 'solo'], ['f', 'Flex', 440, 'flex'], ['c', '5 contra 5', 710]].flatMap(([k, n, c, o]) => { let g; if (R) { const q = R[k]; if (!q) return []; g = q[0] ? {k: q[0], t: TI[q[0]] || q[0], d: q[1], lp: q[2]} : null; } else if (pf && o) g = pf[o]; else return []; const t = g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'; return [`<span class="rq${x.cola === c ? ' on' : ''}" title="${n}: ${t}${g ? ', ' + (g.lp || 0) + ' PL' : ''}">${emblema(g?.k, 30)}<span><small>${n}</small><b>${t}</b></span></span>`]; }); return l.length ? `<div class="r3">${l.join('')}</div>` : ''; };
+  const r3 = p => { const f = F[p.id], R = f?.rg, pf = f?.pf; if (p.bot || !p.id) return ''; const l = [['s', 'SoloQ', 420, 'solo'], ['f', 'Flex', 440, 'flex'], ['c', '5 contra 5', 710, 'cinco']].flatMap(([k, n, c, o]) => { let g; if (R) { const q = R[k]; if (!q) return []; g = q[0] ? {k: q[0], t: TI[q[0]] || q[0], d: q[1], lp: q[2]} : null; } else if (pf) g = pf[o]; else return []; const [w, l] = pf?.qc?.[k] || [0, 0], v = Math.round(w / (w + l) * 100); const t = g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'; return [`<span class="rq${x.cola === c ? ' on' : ''}" title="${n}: ${t}${g ? ', ' + (g.lp || 0) + ' PL' : ''}${w + l ? `. Esta temporada, ${w} ganadas y ${l} perdidas` : ''}">${emblema(g?.k, 30)}<span><small>${n}</small><b>${t}</b></span>${w + l ? `<span class="wr"><b class="pw ${cp(v)}">${v}%</b><small>en ${w + l}</small></span>` : ''}</span>`]; }); return l.length ? `<div class="r3">${l.join('')}</div>` : ''; };
+   
+  const enN = (f, c) => { const q = {s: 'SoloQ', f: 'Flex', c: '5 contra 5'}[unaCola(f.pf)]; return `<span title="${q ? 'Toda la temporada en ' + q : 'Toda la temporada, con SoloQ, Flex y 5 contra 5 juntas'}">en ${c.n} ${q ? (c.n === 1 ? 'partida' : 'partidas') + ' de ' + q : c.n === 1 ? 'clasificatoria' : 'clasificatorias'}</span>`; }, kdaC = c => 'KDA ' + ((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',');
+  const sinC = f => f.pf?.ch.length >= 10 ? 'Este campeón no está entre los 10 que más juega' : 'Sin clasificatorias con este campeón esta temporada';
   const kdaT = p => p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? (p.falta ? 'Más de ' : '') + p.cs + ' CS' : `<b>${csDe(p)} CS</b>, ${uno(porMin(p, x.t))} por minuto`}</p>`;
   const falta1 = (p, f, y) => p.bot ? 'Es un bot.' : !p.id ? 'Tiene el nombre oculto. No mostramos sus datos.' : !f || f.st === 'va' ? 'Buscando sus partidas…' : y ? '' : f.st === 'no' ? 'Sin partidas públicas en OP.GG.' : 'OP.GG no respondió.';
   const ulH = y => y.ul.length ? `<span class="ul" role="img" aria-label="Últimas partidas, de la más nueva a la más vieja: ${y.ul.map(w => w ? 'ganó' : 'perdió').join(', ')}">${y.ul.map(w => `<i class="${w ? 'g' : 'p'}"></i>`).join('')}</span>` : '';
@@ -3544,7 +3551,7 @@ function crear({jugador, cambio, partes = () => false, rangos = () => false, cab
   function carta(p, der) {
     if (!p) return `<div class="ct ${der ? 'r' : 'a'}"></div>`;
     const f = F[p.id], y = f?.st === 'ok' ? ficha(p, f, x.cola) : null, c = y?.ch, v = c ? Math.round(c.w / c.n * 100) : 0, n = falta1(p, f, y), u = listo()?.pas?.[p.c]?.[2];
-    return `<div class="ct ${der ? 'r' : 'a'}${p.yo ? ' yo' : ''}"><i class="ar" aria-hidden="true"${u ? ` style="background-image:url(${esc(dd('img', 'champion/loading/' + u + '_0.jpg'))});background-position:50% ${CARA[p.c] || 0}%"` : ''}></i>${c ? `<p class="c0"><b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}</span><span>KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span></p>` : ''}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${r3(p)}${n ? `<p class="nt">${n}</p>` : ''}${y ? `${c ? '' : '<p class="nt">Sin clasificatorias recientes con este campeón</p>'}${ets(y.et)}${y.rec ? `<div class="l2"><span class="sv">Últimas ${y.rec[0] + y.rec[1]}</span>${ulH(y)}<span class="sv">${y.rec[0]}-${y.rec[1]}</span></div>` : ''}` : ''}</div>`;
+    return `<div class="ct ${der ? 'r' : 'a'}${p.yo ? ' yo' : ''}"><i class="ar" aria-hidden="true"${u ? ` style="background-image:url(${esc(dd('img', 'champion/loading/' + u + '_0.jpg'))});background-position:50% ${CARA[p.c] || 0}%"` : ''}></i>${c ? `<p class="c0"><b class="pc ${cp(v)}">${v}%</b>${enN(f, c)}<span>${kdaC(c)}</span></p>` : ''}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${r3(p)}${n ? `<p class="nt">${n}</p>` : ''}${y ? `${c ? '' : `<p class="nt">${sinC(f)}</p>`}${ets(y.et)}${y.rec ? `<div class="l2"><span class="sv">Últimas ${y.rec[0] + y.rec[1]}</span>${ulH(y)}<span class="sv">${y.rec[0]}-${y.rec[1]}</span></div>` : ''}` : ''}</div>`;
   }
   function lado(p, der) {
     if (!p) return `<div class="ld ${der ? 'r' : 'a'}"></div>`;
@@ -3552,7 +3559,7 @@ function crear({jugador, cambio, partes = () => false, rangos = () => false, cab
     const n = falta1(p, f, y); if (n) h = `<p class="nt${p.id && !p.bot && (!f || f.st === 'va') ? ' cg' : ''}">${n}</p>`;
     else {
       const c = y.ch, v = c ? Math.round(c.w / c.n * 100) : 0;
-      h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}, KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span>` : '<span>Sin clasificatorias recientes con este campeón</span>'}${ulH(y)}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
+      h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b>${enN(f, c)}<span>${kdaC(c)}</span>` : `<span>${sinC(f)}</span>`}${ulH(y)}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
     }
     return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${h}</div>${r3(p)}</div>`;
   }
@@ -3899,12 +3906,12 @@ const {crear, pintaEn} = $m.tablero;
 const {leeS, guardaS, cambia, cual, enPagina, ponModo, modoP} = $m.sobreop;
 const $ = i => document.getElementById(i);
 let T = null, t = 'j', ej = 0, ejT = 0, van = false, o = {jugador: async () => ({estado: 'error'}), av: 0, entra: () => {}, sale: () => {}};
-const tab = () => T ||= crear({partes: () => o.av >= 5.5, rangos: () => !!ej || o.av >= 6.6, cabe: () => (caja?.clientWidth || 0) >= 1380, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261228k').then(m => m.jugador(n, g, que)) : o.jugador(n, g, que), cambio: pinta});
+const tab = () => T ||= crear({partes: () => o.av >= 5.5, rangos: () => !!ej || o.av >= 6.6, cabe: () => (caja?.clientWidth || 0) >= 1380, jugador: (n, g, que) => ej ? import('./ejemplo.js?v=20261229a').then(m => m.jugador(n, g, que)) : o.jugador(n, g, que), cambio: pinta});
 const conPartida = q => { Object.assign(o, q); }, enJuego = () => van;
  
-let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261228k"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
+let caja = null; const lugar = () => { if (!caja) { const r = $('pvi').attachShadow({mode: 'open'}); r.innerHTML = '<link rel="stylesheet" href="css/partida.css?v=20261229a"><div class="pt"></div>'; caja = r.lastChild; r.addEventListener('click', toca); } viste(); return caja; };
  
-const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261228k">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
+const viste = () => { const e = enPagina(leeS()), r = caja.getRootNode(); if (r.host.dataset.e === e) return; r.host.dataset.e = e; if (e && !r.querySelector('[data-es]')) r.firstChild.insertAdjacentHTML('afterend', ['constelacion', 'hextech', 'transmision', 'arcade', 'piezas'].map(k => '<link data-es rel="stylesheet" href="css/' + k + '.css?v=20261229a">').join('')); r.querySelectorAll('[data-es]').forEach(l => { l.disabled = !e; }); let d = caja.parentNode; if (d === r) { d = document.createElement('div'); caja.before(d); d.append(caja); } d.className = e ? 's' + e : ''; };
  
 const pasa = () => { if (van) try { localStorage.setItem('flex-pest', t); } catch {} };
 const viendo = () => !$('v-partida').hidden;
@@ -3920,7 +3927,7 @@ function llega(d) {
   pinta();
 }
 function fuera() { clearInterval(ejT); ej = 0; tab().pon(null); }
-async function ejemplo() { const m = await import('./ejemplo.js?v=20261228k'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
+async function ejemplo() { const m = await import('./ejemplo.js?v=20261229a'); if (van) return; ej = Date.now(); ponModo(''); t = 'j'; const p = () => { tab().pon(m.partida((Date.now() - ej) / 1000)); pinta(); }; p(); clearInterval(ejT); ejT = setInterval(p, 1000); }
 function deja() { if (ej) fuera(); }
 function toca(e) { const b = e.target.closest?.('button'); if (!b) return; if (b.dataset.cam) tab().cambio1(b.dataset.cam); if (b.dataset.op === 'arte') guardaS(cambia(leeS(), 'arte', b.dataset.v)); if (b.dataset.pest) { t = b.dataset.pest; pasa(); } pinta(); }
 $('pve').addEventListener('click', ejemplo); $('pvs').addEventListener('click', () => { fuera(); pinta(); });
@@ -5937,8 +5944,12 @@ return {PARADAS, cierra, empieza, sigueRuta}; })();
 /*» novedades.js */
 $m.novedades = (() => { 
 
-const VER = '?v=20261228k';
+const VER = '?v=20261229a';
 const NOV = [
+  {id: '2026-12-29-1', f: '29 de diciembre', l: [
+    {t: 'Cuánto gana cada jugador en cada cola', x: 'Al lado de cada rango ves su porcentaje de victorias de toda la temporada, en SoloQ, Flex y 5 contra 5, y en cuántas partidas. El de cada campeón también es de toda la temporada: si el jugador solo juega una cola, dice cuál; si juega varias, van juntas.', d: 'En la ventana de jugadores, con Alt + I. Desde la versión 6.7 de la app.', ve: '#cuenta', img: ['victorias-cola', 1200, 727, 800, 860, 'Diez cartas de jugadores; debajo de cada rango, su porcentaje de victorias en esa cola']},
+    {t: 'Arreglado: el sonido de la primera habilidad', x: 'Al empezar la partida, el aviso de subir tu primera habilidad ya suena como los demás.', d: 'Dentro de la partida.'}
+  ]},
   {id: '2026-12-28-11', f: '28 de diciembre', l: [
     {t: 'La ventana de jugadores, con el arte de cada campeón', x: 'Una carta por jugador, frente a su rival de línea, con los mismos datos de siempre: victorias, KDA, CS, hechizos, runa, etiquetas y últimas partidas. La lista de antes sigue ahí: cambias de una a otra con el botón de abajo.', d: 'Dentro de la partida, con Alt + I. También en Cuenta, en los estilos del overlay.', ve: '#cuenta', img: ['jugadores-arte', 1200, 727, 800, 860, 'Diez cartas con el arte de cada campeón: tu equipo arriba y el rival abajo']},
     {t: 'Los tres rangos de cada jugador', x: 'SoloQ, Flex y 5 contra 5, con el de la cola que estás jugando marcado en dorado. Quien tiene el nombre oculto sigue sin mostrar nada.', d: 'En la ventana de jugadores. El de 5 contra 5 llega con la versión 6.6 de la app.', ve: '#cuenta', img: ['tres-rangos', 1200, 500, 800, 860, 'Tres jugadores frente a frente, cada uno con su rango de SoloQ, Flex y 5 contra 5']}
@@ -7257,7 +7268,7 @@ const LT={'':['Conexión con LoL','Con la app para Windows los picks y baneos en
 if(PC)Object.assign(LT,{busca:['Buscando LoL…','Un momento.'],no:['LoL no responde','Se vuelve a intentar solo.'],'sin-cliente':['LoL está cerrado','Abre el cliente de League of Legends y la app se conecta sola.'],error:['No se pudo leer la selección','Se vuelve a intentar cada segundo.']});
  
  
-const APPU = 6.1,APPV = 6.6,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
+const APPU = 6.1,APPV = 6.7,APPZ=BAJA,APPT=LISTA?'<a href="'+APPZ+'" download>Descarguen el instalador</a>, cierren esta y ábranlo.':'Pídanla a quien les pasó la app.';
 if(PC&&AV<4.3&&load('flex-apn',0)<APPU){$('apn').hidden=false;$('apn').firstElementChild.innerHTML='<b>Hay una versión nueva de la app.</b> '+APPT+' Es la última vez: desde la 4.3 se actualiza sola.'}
  
 let appN='',acV=false,acT=0;const apnT=(t,b,si)=>{$('apn').hidden=false;$('apn').firstElementChild.innerHTML=t;$('apnr').hidden=!b;$('apnr').textContent=b||'';$('apnr').disabled=!si};
@@ -7397,7 +7408,7 @@ const estF=(k,t,x,l,e)=>'<h3 id="et-'+k+'">'+t+'</h3><p class="note">'+x+'</p><d
 const estH=()=>{const q=sbL();return'<section class="est">'+estF('pag','Tema de Quinteto','Cambia la página y la ventana de la app. No toca lo que sale en el juego.',[['','Original','Azul marino y dorado, el de siempre'],['C','Constelación','Noche violeta'],['A','Hextech','Verde azulado con marcos dorados'],['B','Competitivo','Negro con barra blanca, como un torneo'],['R','Arcade','Letras y marcos de píxeles, como una máquina de monedas']],enPagina(q))+estF('temaE','Estilo dentro del juego','Cambia los paneles y avisos de la partida. Si quieres que combinen, elige el mismo en los dos.',ESTILOS,estJ(q))+estF('arte','Ventana de jugadores','Las dos traen lo mismo: rangos, victorias, KDA y etiquetas. También se cambia desde la propia ventana.',[['','Lista','Cada jugador frente a su rival'],['s','Con arte','Una carta con el dibujo de cada campeón']],q.arte||'')+'<div class="ver"><b>Ver y oír</b><button type="button" data-ver="Q">Subir la Q</button><button type="button" data-ver="R">Subir la R</button><button type="button" data-ver="a">Un aviso</button></div><div class="mst" id="mst" hidden><canvas></canvas></div></section>'};
  
 const AHRI={Q:['Orbe del Engaño','AhriQ'],W:['Fuego Zorruno','AhriW'],E:['Encanto','AhriE'],R:['Impulso Espiritual','AhriR']};
-const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261228k').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
+const ensena=async k=>{const m=$('mst');if(!m)return;m.hidden=false;await cargar().catch(()=>{});const L=listo(),h=L?.hab?.Ahri,H=q=>{const i='QWER'.indexOf(q),[n,g]=h?.[i]||AHRI[q];return{nom:n,img:L?dd('spell',g):''}};try{const{muestra}=await import('./j-pagina-muestra.js?v=20261229a').then(x => x.default($m)),q=sbL();if(m.isConnected)await muestra(m,{e:estJ(q),k,hab:H,suena:()=>oye(k==='a'?'dr':sonN(q,k==='R'))})}catch{if(m.isConnected)m.hidden=true}};
 const estC=(k,v,id)=>{guardaS(cambia(sbL(),k,v));ponTema();if(ajw.isConnected&&$('ajo').contains($(id)))drawAj();else PF.ajustes();$(id)?.focus({preventScroll:true});if(k==='temaE')ensena('Q')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-est]');if(b)estC(b.dataset.est,b.dataset.v,b.id);const v=e.target.closest?.('[data-ver]');if(v)ensena(v.dataset.ver)});
 function sbC(k,v){const q=cambia(sbL(),k,v);guardaS(q);if(k==='son'&&v||k==='vol')oye('dr');if(k==='nson')oye('n');ponTema();$('ajm').textContent='Guardado.';drawAj();$('sb-'+k+(typeof v==='boolean'||k==='meta'||/^tec/.test(k)?'':'-'+v))?.focus({preventScroll:true});if(k==='lint')$('sb-cs-s')?.focus({preventScroll:true})}

@@ -1,5 +1,5 @@
 // Los sonidos de los avisos. Los de GRAB son grabaciones libres (CC0) mezcladas, en son/ (de dónde sale cada una: son/FUENTES.md). Si una no carga, suena la versión hecha aquí con ondas y ruido. Ninguno sale de LoL.
-import {SON8, hace8} from './sonidos8.js?v=20261228k';
+import {SON8, hace8} from './sonidos8.js?v=20261229a';
 const R = 32000, TAU = Math.PI * 2;
 /* valor en el momento p (de 0 a 1) de una lista de puntos repartidos por igual */
 const en = (l, p) => { if (!Array.isArray(l)) return l; const x = Math.min(.9999, Math.max(0, p)) * (l.length - 1), i = x | 0; return l[i] + (l[i + 1] - l[i]) * (x - i); };

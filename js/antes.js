@@ -1,7 +1,7 @@
 // «Antes de jugar»: al entrar en cola, la meta y lo que más se repite. Lógica pura: recibe el diario propio y la meta guardada.
-import {texto, ok} from './objetivo.js?v=20261228k';
-import {PASO, haz} from './camino.js?v=20261228k';
-import {repaso, suLinea, val, vale} from './progreso.js?v=20261228k';
+import {texto, ok} from './objetivo.js?v=20261229a';
+import {PASO, haz} from './camino.js?v=20261229a';
+import {repaso, suLinea, val, vale} from './progreso.js?v=20261229a';
 
 /* L = apuntes de lo más nuevo a lo más viejo; g = meta guardada de esta cuenta o null; s = lo que se repite en sus muertes de los últimos 7 días y nt = lo que más anotó (js/apuntes.js); p = lo que dice descanso() (js/practica.js): solo cuenta si sus partidas muestran que conviene parar. Null si no hay nada que recordar */
 export function antes(L, g, p = null, s = null, nt = null) {

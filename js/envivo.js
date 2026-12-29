@@ -1,8 +1,8 @@
 // La partida que se está jugando: convierte lo que da el juego en esta PC en equipos, oro, objetivos y etiquetas. Lógica pura, sin pantalla.
-import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261228k';
-import {objeto} from './partidas.js?v=20261228k';
-import {perfil, repartir} from './recomendar.js?v=20261228k';
-import {reparto} from './adaptar.js?v=20261228k';
+import {ALL, FRONT, INIT, HOOK, DIVE, STILL, phys, mag} from './campeones.js?v=20261229a';
+import {objeto} from './partidas.js?v=20261229a';
+import {perfil, repartir} from './recomendar.js?v=20261229a';
+import {reparto} from './adaptar.js?v=20261229a';
 export const TG = {FRONT, INIT, HOOK, DIVE, STILL, phys, mag};
 const POS = {TOP: 0, JUNGLE: 1, MIDDLE: 2, BOTTOM: 3, UTILITY: 4};
 const plano = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -167,8 +167,12 @@ export const RCS = {...TI, GRANDMASTER: 'Gran Maestro o Retador'}; delete RCS.CH
 const LIN = {TOP: 0, JUNGLE: 1, MID: 2, ADC: 3, SUPPORT: 4}, n0 = v => +v || 0;
 export function leerPerfil(t) {
   const s = objeto(t).data.summoner, L = s.league_stats || [], liga = k => { const q = L.find(y => y.game_type === k), i = q?.tier_info; return i?.tier ? {t: TI[i.tier] || i.tier, k: i.tier, d: /MASTER|CHALL/.test(i.tier) ? '' : i.division, lp: n0(i.lp), w: n0(q.win), l: n0(q.lose)} : null; };
-  return {solo: liga('SOLORANKED'), flex: liga('FLEXRANKED'), ch: (s.ranked_most_champions?.my_champion_stats || []).map(m => { const b = m.basic || {}, e = m.extend || {}, n = n0(m.play) || 1; return {c: m.champion_name, n: n0(m.play), w: n0(m.win), l: n0(m.lose), min: n0(m.game_second) / 60 / n, k: n0(b.kill) / n, d: n0(b.death) / n, a: n0(b.assist) / n, cs: n0(b.cs) / n, kp: n0(b.kill_participation) / n, dm: n0(b.damage_participation) / n, vi: n0(b.vision_score) / n, solo: n0(e.solo_kill) / n, robo: n0(e.epic_monster_steal_no_smite) + n0(e.object_steal)}; })};
+  // qc: ganadas y perdidas de la temporada en cada cola (s SoloQ, f Flex, c 5 contra 5). tot: las que junta OP.GG en «ch», que no separa las colas
+  const gp = k => { const q = L.find(y => y.game_type === k); return [n0(q?.win), n0(q?.lose)]; };
+  return {solo: liga('SOLORANKED'), flex: liga('FLEXRANKED'), cinco: liga('RANKED5S'), qc: {s: gp('SOLORANKED'), f: gp('FLEXRANKED'), c: gp('RANKED5S')}, tot: n0(s.ranked_most_champions?.play), ch: (s.ranked_most_champions?.my_champion_stats || []).map(m => { const b = m.basic || {}, e = m.extend || {}, n = n0(m.play) || 1; return {c: m.champion_name, n: n0(m.play), w: n0(m.win), l: n0(m.lose), min: n0(m.game_second) / 60 / n, k: n0(b.kill) / n, d: n0(b.death) / n, a: n0(b.assist) / n, cs: n0(b.cs) / n, kp: n0(b.kill_participation) / n, dm: n0(b.damage_participation) / n, vi: n0(b.vision_score) / n, solo: n0(e.solo_kill) / n, robo: n0(e.epic_monster_steal_no_smite) + n0(e.object_steal)}; })};
 }
+/* la única cola que jugó esta temporada: ahí lo de cada campeón es de esa cola. Vacío si jugó varias o no se sabe (las de colocación solo se notan en el total) */
+export const unaCola = pf => { const l = Object.entries(pf?.qc || {}).filter(([, [w, p]]) => w + p > 0); return l.length === 1 && pf.tot && pf.tot <= l[0][1][0] + l[0][1][1] ? l[0][0] : ''; };
 export function leerUltimas(t, nombre, tag) {
   const G = objeto(t).data.game_history || [], q = plano2(nombre + '#' + tag);
   return G.map(g => { const p = (g.participants || []).find(y => plano2(y.summoner?.game_name + '#' + y.summoner?.tagline) === q); return p && /^(WIN|LOSE)$/.test(p.stats?.result) ? {at: Date.parse(g.created_at), w: p.stats.result === 'WIN', c: p.champion_name, cs: n0(p.stats.minion_kill) + n0(p.stats.neutral_minion_kill), min: n0(g.game_length_second) / 60, r: g.game_map === 'SUMMONERS_RIFT' ? LIN[p.position] ?? -1 : -1} : null; }).filter(Boolean);

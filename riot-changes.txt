@@ -1,5 +1,5 @@
 QUINTETO: ALL CHANGES SINCE THE PRODUCTION KEY REQUEST
-App ID 929711. Updated 28 December 2026, Windows app 6.6.
+App ID 929711. Updated 29 December 2026, Windows app 6.7.
 Everything below is free. There are no ads or payments.
 
 1. LEAGUE CLIENT API (desktop app)

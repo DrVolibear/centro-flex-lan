@@ -1,7 +1,11 @@
 // «Novedades»: qué cambió en Quinteto, con imagen y dónde encontrarlo. Sale una vez cuando hay algo que la persona no ha visto, y se repite desde Cuenta y el pie de página.
 // Al publicar algo que se note: agregar un bloque ARRIBA de NOV con un id nuevo. Cada cosa lleva {t: título, x: qué hace, d: dónde está, ve: a qué pestaña lleva, img: [archivo de img/novedades, ancho, alto, ancho y alto de su versión «-cel» para el celular (0 y 0 si no hace falta), qué se ve]}; img y ve son opcionales.
-const VER = '?v=20261228k';
+const VER = '?v=20261229a';
 export const NOV = [
+  {id: '2026-12-29-1', f: '29 de diciembre', l: [
+    {t: 'Cuánto gana cada jugador en cada cola', x: 'Al lado de cada rango ves su porcentaje de victorias de toda la temporada, en SoloQ, Flex y 5 contra 5, y en cuántas partidas. El de cada campeón también es de toda la temporada: si el jugador solo juega una cola, dice cuál; si juega varias, van juntas.', d: 'En la ventana de jugadores, con Alt + I. Desde la versión 6.7 de la app.', ve: '#cuenta', img: ['victorias-cola', 1200, 727, 800, 860, 'Diez cartas de jugadores; debajo de cada rango, su porcentaje de victorias en esa cola']},
+    {t: 'Arreglado: el sonido de la primera habilidad', x: 'Al empezar la partida, el aviso de subir tu primera habilidad ya suena como los demás.', d: 'Dentro de la partida.'}
+  ]},
   {id: '2026-12-28-11', f: '28 de diciembre', l: [
     {t: 'La ventana de jugadores, con el arte de cada campeón', x: 'Una carta por jugador, frente a su rival de línea, con los mismos datos de siempre: victorias, KDA, CS, hechizos, runa, etiquetas y últimas partidas. La lista de antes sigue ahí: cambias de una a otra con el botón de abajo.', d: 'Dentro de la partida, con Alt + I. También en Cuenta, en los estilos del overlay.', ve: '#cuenta', img: ['jugadores-arte', 1200, 727, 800, 860, 'Diez cartas con el arte de cada campeón: tu equipo arriba y el rival abajo']},
     {t: 'Los tres rangos de cada jugador', x: 'SoloQ, Flex y 5 contra 5, con el de la cola que estás jugando marcado en dorado. Quien tiene el nombre oculto sigue sin mostrar nada.', d: 'En la ventana de jugadores. El de 5 contra 5 llega con la versión 6.6 de la app.', ve: '#cuenta', img: ['tres-rangos', 1200, 500, 800, 860, 'Tres jugadores frente a frente, cada uno con su rango de SoloQ, Flex y 5 contra 5']}

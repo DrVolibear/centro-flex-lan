@@ -1,36 +1,36 @@
 // Lo que se ve de la partida en vivo: las tres pestañas y los paneles. Lo usan la ventana dentro del juego (overlay.html) y «En partida» de la app.
-import {ALL, LI, pic, emblema} from './campeones.js?v=20261228k';
-import {NUM} from './lol.js?v=20261228k';
-import {listo, cargar, armar, niveles, conMedidas, choca} from './builds.js?v=20261228k';
-import {conPocion} from './catalogo.js?v=20261228k';
-import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261228k';
-import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261228k';
-import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261228k';
-import {puesta, ordenP} from './puesta.js?v=20261228k';
-import {modoDe} from './mesa.js?v=20261228k';
-import {perfil} from './recomendar.js?v=20261228k';
-import {deBuild} from './opcionales.js?v=20261228k';
-import {mejoras as mejorasS, punto, conCentinelas, inicioS, CUANDO} from './soporte.js?v=20261228k';
-import {NOR, RAN} from './roles.js?v=20261228k';
-import {misiones, PREMIO, COMO, BOTA3} from './mision.js?v=20261228k';
-import {avance as avanceAu, lista as listaAu} from './misaum.js?v=20261228k';
-import {NIV as NAU, NIVA, LET, CLA, general} from './aumentos.js?v=20261228k';
-import {deCaos, deArena, busca, YC, SOLOCAOS, deBase, llenoA, rutaArena, vienen} from './yunques.js?v=20261228k';
-import {mejoresF} from './fragmentos.js?v=20261228k';
-import {modo, RAREZA, fotoA} from './aram.js?v=20261228k';
-import {contra, fuerte, amenaza, VA} from './avisos.js?v=20261228k';
-import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261228k';
-import {pulir} from './confianza.js?v=20261228k';
-import {deVivo} from './vision.js?v=20261228k';
-import {planear, corto} from './plan.js?v=20261228k';
-import {linea, breve, dejado} from './linea.js?v=20261228k';
-import {lineas} from './analisis.js?v=20261228k';
-import {vaAhora} from './avances.js?v=20261228k';
-import {copia} from './tier.js?v=20261228k';
-import {traer} from './traer.js?v=20261228k';
-import {enVivo, anota as anotaM, guardada, deLinea, texto as metaT, plano} from './objetivo.js?v=20261228k';
-import {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} from './sobreop.js?v=20261228k';
-import {TI, TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe as deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261228k';
+import {ALL, LI, pic, emblema} from './campeones.js?v=20261229a';
+import {NUM} from './lol.js?v=20261229a';
+import {listo, cargar, armar, niveles, conMedidas, choca} from './builds.js?v=20261229a';
+import {conPocion} from './catalogo.js?v=20261229a';
+import {lectura, razones, miDano, real, vende, hechos, lleno, conMios} from './lectura.js?v=20261229a';
+import {RN, REG, opciones, clave, deCopia, copiaDe, rutas, afin, juego, usadas, conFavorita, rutaFavorita, conRuna} from './opciones.js?v=20261229a';
+import {adaptar, adaptarRutas, pide as pideO} from './adaptar.js?v=20261229a';
+import {puesta, ordenP} from './puesta.js?v=20261229a';
+import {modoDe} from './mesa.js?v=20261229a';
+import {perfil} from './recomendar.js?v=20261229a';
+import {deBuild} from './opcionales.js?v=20261229a';
+import {mejoras as mejorasS, punto, conCentinelas, inicioS, CUANDO} from './soporte.js?v=20261229a';
+import {NOR, RAN} from './roles.js?v=20261229a';
+import {misiones, PREMIO, COMO, BOTA3} from './mision.js?v=20261229a';
+import {avance as avanceAu, lista as listaAu} from './misaum.js?v=20261229a';
+import {NIV as NAU, NIVA, LET, CLA, general} from './aumentos.js?v=20261229a';
+import {deCaos, deArena, busca, YC, SOLOCAOS, deBase, llenoA, rutaArena, vienen} from './yunques.js?v=20261229a';
+import {mejoresF} from './fragmentos.js?v=20261229a';
+import {modo, RAREZA, fotoA} from './aram.js?v=20261229a';
+import {contra, fuerte, amenaza, VA} from './avisos.js?v=20261229a';
+import {entra, huella, cambiosDe, guardaC} from './cambio.js?v=20261229a';
+import {pulir} from './confianza.js?v=20261229a';
+import {deVivo} from './vision.js?v=20261229a';
+import {planear, corto} from './plan.js?v=20261229a';
+import {linea, breve, dejado} from './linea.js?v=20261229a';
+import {lineas} from './analisis.js?v=20261229a';
+import {vaAhora} from './avances.js?v=20261229a';
+import {copia} from './tier.js?v=20261229a';
+import {traer} from './traer.js?v=20261229a';
+import {enVivo, anota as anotaM, guardada, deLinea, texto as metaT, plano} from './objetivo.js?v=20261229a';
+import {sobM, pestM, modoP, vermM, desde, AVI, VOLS, CADAS, cuantoM, cuanto, RCS, LINEAS, TAMS, LETRAS, ABRE, VERP, ESTILOS, TRANS, estilo, leeS, estado, teclas, sinCS, NSON} from './sobreop.js?v=20261229a';
+import {TI, unaCola, TG, quienes, ordenar, oro, parejas, porMin, cuentaCS, sinDato, marcaFalta, ritmo, metaCS, toca, piezas, alcanza, compra, objetivos, arriba, mejoras, equipoDe as deEquipo, anota, vuelven, reloj, ficha, equipo, cruce} from './envivo.js?v=20261229a';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), LADO = ['top', 'jungla', 'mid', 'ADC', 'soporte'], num = c => NUM[ALL.indexOf(c)];
 const CR = {IRON: '#8a8078', BRONZE: '#c08457', SILVER: '#c2cade', GOLD: '#e3bd6a', PLATINUM: '#4fcfd6', EMERALD: '#35d08c', DIAMOND: '#8fbcff', MASTER: '#c06bff', GRANDMASTER: '#ff5d6c', CHALLENGER: '#ffd873'};
@@ -76,8 +76,11 @@ export function crear({jugador, cambio, partes = () => false, rangos = () => fal
   const cruza = (a, b) => { if (!E.grieta || !a || !b) return null; const q = datoC(a)?.cu.find(y => y[0] === num(b.c)); if (q?.[1] >= 60) return cruce(q); const z = datoC(b)?.cu.find(y => y[0] === num(a.c)); return z ? cruce([0, z[1], z[1] - z[2]]) : null; };
 
   /* ---------- Alt + I: frente a frente ---------- */
-  /* SoloQ, Flex y 5 contra 5: los da el propio LoL (app 6.6). Sin eso, SoloQ y Flex de OP.GG. En dorado, el de la cola que se juega */
-  const r3 = p => { const f = F[p.id], R = f?.rg, pf = f?.pf; if (p.bot || !p.id) return ''; const l = [['s', 'SoloQ', 420, 'solo'], ['f', 'Flex', 440, 'flex'], ['c', '5 contra 5', 710]].flatMap(([k, n, c, o]) => { let g; if (R) { const q = R[k]; if (!q) return []; g = q[0] ? {k: q[0], t: TI[q[0]] || q[0], d: q[1], lp: q[2]} : null; } else if (pf && o) g = pf[o]; else return []; const t = g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'; return [`<span class="rq${x.cola === c ? ' on' : ''}" title="${n}: ${t}${g ? ', ' + (g.lp || 0) + ' PL' : ''}">${emblema(g?.k, 30)}<span><small>${n}</small><b>${t}</b></span></span>`]; }); return l.length ? `<div class="r3">${l.join('')}</div>` : ''; };
+  /* SoloQ, Flex y 5 contra 5: el rango lo da el propio LoL (app 6.6); sin eso, OP.GG. Las victorias de toda la temporada en cada cola, OP.GG. En dorado, el de la cola que se juega */
+  const r3 = p => { const f = F[p.id], R = f?.rg, pf = f?.pf; if (p.bot || !p.id) return ''; const l = [['s', 'SoloQ', 420, 'solo'], ['f', 'Flex', 440, 'flex'], ['c', '5 contra 5', 710, 'cinco']].flatMap(([k, n, c, o]) => { let g; if (R) { const q = R[k]; if (!q) return []; g = q[0] ? {k: q[0], t: TI[q[0]] || q[0], d: q[1], lp: q[2]} : null; } else if (pf) g = pf[o]; else return []; const [w, l] = pf?.qc?.[k] || [0, 0], v = Math.round(w / (w + l) * 100); const t = g ? esc(g.t + (g.d ? ' ' + g.d : '')) : 'Sin rango'; return [`<span class="rq${x.cola === c ? ' on' : ''}" title="${n}: ${t}${g ? ', ' + (g.lp || 0) + ' PL' : ''}${w + l ? `. Esta temporada, ${w} ganadas y ${l} perdidas` : ''}">${emblema(g?.k, 30)}<span><small>${n}</small><b>${t}</b></span>${w + l ? `<span class="wr"><b class="pw ${cp(v)}">${v}%</b><small>en ${w + l}</small></span>` : ''}</span>`]; }); return l.length ? `<div class="r3">${l.join('')}</div>` : ''; };
+  /* lo del campeón es de toda la temporada. OP.GG no lo separa por cola: solo se dice cuál si jugó una sola */
+  const enN = (f, c) => { const q = {s: 'SoloQ', f: 'Flex', c: '5 contra 5'}[unaCola(f.pf)]; return `<span title="${q ? 'Toda la temporada en ' + q : 'Toda la temporada, con SoloQ, Flex y 5 contra 5 juntas'}">en ${c.n} ${q ? (c.n === 1 ? 'partida' : 'partidas') + ' de ' + q : c.n === 1 ? 'clasificatoria' : 'clasificatorias'}</span>`; }, kdaC = c => 'KDA ' + ((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',');
+  const sinC = f => f.pf?.ch.length >= 10 ? 'Este campeón no está entre los 10 que más juega' : 'Sin clasificatorias con este campeón esta temporada';
   const kdaT = p => p.cs === undefined ? '' : `<p class="ah">${p.k || 0}/${p.d || 0}/${p.a || 0}, ${porMin(p, x.t) === null ? (p.falta ? 'Más de ' : '') + p.cs + ' CS' : `<b>${csDe(p)} CS</b>, ${uno(porMin(p, x.t))} por minuto`}</p>`;
   const falta1 = (p, f, y) => p.bot ? 'Es un bot.' : !p.id ? 'Tiene el nombre oculto. No mostramos sus datos.' : !f || f.st === 'va' ? 'Buscando sus partidas…' : y ? '' : f.st === 'no' ? 'Sin partidas públicas en OP.GG.' : 'OP.GG no respondió.';
   const ulH = y => y.ul.length ? `<span class="ul" role="img" aria-label="Últimas partidas, de la más nueva a la más vieja: ${y.ul.map(w => w ? 'ganó' : 'perdió').join(', ')}">${y.ul.map(w => `<i class="${w ? 'g' : 'p'}"></i>`).join('')}</span>` : '';
@@ -86,7 +89,7 @@ export function crear({jugador, cambio, partes = () => false, rangos = () => fal
   function carta(p, der) {
     if (!p) return `<div class="ct ${der ? 'r' : 'a'}"></div>`;
     const f = F[p.id], y = f?.st === 'ok' ? ficha(p, f, x.cola) : null, c = y?.ch, v = c ? Math.round(c.w / c.n * 100) : 0, n = falta1(p, f, y), u = listo()?.pas?.[p.c]?.[2];
-    return `<div class="ct ${der ? 'r' : 'a'}${p.yo ? ' yo' : ''}"><i class="ar" aria-hidden="true"${u ? ` style="background-image:url(${esc(dd('img', 'champion/loading/' + u + '_0.jpg'))});background-position:50% ${CARA[p.c] || 0}%"` : ''}></i>${c ? `<p class="c0"><b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}</span><span>KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span></p>` : ''}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${r3(p)}${n ? `<p class="nt">${n}</p>` : ''}${y ? `${c ? '' : '<p class="nt">Sin clasificatorias recientes con este campeón</p>'}${ets(y.et)}${y.rec ? `<div class="l2"><span class="sv">Últimas ${y.rec[0] + y.rec[1]}</span>${ulH(y)}<span class="sv">${y.rec[0]}-${y.rec[1]}</span></div>` : ''}` : ''}</div>`;
+    return `<div class="ct ${der ? 'r' : 'a'}${p.yo ? ' yo' : ''}"><i class="ar" aria-hidden="true"${u ? ` style="background-image:url(${esc(dd('img', 'champion/loading/' + u + '_0.jpg'))});background-position:50% ${CARA[p.c] || 0}%"` : ''}></i>${c ? `<p class="c0"><b class="pc ${cp(v)}">${v}%</b>${enN(f, c)}<span>${kdaC(c)}</span></p>` : ''}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${r3(p)}${n ? `<p class="nt">${n}</p>` : ''}${y ? `${c ? '' : `<p class="nt">${sinC(f)}</p>`}${ets(y.et)}${y.rec ? `<div class="l2"><span class="sv">Últimas ${y.rec[0] + y.rec[1]}</span>${ulH(y)}<span class="sv">${y.rec[0]}-${y.rec[1]}</span></div>` : ''}` : ''}</div>`;
   }
   function lado(p, der) {
     if (!p) return `<div class="ld ${der ? 'r' : 'a'}"></div>`;
@@ -94,7 +97,7 @@ export function crear({jugador, cambio, partes = () => false, rangos = () => fal
     const n = falta1(p, f, y); if (n) h = `<p class="nt${p.id && !p.bot && (!f || f.st === 'va') ? ' cg' : ''}">${n}</p>`;
     else {
       const c = y.ch, v = c ? Math.round(c.w / c.n * 100) : 0;
-      h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b><span>en ${c.n} ${c.n === 1 ? 'partida' : 'partidas'}, KDA ${((c.k + c.a) / Math.max(1, c.d)).toFixed(1).replace('.', ',')}</span>` : '<span>Sin clasificatorias recientes con este campeón</span>'}${ulH(y)}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
+      h = `<div class="l2">${c ? `<b class="pc ${cp(v)}">${v}%</b>${enN(f, c)}<span>${kdaC(c)}</span>` : `<span>${sinC(f)}</span>`}${ulH(y)}${y.rec ? `<span class="sv rc">Últimas ${y.rec[0] + y.rec[1]}: ${y.rec[0]}-${y.rec[1]}</span>` : ''}</div>${ets(y.et)}`;
     }
     return `<div class="ld ${k}${p.yo ? ' yo' : ''}">${rombo(p.c, 108, k)}<div class="hz">${(p.hz || []).map(q => hzj(q, 28)).join('')}${ru(p.ru?.[0], 28)}</div><div class="tx"><div class="l1"><b class="cn">${esc(p.c)}</b>${p.id ? `<span class="nm">${esc(p.n)}</span>` : ''}</div>${kdaT(p)}${h}</div>${r3(p)}</div>`;
   }
